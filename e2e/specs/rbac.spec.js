@@ -1,35 +1,65 @@
 import { test, expect } from '@playwright/test';
+import {
+  API_URL,
+  registerUserViaApi,
+  loginInBrowser,
+  uniqueTag,
+} from '../helpers/e2eHelper.js';
 
 test.describe('E2E: Strict Role-Based Access Control (RBAC)', () => {
   test('unauthenticated users are redirected from protected dashboard routes to login', async ({ page }) => {
-    // Attempt visiting admin dashboard directly
-    await page.goto('/admin/dashboard');
-    await expect(page).toHaveURL(/.*login/);
+    for (const route of ['/admin/dashboard', '/donor/dashboard', '/pharmacist/verification', '/ngo/requirements']) {
+      await page.goto(route);
+      await expect(page).toHaveURL(/.*login/);
+    }
+  });
 
-    // Attempt visiting donor dashboard directly
-    await page.goto('/donor/dashboard');
-    await expect(page).toHaveURL(/.*login/);
+  test('authenticated donor is blocked from admin, pharmacist, and ngo routes in UI and 403 on API', async ({
+    page,
+    request,
+  }) => {
+    const tag = uniqueTag();
+    const donorEmail = `rbac.donor.${tag}@example.com`;
+    const password = 'Password123!';
 
-    // Attempt visiting pharmacist queue directly
-    await page.goto('/pharmacist/verification');
-    await expect(page).toHaveURL(/.*login/);
+    const donorAuth = await registerUserViaApi(request, {
+      name: 'RBAC Donor',
+      email: donorEmail,
+      phone: '9876500010',
+      password,
+      confirmPassword: password,
+      role: 'donor',
+      city: 'Pune',
+    });
 
-    // Attempt visiting NGO requirements directly
+    // API RBAC enforcement returns 403
+    for (const apiPath of [
+      '/admin/analytics/overview',
+      '/admin/users/all',
+      '/verification/queue',
+      '/requirements/my',
+    ]) {
+      const apiRes = await request.get(`${API_URL}${apiPath}`, {
+        headers: { Authorization: `Bearer ${donorAuth.token}` },
+      });
+      expect(apiRes.status()).toBe(403);
+    }
+
+    // Browser UI redirects away from restricted roles
+    await loginInBrowser(page, donorEmail, password);
+    await page.waitForURL(/.*donor\/dashboard/);
+
+    await page.goto('/admin/analytics');
+    await expect(page).not.toHaveURL(/.*admin\/analytics/);
+
     await page.goto('/ngo/requirements');
-    await expect(page).toHaveURL(/.*login/);
+    await expect(page).not.toHaveURL(/.*ngo\/requirements/);
   });
 
   test('public routes are accessible without credentials', async ({ page }) => {
-    await page.goto('/for-ngos');
-    await expect(page).toHaveURL(/.*for-ngos/);
-
-    await page.goto('/about');
-    await expect(page).toHaveURL(/.*about/);
-
-    await page.goto('/terms');
-    await expect(page).toHaveURL(/.*terms/);
-
-    await page.goto('/privacy');
-    await expect(page).toHaveURL(/.*privacy/);
+    for (const route of ['/for-ngos', '/about', '/terms', '/privacy', '/verify']) {
+      await page.goto(route);
+      await expect(page).toHaveURL(new RegExp(route));
+    }
   });
 });

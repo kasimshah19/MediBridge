@@ -4,7 +4,9 @@
   "description": "MediBridge End-to-End Test Suite (Playwright)",
   "type": "module",
   "scripts": {
+    "setup": "node setup/seedE2E.js",
     "test": "playwright test",
+    "test:e2e": "playwright test",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report"

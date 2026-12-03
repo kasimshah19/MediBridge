@@ -31,6 +31,13 @@ jobs:
       - name: Install Backend Dependencies
         run: npm --prefix backend ci
 
+      - name: Run Backend Security Check
+        run: npm --prefix backend run security:check
+
+      - name: Audit Production Dependencies (non-blocking)
+        run: npm --prefix backend audit --omit=dev
+        continue-on-error: true
+
       - name: Run Backend Unit & Integration Tests
         run: npm --prefix backend test
         env:
