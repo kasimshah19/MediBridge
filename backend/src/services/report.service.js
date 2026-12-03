@@ -61,6 +61,7 @@ export const streamCsvReport = async ({ type, range, res, user }) => {
     const headers = [
       'Donation Code',
       'Status',
+      'Created (ISO)',
       'Created (IST)',
       'Total Items',
       'City',
@@ -82,6 +83,7 @@ export const streamCsvReport = async ({ type, range, res, user }) => {
       const row = [
         doc.donationCode || '',
         doc.status || '',
+        doc.createdAt ? new Date(doc.createdAt).toISOString() : '',
         formatIST(doc.createdAt),
         doc.items?.length || 0,
         doc.pickupLocation?.city || '',
@@ -95,6 +97,7 @@ export const streamCsvReport = async ({ type, range, res, user }) => {
       'Batch Number',
       'Decision',
       'Reason Code',
+      'Verified At (ISO)',
       'Verified At (IST)',
       'Round',
     ];
@@ -115,6 +118,7 @@ export const streamCsvReport = async ({ type, range, res, user }) => {
         doc.snapshot?.batchNumber || '',
         doc.decision || '',
         doc.reasonCode || '',
+        doc.verifiedAt ? new Date(doc.verifiedAt).toISOString() : '',
         formatIST(doc.verifiedAt),
         doc.round || 1,
       ];
@@ -124,6 +128,7 @@ export const streamCsvReport = async ({ type, range, res, user }) => {
     const headers = [
       'Transfer Code',
       'Status',
+      'Created At (ISO)',
       'Created At (IST)',
       'Completed At (IST)',
       'Total Items',
@@ -144,6 +149,7 @@ export const streamCsvReport = async ({ type, range, res, user }) => {
       const row = [
         doc.transferCode || '',
         doc.status || '',
+        doc.createdAt ? new Date(doc.createdAt).toISOString() : '',
         formatIST(doc.createdAt),
         formatIST(doc.completedAt),
         doc.items?.length || 0,
@@ -155,6 +161,7 @@ export const streamCsvReport = async ({ type, range, res, user }) => {
     const headers = [
       'Medicine Name',
       'Batch Number',
+      'Expiry Date (ISO)',
       'Expiry Date (IST)',
       'Priority',
       'Status',
@@ -175,6 +182,7 @@ export const streamCsvReport = async ({ type, range, res, user }) => {
       const row = [
         doc.name || '',
         doc.batchNumber || '',
+        doc.expiryDate ? new Date(doc.expiryDate).toISOString() : '',
         formatIST(doc.expiryDate),
         doc.priority || '',
         doc.status || '',
@@ -186,6 +194,7 @@ export const streamCsvReport = async ({ type, range, res, user }) => {
     const headers = [
       'Action',
       'Actor Type',
+      'Created At (ISO)',
       'Created At (IST)',
       'Masked IP',
     ];
@@ -216,6 +225,7 @@ export const streamCsvReport = async ({ type, range, res, user }) => {
       const row = [
         doc.action || '',
         doc.actorType || '',
+        doc.createdAt ? new Date(doc.createdAt).toISOString() : '',
         formatIST(doc.createdAt),
         maskedIp,
       ];
@@ -313,8 +323,38 @@ export const generatePdfReport = async ({ type, range, res, user }) => {
     }
     doc.y = y + 10;
 
+    // Time Series Bar Chart (pdfkit primitives)
+    const tsData = await analyticsService.getTimeSeries(range, 'donations', 'day');
+    const series = (tsData?.series || []).slice(-14);
+    if (series.length > 0) {
+      if (doc.y > 600) doc.addPage();
+      doc.fontSize(12).fillColor('#0284c7').text('3. Donation Activity Trend (Last 14 Buckets)');
+      doc.moveDown(0.5);
+
+      const chartX = 45;
+      const chartY = doc.y + 5;
+      const chartW = 500;
+      const chartH = 75;
+      const maxVal = Math.max(...series.map((s) => Number(s.value || 0)), 1);
+      const barW = Math.max(Math.floor((chartW - series.length * 4) / series.length), 8);
+
+      // Baseline
+      doc.strokeColor('#cbd5e1').lineWidth(0.5).moveTo(chartX, chartY + chartH).lineTo(chartX + chartW, chartY + chartH).stroke();
+
+      series.forEach((pt, idx) => {
+        const val = Number(pt.value || 0);
+        const h = Math.max((val / maxVal) * (chartH - 12), val > 0 ? 3 : 1);
+        const bx = chartX + idx * (barW + 4);
+        const by = chartY + chartH - h;
+        doc.rect(bx, by, barW, h).fill(val > 0 ? '#0d9488' : '#e2e8f0');
+      });
+
+      doc.y = chartY + chartH + 14;
+    }
+
     // Top Rejections
-    doc.fontSize(12).fillColor('#0284c7').text('3. Safety Rejection Analysis');
+    if (doc.y > 630) doc.addPage();
+    doc.fontSize(12).fillColor('#0284c7').text('4. Safety Rejection Analysis');
     doc.moveDown(0.5);
     const rejections = await analyticsService.getRejections(range);
     y = doc.y;
@@ -332,7 +372,55 @@ export const generatePdfReport = async ({ type, range, res, user }) => {
       doc.text(`  - ${r.label}: ${r.count}`, 50, y);
       y += 14;
     }
-    doc.y = y + 15;
+    doc.y = y + 12;
+
+    // Organization & Pharmacist Performance Tables (First Names Only)
+    const [orgPerf, pharmPerf] = await Promise.all([
+      analyticsService.getOrganizationPerformance({ page: 1, limit: 5, range }),
+      analyticsService.getPharmacistPerformance(range),
+    ]);
+
+    if (doc.y > 640) doc.addPage();
+    doc.fontSize(12).fillColor('#0284c7').text('5. Top Verified Organizations');
+    doc.moveDown(0.4);
+    y = doc.y;
+    doc.fontSize(8).fillColor('#475569');
+    doc.text('Organization', 45, y);
+    doc.text('City', 230, y);
+    doc.text('Claims', 330, y);
+    doc.text('Accept Rate', 395, y);
+    doc.text('Items Recv', 475, y);
+    y += 13;
+    doc.fillColor('#1e293b');
+    for (const o of (orgPerf?.organizations || []).slice(0, 5)) {
+      doc.text(String(o.name || '').slice(0, 30), 45, y);
+      doc.text(String(o.city || 'N/A').slice(0, 16), 230, y);
+      doc.text(String(o.claimsReceived || 0), 330, y);
+      doc.text(`${o.acceptanceRate || 0}%`, 395, y);
+      doc.text(String(o.itemsReceived || 0), 475, y);
+      y += 13;
+    }
+    doc.y = y + 10;
+
+    if (doc.y > 650) doc.addPage();
+    doc.fontSize(12).fillColor('#0284c7').text('6. Pharmacist Verification Activity (First Name & Pharmacy)');
+    doc.moveDown(0.4);
+    y = doc.y;
+    doc.fontSize(8).fillColor('#475569');
+    doc.text('First Name', 45, y);
+    doc.text('Pharmacy', 155, y);
+    doc.text('Decisions', 330, y);
+    doc.text('Approval Rate', 415, y);
+    y += 13;
+    doc.fillColor('#1e293b');
+    for (const ph of (pharmPerf?.pharmacists || []).slice(0, 5)) {
+      doc.text(String(ph.firstName || ''), 45, y);
+      doc.text(String(ph.pharmacyName || '').slice(0, 28), 155, y);
+      doc.text(String(ph.decisions || 0), 330, y);
+      doc.text(`${ph.approvalRate || 0}%`, 415, y);
+      y += 13;
+    }
+    doc.y = y + 10;
 
     rowCount = 1;
   } else {
@@ -354,17 +442,21 @@ export const generatePdfReport = async ({ type, range, res, user }) => {
       .moveDown();
 
     const maxPdfRows = env.REPORT_MAX_ROWS_PDF || 500;
-    doc.fontSize(8).fillColor('#64748b').text(`Note: Showing up to ${maxPdfRows} rows. Download CSV for full datasets.`);
-    doc.moveDown(0.8);
 
     if (type === 'donations') {
-      const items = await Donation.find({
-        createdAt: { $gte: fromDate, $lte: toDate },
-        status: { $ne: 'draft' },
-      })
-        .select('donationCode status createdAt items pickupLocation.city')
-        .limit(maxPdfRows)
-        .lean();
+      const [totalMatches, items] = await Promise.all([
+        Donation.countDocuments({ createdAt: { $gte: fromDate, $lte: toDate }, status: { $ne: 'draft' } }),
+        Donation.find({
+          createdAt: { $gte: fromDate, $lte: toDate },
+          status: { $ne: 'draft' },
+        })
+          .select('donationCode status createdAt items pickupLocation.city')
+          .limit(maxPdfRows)
+          .lean(),
+      ]);
+
+      doc.fontSize(8).fillColor('#64748b').text(`Showing first ${items.length} of ${totalMatches} rows. Download CSV for full dataset.`);
+      doc.moveDown(0.8);
 
       let y = doc.y;
       doc.fontSize(8).fillColor('#0284c7');
@@ -372,7 +464,7 @@ export const generatePdfReport = async ({ type, range, res, user }) => {
       doc.text('Status', 160, y);
       doc.text('City', 270, y);
       doc.text('Items', 370, y);
-      doc.text('Created', 430, y);
+      doc.text('Created (IST)', 430, y);
       y += 14;
 
       doc.fillColor('#1e293b');
@@ -390,19 +482,25 @@ export const generatePdfReport = async ({ type, range, res, user }) => {
         rowCount++;
       }
     } else if (type === 'verifications') {
-      const items = await Verification.find({
-        verifiedAt: { $gte: fromDate, $lte: toDate },
-      })
-        .select('snapshot.name decision reasonCode verifiedAt')
-        .limit(maxPdfRows)
-        .lean();
+      const [totalMatches, items] = await Promise.all([
+        Verification.countDocuments({ verifiedAt: { $gte: fromDate, $lte: toDate } }),
+        Verification.find({
+          verifiedAt: { $gte: fromDate, $lte: toDate },
+        })
+          .select('snapshot.name decision reasonCode verifiedAt')
+          .limit(maxPdfRows)
+          .lean(),
+      ]);
+
+      doc.fontSize(8).fillColor('#64748b').text(`Showing first ${items.length} of ${totalMatches} rows. Download CSV for full dataset.`);
+      doc.moveDown(0.8);
 
       let y = doc.y;
       doc.fontSize(8).fillColor('#0284c7');
       doc.text('Medicine Name', 40, y);
       doc.text('Decision', 220, y);
       doc.text('Reason Code', 320, y);
-      doc.text('Verified At', 440, y);
+      doc.text('Verified At (IST)', 440, y);
       y += 14;
 
       doc.fillColor('#1e293b');
@@ -418,9 +516,79 @@ export const generatePdfReport = async ({ type, range, res, user }) => {
         y += 13;
         rowCount++;
       }
-    } else {
-      doc.fontSize(10).fillColor('#1e293b').text('Detailed dataset compiled. Please download CSV for comprehensive row data.');
-      rowCount = 1;
+    } else if (type === 'handovers') {
+      const [totalMatches, items] = await Promise.all([
+        Transfer.countDocuments({ createdAt: { $gte: fromDate, $lte: toDate } }),
+        Transfer.find({ createdAt: { $gte: fromDate, $lte: toDate } })
+          .select('transferCode status createdAt completedAt items')
+          .limit(maxPdfRows)
+          .lean(),
+      ]);
+
+      doc.fontSize(8).fillColor('#64748b').text(`Showing first ${items.length} of ${totalMatches} rows. Download CSV for full dataset.`);
+      doc.moveDown(0.8);
+
+      let y = doc.y;
+      doc.fontSize(8).fillColor('#0284c7');
+      doc.text('Transfer Code', 40, y);
+      doc.text('Status', 175, y);
+      doc.text('Items', 285, y);
+      doc.text('Created (IST)', 340, y);
+      doc.text('Completed (IST)', 440, y);
+      y += 14;
+
+      doc.fillColor('#1e293b');
+      for (const it of items) {
+        if (y > 750) {
+          doc.addPage();
+          y = 50;
+        }
+        doc.text(it.transferCode || '', 40, y);
+        doc.text(it.status || '', 175, y);
+        doc.text(String(it.items?.length || 0), 285, y);
+        doc.text(formatIST(it.createdAt).slice(0, 10), 340, y);
+        doc.text(it.completedAt ? formatIST(it.completedAt).slice(0, 10) : '-', 440, y);
+        y += 13;
+        rowCount++;
+      }
+    } else if (type === 'expiry') {
+      const filter = { status: { $in: ['pending', 'approved', 'reserved', 'expired'] } };
+      const [totalMatches, items] = await Promise.all([
+        Medicine.countDocuments(filter),
+        Medicine.find(filter)
+          .select('name batchNumber expiryDate priority status quantity')
+          .limit(maxPdfRows)
+          .lean(),
+      ]);
+
+      doc.fontSize(8).fillColor('#64748b').text(`Showing first ${items.length} of ${totalMatches} rows. Download CSV for full dataset.`);
+      doc.moveDown(0.8);
+
+      let y = doc.y;
+      doc.fontSize(8).fillColor('#0284c7');
+      doc.text('Medicine Name', 40, y);
+      doc.text('Batch', 195, y);
+      doc.text('Priority', 280, y);
+      doc.text('Status', 350, y);
+      doc.text('Qty', 420, y);
+      doc.text('Expiry (IST)', 460, y);
+      y += 14;
+
+      doc.fillColor('#1e293b');
+      for (const it of items) {
+        if (y > 750) {
+          doc.addPage();
+          y = 50;
+        }
+        doc.text(it.name?.slice(0, 26) || '', 40, y);
+        doc.text(it.batchNumber || '-', 195, y);
+        doc.text(it.priority || '-', 280, y);
+        doc.text(it.status || '-', 350, y);
+        doc.text(String(it.quantity || 0), 420, y);
+        doc.text(formatIST(it.expiryDate).slice(0, 10), 460, y);
+        y += 13;
+        rowCount++;
+      }
     }
   }
 

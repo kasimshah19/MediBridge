@@ -327,15 +327,23 @@ export const streamDocumentFile = asyncHandler(async (req, res, next) => {
     return next(new ApiError(404, 'Document record not found.'));
   }
 
-  if (!storageService.fileExists(organization._id, doc.storedName)) {
+  const exists = await storageService.fileExists(organization._id, doc.storedName);
+  if (!exists) {
     return next(new ApiError(404, 'Physical file not found on storage server.'));
   }
 
+  const etag = `W/"${doc.storedName}-${doc.size || 0}"`;
   res.set({
     'Content-Type': doc.mimeType,
     'Content-Disposition': `inline; filename="${encodeURIComponent(doc.originalName)}"`,
     'X-Content-Type-Options': 'nosniff',
+    'Cache-Control': 'private, max-age=3600',
+    ETag: etag,
   });
+
+  if (req.headers['if-none-match'] === etag) {
+    return res.status(304).end();
+  }
 
   const fileStream = storageService.readFileStream(organization._id, doc.storedName);
   fileStream.on('error', (err) => next(err));

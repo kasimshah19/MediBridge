@@ -181,8 +181,12 @@ export const generateTransferHandoverToken = async (transferId, userId) => {
     );
   }
 
-  const rawToken = generateHandoverToken();
-  const tokenHash = hashHandoverToken(rawToken);
+  const generated = generateHandoverToken();
+  const rawToken = typeof generated === 'string' ? generated : generated.token;
+  const tokenHash =
+    typeof generated === 'string'
+      ? hashHandoverToken(rawToken)
+      : generated.hash || hashHandoverToken(rawToken);
   const ttlMinutes = env.HANDOVER_TOKEN_TTL_MINUTES || 15;
   const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
 

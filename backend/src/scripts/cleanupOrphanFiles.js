@@ -126,6 +126,7 @@ async function cleanupOrphans() {
   }
 
   await mongoose.disconnect();
+  process.exit(0);
 }
 
 cleanupOrphans().catch((err) => {

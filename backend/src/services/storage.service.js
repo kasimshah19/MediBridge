@@ -307,6 +307,28 @@ export const saveMedicinePhoto = async (donationId, itemId, file) => {
 };
 
 /**
+ * Check if medicine photo exists in active driver / fallback storage
+ */
+export const medicinePhotoExists = async (donationId, itemId, storedName) => {
+  if (mongoose.connection?.readyState === 1) {
+    try {
+      const bucket = getGridFSBucket();
+      const count = await bucket.find({ filename: storedName }).count();
+      if (count > 0) return true;
+    } catch {
+      // fallback
+    }
+  }
+
+  try {
+    const { targetFile } = getSafeMedicinePhotoPath(donationId, itemId, storedName);
+    return fs.existsSync(targetFile);
+  } catch {
+    return false;
+  }
+};
+
+/**
  * Read stream for medicine photo
  */
 export const readMedicinePhotoStream = (donationId, itemId, storedName) => {
@@ -414,6 +436,7 @@ export default {
   deleteFile,
   fileExists,
   saveMedicinePhoto,
+  medicinePhotoExists,
   readMedicinePhotoStream,
   deleteMedicinePhoto,
   deleteDonationPhotos,

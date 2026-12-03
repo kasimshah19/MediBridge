@@ -805,9 +805,16 @@ export const streamItemPhoto = async (req, res, next) => {
       throw new ApiError(404, 'Photo not found.');
     }
 
+    const etag = `W/"${photo.storedName}-${photo.size || 0}"`;
     res.setHeader('Content-Type', photo.mimeType);
-    res.setHeader('Content-Disposition', `inline; filename="${photo.originalName}"`);
+    res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(photo.originalName)}"`);
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.setHeader('ETag', etag);
+
+    if (req.headers['if-none-match'] === etag) {
+      return res.status(304).end();
+    }
 
     const fileStream = storageService.readMedicinePhotoStream(
       donation._id,

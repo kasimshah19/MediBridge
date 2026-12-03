@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import asyncHandler from '../middleware/asyncHandler.js';
 import Organization from '../models/Organization.js';
 import User from '../models/User.js';
@@ -855,7 +856,13 @@ export const getAllUsers = asyncHandler(async (req, res) => {
 
   const query = {};
   if (role && role !== 'all') query.role = role;
-  if (accountStatus && accountStatus !== 'all') query.accountStatus = accountStatus;
+  if (accountStatus && accountStatus !== 'all') {
+    const statuses = String(accountStatus)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    query.accountStatus = statuses.length > 1 ? { $in: statuses } : statuses[0];
+  }
 
   if (search) {
     const searchRegex = new RegExp(search.trim(), 'i');
@@ -1116,11 +1123,11 @@ export const exportAuditLogsCsv = asyncHandler(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
 
   res.write('\uFEFF'); // UTF-8 BOM
-  const headers = ['Action', 'Actor Type', 'User Email', 'Timestamp (IST)', 'Masked IP'];
+  const headers = ['Action', 'Actor Type', 'User Role', 'Timestamp (ISO)', 'Timestamp (IST)', 'Masked IP'];
   res.write(headers.map(sanitizeCsvCell).join(',') + '\n');
 
   const cursor = AuditLog.find(query)
-    .populate('userId', 'email')
+    .populate('userId', 'role')
     .sort({ createdAt: -1 })
     .limit(5000)
     .lean()
@@ -1129,11 +1136,13 @@ export const exportAuditLogsCsv = asyncHandler(async (req, res) => {
   let rowCount = 0;
   for await (const doc of cursor) {
     rowCount++;
+    const dt = doc.createdAt ? DateTime.fromJSDate(new Date(doc.createdAt)) : null;
     const row = [
       doc.action || '',
       doc.actorType || '',
-      doc.userId?.email || 'N/A',
-      doc.createdAt ? new Date(doc.createdAt).toISOString() : '',
+      doc.userId?.role || 'system',
+      dt ? dt.toUTC().toISO() : '',
+      dt ? dt.setZone('Asia/Kolkata').toFormat('dd-MM-yyyy HH:mm:ss') : '',
       maskIp(doc.ip),
     ];
     res.write(row.map(sanitizeCsvCell).join(',') + '\n');

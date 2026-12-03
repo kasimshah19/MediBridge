@@ -9,6 +9,10 @@ class ApiResponse {
     this.message = message;
     this.data = data;
   }
+
+  static success(res, statusCode = 200, message = 'Success', data = null) {
+    return res.status(statusCode).json(new ApiResponse(statusCode, data, message));
+  }
 }
 
 export default ApiResponse;

@@ -188,7 +188,7 @@ export const getOverviewKPIs = async (range) => {
           _id: null,
           total: { $sum: 1 },
           passedScreening: {
-            $sum: { $cond: [{ $eq: ['$screening.passed', true] }, 1, 0] },
+            $sum: { $cond: [{ $eq: ['$screening.status', 'passed'] }, 1, 0] },
           },
         },
       },
@@ -558,7 +558,7 @@ export const getFunnel = async (range) => {
   // 2. Passed auto-screening
   const passedScreening = await Medicine.countDocuments({
     ...matchCreated,
-    'screening.passed': true,
+    'screening.status': 'passed',
   });
 
   // 3. Pharmacist approved
@@ -642,7 +642,7 @@ export const getRejections = async (range) => {
     {
       $match: {
         createdAt: { $gte: fromDate, $lte: toDate },
-        'screening.passed': false,
+        'screening.status': 'rejected',
       },
     },
     { $unwind: '$screening.reasons' },
