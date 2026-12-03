@@ -42,7 +42,7 @@ export const setAuthCookie = (res, token, rememberMe = false) => {
   res.cookie('mb_token', token, {
     httpOnly: true,
     secure,
-    sameSite: isProduction ? 'none' : 'lax',
+    sameSite: 'lax',
     maxAge,
     path: '/',
   });
@@ -60,7 +60,7 @@ export const clearAuthCookie = (res) => {
   res.cookie('mb_token', '', {
     httpOnly: true,
     secure,
-    sameSite: isProduction ? 'none' : 'lax',
+    sameSite: 'lax',
     expires: new Date(0),
     path: '/',
   });

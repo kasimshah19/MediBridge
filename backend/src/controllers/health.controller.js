@@ -23,17 +23,27 @@ export const getHealth = (_req, res) => {
  * Kubernetes / Cloud Readiness Probe.
  * Returns 200 OK only if MongoDB connection is ready (state 1).
  */
-export const getReadiness = (_req, res) => {
+export const getReadiness = async (_req, res) => {
   const isReady = mongoose.connection.readyState === 1;
   const dbState = getDBState();
 
   if (isReady) {
-    return res.status(200).json({
-      success: true,
-      status: 'ready',
-      database: dbState,
-      timestamp: new Date().toISOString(),
-    });
+    try {
+      await mongoose.connection.db.admin().ping();
+      return res.status(200).json({
+        success: true,
+        status: 'ready',
+        database: dbState,
+        timestamp: new Date().toISOString(),
+      });
+    } catch {
+      return res.status(503).json({
+        success: false,
+        status: 'not_ready',
+        database: dbState,
+        timestamp: new Date().toISOString(),
+      });
+    }
   }
 
   return res.status(503).json({

@@ -5,7 +5,7 @@ const isTest = env.NODE_ENV === 'test';
 const isProd = env.NODE_ENV === 'production';
 
 // Helper to standardise responses
-const createLimiter = (options) => {
+export const createLimiter = (options) => {
   return rateLimit({
     standardHeaders: true,
     legacyHeaders: false,
@@ -18,17 +18,17 @@ const createLimiter = (options) => {
   });
 };
 
-// Global API limiter: 300 requests per 15 minutes per IP
+// Global API limiter: 300 requests per minute in production, high headroom in dev/E2E
 export const globalLimiter = createLimiter({
-  windowMs: 15 * 60 * 1000,
-  max: isProd ? 300 : 1000,
-  customMessage: 'Too many requests from this IP, please try again after 15 minutes.',
+  windowMs: 60 * 1000,
+  max: isProd ? 300 : 5000,
+  customMessage: 'Too many requests from this IP, please try again shortly.',
 });
 
-// Authentication endpoints: 10 per 15 min in prod
+// Authentication endpoints: 15 per 15 min in prod, high headroom in dev/E2E
 export const authLimiter = createLimiter({
   windowMs: 15 * 60 * 1000,
-  max: isProd ? 15 : 100,
+  max: isProd ? 15 : 500,
   customMessage: 'Too many authentication attempts from this IP, please try again after 15 minutes.',
 });
 

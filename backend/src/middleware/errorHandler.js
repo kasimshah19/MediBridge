@@ -48,9 +48,16 @@ export const errorHandler = (err, req, res, _next) => {
     message = 'Token has expired';
   }
 
+  const isProd = env.NODE_ENV === 'production';
+  const safeMessage =
+    isProd && statusCode >= 500
+      ? `An unexpected server error occurred.${req.id ? ` Request ID: ${req.id}` : ''}`
+      : message;
+
   res.status(statusCode).json({
     success: false,
-    message,
+    message: safeMessage,
+    requestId: req.id || undefined,
     errors: err.errors || [],
     ...(env.NODE_ENV === 'development' && { stack: err.stack }),
   });

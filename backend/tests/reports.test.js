@@ -108,4 +108,47 @@ describe('Phase 8: Admin Reports Test Suite', () => {
       expect(sanitizeCsvCell('Text with, comma')).toBe('"Text with, comma"');
     });
   });
+
+  describe('Streaming & Content-Type Contracts', () => {
+    it('returns proper CSV headers, BOM, sanitized cells, and zero PII columns for donations', async () => {
+      const Donation = (await import('../src/models/Donation.js')).default;
+      const AuditLog = (await import('../src/models/AuditLog.js')).default;
+
+      jest.spyOn(User, 'findById').mockResolvedValue({
+        _id: '65f1234567890abcdef12345',
+        role: 'admin',
+        accountStatus: 'active',
+        tokenVersion: 0,
+      });
+
+      async function* mockCursor() {
+        yield {
+          donationCode: 'DON-2026-0001',
+          status: 'submitted',
+          createdAt: new Date('2026-11-20T10:00:00Z'),
+          items: [1, 2],
+          pickupLocation: { city: '=CMD|calc', state: 'Maharashtra' },
+        };
+      }
+
+      jest.spyOn(Donation, 'find').mockReturnValue({
+        select: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockReturnThis(),
+        cursor: jest.fn().mockReturnValue(mockCursor()),
+      });
+      jest.spyOn(AuditLog, 'create').mockResolvedValue({});
+
+      const res = await request(app)
+        .get('/api/admin/reports/donations?format=csv&from=2026-11-01&to=2026-11-30')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toContain('text/csv');
+      expect(res.headers['content-disposition']).toContain('medibridge-donations-');
+      expect(res.headers['x-content-type-options']).toBe('nosniff');
+      expect(res.text).toContain("'=CMD|calc");
+      expect(res.text.toLowerCase()).not.toContain('phone');
+      expect(res.text.toLowerCase()).not.toContain('email');
+    });
+  });
 });

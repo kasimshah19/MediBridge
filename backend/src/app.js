@@ -19,10 +19,19 @@ const app = express();
 // Trust reverse proxy hops (e.g. Render, Vercel, Cloudflare)
 app.set('trust proxy', env.TRUST_PROXY_HOPS || 2);
 
+// Structured HTTP logging & X-Request-Id early so security middleware rejections include requestId
+app.use(httpLogger);
+app.use((req, res, next) => {
+  if (req.id) {
+    res.setHeader('X-Request-Id', String(req.id));
+  }
+  next();
+});
+
 // Security headers with strict production controls
 app.use(
   helmet({
-    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    crossOriginResourcePolicy: { policy: 'same-site' },
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'none'"],
@@ -62,9 +71,11 @@ app.use(
       ) {
         return callback(null, true);
       }
-      return callback(new Error(`CORS blocked for origin: ${origin}`));
+      return callback(new ApiError(403, `CORS blocked for origin: ${origin}`));
     },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id', 'X-Cron-Secret'],
   })
 );
 
@@ -81,9 +92,6 @@ app.use(originCheck);
 // Compress responses
 app.use(compression());
 
-// Structured HTTP logging with Pino
-app.use(httpLogger);
-
 // Sanitize data against NoSQL injection
 app.use(mongoSanitize());
 
@@ -97,7 +105,9 @@ app.use((req, _res, next) => {
   if (
     process.env.NODE_ENV === 'test' ||
     req.path === '/api/health' ||
-    req.path === '/health'
+    req.path === '/health' ||
+    req.path === '/api/health/ready' ||
+    req.path === '/health/ready'
   ) {
     return next();
   }
