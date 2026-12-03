@@ -13,8 +13,10 @@ import auditApi from '../../api/audit.api';
 import { formatDateTimeIST } from '../../utils/format';
 import Spinner from '../../components/ui/Spinner';
 import Drawer from '../../components/ui/Drawer';
+import usePageMeta from '../../hooks/usePageMeta';
 
 export default function AdminAuditPage() {
+  usePageMeta({ title: 'Audit Log', noIndex: true });
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);

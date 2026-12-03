@@ -8,4 +8,17 @@ export default defineConfig({
   server: {
     port: 5173,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          charts: ['recharts'],
+          maps: ['leaflet', 'react-leaflet'],
+          motion: ['framer-motion'],
+          qr: ['html5-qrcode', 'qrcode.react'],
+        },
+      },
+    },
+  },
 });

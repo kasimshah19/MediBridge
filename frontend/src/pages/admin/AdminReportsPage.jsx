@@ -13,6 +13,7 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import reportApi from '../../api/report.api';
+import usePageMeta from '../../hooks/usePageMeta';
 import Spinner from '../../components/ui/Spinner';
 
 const REPORTS = [
@@ -79,6 +80,7 @@ const REPORTS = [
 ];
 
 export default function AdminReportsPage() {
+  usePageMeta({ title: 'Compliance Reports', noIndex: true });
   const [dateRange, setDateRange] = useState({
     from: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
     to: new Date().toISOString().slice(0, 10),

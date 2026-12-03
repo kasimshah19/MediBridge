@@ -5,8 +5,10 @@ import Sidebar from '../components/layout/Sidebar';
 import NotificationsBell from '../components/common/NotificationsBell';
 import { useAuth } from '../context/AuthContext';
 import Badge from '../components/ui/Badge';
+import usePageMeta from '../hooks/usePageMeta';
 
 export default function DashboardLayout() {
+  usePageMeta({ noIndex: true });
   const { user, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
@@ -100,7 +102,7 @@ export default function DashboardLayout() {
         </header>
 
         {/* Dashboard Page View */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto outline-none">
           <Outlet />
         </main>
       </div>

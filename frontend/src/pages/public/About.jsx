@@ -3,8 +3,13 @@ import { ShieldCheck, Heart, Users, CheckCircle2, Lock, Sparkles, Building2 } fr
 import Badge from '../../components/ui/Badge';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
+import usePageMeta from '../../hooks/usePageMeta';
 
 export default function About() {
+  usePageMeta({
+    title: 'About Our Mission',
+    description: 'Learn how MediBridge prevents medicine wastage while safeguarding patient safety through pharmacist verification.',
+  });
   return (
     <div className="space-y-16 py-8">
       {/* Hero */}

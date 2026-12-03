@@ -7,6 +7,7 @@ import TransferStatusBadge from '../../components/common/TransferStatusBadge';
 import ReceiptButton from '../../components/common/ReceiptButton';
 import HandoverPassPanel from '../../components/transfer/HandoverPassPanel';
 import { getTransferById } from '../../api/transfer.api';
+import { formatPickupAddress } from '../../utils/format';
 import {
   ArrowLeft,
   Building,
@@ -183,7 +184,7 @@ export const DonorHandoverDetailPage = () => {
               <div className="flex justify-between">
                 <span>Pickup Address:</span>
                 <span className="text-right text-slate-800 font-medium max-w-[200px]">
-                  {transfer.donationId?.pickupAddress || 'Address on file'}
+                  {formatPickupAddress(transfer.donationId?.pickupAddress)}
                 </span>
               </div>
 

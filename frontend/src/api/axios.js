@@ -12,66 +12,134 @@ const api = axios.create({
   timeout: 45000, // 45 seconds for cold start resilience
 });
 
-// Response interceptor: on 401 redirect to login; handle 502/503 cold start retry
+// Detect slow first bootstrap requests (> 8s) and emit waking event
+api.interceptors.request.use((config) => {
+  const isBootstrapCall =
+    config.url?.includes('/auth/me') || config.url?.includes('/health');
+
+  if (typeof window !== 'undefined' && isBootstrapCall && !config._skipWakeDetect) {
+    config._wakeTimer = window.setTimeout(() => {
+      window.dispatchEvent(
+        new CustomEvent('server-waking', {
+          detail: {
+            isBootstrap: true,
+            message: 'MediBridge is waking up. Free hosting sleeps when idle. This takes up to a minute.',
+          },
+        })
+      );
+    }, 8000);
+  }
+  return config;
+});
+
+const clearWakeTimer = (config) => {
+  if (typeof window !== 'undefined' && config?._wakeTimer) {
+    window.clearTimeout(config._wakeTimer);
+    config._wakeTimer = null;
+  }
+};
+
+// Response interceptor: handle waking state, 429 rate limits, and 401 session expiry
 api.interceptors.response.use(
   (response) => {
-    // Notify window that server is healthy/responsive
+    clearWakeTimer(response.config);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('server-ready'));
     }
     return response;
   },
   async (error) => {
-    const config = error.config;
+    const config = error.config || {};
+    clearWakeTimer(config);
 
-    // Handle Render cold start (502 Bad Gateway / 503 Service Unavailable / 504 Gateway Timeout)
+    const isAuthBootstrap = config.url?.includes('/auth/me');
+    const isHealthCheck = config.url?.includes('/health');
+    const isLoginEndpoint = config.url?.includes('/auth/login');
+    const isRegisterEndpoint = config.url?.includes('/auth/register');
+
+    const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+
+    // Handle Render cold start (502/503/504, timeout > 8s, or network error while online)
     const isColdStart =
-      error.response?.status === 502 ||
-      error.response?.status === 503 ||
-      error.response?.status === 504 ||
-      error.code === 'ECONNABORTED' ||
-      error.message?.includes('Network Error');
+      !isOffline &&
+      (error.response?.status === 502 ||
+        error.response?.status === 503 ||
+        error.response?.status === 504 ||
+        error.code === 'ECONNABORTED' ||
+        error.message?.includes('Network Error'));
 
-    if (isColdStart && !config?._isRetry) {
-      config._isRetry = true;
-      if (typeof window !== 'undefined') {
+    if (isColdStart) {
+      const isBootstrap = Boolean(isAuthBootstrap || isHealthCheck);
+      if (typeof window !== 'undefined' && !config._skipWakeDetect) {
         window.dispatchEvent(
           new CustomEvent('server-waking', {
-            detail: { message: 'Connecting to MediBridge API. Cloud server may be waking up...' },
+            detail: {
+              isBootstrap,
+              message: isBootstrap
+                ? 'MediBridge is waking up. Free hosting sleeps when idle. This takes up to a minute.'
+                : 'Reconnecting to MediBridge server...',
+            },
           })
         );
       }
-      // Wait 4 seconds before retrying
-      await new Promise((r) => setTimeout(r, 4000));
-      return api(config);
+
+      if (!config._isRetry && !config._skipWakeDetect) {
+        config._isRetry = true;
+        await new Promise((r) => setTimeout(r, 4000));
+        return api(config);
+      }
     }
 
-    // Handle 429 Rate Limiting
-    if (error.response?.status === 429) {
-      if (typeof window !== 'undefined') {
+    // Handle 429 Rate Limiting globally
+    if (error.response?.status === 429 && typeof window !== 'undefined') {
+      const retryAfterHeader = error.response.headers?.['retry-after'];
+      window.dispatchEvent(
+        new CustomEvent('api-rate-limited', {
+          detail: {
+            retryAfter: retryAfterHeader || null,
+            message:
+              error.response?.data?.message ||
+              (retryAfterHeader
+                ? `Too many requests. Please retry after ${retryAfterHeader}s.`
+                : 'Rate limit exceeded. Please wait a moment.'),
+          },
+        })
+      );
+    }
+
+    // Handle 403 Forbidden feedback
+    if (error.response?.status === 403 && typeof window !== 'undefined') {
+      const msg = error.response?.data?.message || 'Access denied for this action.';
+      if (/suspended|blocked/i.test(msg)) {
         window.dispatchEvent(
-          new CustomEvent('api-rate-limited', {
-            detail: { message: error.response?.data?.message || 'Rate limit exceeded. Please wait a moment.' },
+          new CustomEvent('api-session-expired', {
+            detail: { reason: msg, forcedLogout: true },
           })
         );
       }
     }
 
-    const isAuthBootstrap = error.config?.url?.includes('/auth/me');
-    const isLoginEndpoint = error.config?.url?.includes('/auth/login');
-    const isRegisterEndpoint = error.config?.url?.includes('/auth/register');
-
+    // Handle 401 Session Expired (emit modal event instead of abrupt hard reload)
     if (
       error.response?.status === 401 &&
       !isAuthBootstrap &&
+      !isHealthCheck &&
       !isLoginEndpoint &&
       !isRegisterEndpoint
     ) {
-      // Clear any client state and redirect if needed
       if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
-        window.location.href = '/login?expired=1';
+        const currentPath = `${window.location.pathname}${window.location.search}`;
+        window.dispatchEvent(
+          new CustomEvent('api-session-expired', {
+            detail: {
+              next: currentPath.startsWith('/') && !currentPath.startsWith('//') ? currentPath : '',
+              reason: 'Your session has expired. Please sign in again to continue.',
+            },
+          })
+        );
       }
     }
+
     return Promise.reject(error);
   }
 );

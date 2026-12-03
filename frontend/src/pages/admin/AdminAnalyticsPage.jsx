@@ -1,4 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { MapContainer, TileLayer, CircleMarker, Tooltip as LeafletTooltip } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
 import {
   AreaChart,
   Area,
@@ -33,17 +36,22 @@ import {
   Lock,
   MapPin,
   FileSpreadsheet,
+  Download,
+  ChevronDown,
 } from 'lucide-react';
 import analyticsApi from '../../api/analytics.api';
+import reportApi from '../../api/report.api';
+import usePageMeta from '../../hooks/usePageMeta';
+import toast from 'react-hot-toast';
 import { formatNumberIndian, formatPercent, formatDateIST } from '../../utils/format';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
 
 const PRESETS = [
-  { label: 'Last 7 Days', days: 7 },
-  { label: 'Last 30 Days', days: 30 },
-  { label: 'Last 90 Days', days: 90 },
-  { label: 'Last 1 Year', days: 365 },
+  { id: '7d', label: '7 Days', days: 7 },
+  { id: '30d', label: '30 Days', days: 30 },
+  { id: '90d', label: '90 Days', days: 90 },
+  { id: 'year', label: 'This Year', days: 'ytd' },
 ];
 
 const COLORS = ['#0284c7', '#0d9488', '#eab308', '#ef4444', '#8b5cf6', '#ec4899'];
@@ -55,12 +63,23 @@ const PRIORITY_COLORS = {
 };
 
 export default function AdminAnalyticsPage() {
-  const [selectedPreset, setSelectedPreset] = useState(30);
+  usePageMeta({ title: 'Admin Analytics', noIndex: true });
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialFrom = searchParams.get('from');
+  const initialTo = searchParams.get('to');
+
+  const [selectedPreset, setSelectedPreset] = useState(
+    initialFrom && initialTo ? 'custom' : 30
+  );
   const [customRange, setCustomRange] = useState({
-    from: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
-    to: new Date().toISOString().slice(0, 10),
+    from:
+      initialFrom ||
+      new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+    to: initialTo || new Date().toISOString().slice(0, 10),
   });
-  const [isCustom, setIsCustom] = useState(false);
+  const [isCustom, setIsCustom] = useState(Boolean(initialFrom && initialTo));
+  const [exportOpen, setExportOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -69,8 +88,8 @@ export default function AdminAnalyticsPage() {
   // Analytics data states
   const [overview, setOverview] = useState(null);
   const [timeSeries, setTimeSeries] = useState([]);
-  const [tsMetric, setTsMetric] = useState('donations');
-  const [tsInterval, setTsInterval] = useState('day');
+  const [tsMetric, setTsMetric] = useState(searchParams.get('metric') || 'donations');
+  const [tsInterval, setTsInterval] = useState(searchParams.get('interval') || 'day');
   const [funnel, setFunnel] = useState([]);
   const [rejections, setRejections] = useState({ autoScreening: [], pharmacist: [], receipt: [] });
   const [rejectionTab, setRejectionTab] = useState('pharmacist');
@@ -86,12 +105,45 @@ export default function AdminAnalyticsPage() {
     if (isCustom) {
       return { from: customRange.from, to: customRange.to };
     }
-    const to = new Date().toISOString().slice(0, 10);
-    const from = new Date(Date.now() - selectedPreset * 24 * 60 * 60 * 1000)
+    const now = new Date();
+    const to = now.toISOString().slice(0, 10);
+    if (selectedPreset === 'ytd') {
+      const jan1 = new Date(Date.UTC(now.getUTCFullYear(), 0, 1)).toISOString().slice(0, 10);
+      return { from: jan1, to };
+    }
+    const daysNum = typeof selectedPreset === 'number' ? selectedPreset : 30;
+    const from = new Date(Date.now() - daysNum * 24 * 60 * 60 * 1000)
       .toISOString()
       .slice(0, 10);
     return { from, to };
   }, [selectedPreset, isCustom, customRange]);
+
+  // Keep URL query params synced with active filter range & metric/interval
+  useEffect(() => {
+    setSearchParams(
+      {
+        from: queryParams.from,
+        to: queryParams.to,
+        interval: tsInterval,
+        metric: tsMetric,
+      },
+      { replace: true }
+    );
+  }, [queryParams.from, queryParams.to, tsInterval, tsMetric, setSearchParams]);
+
+  const handleQuickExport = async (type, format) => {
+    setExportOpen(false);
+    try {
+      await reportApi.downloadReport(type, {
+        format,
+        from: queryParams.from,
+        to: queryParams.to,
+      });
+      toast.success(`Downloaded ${type} (${format.toUpperCase()})`);
+    } catch {
+      toast.error('Failed to export report. Please try again.');
+    }
+  };
 
   const loadAllAnalytics = async (isRefetch = false) => {
     try {
@@ -190,7 +242,7 @@ export default function AdminAnalyticsPage() {
           <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-medium">
             {PRESETS.map((p) => (
               <button
-                key={p.days}
+                key={p.id}
                 onClick={() => {
                   setIsCustom(false);
                   setSelectedPreset(p.days);
@@ -212,6 +264,57 @@ export default function AdminAnalyticsPage() {
             >
               Custom
             </button>
+          </div>
+
+          <select
+            aria-label="Global trend interval"
+            value={tsInterval}
+            onChange={(e) => handleMetricOrIntervalChange(tsMetric, e.target.value)}
+            className="px-2.5 py-1.5 border border-slate-200 rounded-xl bg-white text-xs font-medium text-slate-700 outline-none focus:border-teal-500"
+          >
+            <option value="day">Day</option>
+            <option value="week">Week</option>
+            <option value="month">Month</option>
+          </select>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setExportOpen((o) => !o)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition"
+            >
+              <Download className="w-3.5 h-3.5 text-teal-600" />
+              <span>Export</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            </button>
+            {exportOpen && (
+              <div className="absolute right-0 mt-1.5 w-52 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-50 text-xs">
+                <button
+                  onClick={() => handleQuickExport('platform-summary', 'pdf')}
+                  className="w-full text-left px-3.5 py-2 hover:bg-teal-50 text-slate-700 font-medium"
+                >
+                  Executive Summary (PDF)
+                </button>
+                <button
+                  onClick={() => handleQuickExport('donations', 'csv')}
+                  className="w-full text-left px-3.5 py-2 hover:bg-teal-50 text-slate-700 font-medium"
+                >
+                  Donations Dataset (CSV)
+                </button>
+                <button
+                  onClick={() => handleQuickExport('verifications', 'csv')}
+                  className="w-full text-left px-3.5 py-2 hover:bg-teal-50 text-slate-700 font-medium"
+                >
+                  Verifications Log (CSV)
+                </button>
+                <button
+                  onClick={() => handleQuickExport('handovers', 'csv')}
+                  className="w-full text-left px-3.5 py-2 hover:bg-teal-50 text-slate-700 font-medium"
+                >
+                  Handovers Ledger (CSV)
+                </button>
+              </div>
+            )}
           </div>
 
           {isCustom && (
@@ -400,7 +503,7 @@ export default function AdminAnalyticsPage() {
         {/* Wastage Prevented Units */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm col-span-2 sm:col-span-1 xl:col-span-3 bg-gradient-to-br from-emerald-50/50 to-white">
           <div className="flex items-center justify-between text-emerald-800 mb-2">
-            <span className="text-xs font-semibold">Wastage Prevented (Units Handed Over)</span>
+            <span className="text-xs font-semibold">Wastage Prevented (Units declared by donors)</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-2xl font-black text-emerald-700">
@@ -741,19 +844,52 @@ export default function AdminAnalyticsPage() {
 
       {/* Row: Geographic Activity & Platform Health */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Geographic Distribution Card */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm lg:col-span-1">
-          <h2 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-sky-600" />
-            <span>Top Cities by Donation</span>
-          </h2>
-          <p className="text-xs text-slate-500 mb-4">Aggregated city clusters (coordinates rounded to 2 decimals)</p>
+        {/* Geographic Distribution Map + City Card */}
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm lg:col-span-1 flex flex-col gap-4">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-sky-600" />
+              <span>Geographic Coverage</span>
+            </h2>
+            <p className="text-xs text-slate-500">Privacy-rounded clusters (2 decimal places)</p>
+          </div>
+
+          <div className="h-44 rounded-xl overflow-hidden border border-slate-200/80 z-0">
+            <MapContainer
+              center={[20.5937, 78.9629]}
+              zoom={4}
+              scrollWheelZoom={false}
+              className="h-full w-full"
+            >
+              <TileLayer
+                attribution="&copy; OpenStreetMap contributors"
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+              {(geoData.mapPoints || []).map((pt, idx) => (
+                <CircleMarker
+                  key={idx}
+                  center={[pt.lat, pt.lng]}
+                  radius={Math.min(6 + (pt.count || 1) * 2, 18)}
+                  pathOptions={{
+                    color: '#0D9488',
+                    fillColor: '#0EA5E9',
+                    fillOpacity: 0.45,
+                    weight: 1.5,
+                  }}
+                >
+                  <LeafletTooltip>
+                    {pt.city}: {pt.count} donations
+                  </LeafletTooltip>
+                </CircleMarker>
+              ))}
+            </MapContainer>
+          </div>
 
           <div className="space-y-2">
             {(geoData.donationCities || []).length === 0 ? (
               <EmptyState title="No donations yet" description="City activity will appear as donations are listed." />
             ) : (
-              (geoData.donationCities || []).slice(0, 7).map((c, idx) => (
+              (geoData.donationCities || []).slice(0, 5).map((c, idx) => (
                 <div key={idx} className="flex justify-between items-center text-xs p-2 bg-slate-50 rounded-lg">
                   <span className="font-semibold text-slate-800">{c.city}</span>
                   <span className="font-bold text-sky-700">{formatNumberIndian(c.count)} donations</span>

@@ -8,6 +8,7 @@ import ManualCodeInput from '../../components/common/ManualCodeInput';
 import ItemReceiveCard from '../../components/transfer/ItemReceiveCard';
 import ReceiptButton from '../../components/common/ReceiptButton';
 import { lookupHandoverTransfer, receiveTransferItems } from '../../api/transfer.api';
+import { formatPickupAddress } from '../../utils/format';
 import {
   QrCode,
   Keyboard,
@@ -326,7 +327,7 @@ export const NgoHandoverScanPage = () => {
                     Donor: {matchedTransfer.donor?.displayName || 'Verified Donor'}
                   </h3>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Pickup Location: {matchedTransfer.donationId?.pickupAddress || 'Address on file'}
+                    Pickup Location: {formatPickupAddress(matchedTransfer.donationId?.pickupAddress)}
                   </p>
                 </div>
 

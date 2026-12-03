@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import AuthLayout from '../../layouts/AuthLayout';
 import Button from '../../components/ui/Button';
 import { useAuth, getDashboardPathForUser } from '../../context/AuthContext';
+import usePageMeta from '../../hooks/usePageMeta';
 
 const loginSchema = z.object({
   email: z
@@ -21,13 +22,17 @@ const loginSchema = z.object({
 });
 
 export default function Login() {
+  usePageMeta({ title: 'Sign In', noIndex: true });
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const isExpired = new URLSearchParams(location.search).get('expired') === '1';
+  const searchParams = new URLSearchParams(location.search);
+  const isExpired = searchParams.get('expired') === '1';
+  const rawNext = searchParams.get('next') || '';
+  const safeNext = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '';
 
   const {
     register,
@@ -51,7 +56,7 @@ export default function Login() {
         password: values.password.trim(),
       });
       toast.success(`Welcome back, ${user.name}!`);
-      const targetPath = getDashboardPathForUser(user);
+      const targetPath = safeNext || getDashboardPathForUser(user);
       navigate(targetPath, { replace: true });
     } catch (err) {
       const msg =

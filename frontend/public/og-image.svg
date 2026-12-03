@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F0FDFA"/>
+      <stop offset="50%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="160" y2="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D9488"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1050" cy="120" r="180" fill="#0D9488" opacity="0.06"/>
+  <circle cx="160" cy="520" r="220" fill="#0EA5E9" opacity="0.06"/>
+  <g transform="translate(100, 195)">
+    <rect width="160" height="160" rx="40" fill="url(#brand)"/>
+    <path d="M40 105 C40 75 60 60 80 60 C100 60 120 75 120 105" stroke="white" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <line x1="40" y1="105" x2="40" y2="115" stroke="white" stroke-width="8" stroke-linecap="round"/>
+    <line x1="120" y1="105" x2="120" y2="115" stroke="white" stroke-width="8" stroke-linecap="round"/>
+    <rect x="62" y="35" width="36" height="18" rx="9" fill="white" opacity="0.95"/>
+    <line x1="80" y1="35" x2="80" y2="53" stroke="#0D9488" stroke-width="4"/>
+    <circle cx="58" cy="82" r="5" fill="white" opacity="0.8"/>
+    <circle cx="80" cy="72" r="5" fill="white" opacity="0.8"/>
+    <circle cx="102" cy="82" r="5" fill="white" opacity="0.8"/>
+  </g>
+  <text x="300" y="255" font-family="system-ui, -apple-system, sans-serif" font-size="68" font-weight="800" fill="#0F172A">MediBridge</text>
+  <text x="300" y="315" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="600" fill="#0D9488">Verified Medicine Donation &amp; Redistribution</text>
+  <text x="300" y="370" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="400" fill="#475569">Pharmacist-Screened • Geofenced Matching • QR Chain of Custody</text>
+</svg>

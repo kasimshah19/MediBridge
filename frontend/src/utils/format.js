@@ -36,9 +36,16 @@ export const formatDateTimeIST = (dateStr) => {
   });
 };
 
+export const formatPickupAddress = (addr, fallback = 'Address on file') => {
+  if (!addr) return fallback;
+  if (typeof addr === 'string') return addr;
+  return [addr.line1, addr.city, addr.state, addr.pincode].filter(Boolean).join(', ') || fallback;
+};
+
 export default {
   formatNumberIndian,
   formatPercent,
   formatDateIST,
   formatDateTimeIST,
+  formatPickupAddress,
 };

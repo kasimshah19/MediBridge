@@ -27,6 +27,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import Accordion from '../../components/ui/Accordion';
 import { getPublicStats, getPublicOrganizations } from '../../api/public.api';
 import useCountUp from '../../hooks/useCountUp';
+import usePageMeta from '../../hooks/usePageMeta';
 
 function AnimatedStat({ value, label, icon: Icon, color }) {
   const animatedValue = useCountUp(value, 1500);
@@ -42,6 +43,11 @@ function AnimatedStat({ value, label, icon: Icon, color }) {
 }
 
 export default function Home() {
+  usePageMeta({
+    title: 'Turn Unused Medicines Into Second Chances',
+    description:
+      'MediBridge connects verified medicine donors, licensed pharmacists, and non-profit hospitals/NGOs through pharmacist screening, geofenced matching, and QR chain of custody.',
+  });
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
   const [statsError, setStatsError] = useState(false);

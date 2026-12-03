@@ -22,6 +22,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import usePageMeta from '../../hooks/usePageMeta';
 import AuthLayout from '../../layouts/AuthLayout';
 import Button from '../../components/ui/Button';
 import { useAuth, getDashboardPathForUser } from '../../context/AuthContext';
@@ -89,6 +90,7 @@ const registerSchema = z
   );
 
 export default function Register() {
+  usePageMeta({ title: 'Create Account', noIndex: true });
   const [step, setStep] = useState(1);
   const [selectedRole, setSelectedRole] = useState('donor');
   const [showPassword, setShowPassword] = useState(false);

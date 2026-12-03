@@ -6,6 +6,7 @@ import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
 import TransferStatusBadge from '../../components/common/TransferStatusBadge';
 import { getMyTransfers } from '../../api/transfer.api';
+import { formatPickupAddress } from '../../utils/format';
 import { Package, QrCode, ArrowRight, Search, Plus } from 'lucide-react';
 
 export const NgoHandoversPage = () => {
@@ -134,7 +135,7 @@ export const NgoHandoversPage = () => {
                       Donor: {transfer.donorDisplayName || 'Verified Donor'}
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">
-                      {transfer.donationId?.pickupAddress || 'Address on file'}
+                      {formatPickupAddress(transfer.donationId?.pickupAddress)}
                     </p>
 
                     <div className="my-4 py-2.5 px-3 bg-slate-50 border border-slate-100 rounded-lg text-xs space-y-1.5">

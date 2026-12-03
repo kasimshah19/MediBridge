@@ -6,6 +6,7 @@ import Spinner from '../../components/ui/Spinner';
 import TransferStatusBadge from '../../components/common/TransferStatusBadge';
 import ReceiptButton from '../../components/common/ReceiptButton';
 import { getTransferById } from '../../api/transfer.api';
+import { formatPickupAddress } from '../../utils/format';
 import {
   ArrowLeft,
   Building,
@@ -125,7 +126,7 @@ export const NgoHandoverDetailPage = () => {
               Donor: {transfer.donorDisplayName || 'Verified Donor'}
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Pickup: {transfer.donationId?.pickupAddress || 'Address on file'}
+              Pickup: {formatPickupAddress(transfer.donationId?.pickupAddress)}
             </p>
 
             <div className="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-600">

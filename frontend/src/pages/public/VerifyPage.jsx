@@ -9,6 +9,7 @@ import QrScanner from '../../components/transfer/QrScanner';
 import CustodyTimeline from '../../components/custody/CustodyTimeline';
 import IntegrityBadge from '../../components/common/IntegrityBadge';
 import { verifyMedicinePublic } from '../../api/publicVerify.api';
+import usePageMeta from '../../hooks/usePageMeta';
 import {
   ShieldCheck,
   ShieldAlert,
@@ -24,6 +25,11 @@ import {
 } from 'lucide-react';
 
 export const VerifyPage = () => {
+  usePageMeta({
+    title: 'Verify Medicine Authenticity',
+    description: 'Scan or enter a MediBridge Medicine ID to verify pharmacist approval and chain of custody.',
+    noIndex: true,
+  });
   const { medicineId: urlMedicineId } = useParams();
   const [searchParams] = useSearchParams();
   const urlToken = searchParams.get('t') || searchParams.get('token') || '';

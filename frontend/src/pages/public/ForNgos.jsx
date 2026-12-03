@@ -12,8 +12,13 @@ import {
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
+import usePageMeta from '../../hooks/usePageMeta';
 
 export default function ForNgos() {
+  usePageMeta({
+    title: 'For NGOs & Clinics',
+    description: 'Partner with MediBridge to receive pharmacist-verified surplus medicines for your community clinics.',
+  });
   const steps = [
     {
       number: '01',

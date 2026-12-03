@@ -13,6 +13,8 @@ import {
   Package,
 } from 'lucide-react';
 import adminUsersApi from '../../api/adminUsers.api';
+import auditApi from '../../api/audit.api';
+import usePageMeta from '../../hooks/usePageMeta';
 import { formatDateIST, formatDateTimeIST } from '../../utils/format';
 import { useAuth } from '../../context/AuthContext';
 import Spinner from '../../components/ui/Spinner';
@@ -21,6 +23,7 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import StatusBadge from '../../components/common/StatusBadge';
 
 export default function AdminUsersPage() {
+  usePageMeta({ title: 'User Management', noIndex: true });
   const { user: currentAdmin } = useAuth();
 
   const [activeTab, setActiveTab] = useState('all');
@@ -32,8 +35,33 @@ export default function AdminUsersPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalUsers, setTotalUsers] = useState(0);
 
-  // User Drawer
+  // User Drawer & audit trail
   const [selectedUser, setSelectedUser] = useState(null);
+  const [userAuditLogs, setUserAuditLogs] = useState([]);
+  const [loadingAudit, setLoadingAudit] = useState(false);
+
+  useEffect(() => {
+    if (!selectedUser?._id) {
+      setUserAuditLogs([]);
+      return;
+    }
+    let cancelled = false;
+    setLoadingAudit(true);
+    auditApi
+      .getAuditLogs({ userId: selectedUser._id, limit: 5 })
+      .then((res) => {
+        if (!cancelled) setUserAuditLogs(res?.data?.logs || []);
+      })
+      .catch(() => {
+        if (!cancelled) setUserAuditLogs([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingAudit(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedUser]);
 
   // Status Action Modal
   const [statusDialog, setStatusDialog] = useState({
@@ -55,13 +83,9 @@ export default function AdminUsersPage() {
       };
 
       if (activeTab === 'suspended_blocked') {
-        // Will filter accountStatus on backend
+        params.accountStatus = 'suspended,blocked';
       } else if (activeTab !== 'all') {
         params.role = activeTab;
-      }
-
-      if (activeTab === 'suspended_blocked') {
-        params.accountStatus = 'suspended'; // Or fetch both
       }
 
       const res = await adminUsersApi.getAllUsers(params);
@@ -159,7 +183,7 @@ export default function AdminUsersPage() {
             { id: 'donor', label: `Donors (${counts.donors || 0})` },
             { id: 'pharmacist', label: `Pharmacists (${counts.pharmacists || 0})` },
             { id: 'ngo', label: `NGOs (${counts.ngos || 0})` },
-            { id: 'suspended_blocked', label: `Suspended (${counts.suspended || 0})` },
+            { id: 'suspended_blocked', label: `Suspended / Blocked (${(counts.suspended || 0) + (counts.blocked || 0)})` },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -393,6 +417,29 @@ export default function AdminUsersPage() {
               <div>Joined: {formatDateTimeIST(selectedUser.createdAt)}</div>
               <div>Last Active: {selectedUser.lastLoginAt ? formatDateTimeIST(selectedUser.lastLoginAt) : 'Never'}</div>
               <div>User ID: <span className="font-mono text-[10px]">{selectedUser._id}</span></div>
+            </div>
+
+            <div className="border-t border-slate-100 pt-4">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Recent Audit Activity
+              </h4>
+              {loadingAudit ? (
+                <div className="py-3"><Spinner size="sm" /></div>
+              ) : userAuditLogs.length === 0 ? (
+                <p className="text-xs text-slate-400">No recent audit entries recorded.</p>
+              ) : (
+                <ul className="space-y-2 text-xs">
+                  {userAuditLogs.map((log) => (
+                    <li key={log._id} className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                      <div className="font-semibold text-slate-800 font-mono text-[11px]">{log.action}</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5 flex justify-between">
+                        <span>{formatDateTimeIST(log.createdAt)}</span>
+                        <span className="font-mono">{log.ip}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         )}

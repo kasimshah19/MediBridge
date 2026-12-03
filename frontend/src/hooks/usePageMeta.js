@@ -13,7 +13,7 @@ export default function usePageMeta({
   title,
   description = 'MediBridge is an enterprise medicine donation, pharmacist verification, and healthcare redistribution platform.',
   noIndex = false,
-  ogImage = '/logo.svg',
+  ogImage = '/og-image.svg',
 } = {}) {
   useEffect(() => {
     // 1. Set document title

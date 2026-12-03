@@ -12,13 +12,17 @@ import {
   Truck,
 } from 'lucide-react';
 import notificationApi from '../../api/notification.api';
+import usePageMeta from '../../hooks/usePageMeta';
 import { formatDateTimeIST } from '../../utils/format';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
 
 export default function NotificationsPage() {
+  usePageMeta({ title: 'Notifications', noIndex: true });
+
   const [notifications, setNotifications] = useState([]);
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [typeFilter, setTypeFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
   const [total, setTotal] = useState(0);
@@ -32,6 +36,7 @@ export default function NotificationsPage() {
         page,
         limit: 15,
         unreadOnly,
+        type: typeFilter || undefined,
       });
       setNotifications(res.data.notifications || []);
       setUnreadCount(res.data.unreadCount || 0);
@@ -46,7 +51,7 @@ export default function NotificationsPage() {
 
   useEffect(() => {
     loadNotifications();
-  }, [page, unreadOnly]);
+  }, [page, unreadOnly, typeFilter]);
 
   const handleMarkAsRead = async (id) => {
     try {
@@ -123,35 +128,56 @@ export default function NotificationsPage() {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 text-xs font-semibold">
-        <button
-          onClick={() => {
-            setUnreadOnly(false);
+      {/* Tabs & Type Filter */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => {
+              setUnreadOnly(false);
+              setPage(1);
+            }}
+            className={`px-4 py-2 rounded-xl transition ${
+              !unreadOnly ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'
+            }`}
+          >
+            All ({total})
+          </button>
+          <button
+            onClick={() => {
+              setUnreadOnly(true);
+              setPage(1);
+            }}
+            className={`px-4 py-2 rounded-xl transition flex items-center gap-1.5 ${
+              unreadOnly ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'
+            }`}
+          >
+            <span>Unread</span>
+            {unreadCount > 0 && (
+              <span className="px-1.5 py-0.2 bg-teal-500 text-white text-[10px] rounded-full">
+                {unreadCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        <select
+          aria-label="Filter notifications by type"
+          value={typeFilter}
+          onChange={(e) => {
+            setTypeFilter(e.target.value);
             setPage(1);
           }}
-          className={`px-4 py-2 rounded-xl transition ${
-            !unreadOnly ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'
-          }`}
+          className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-medium outline-none focus:border-teal-500"
         >
-          All ({total})
-        </button>
-        <button
-          onClick={() => {
-            setUnreadOnly(true);
-            setPage(1);
-          }}
-          className={`px-4 py-2 rounded-xl transition flex items-center gap-1.5 ${
-            unreadOnly ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'
-          }`}
-        >
-          <span>Unread</span>
-          {unreadCount > 0 && (
-            <span className="px-1.5 py-0.2 bg-teal-500 text-white text-[10px] rounded-full">
-              {unreadCount}
-            </span>
-          )}
-        </button>
+          <option value="">All Categories</option>
+          <option value="verification">Verification</option>
+          <option value="expiry_warning">Expiry Warnings</option>
+          <option value="expiry_critical">Critical Expiry</option>
+          <option value="expiry_expired">Expired Items</option>
+          <option value="claim_received">Claims & Matches</option>
+          <option value="handover_reminder">Handovers</option>
+          <option value="system">System & Security</option>
+        </select>
       </div>
 
       {/* Notifications List */}

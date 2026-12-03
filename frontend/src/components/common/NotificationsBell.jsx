@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import {
   Bell,
   CheckCheck,
@@ -221,6 +221,18 @@ export default function NotificationsBell() {
                 </div>
               ))
             )}
+          </div>
+
+          {/* Footer: View all */}
+          <div className="px-4 py-2.5 border-t border-slate-100 bg-slate-50/70 text-center">
+            <Link
+              to="/notifications"
+              onClick={() => setOpen(false)}
+              className="text-xs font-semibold text-teal-700 hover:text-teal-900 hover:underline inline-flex items-center gap-1"
+            >
+              <span>View all notifications</span>
+              <ExternalLink size={11} />
+            </Link>
           </div>
         </div>
       )}
