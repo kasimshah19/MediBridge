@@ -5,68 +5,96 @@ import DashboardLayout from '../layouts/DashboardLayout';
 import ProtectedRoute from '../components/common/ProtectedRoute';
 import PublicOnlyRoute from '../components/common/PublicOnlyRoute';
 
+/**
+ * Wraps React.lazy so stale hashed chunk failures after a new Vercel deploy
+ * automatically trigger a single clean page reload to fetch the latest manifest.
+ */
+const lazyWithRetry = (importer) =>
+  lazy(async () => {
+    const reloadKey = 'mb_chunk_reloaded';
+    try {
+      const mod = await importer();
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem(reloadKey);
+      }
+      return mod;
+    } catch (err) {
+      const msg = err?.message || '';
+      const isChunkError =
+        /Failed to fetch dynamically imported module|Importing a module script failed|ChunkLoadError/i.test(
+          msg
+        );
+      if (isChunkError && typeof sessionStorage !== 'undefined' && !sessionStorage.getItem(reloadKey)) {
+        sessionStorage.setItem(reloadKey, '1');
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      throw err;
+    }
+  });
+
 // Eagerly loaded landing & core public pages for fastest initial paint
 import Home from '../pages/public/Home';
 import NotFound from '../pages/public/NotFound';
 import Unauthorized from '../pages/public/Unauthorized';
 
 // Lazy-loaded public & auth pages
-const ForNgos = lazy(() => import('../pages/public/ForNgos'));
-const About = lazy(() => import('../pages/public/About'));
-const Terms = lazy(() => import('../pages/public/Terms'));
-const Privacy = lazy(() => import('../pages/public/Privacy'));
-const VerifyPage = lazy(() => import('../pages/public/VerifyPage'));
+const ForNgos = lazyWithRetry(() => import('../pages/public/ForNgos'));
+const About = lazyWithRetry(() => import('../pages/public/About'));
+const Terms = lazyWithRetry(() => import('../pages/public/Terms'));
+const Privacy = lazyWithRetry(() => import('../pages/public/Privacy'));
+const VerifyPage = lazyWithRetry(() => import('../pages/public/VerifyPage'));
 
-const Login = lazy(() => import('../pages/auth/Login'));
-const Register = lazy(() => import('../pages/auth/Register'));
-const ForgotPassword = lazy(() => import('../pages/auth/ForgotPassword'));
-const ResetPassword = lazy(() => import('../pages/auth/ResetPassword'));
-const ApprovalPending = lazy(() => import('../pages/auth/ApprovalPending'));
+const Login = lazyWithRetry(() => import('../pages/auth/Login'));
+const Register = lazyWithRetry(() => import('../pages/auth/Register'));
+const ForgotPassword = lazyWithRetry(() => import('../pages/auth/ForgotPassword'));
+const ResetPassword = lazyWithRetry(() => import('../pages/auth/ResetPassword'));
+const ApprovalPending = lazyWithRetry(() => import('../pages/auth/ApprovalPending'));
 
 // Shared user pages
-const Profile = lazy(() => import('../pages/user/Profile'));
-const NotificationsPage = lazy(() => import('../pages/user/NotificationsPage'));
+const Profile = lazyWithRetry(() => import('../pages/user/Profile'));
+const NotificationsPage = lazyWithRetry(() => import('../pages/user/NotificationsPage'));
 
 // Donor pages (DonateWizard & DonorNearby pull heavy dropzone/leaflet chunks)
-const DonorDashboard = lazy(() => import('../pages/donor/DonorDashboard'));
-const DonateWizard = lazy(() => import('../pages/donor/DonateWizard'));
-const MyDonations = lazy(() => import('../pages/donor/MyDonations'));
-const DonationDetail = lazy(() => import('../pages/donor/DonationDetail'));
-const DonorExpiry = lazy(() => import('../pages/donor/DonorExpiry'));
-const DonorNearby = lazy(() => import('../pages/donor/DonorNearby'));
-const DonorMatches = lazy(() => import('../pages/donor/DonorMatches'));
-const DonorHandoversPage = lazy(() => import('../pages/donor/DonorHandoversPage'));
-const DonorHandoverDetailPage = lazy(() => import('../pages/donor/DonorHandoverDetailPage'));
+const DonorDashboard = lazyWithRetry(() => import('../pages/donor/DonorDashboard'));
+const DonateWizard = lazyWithRetry(() => import('../pages/donor/DonateWizard'));
+const MyDonations = lazyWithRetry(() => import('../pages/donor/MyDonations'));
+const DonationDetail = lazyWithRetry(() => import('../pages/donor/DonationDetail'));
+const DonorExpiry = lazyWithRetry(() => import('../pages/donor/DonorExpiry'));
+const DonorNearby = lazyWithRetry(() => import('../pages/donor/DonorNearby'));
+const DonorMatches = lazyWithRetry(() => import('../pages/donor/DonorMatches'));
+const DonorHandoversPage = lazyWithRetry(() => import('../pages/donor/DonorHandoversPage'));
+const DonorHandoverDetailPage = lazyWithRetry(() => import('../pages/donor/DonorHandoverDetailPage'));
 
 // Pharmacist pages
-const PharmacistDashboard = lazy(() => import('../pages/pharmacist/PharmacistDashboard'));
-const VerificationQueue = lazy(() => import('../pages/pharmacist/VerificationQueue'));
-const VerificationDetail = lazy(() => import('../pages/pharmacist/VerificationDetail'));
-const PharmacistHistory = lazy(() => import('../pages/pharmacist/PharmacistHistory'));
-const PharmacistExpiry = lazy(() => import('../pages/pharmacist/PharmacistExpiry'));
+const PharmacistDashboard = lazyWithRetry(() => import('../pages/pharmacist/PharmacistDashboard'));
+const VerificationQueue = lazyWithRetry(() => import('../pages/pharmacist/VerificationQueue'));
+const VerificationDetail = lazyWithRetry(() => import('../pages/pharmacist/VerificationDetail'));
+const PharmacistHistory = lazyWithRetry(() => import('../pages/pharmacist/PharmacistHistory'));
+const PharmacistExpiry = lazyWithRetry(() => import('../pages/pharmacist/PharmacistExpiry'));
 
 // NGO pages (FindMedicines uses Leaflet map; HandoverScan uses html5-qrcode camera scanner)
-const NgoDashboard = lazy(() => import('../pages/ngo/NgoDashboard'));
-const NgoOnboarding = lazy(() => import('../pages/ngo/NgoOnboarding'));
-const NgoRequirements = lazy(() => import('../pages/ngo/NgoRequirements'));
-const NgoFindMedicines = lazy(() => import('../pages/ngo/NgoFindMedicines'));
-const NgoMatches = lazy(() => import('../pages/ngo/NgoMatches'));
-const NgoHandoversPage = lazy(() => import('../pages/ngo/NgoHandoversPage'));
-const NgoHandoverScanPage = lazy(() => import('../pages/ngo/NgoHandoverScanPage'));
-const NgoHandoverDetailPage = lazy(() => import('../pages/ngo/NgoHandoverDetailPage'));
+const NgoDashboard = lazyWithRetry(() => import('../pages/ngo/NgoDashboard'));
+const NgoOnboarding = lazyWithRetry(() => import('../pages/ngo/NgoOnboarding'));
+const NgoRequirements = lazyWithRetry(() => import('../pages/ngo/NgoRequirements'));
+const NgoFindMedicines = lazyWithRetry(() => import('../pages/ngo/NgoFindMedicines'));
+const NgoMatches = lazyWithRetry(() => import('../pages/ngo/NgoMatches'));
+const NgoHandoversPage = lazyWithRetry(() => import('../pages/ngo/NgoHandoversPage'));
+const NgoHandoverScanPage = lazyWithRetry(() => import('../pages/ngo/NgoHandoverScanPage'));
+const NgoHandoverDetailPage = lazyWithRetry(() => import('../pages/ngo/NgoHandoverDetailPage'));
 
 // Admin pages (Analytics uses Recharts + Leaflet)
-const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'));
-const AdminAnalyticsPage = lazy(() => import('../pages/admin/AdminAnalyticsPage'));
-const AdminReportsPage = lazy(() => import('../pages/admin/AdminReportsPage'));
-const AdminUsersPage = lazy(() => import('../pages/admin/AdminUsersPage'));
-const AdminOrganizations = lazy(() => import('../pages/admin/AdminOrganizations'));
-const AdminPharmacists = lazy(() => import('../pages/admin/AdminPharmacists'));
-const AdminExpiry = lazy(() => import('../pages/admin/AdminExpiry'));
-const AdminVerification = lazy(() => import('../pages/admin/AdminVerification'));
-const AdminMatching = lazy(() => import('../pages/admin/AdminMatching'));
-const AdminHandoversPage = lazy(() => import('../pages/admin/AdminHandoversPage'));
-const AdminAuditPage = lazy(() => import('../pages/admin/AdminAuditPage'));
+const AdminDashboard = lazyWithRetry(() => import('../pages/admin/AdminDashboard'));
+const AdminAnalyticsPage = lazyWithRetry(() => import('../pages/admin/AdminAnalyticsPage'));
+const AdminReportsPage = lazyWithRetry(() => import('../pages/admin/AdminReportsPage'));
+const AdminUsersPage = lazyWithRetry(() => import('../pages/admin/AdminUsersPage'));
+const AdminOrganizations = lazyWithRetry(() => import('../pages/admin/AdminOrganizations'));
+const AdminPharmacists = lazyWithRetry(() => import('../pages/admin/AdminPharmacists'));
+const AdminExpiry = lazyWithRetry(() => import('../pages/admin/AdminExpiry'));
+const AdminVerification = lazyWithRetry(() => import('../pages/admin/AdminVerification'));
+const AdminMatching = lazyWithRetry(() => import('../pages/admin/AdminMatching'));
+const AdminHandoversPage = lazyWithRetry(() => import('../pages/admin/AdminHandoversPage'));
+const AdminAuditPage = lazyWithRetry(() => import('../pages/admin/AdminAuditPage'));
 
 function RouteSkeleton() {
   return (

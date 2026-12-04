@@ -23,7 +23,7 @@
       "destination": "https://medibridge-5n0o.onrender.com/api/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/|api/|favicon\\.svg|og-image\\.svg|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
   ]
