@@ -13,7 +13,6 @@ import {
   QrCode,
   Users,
   FileText,
-  Activity,
   LogOut,
   Stethoscope,
   MapPin,
@@ -237,19 +236,6 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
     );
   }
 
-  // Role-specific roadmap features (planned for subsequent phases)
-  const roleUpcoming = {
-    donor: [],
-    pharmacist: [],
-    ngo: [],
-    admin: [
-      { name: 'Platform Oversight', icon: Activity, phase: 'Phase 8' },
-      { name: 'Audit & Compliance', icon: FileText, phase: 'Phase 8' },
-    ],
-  };
-
-  const upcomingItems = roleUpcoming[user.role] || [];
-
   return (
     <>
       {/* Mobile Backdrop */}
@@ -295,39 +281,6 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
               );
             })}
           </div>
-
-          {/* Upcoming Features (Planned for Later Phases) */}
-          {upcomingItems.length > 0 && (
-            <div className="space-y-1">
-              <div className="flex items-center justify-between px-3 mb-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
-                  {user.role.toUpperCase()} Workspace
-                </span>
-                <span className="text-[9px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded">
-                  Roadmap
-                </span>
-              </div>
-
-              {upcomingItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.name}
-                    className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs text-slate-400 select-none cursor-not-allowed group hover:bg-slate-50"
-                    title={`${item.name} will be unlocked in ${item.phase}`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon size={16} className="text-slate-300 group-hover:text-slate-400" />
-                      <span>{item.name}</span>
-                    </div>
-                    <span className="text-[9px] font-semibold text-slate-400 border border-slate-200 rounded px-1.5 py-0.2">
-                      {item.phase}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
         </div>
 
         {/* Footer Area: User Card & Logout */}
