@@ -24,6 +24,7 @@ export default function ServerWakingBanner() {
         setAttempt(0);
         startedAtRef.current = null;
         window.dispatchEvent(new CustomEvent('server-ready'));
+        window.dispatchEvent(new CustomEvent('server-recovered'));
         return true;
       }
     } catch {

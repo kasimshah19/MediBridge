@@ -95,7 +95,7 @@ export const register = asyncHandler(async (req, res, next) => {
   });
 
   // 7. Generate JWT & set cookie for seamless onboarding
-  const token = generateToken(user._id);
+  const token = generateToken(user);
   setAuthCookie(res, token, false);
 
   res.status(201).json(
@@ -184,7 +184,7 @@ export const login = asyncHandler(async (req, res, next) => {
   await user.save();
 
   // 6. Generate token and set HTTP cookie
-  const token = generateToken(user._id, rememberMe);
+  const token = generateToken(user, rememberMe);
   setAuthCookie(res, token, rememberMe);
 
   // 7. Audit log

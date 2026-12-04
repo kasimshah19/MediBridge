@@ -23,8 +23,8 @@ function RouteFocusManager() {
     const handleRecovered = () => {
       refreshUser();
     };
-    window.addEventListener('server-ready', handleRecovered);
-    return () => window.removeEventListener('server-ready', handleRecovered);
+    window.addEventListener('server-recovered', handleRecovered);
+    return () => window.removeEventListener('server-recovered', handleRecovered);
   }, [refreshUser]);
 
   return null;

@@ -56,6 +56,9 @@ export function AuthProvider({ children }) {
   const login = async (credentials) => {
     const res = await apiLogin(credentials);
     if (res?.data?.user) {
+      if (res.data.token && typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem('mb_auth_token', res.data.token);
+      }
       setUser(res.data.user);
       return res.data.user;
     }
@@ -65,6 +68,9 @@ export function AuthProvider({ children }) {
   const register = async (userData) => {
     const res = await apiRegister(userData);
     if (res?.data?.user) {
+      if (res.data.token && typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem('mb_auth_token', res.data.token);
+      }
       setUser(res.data.user);
       return res.data.user;
     }
@@ -77,6 +83,9 @@ export function AuthProvider({ children }) {
     } catch {
       // Ignore network errors on logout
     } finally {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem('mb_auth_token');
+      }
       setUser(null);
       toast.success('Signed out successfully');
       window.location.href = '/login';

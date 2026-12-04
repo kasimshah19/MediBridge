@@ -12,8 +12,15 @@ const api = axios.create({
   timeout: 45000, // 45 seconds for cold start resilience
 });
 
-// Detect slow first bootstrap requests (> 8s) and emit waking event
+// Detect slow first bootstrap requests (> 8s) and attach session fallback header if present
 api.interceptors.request.use((config) => {
+  if (typeof sessionStorage !== 'undefined') {
+    const token = sessionStorage.getItem('mb_auth_token');
+    if (token && !config.headers.Authorization) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  }
+
   const isBootstrapCall =
     config.url?.includes('/auth/me') || config.url?.includes('/health');
 
@@ -119,7 +126,11 @@ api.interceptors.response.use(
       }
     }
 
-    // Handle 401 Session Expired (emit modal event instead of abrupt hard reload)
+    // Clear stored token & emit session expired modal if non-bootstrap 401
+    if (error.response?.status === 401 && typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem('mb_auth_token');
+    }
+
     if (
       error.response?.status === 401 &&
       !isAuthBootstrap &&
