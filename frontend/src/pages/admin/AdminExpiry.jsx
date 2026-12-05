@@ -213,7 +213,7 @@ export default function AdminExpiry() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+            <h1 className="text-2xl font-medium text-slate-900 tracking-tight">
               National Expiry Oversight
             </h1>
             <PriorityLegendPopover />
@@ -226,7 +226,7 @@ export default function AdminExpiry() {
         <button
           type="button"
           onClick={handleOpenRunModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-sky-600 text-white font-bold text-sm shadow-md shadow-primary-500/20 hover:shadow-lg hover:shadow-primary-500/30 transition-all self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white font-medium text-sm transition-colors self-start sm:self-auto cursor-pointer"
         >
           <Play size={16} className="fill-current" />
           <span>Run Expiry Check</span>
@@ -266,7 +266,7 @@ export default function AdminExpiry() {
               >
                 <span
                   className={`w-2 h-2 rounded-full ${
-                    jobHealth.cronEnabled ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
+                    jobHealth.cronEnabled ? 'bg-emerald-500 ' : 'bg-slate-400'
                   }`}
                 />
                 {jobHealth.cronEnabled ? 'Internal Cron Active' : 'Internal Cron Disabled'}
@@ -337,7 +337,7 @@ export default function AdminExpiry() {
             key: 'critical',
             label: 'Critical Priority',
             count: summary?.critical ?? 0,
-            sub: '≤ 30 days left',
+            sub: 'â‰¤ 30 days left',
             icon: AlertTriangle,
             activeColor: 'ring-2 ring-rose-500 bg-rose-50/60',
             iconBg: 'bg-rose-100 text-rose-600',
@@ -392,7 +392,7 @@ export default function AdminExpiry() {
               key={card.key}
               type="button"
               onClick={() => handlePrioritySelect(isSelected ? 'all' : card.key)}
-              className={`p-4 rounded-2xl border text-left bg-white transition-all duration-200 cursor-pointer shadow-xs hover:shadow-md ${
+              className={`p-4 rounded-2xl border text-left bg-white transition-colors duration-200 cursor-pointer shadow-xs hover:shadow-md ${
                 isSelected
                   ? `${card.activeColor} border-transparent`
                   : 'border-slate-200/80 hover:border-slate-300'
@@ -406,7 +406,7 @@ export default function AdminExpiry() {
                   {card.sub}
                 </span>
               </div>
-              <div className="text-2xl font-black text-slate-900 tracking-tight">
+              <div className="text-2xl font-medium text-slate-900 tracking-tight">
                 {loading ? '...' : card.count}
               </div>
               <div className="text-xs font-semibold text-text-heading mt-0.5">
@@ -455,7 +455,7 @@ export default function AdminExpiry() {
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="critical" name="Critical (≤30d)" stackId="a" fill="#E11D48" />
+                <Bar dataKey="critical" name="Critical (â‰¤30d)" stackId="a" fill="#E11D48" />
                 <Bar dataKey="high" name="High (31-90d)" stackId="a" fill="#D97706" />
                 <Bar dataKey="medium" name="Medium (91-180d)" stackId="a" fill="#0EA5E9" />
                 <Bar dataKey="normal" name="Normal (>180d)" stackId="a" fill="#0D9488" radius={[4, 4, 0, 0]} />
@@ -546,7 +546,7 @@ export default function AdminExpiry() {
         {itemsLoading ? (
           <div className="p-8 space-y-4">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="animate-pulse flex items-center justify-between gap-4">
+              <div key={i} className=" flex items-center justify-between gap-4">
                 <div className="h-4 bg-slate-200 rounded w-1/4" />
                 <div className="h-4 bg-slate-200 rounded w-1/6" />
                 <div className="h-4 bg-slate-200 rounded w-1/6" />
@@ -565,7 +565,7 @@ export default function AdminExpiry() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/75 border-b border-slate-100 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
+              <thead className="bg-slate-50/75 border-b border-slate-100 text-slate-500 font-bold  text-[11px]">
                 <tr>
                   <th className="py-3 px-4">Medicine Info</th>
                   <th className="py-3 px-4">Donor Name</th>
@@ -701,7 +701,7 @@ export default function AdminExpiry() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
+              <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-bold  text-[11px]">
                 <tr>
                   <th className="py-2.5 px-3">Run Date (IST)</th>
                   <th className="py-2.5 px-3">Trigger Source</th>
@@ -775,7 +775,7 @@ export default function AdminExpiry() {
 
       {/* Manual Run & Dry-Run Preview Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/35">
           <div className="bg-white rounded-3xl border border-slate-200 max-w-xl w-full p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
@@ -796,7 +796,7 @@ export default function AdminExpiry() {
                 onClick={() => setIsModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
               >
-                ✕
+                âœ•
               </button>
             </div>
 
@@ -864,11 +864,11 @@ export default function AdminExpiry() {
                           <div className="text-right text-[11px] font-semibold shrink-0">
                             {sample.fromStatus !== sample.toStatus ? (
                               <span className="text-rose-600">
-                                {sample.fromStatus} → {sample.toStatus}
+                                {sample.fromStatus} â†’ {sample.toStatus}
                               </span>
                             ) : (
                               <span className="text-sky-700">
-                                {sample.fromPriority} → {sample.toPriority}
+                                {sample.fromPriority} â†’ {sample.toPriority}
                               </span>
                             )}
                           </div>
@@ -897,7 +897,7 @@ export default function AdminExpiry() {
                 type="button"
                 onClick={handleExecuteRealRun}
                 disabled={dryRunLoading || realRunLoading}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold shadow-md shadow-primary-500/20 hover:bg-primary-700 transition-all disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold shadow-md shadow-primary-500/20 hover:bg-primary-700 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {realRunLoading ? (
                   <>

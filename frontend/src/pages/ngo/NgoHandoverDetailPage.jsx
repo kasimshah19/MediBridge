@@ -117,7 +117,7 @@ export const NgoHandoverDetailPage = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Donor Summary Card */}
           <Card className="p-5 border border-slate-200 bg-white">
-            <div className="flex items-center gap-2 text-xs font-bold text-teal-800 uppercase tracking-wider mb-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-teal-800  mb-3">
               <Package className="w-4 h-4 text-teal-600" />
               <span>Donor & Origin Details</span>
             </div>
@@ -145,7 +145,7 @@ export const NgoHandoverDetailPage = () => {
 
           {/* Transfer Timeline & Status */}
           <Card className="p-5 border border-slate-200 bg-white">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-700  mb-3">
               <Clock className="w-4 h-4 text-slate-500" />
               <span>Status & Chronology</span>
             </div>
@@ -193,7 +193,7 @@ export const NgoHandoverDetailPage = () => {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider border-b border-slate-200">
+              <thead className="bg-slate-50 text-slate-500 font-semibold  border-b border-slate-200">
                 <tr>
                   <th className="py-2.5 px-3">Medicine</th>
                   <th className="py-2.5 px-3">Batch</th>

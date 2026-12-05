@@ -65,7 +65,7 @@ export const ItemReceiveCard = ({
     checklist.quantityMatches;
 
   return (
-    <Card className={`p-5 border transition-all ${decision === 'received' ? 'border-teal-300 bg-white shadow-sm' : decision === 'rejected' ? 'border-rose-300 bg-rose-50/30' : 'border-slate-300 bg-slate-50'} ${className}`}>
+    <Card className={`p-5 border transition-colors ${decision === 'received' ? 'border-teal-300 bg-white shadow-sm' : decision === 'rejected' ? 'border-rose-300 bg-rose-50/30' : 'border-slate-300 bg-slate-50'} ${className}`}>
       {/* Header Info */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
         <div>
@@ -74,9 +74,9 @@ export const ItemReceiveCard = ({
             <span className="font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-700">
               {item.medicineCode || snapshot.name}
             </span>
-            <span>•</span>
+            <span>â€¢</span>
             <span>Batch: <strong className="text-slate-700">{snapshot.batchNumber}</strong></span>
-            <span>•</span>
+            <span>â€¢</span>
             <span>
               Exp:{' '}
               <strong className="text-slate-700">
@@ -88,7 +88,7 @@ export const ItemReceiveCard = ({
                   : 'N/A'}
               </strong>
             </span>
-            <span>•</span>
+            <span>â€¢</span>
             <span>Offered: <strong className="text-teal-700">{snapshot.quantity} {snapshot.unit}</strong></span>
           </div>
         </div>
@@ -98,7 +98,7 @@ export const ItemReceiveCard = ({
           <button
             type="button"
             onClick={() => handleDecisionChange('received')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 ${
               decision === 'received'
                 ? 'bg-teal-600 text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
@@ -111,7 +111,7 @@ export const ItemReceiveCard = ({
           <button
             type="button"
             onClick={() => handleDecisionChange('rejected')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 ${
               decision === 'rejected'
                 ? 'bg-rose-600 text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
@@ -124,7 +124,7 @@ export const ItemReceiveCard = ({
           <button
             type="button"
             onClick={() => handleDecisionChange('not_presented')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 ${
               decision === 'not_presented'
                 ? 'bg-slate-700 text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
@@ -140,7 +140,7 @@ export const ItemReceiveCard = ({
       {decision === 'received' && (
         <div className="mt-4 space-y-4">
           <div>
-            <span className="text-xs font-bold text-slate-700 uppercase tracking-wide block mb-2">
+            <span className="text-xs font-bold text-slate-700  block mb-2">
               4-Point Physical Verification Checklist
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">

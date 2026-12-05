@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useSearchParams, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
 import Navbar from '../../components/layout/Navbar';
 import Footer from '../../components/layout/Footer';
 import Card from '../../components/ui/Card';
@@ -15,18 +15,12 @@ import {
   ShieldAlert,
   Search,
   QrCode,
-  Package,
-  Calendar,
   Building,
-  CheckCircle,
-  ExternalLink,
-  ArrowRight,
-  Sparkles,
 } from 'lucide-react';
 
 export const VerifyPage = () => {
   usePageMeta({
-    title: 'Verify Medicine Authenticity',
+    title: 'Verify medicine authenticity',
     description: 'Scan or enter a MediBridge Medicine ID to verify pharmacist approval and chain of custody.',
     noIndex: true,
   });
@@ -35,7 +29,6 @@ export const VerifyPage = () => {
   const urlToken = searchParams.get('t') || searchParams.get('token') || '';
 
   const [inputCode, setInputCode] = useState(urlMedicineId || '');
-  const [activeCode, setActiveCode] = useState(urlMedicineId || '');
   const [showScanner, setShowScanner] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -49,7 +42,6 @@ export const VerifyPage = () => {
       setError(null);
       const res = await verifyMedicinePublic(medId.trim(), token);
       setVerificationData(res?.data || null);
-      setActiveCode(medId.trim());
       setShowScanner(false);
     } catch (err) {
       console.error('Public verification error:', err);
@@ -70,7 +62,6 @@ export const VerifyPage = () => {
   }, [urlMedicineId, urlToken]);
 
   const handleScanSuccess = (decodedText) => {
-    // If it's a URL like https://.../verify/MED-XXXX?t=YYYY
     if (decodedText.includes('/verify/')) {
       const match = decodedText.match(/\/verify\/([^?]+)(?:\?t=([^&]+))?/);
       if (match) {
@@ -92,26 +83,20 @@ export const VerifyPage = () => {
   const tokenValid = verificationData?.tokenValid;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-[#F7F6F2] flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        {/* Portal Header */}
-        <div className="text-center max-w-xl mx-auto mb-8">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-teal-600" />
-            <span>Official Medicine Ledger Verification</span>
-          </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight sm:text-4xl">
-            Verify Medicine Authenticity
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-12">
+        <div className="max-w-2xl mb-8">
+          <h1 className="text-[32px] font-medium text-[#171717] tracking-[-0.015em] leading-[1.15]">
+            Verify medicine authenticity
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Scan the MediBridge QR code on your medicine package or enter the Unique Medicine ID to verify licensed inspection and the immutable chain of custody.
+          <p className="mt-2 text-sm text-[#525252] leading-relaxed">
+            Scan a MediBridge QR code or enter the Medicine ID printed on the label to inspect pharmacist approval and custody history.
           </p>
         </div>
 
-        {/* Search & Scanner Box */}
-        <Card className="p-4 sm:p-6 border border-slate-200 bg-white shadow-sm mb-8">
+        <Card className="p-5 mb-8">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -120,154 +105,142 @@ export const VerifyPage = () => {
             className="flex flex-col sm:flex-row gap-3"
           >
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              <Search className="w-4 h-4 text-[#737373] absolute left-3 top-3" strokeWidth={1.5} />
               <input
                 type="text"
-                placeholder="Enter Medicine ID (e.g. MED-2026-000001)..."
+                placeholder="MED-2026-000001"
                 value={inputCode}
                 onChange={(e) => setInputCode(e.target.value.toUpperCase())}
-                className="w-full pl-10 pr-4 py-2.5 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600 bg-white"
+                className="w-full h-10 pl-9 pr-3 text-sm custody-stamp border border-neutral-900/12 rounded-lg focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 bg-white text-[#171717]"
               />
             </div>
 
-            <Button type="submit" variant="primary" disabled={loading || !inputCode.trim()}>
-              {loading ? <Spinner size="sm" /> : 'Verify Medicine'}
+            <Button type="submit" variant="primary" size="md" className="h-10" disabled={loading || !inputCode.trim()}>
+              {loading ? <Spinner size="sm" /> : 'Verify medicine'}
             </Button>
 
             <Button
               type="button"
               variant="outline"
+              size="md"
               onClick={() => setShowScanner(!showScanner)}
-              className="flex items-center gap-2"
+              className="h-10"
             >
-              <QrCode className="w-4 h-4 text-slate-600" />
-              <span>{showScanner ? 'Hide Camera' : 'Scan QR'}</span>
+              <QrCode className="w-4 h-4 text-[#525252]" strokeWidth={1.5} />
+              <span>{showScanner ? 'Hide camera' : 'Scan QR'}</span>
             </Button>
           </form>
 
           {showScanner && (
-            <div className="mt-6 pt-6 border-t border-slate-100">
-              <h3 className="text-xs font-bold text-center text-slate-700 uppercase tracking-wider mb-3">
-                Scan Medicine Package QR Code
+            <div className="mt-6 pt-6 border-t border-neutral-900/8">
+              <h3 className="text-xs font-medium text-center text-[#525252] mb-3">
+                Scan medicine package QR code
               </h3>
               <QrScanner onScanSuccess={handleScanSuccess} />
             </div>
           )}
         </Card>
 
-        {/* Verification Result */}
         {loading && (
-          <div className="py-20 flex flex-col items-center justify-center">
-            <Spinner size="lg" className="text-teal-600 mb-3" />
-            <p className="text-sm font-medium text-slate-600">
-              Querying immutable custody ledger...
-            </p>
+          <div className="py-16 flex flex-col items-center justify-center gap-3">
+            <Spinner size="lg" />
+            <p className="text-sm text-[#525252]">Querying custody ledger</p>
           </div>
         )}
 
         {error && !loading && (
-          <Card className="p-8 text-center border-rose-200 bg-rose-50/50 max-w-md mx-auto">
-            <ShieldAlert className="w-12 h-12 text-rose-500 mx-auto mb-3" />
-            <h3 className="text-lg font-bold text-slate-900">Record Not Recognized</h3>
-            <p className="text-xs text-rose-700 mt-1 mb-4">{error}</p>
-            <p className="text-[11px] text-slate-500">
-              Please verify that you entered the full Medicine ID printed on the label, or scan the official package QR.
+          <Card className="p-8 text-center border-[#DC2626]/20 bg-[#FEF2F2]/60 max-w-md mx-auto">
+            <ShieldAlert className="w-10 h-10 text-[#DC2626] mx-auto mb-3" strokeWidth={1.5} />
+            <h3 className="text-base font-medium text-[#171717]">Record not found</h3>
+            <p className="text-xs text-[#B91C1C] mt-1 mb-3">{error}</p>
+            <p className="text-xs text-[#525252]">
+              Check that the full Medicine ID is entered or scan the package QR label.
             </p>
           </Card>
         )}
 
         {medicine && !loading && (
           <div className="space-y-6">
-            {/* Authenticity Certificate Banner */}
             <div
-              className={`p-5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm ${
+              className={`p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                 tokenValid
-                  ? 'bg-emerald-50/80 border-emerald-300'
-                  : 'bg-slate-50 border-slate-300'
+                  ? 'bg-[#F0FDF4] border-[#16A34A]/25'
+                  : 'bg-white border-neutral-900/10'
               }`}
             >
-              <div className="flex items-start gap-3.5">
+              <div className="flex items-start gap-3">
                 <div
-                  className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
-                    tokenValid
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'bg-slate-700 text-white'
+                  className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+                    tokenValid ? 'bg-[#16A34A] text-white' : 'bg-[#171717] text-white'
                   }`}
                 >
-                  <ShieldCheck className="w-6 h-6" />
+                  <ShieldCheck className="w-5 h-5" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-bold text-slate-900">
-                      {tokenValid
-                        ? 'Authentic Verified Medicine'
-                        : 'MediBridge Registry Record'}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-base font-medium text-[#171717]">
+                      {tokenValid ? 'Authentic verified medicine' : 'MediBridge registry record'}
                     </h2>
                     <IntegrityBadge valid={custody?.chainValid ?? true} />
                   </div>
-                  <p className="text-xs text-slate-600 mt-0.5">
+                  <p className="text-xs text-[#525252] mt-1">
                     {tokenValid
-                      ? 'Cryptographic HMAC security token confirmed genuine. Verified through the MediBridge Trust Protocol.'
-                      : 'Public registry details matched. (No dynamic QR security token provided).'}
+                      ? 'Cryptographic HMAC security token confirmed genuine.'
+                      : 'Public registry details matched (no dynamic QR token provided).'}
                   </p>
                 </div>
               </div>
 
-              <div className="font-mono text-xs font-bold text-slate-700 bg-white/80 border border-slate-200 px-3 py-1.5 rounded-lg self-start sm:self-auto shrink-0">
+              <div className="custody-stamp text-xs font-medium text-[#171717] bg-white border border-neutral-900/10 px-3 py-1.5 rounded-lg self-start sm:self-auto shrink-0">
                 {medicine.medicineId}
               </div>
             </div>
 
-            {/* Medicine Profile & Specifications Card */}
-            <Card className="p-6 border border-slate-200 bg-white">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">
-                Pharmaceutical Product Profile
+            <Card className="p-6">
+              <h3 className="text-xs font-medium text-[#737373] mb-4">
+                Product profile
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <h4 className="text-xl font-bold text-slate-900">{medicine.name}</h4>
+                  <h4 className="text-xl font-medium text-[#171717]">{medicine.name}</h4>
                   {medicine.genericName && (
-                    <p className="text-sm font-medium text-slate-600 mt-0.5 italic">
-                      {medicine.genericName}
-                    </p>
+                    <p className="text-sm text-[#525252] mt-0.5">{medicine.genericName}</p>
                   )}
                   {medicine.manufacturer && (
-                    <p className="text-xs text-slate-500 mt-1">
-                      Manufacturer: <strong className="text-slate-700">{medicine.manufacturer}</strong>
+                    <p className="text-xs text-[#525252] mt-1.5">
+                      Manufacturer: <strong className="font-medium text-[#171717]">{medicine.manufacturer}</strong>
                     </p>
                   )}
 
-                  <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs">
-                    <span className="text-slate-500">Current Custody Status:</span>
-                    <span className="font-bold text-teal-700 capitalize bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                  <div className="mt-4 pt-4 border-t border-neutral-900/8 flex items-center gap-2 text-xs">
+                    <span className="text-[#737373]">Custody status:</span>
+                    <span className="font-medium text-[#0F766E] capitalize bg-[#F0FDFA] px-2 py-0.5 rounded-md border border-[#0F766E]/20">
                       {medicine.status}
                     </span>
                   </div>
 
                   {medicine.currentHolder?.name && (
-                    <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-600">
-                      <Building className="w-3.5 h-3.5 text-teal-600" />
-                      <span>Held by: <strong className="text-slate-800">{medicine.currentHolder.name}</strong></span>
+                    <div className="mt-2 flex items-center gap-1.5 text-xs text-[#525252]">
+                      <Building className="w-3.5 h-3.5 text-[#737373]" strokeWidth={1.5} />
+                      <span>
+                        Held by <strong className="font-medium text-[#171717]">{medicine.currentHolder.name}</strong>
+                      </span>
                     </div>
                   )}
                 </div>
 
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 grid grid-cols-2 gap-4 text-xs">
+                <div className="bg-[#FAFAFA] p-4 rounded-xl border border-neutral-900/8 grid grid-cols-2 gap-4 text-xs">
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-semibold">
-                      Batch Number
-                    </span>
-                    <span className="font-mono font-bold text-slate-800 text-sm">
+                    <span className="text-[#737373] block">Batch number</span>
+                    <span className="custody-stamp font-medium text-[#171717] text-sm mt-0.5 block">
                       {medicine.batchNumber || 'N/A'}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-semibold">
-                      Expiry Date
-                    </span>
-                    <span className="font-bold text-slate-800 text-sm">
+                    <span className="text-[#737373] block">Expiry date</span>
+                    <span className="custody-stamp font-medium text-[#171717] text-sm mt-0.5 block">
                       {medicine.expiryDate
                         ? new Date(medicine.expiryDate).toLocaleDateString('en-IN', {
                             month: 'short',
@@ -278,19 +251,15 @@ export const VerifyPage = () => {
                   </div>
 
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-semibold">
-                      Verified Quantity
-                    </span>
-                    <span className="font-bold text-slate-800">
+                    <span className="text-[#737373] block">Verified quantity</span>
+                    <span className="tabular-nums font-medium text-[#171717] mt-0.5 block">
                       {medicine.quantity} {medicine.unit}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-semibold">
-                      QR Passport Issued
-                    </span>
-                    <span className="font-medium text-slate-700">
+                    <span className="text-[#737373] block">QR passport issued</span>
+                    <span className="tabular-nums font-medium text-[#171717] mt-0.5 block">
                       {medicine.qrIssuedAt
                         ? new Date(medicine.qrIssuedAt).toLocaleDateString('en-IN', {
                             month: 'short',
@@ -304,17 +273,14 @@ export const VerifyPage = () => {
               </div>
             </Card>
 
-            {/* Complete Immutable Custody Timeline */}
-            <Card className="p-6 border border-slate-200 bg-white">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">
-                    Cryptographic Chain of Custody
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Audit trail from initial donor declaration through licensed pharmacist verification and physical handover.
-                  </p>
-                </div>
+            <Card className="p-6">
+              <div className="mb-6">
+                <h3 className="text-base font-medium text-[#171717]">
+                  Chain of custody
+                </h3>
+                <p className="text-xs text-[#737373] mt-0.5">
+                  Logged from donor submission through pharmacist inspection and handover
+                </p>
               </div>
 
               <CustodyTimeline

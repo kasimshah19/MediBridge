@@ -10,35 +10,33 @@ export default function Unauthorized() {
 
   return (
     <div className="min-h-[75vh] flex items-center justify-center p-4">
-      <Card className="max-w-md w-full text-center p-8 bg-white/90 backdrop-blur-md shadow-hover border border-rose-200/60">
-        <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto mb-4 shadow-soft">
-          <ShieldX size={36} />
+      <Card className="max-w-md w-full text-center p-8">
+        <div className="w-12 h-12 rounded-xl bg-[#FEF2F2] text-[#DC2626] border border-[#DC2626]/20 flex items-center justify-center mx-auto mb-4">
+          <ShieldX size={22} strokeWidth={1.5} />
         </div>
 
-        <span className="text-xs font-bold uppercase tracking-wider text-rose-600">
-          403 Access Forbidden
-        </span>
+        <span className="custody-stamp text-xs text-[#DC2626]">403 Forbidden</span>
 
-        <h2 className="text-2xl font-heading font-extrabold text-text-heading mt-2 mb-3">
-          Unauthorized Access
+        <h2 className="text-2xl font-medium text-[#171717] mt-1.5 mb-2">
+          Unauthorized access
         </h2>
 
-        <p className="text-sm text-text-body leading-relaxed mb-6">
-          Your current account role (
-          <strong className="capitalize text-teal-800">{user?.role || 'Guest'}</strong>
-          ) is not permitted to access this area of the MediBridge platform.
+        <p className="text-sm text-[#525252] leading-relaxed mb-6">
+          Your current role (
+          <strong className="font-medium text-[#171717] capitalize">{user?.role || 'Guest'}</strong>
+          ) does not have permission to open this view.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link to={dashboardPath} className="w-full sm:w-auto">
             <Button variant="primary" size="md" className="w-full">
-              <Home size={16} className="mr-1.5" />
-              <span>Go to My Dashboard</span>
+              <Home size={16} strokeWidth={1.5} />
+              <span>Go to dashboard</span>
             </Button>
           </Link>
           <Link to="/" className="w-full sm:w-auto">
             <Button variant="outline" size="md" className="w-full">
-              <ArrowLeft size={16} className="mr-1.5" />
+              <ArrowLeft size={16} strokeWidth={1.5} />
               <span>Home</span>
             </Button>
           </Link>
@@ -47,4 +45,3 @@ export default function Unauthorized() {
     </div>
   );
 }
-

@@ -242,7 +242,7 @@ export default function LocationPicker({
           <DraggablePin position={position} onDragEnd={handleMarkerDragEnd} />
         </MapContainer>
 
-        <div className="absolute bottom-2 left-2 z-[400] bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-200 text-[10px] text-text-muted shadow-sm flex items-center gap-1.5">
+        <div className="absolute bottom-2 left-2 z-[400] bg-white/90  px-2.5 py-1 rounded-lg border border-slate-200 text-[10px] text-text-muted shadow-sm flex items-center gap-1.5">
           <MapPin size={11} className="text-teal-600" />
           <span>Click anywhere on the map or drag the pin to set pickup point</span>
         </div>

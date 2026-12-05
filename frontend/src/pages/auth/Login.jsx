@@ -55,7 +55,7 @@ export default function Login() {
         email: values.email.trim(),
         password: values.password.trim(),
       });
-      toast.success(`Welcome back, ${user.name}!`);
+      toast.success(`Signed in as ${user.name}`);
       const targetPath = safeNext || getDashboardPathForUser(user);
       navigate(targetPath, { replace: true });
     } catch (err) {
@@ -67,21 +67,21 @@ export default function Login() {
 
   return (
     <AuthLayout
-      heading="Welcome back to MediBridge"
-      subheading="Sign in to continue making a difference in community healthcare"
+      heading="Sign in to MediBridge"
+      subheading="Enter your credentials to access your workspace"
     >
       {/* Session Expired Notice */}
       {isExpired && !authError && (
-        <div className="mb-5 p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-800 flex items-center gap-2">
-          <AlertCircle size={16} className="text-amber-600 flex-shrink-0" />
+        <div className="mb-5 p-3 rounded-lg bg-[#FFFBEB] border border-[#B45309]/20 text-xs text-[#92400E] flex items-center gap-2">
+          <AlertCircle size={16} strokeWidth={1.5} className="text-[#B45309] shrink-0" />
           <span>Your session has expired. Please sign in again.</span>
         </div>
       )}
 
       {/* Inline Auth / Lockout Error Banner */}
       {authError && (
-        <div className="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200/90 text-xs text-rose-800 flex items-start gap-2.5">
-          <AlertCircle size={16} className="text-rose-600 flex-shrink-0 mt-0.5" />
+        <div className="mb-5 p-3.5 rounded-lg bg-[#FEF2F2] border border-[#DC2626]/20 text-xs text-[#991B1B] flex items-start gap-2.5">
+          <AlertCircle size={16} strokeWidth={1.5} className="text-[#DC2626] shrink-0 mt-0.5" />
           <div className="flex-1 leading-relaxed">{authError}</div>
         </div>
       )}
@@ -89,67 +89,67 @@ export default function Login() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Email Field */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
-            Email Address
+          <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+            Email address
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-muted">
-              <Mail size={16} />
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+              <Mail size={16} strokeWidth={1.5} />
             </div>
             <input
               type="email"
               {...register('email')}
               placeholder="you@organization.org"
-              className={`w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white text-sm text-text-heading placeholder:text-text-muted transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary-400/50 focus:border-primary-500 ${
+              className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] transition-[border-color] duration-150 focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                 errors.email
-                  ? 'border-rose-400 focus:ring-rose-200 focus:border-rose-500'
-                  : 'border-slate-200 hover:border-primary-300'
+                  ? 'border-[#DC2626]'
+                  : 'border-neutral-900/12 hover:border-neutral-900/25'
               }`}
             />
           </div>
           {errors.email && (
-            <p className="mt-1 text-xs text-rose-600 font-medium">{errors.email.message}</p>
+            <p className="mt-1 text-xs text-[#DC2626]">{errors.email.message}</p>
           )}
         </div>
 
         {/* Password Field */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-text-heading">
+            <label className="block text-[13px] font-medium text-[#171717]">
               Password
             </label>
             <Link
               to="/forgot-password"
-              className="text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline"
+              className="text-xs font-medium text-[#0F766E] hover:text-[#115E59] hover:underline"
             >
               Forgot password?
             </Link>
           </div>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-muted">
-              <Lock size={16} />
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+              <Lock size={16} strokeWidth={1.5} />
             </div>
             <input
               type={showPassword ? 'text' : 'password'}
               {...register('password')}
-              placeholder="••••••••"
-              className={`w-full pl-10 pr-10 py-2.5 rounded-xl border bg-white text-sm text-text-heading placeholder:text-text-muted transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary-400/50 focus:border-primary-500 ${
+              placeholder="Password"
+              className={`w-full h-10 pl-9 pr-9 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] transition-[border-color] duration-150 focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                 errors.password
-                  ? 'border-rose-400 focus:ring-rose-200 focus:border-rose-500'
-                  : 'border-slate-200 hover:border-primary-300'
+                  ? 'border-[#DC2626]'
+                  : 'border-neutral-900/12 hover:border-neutral-900/25'
               }`}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-text-muted hover:text-text-heading transition-colors"
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#737373] hover:text-[#171717] transition-colors"
               aria-label="Toggle password visibility"
             >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              {showPassword ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
             </button>
           </div>
           {errors.password && (
-            <p className="mt-1 text-xs text-rose-600 font-medium">{errors.password.message}</p>
+            <p className="mt-1 text-xs text-[#DC2626]">{errors.password.message}</p>
           )}
         </div>
 
@@ -159,9 +159,9 @@ export default function Login() {
             <input
               type="checkbox"
               {...register('rememberMe')}
-              className="w-4 h-4 rounded text-primary-600 border-slate-300 focus:ring-primary-400/40"
+              className="w-4 h-4 rounded text-[#0F766E] border-neutral-300 focus:ring-[#0F766E]/30"
             />
-            <span className="text-xs text-text-body font-medium">Remember me for 30 days</span>
+            <span className="text-xs text-[#525252]">Remember me for 30 days</span>
           </label>
         </div>
 
@@ -172,20 +172,20 @@ export default function Login() {
             variant="primary"
             size="lg"
             loading={isSubmitting}
-            className="w-full shadow-hover"
+            className="w-full"
           >
-            <span>Sign In</span>
-            <ArrowRight size={16} className="ml-1" />
+            <span>Sign in</span>
+            <ArrowRight size={16} strokeWidth={1.5} />
           </Button>
         </div>
 
         {/* Create Account Divider & Link */}
         <div className="pt-4 text-center">
-          <p className="text-xs text-text-body">
+          <p className="text-xs text-[#525252]">
             New to MediBridge?{' '}
             <Link
               to="/register"
-              className="font-bold text-primary-700 hover:text-primary-800 hover:underline"
+              className="font-medium text-[#0F766E] hover:text-[#115E59] hover:underline"
             >
               Create an account
             </Link>

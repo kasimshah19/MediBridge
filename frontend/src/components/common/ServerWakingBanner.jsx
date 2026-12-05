@@ -101,36 +101,35 @@ export default function ServerWakingBanner() {
 
   if (!waking) return null;
 
-  // Friendly full-page recovery screen during initial bootstrap / sleeping host
   if (isBootstrap) {
     return (
       <div
         role="status"
         aria-live="polite"
-        className="fixed inset-0 z-[100] bg-gradient-to-br from-[#F0FDFA] via-white to-[#F0F9FF] flex items-center justify-center p-6"
+        className="fixed inset-0 z-[100] bg-[#FAFAFA] flex items-center justify-center p-6"
       >
-        <div className="max-w-md w-full bg-white rounded-3xl border border-teal-900/10 shadow-hover p-8 text-center space-y-5">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-600">
-            {timedOut ? <CloudCog className="w-8 h-8" /> : <Loader2 className="w-8 h-8 animate-spin" />}
+        <div className="max-w-md w-full bg-white rounded-2xl border border-neutral-900/10 shadow-hover p-8 text-center space-y-5">
+          <div className="w-12 h-12 mx-auto rounded-xl bg-[#F4F4F5] border border-neutral-900/8 flex items-center justify-center text-[#0F766E]">
+            {timedOut ? <CloudCog className="w-6 h-6" strokeWidth={1.5} /> : <Loader2 className="w-6 h-6 animate-spin" strokeWidth={1.5} />}
           </div>
           <div className="space-y-2">
-            <h1 className="text-xl font-bold text-slate-900">MediBridge is waking up</h1>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <h1 className="text-xl font-medium text-[#171717]">MediBridge is waking up</h1>
+            <p className="text-sm text-[#525252] leading-relaxed">
               {message || 'Free hosting sleeps when idle. This takes up to a minute.'}
             </p>
           </div>
-          <div className="text-xs text-slate-400 font-medium">
+          <div className="text-xs text-[#737373] custody-stamp">
             {timedOut
               ? 'Server took longer than expected to respond.'
-              : `Checking API readiness automatically (attempt ${attempt + 1})...`}
+              : `Checking API readiness (attempt ${attempt + 1})`}
           </div>
           <button
             type="button"
             onClick={handleManualRetry}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-medium transition-colors cursor-pointer"
           >
-            <RefreshCw className="w-4 h-4" />
-            <span>Retry Now</span>
+            <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
+            <span>Retry now</span>
           </button>
         </div>
       </div>
@@ -141,14 +140,14 @@ export default function ServerWakingBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="bg-sky-600 text-white text-xs sm:text-sm py-2 px-4 flex items-center justify-center gap-3 font-medium sticky top-0 z-50 shadow-md"
+      className="bg-[#171717] text-white text-xs sm:text-sm py-2 px-4 flex items-center justify-center gap-3 font-normal sticky top-0 z-50"
     >
-      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+      <Loader2 className="w-4 h-4 animate-spin shrink-0" strokeWidth={1.5} />
       <span>{message}</span>
       <button
         type="button"
         onClick={handleManualRetry}
-        className="underline font-semibold hover:text-sky-100 cursor-pointer"
+        className="underline font-medium hover:text-neutral-200 cursor-pointer"
       >
         Retry
       </button>

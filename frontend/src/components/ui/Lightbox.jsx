@@ -4,7 +4,7 @@ export default function Lightbox({ isOpen, onClose, src, title = 'Photograph Pre
   if (!isOpen || !src) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/75">
       <div
         className="fixed inset-0"
         onClick={onClose}

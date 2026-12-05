@@ -206,19 +206,17 @@ export default function Profile() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      {/* User Identity Header Card */}
-      <Card className="p-6 bg-white/90 backdrop-blur-md shadow-soft border-teal-900/10">
+      <Card className="p-6">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
-          {/* Gradient Initial Circle Avatar */}
-          <div className="w-20 h-20 rounded-3xl gradient-primary text-white text-3xl font-extrabold flex items-center justify-center shadow-soft flex-shrink-0">
+          <div className="w-16 h-16 rounded-xl bg-[#171717] text-white text-2xl font-medium flex items-center justify-center shrink-0">
             {user?.name?.charAt(0).toUpperCase()}
           </div>
 
           <div className="flex-1 text-center sm:text-left space-y-1.5">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <h2 className="text-xl font-heading font-extrabold text-text-heading">
+              <h1 className="text-xl font-medium text-[#171717]">
                 {user?.name}
-              </h2>
+              </h1>
               <Badge color="info" className="capitalize">
                 {user?.role}
               </Badge>
@@ -230,6 +228,7 @@ export default function Profile() {
                     ? 'warning'
                     : 'danger'
                 }
+                dot
                 className="capitalize"
               >
                 {user?.accountStatus}
@@ -244,172 +243,171 @@ export default function Profile() {
               )}
             </div>
 
-            <p className="text-xs text-text-muted flex items-center justify-center sm:justify-start gap-1.5">
-              <Mail size={13} />
-              <span>{user?.email}</span>
-              <span className="text-slate-300">•</span>
-              <Phone size={13} />
-              <span>{user?.phone || 'No phone recorded'}</span>
+            <p className="text-xs text-[#737373] flex items-center justify-center sm:justify-start gap-2">
+              <span className="inline-flex items-center gap-1.5">
+                <Mail size={13} strokeWidth={1.5} />
+                <span>{user?.email}</span>
+              </span>
+              <span>·</span>
+              <span className="inline-flex items-center gap-1.5 custody-stamp">
+                <Phone size={13} strokeWidth={1.5} />
+                <span>{user?.phone || 'No phone recorded'}</span>
+              </span>
             </p>
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 mt-6 pt-4 border-t border-slate-100 overflow-x-auto">
+        <div className="flex items-center gap-1.5 mt-6 pt-4 border-t border-neutral-900/8 overflow-x-auto">
           <button
             onClick={() => setActiveTab('details')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 h-8 px-3 rounded-lg text-[13px] font-medium transition-colors ${
               activeTab === 'details'
-                ? 'bg-teal-50 text-teal-800 border border-teal-200/70 shadow-soft'
-                : 'text-text-muted hover:text-text-heading hover:bg-slate-50'
+                ? 'bg-[#F4F4F5] text-[#171717] border border-neutral-900/8'
+                : 'text-[#525252] hover:text-[#171717] hover:bg-[#FAFAFA]'
             }`}
           >
-            <User size={15} />
-            <span>Profile Details</span>
+            <User size={15} strokeWidth={1.5} />
+            <span>Profile details</span>
           </button>
 
           <button
             onClick={() => setActiveTab('security')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 h-8 px-3 rounded-lg text-[13px] font-medium transition-colors ${
               activeTab === 'security'
-                ? 'bg-teal-50 text-teal-800 border border-teal-200/70 shadow-soft'
-                : 'text-text-muted hover:text-text-heading hover:bg-slate-50'
+                ? 'bg-[#F4F4F5] text-[#171717] border border-neutral-900/8'
+                : 'text-[#525252] hover:text-[#171717] hover:bg-[#FAFAFA]'
             }`}
           >
-            <Lock size={15} />
-            <span>Security & Password</span>
+            <Lock size={15} strokeWidth={1.5} />
+            <span>Security & password</span>
           </button>
 
           <button
             onClick={() => setActiveTab('activity')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 h-8 px-3 rounded-lg text-[13px] font-medium transition-colors ${
               activeTab === 'activity'
-                ? 'bg-teal-50 text-teal-800 border border-teal-200/70 shadow-soft'
-                : 'text-text-muted hover:text-text-heading hover:bg-slate-50'
+                ? 'bg-[#F4F4F5] text-[#171717] border border-neutral-900/8'
+                : 'text-[#525252] hover:text-[#171717] hover:bg-[#FAFAFA]'
             }`}
           >
-            <Activity size={15} />
-            <span>Audit & Login Activity</span>
+            <Activity size={15} strokeWidth={1.5} />
+            <span>Audit & login activity</span>
           </button>
         </div>
       </Card>
 
-      {/* ============================================================== */}
-      {/* TAB 1: PROFILE DETAILS                                          */}
-      {/* ============================================================== */}
       {activeTab === 'details' && (
-        <Card className="p-6 bg-white/90 shadow-soft">
-          <h3 className="text-base font-heading font-bold text-text-heading mb-4">
-            Personal Information
+        <Card className="p-6">
+          <h3 className="text-base font-medium text-[#171717] mb-4">
+            Personal information
           </h3>
 
           <form onSubmit={handleProfileSubmit(onSaveProfile)} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
-                  Full Name
+                <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                  Full name
                 </label>
                 <input
                   type="text"
                   {...registerProfile('name')}
-                  className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-400/50"
+                  className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
                 {profileErrors.name && (
-                  <p className="text-[11px] text-rose-600 mt-1">{profileErrors.name.message}</p>
+                  <p className="text-xs text-[#DC2626] mt-1">{profileErrors.name.message}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
-                  Email (Immutable)
+                <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                  Email (immutable)
                 </label>
                 <input
                   type="email"
                   disabled
                   value={user?.email || ''}
-                  className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-500 cursor-not-allowed"
+                  className="w-full h-10 px-3 rounded-lg border border-neutral-900/8 bg-[#F4F4F5] text-sm text-[#737373] cursor-not-allowed"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
-                  Mobile Number
+                <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                  Mobile number
                 </label>
                 <input
                   type="tel"
                   {...registerProfile('phone')}
-                  className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-400/50"
+                  className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] custody-stamp focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
                 {profileErrors.phone && (
-                  <p className="text-[11px] text-rose-600 mt-1">{profileErrors.phone.message}</p>
+                  <p className="text-xs text-[#DC2626] mt-1">{profileErrors.phone.message}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
+                <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
                   City
                 </label>
                 <input
                   type="text"
                   {...registerProfile('city')}
-                  className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-400/50"
+                  className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
                 {profileErrors.city && (
-                  <p className="text-[11px] text-rose-600 mt-1">{profileErrors.city.message}</p>
+                  <p className="text-xs text-[#DC2626] mt-1">{profileErrors.city.message}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
+                <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
                   State
                 </label>
                 <input
                   type="text"
                   {...registerProfile('state')}
-                  className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-400/50"
+                  className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
-                Physical / Street Address
+              <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                Street address
               </label>
               <textarea
                 rows={2}
                 {...registerProfile('address')}
-                className="w-full px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-400/50"
+                className="w-full px-3 py-2 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
               />
             </div>
 
-            {/* Role Specific Extra Details */}
             {user?.role === 'pharmacist' && (
-              <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-200/70 space-y-3 mt-4">
-                <div className="flex items-center gap-2 text-xs font-bold text-sky-900">
-                  <FileBadge size={16} className="text-sky-600" />
-                  <span>Pharmacist License Information</span>
+              <div className="p-4 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-3 mt-4">
+                <div className="flex items-center gap-2 text-xs font-medium text-[#171717]">
+                  <FileBadge size={15} strokeWidth={1.5} className="text-[#0F766E]" />
+                  <span>Pharmacist license information</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      Pharmacy License No.
+                    <label className="block text-xs font-medium text-[#525252] mb-1">
+                      Pharmacy license number
                     </label>
                     <input
                       type="text"
                       {...registerProfile('licenseNumber')}
-                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs"
+                      className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717] custody-stamp"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      Pharmacy Establishment
+                    <label className="block text-xs font-medium text-[#525252] mb-1">
+                      Pharmacy establishment
                     </label>
                     <input
                       type="text"
                       {...registerProfile('pharmacyName')}
-                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs"
+                      className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717]"
                     />
                   </div>
                 </div>
@@ -417,30 +415,30 @@ export default function Profile() {
             )}
 
             {user?.role === 'ngo' && (
-              <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/70 space-y-3 mt-4">
-                <div className="flex items-center gap-2 text-xs font-bold text-indigo-900">
-                  <Building2 size={16} className="text-indigo-600" />
-                  <span>NGO Organization Contact Profile</span>
+              <div className="p-4 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-3 mt-4">
+                <div className="flex items-center gap-2 text-xs font-medium text-[#171717]">
+                  <Building2 size={15} strokeWidth={1.5} className="text-[#0F766E]" />
+                  <span>Organization contact profile</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      Organization Name
+                    <label className="block text-xs font-medium text-[#525252] mb-1">
+                      Organization name
                     </label>
                     <input
                       type="text"
                       {...registerProfile('organizationName')}
-                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs"
+                      className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      Your Designation
+                    <label className="block text-xs font-medium text-[#525252] mb-1">
+                      Designation
                     </label>
                     <input
                       type="text"
                       {...registerProfile('designation')}
-                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs"
+                      className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717]"
                     />
                   </div>
                 </div>
@@ -449,71 +447,68 @@ export default function Profile() {
 
             <div className="pt-2 flex justify-end">
               <Button type="submit" variant="primary" size="md" loading={saveLoading}>
-                <CheckCircle2 size={16} className="mr-1.5" />
-                <span>Save Profile Changes</span>
+                <CheckCircle2 size={15} strokeWidth={1.5} />
+                <span>Save changes</span>
               </Button>
             </div>
           </form>
         </Card>
       )}
 
-      {/* ============================================================== */}
-      {/* TAB 2: SECURITY & PASSWORD CHANGE                              */}
-      {/* ============================================================== */}
       {activeTab === 'security' && (
-        <Card className="p-6 bg-white/90 shadow-soft">
-          <h3 className="text-base font-heading font-bold text-text-heading mb-1">
-            Change Account Password
+        <Card className="p-6">
+          <h3 className="text-base font-medium text-[#171717] mb-1">
+            Change password
           </h3>
-          <p className="text-xs text-text-muted mb-6">
-            Ensure your account is using a strong password with letters and numbers.
+          <p className="text-xs text-[#737373] mb-6">
+            Use at least 8 characters with uppercase, lowercase, and a number
           </p>
 
           <form onSubmit={handlePasswordSubmit(onChangePassword)} className="space-y-4 max-w-md">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
-                Current Password
+              <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                Current password
               </label>
               <input
                 type="password"
                 {...registerPassword('currentPassword')}
-                placeholder="••••••••"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-400/50"
+                placeholder="Current password"
+                className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
               />
               {pwdErrors.currentPassword && (
-                <p className="text-[11px] text-rose-600 mt-1">
+                <p className="text-xs text-[#DC2626] mt-1">
                   {pwdErrors.currentPassword.message}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
-                New Password
+              <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                New password
               </label>
               <input
                 type="password"
                 {...registerPassword('newPassword')}
-                placeholder="Min 8 characters, 1 uppercase, 1 number"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-400/50"
+                placeholder="Minimum 8 characters"
+                className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
               />
               {pwdErrors.newPassword && (
-                <p className="text-[11px] text-rose-600 mt-1">{pwdErrors.newPassword.message}</p>
+                <p className="text-xs text-[#DC2626] mt-1">{pwdErrors.newPassword.message}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
-                Confirm New Password
+              <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                Confirm new password
               </label>
               <input
                 type="password"
                 {...registerPassword('confirmPassword')}
                 placeholder="Re-enter new password"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-text-heading focus:outline-none focus:ring-2 focus:ring-primary-400/50"
+                className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
               />
               {pwdErrors.confirmPassword && (
-                <p className="text-[11px] text-rose-600 mt-1">
+                <p className="text-xs text-[#DC2626] mt-1">
                   {pwdErrors.confirmPassword.message}
                 </p>
               )}
@@ -521,63 +516,60 @@ export default function Profile() {
 
             <div className="pt-2">
               <Button type="submit" variant="primary" size="md" loading={pwdLoading}>
-                <KeyRound size={16} className="mr-1.5" />
-                <span>Update Password</span>
+                <KeyRound size={15} strokeWidth={1.5} />
+                <span>Update password</span>
               </Button>
             </div>
           </form>
         </Card>
       )}
 
-      {/* ============================================================== */}
-      {/* TAB 3: REAL AUDIT LOG ACTIVITY                                 */}
-      {/* ============================================================== */}
       {activeTab === 'activity' && (
-        <Card className="p-6 bg-white/90 shadow-soft">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+        <Card className="p-6">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-neutral-900/8">
             <div>
-              <h3 className="text-base font-heading font-bold text-text-heading">
-                Security & Activity Log
+              <h3 className="text-base font-medium text-[#171717]">
+                Security and activity log
               </h3>
-              <p className="text-xs text-text-muted mt-0.5">
-                Real immutable audit trail of your last 20 actions on MediBridge
+              <p className="text-xs text-[#737373] mt-0.5">
+                Last 20 recorded account actions
               </p>
             </div>
-            <Badge color="info">Immutable Audit Trail</Badge>
+            <Badge color="info" dot>Audit trail</Badge>
           </div>
 
           {logsLoading ? (
-            <div className="py-12 flex flex-col items-center justify-center">
+            <div className="py-12 flex flex-col items-center justify-center gap-2">
               <Spinner size="md" />
-              <p className="text-xs text-text-muted mt-2">Loading audit logs...</p>
+              <p className="text-xs text-[#737373]">Loading audit logs</p>
             </div>
           ) : logs.length === 0 ? (
             <EmptyState
               icon={Activity}
-              title="No Activity Logged Yet"
-              description="Actions like signing in, updating your password, and submitting donations will appear here."
+              title="No activity logged"
+              description="Sign-ins, password updates, and donation actions appear here."
             />
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-neutral-900/8">
               {logs.map((log) => (
                 <div key={log._id} className="py-3 flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-xl bg-slate-50 border border-slate-200/80 mt-0.5 flex-shrink-0">
+                    <div className="p-2 rounded-lg bg-[#F4F4F5] border border-neutral-900/8 mt-0.5 shrink-0">
                       {getActionIcon(log.action)}
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-text-heading font-mono">
+                      <p className="text-xs font-medium text-[#171717] custody-stamp">
                         {log.action}
                       </p>
-                      <p className="text-[11px] text-text-muted">
-                        IP: {log.ip || 'Local / Loopback'} • Agent:{' '}
+                      <p className="text-xs text-[#737373]">
+                        IP: {log.ip || 'Local'} · Agent:{' '}
                         {log.userAgent ? log.userAgent.split(' ')[0] : 'System'}
                       </p>
                     </div>
                   </div>
-                  <div className="text-right text-[11px] text-text-muted flex-shrink-0">
+                  <div className="text-right text-xs text-[#737373] custody-stamp shrink-0">
                     <div className="flex items-center gap-1 justify-end">
-                      <Clock size={12} />
+                      <Clock size={12} strokeWidth={1.5} />
                       <span>{new Date(log.createdAt).toLocaleTimeString()}</span>
                     </div>
                     <span>{new Date(log.createdAt).toLocaleDateString()}</span>

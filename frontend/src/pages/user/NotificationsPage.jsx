@@ -97,31 +97,29 @@ export default function NotificationsPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
       {/* Header */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <Bell className="w-6 h-6 text-teal-600" />
-            <span>Notifications Center</span>
+          <h1 className="text-[28px] font-medium text-[#171717] leading-[1.15]">
+            Notifications
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Stay informed on clinical verifications, match requests, expiry alerts, and handovers
+          <p className="text-sm text-[#525252] mt-1">
+            Updates on verifications, match requests, expiry alerts, and handovers
           </p>
         </div>
 
-        {/* Global actions */}
         <div className="flex items-center gap-2">
           {unreadCount > 0 && (
             <button
               onClick={handleMarkAllAsRead}
-              className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 transition"
+              className="text-xs font-medium h-8 px-3 rounded-lg border border-neutral-900/10 bg-white text-[#171717] hover:bg-[#F4F4F5] transition-colors"
             >
-              Mark all as read
+              Mark all read
             </button>
           )}
 
           <button
             onClick={handleClearRead}
-            className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 transition"
+            className="text-xs font-medium h-8 px-3 rounded-lg border border-neutral-900/10 bg-white text-[#525252] hover:bg-[#F4F4F5] transition-colors"
           >
             Clear read
           </button>
@@ -129,15 +127,17 @@ export default function NotificationsPage() {
       </div>
 
       {/* Tabs & Type Filter */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
         <div className="flex items-center gap-2">
           <button
             onClick={() => {
               setUnreadOnly(false);
               setPage(1);
             }}
-            className={`px-4 py-2 rounded-xl transition ${
-              !unreadOnly ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'
+            className={`h-8 px-3.5 rounded-lg transition-colors tabular-nums ${
+              !unreadOnly
+                ? 'bg-[#171717] text-white'
+                : 'bg-white border border-neutral-900/10 text-[#525252] hover:text-[#171717]'
             }`}
           >
             All ({total})
@@ -147,13 +147,15 @@ export default function NotificationsPage() {
               setUnreadOnly(true);
               setPage(1);
             }}
-            className={`px-4 py-2 rounded-xl transition flex items-center gap-1.5 ${
-              unreadOnly ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'
+            className={`h-8 px-3.5 rounded-lg transition-colors flex items-center gap-1.5 tabular-nums ${
+              unreadOnly
+                ? 'bg-[#171717] text-white'
+                : 'bg-white border border-neutral-900/10 text-[#525252] hover:text-[#171717]'
             }`}
           >
             <span>Unread</span>
             {unreadCount > 0 && (
-              <span className="px-1.5 py-0.2 bg-teal-500 text-white text-[10px] rounded-full">
+              <span className="px-1.5 py-0.5 bg-[#0F766E] text-white text-xs rounded">
                 {unreadCount}
               </span>
             )}
@@ -167,60 +169,62 @@ export default function NotificationsPage() {
             setTypeFilter(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-medium outline-none focus:border-teal-500"
+          className="h-8 px-3 rounded-lg border border-neutral-900/12 bg-white text-[#171717] text-xs font-normal outline-none focus:border-[#0F766E]"
         >
-          <option value="">All Categories</option>
+          <option value="">All categories</option>
           <option value="verification">Verification</option>
-          <option value="expiry_warning">Expiry Warnings</option>
-          <option value="expiry_critical">Critical Expiry</option>
-          <option value="expiry_expired">Expired Items</option>
-          <option value="claim_received">Claims & Matches</option>
+          <option value="expiry_warning">Expiry warnings</option>
+          <option value="expiry_critical">Critical expiry</option>
+          <option value="expiry_expired">Expired items</option>
+          <option value="claim_received">Claims & matches</option>
           <option value="handover_reminder">Handovers</option>
-          <option value="system">System & Security</option>
+          <option value="system">System & security</option>
         </select>
       </div>
 
       {/* Notifications List */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm divide-y divide-slate-100 overflow-hidden">
+      <div className="bg-white rounded-xl border border-neutral-900/8 shadow-soft divide-y divide-neutral-900/8 overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center">
+          <div className="p-12 flex justify-center">
             <Spinner size="md" />
           </div>
         ) : notifications.length === 0 ? (
-          <div className="p-8">
+          <div className="p-6">
             <EmptyState
-              title={unreadOnly ? 'No unread notifications' : 'Your inbox is clear'}
-              description="Notifications will automatically appear as donations and requests advance."
+              title={unreadOnly ? 'No unread notifications' : 'No notifications'}
+              description="Updates will appear here as donations and requests progress."
             />
           </div>
         ) : (
           notifications.map((item) => (
             <div
               key={item._id}
-              className={`p-4 sm:p-5 flex items-start justify-between gap-4 transition ${
-                !item.isRead ? 'bg-teal-50/30' : 'hover:bg-slate-50/50'
+              className={`p-4 sm:p-5 flex items-start justify-between gap-4 transition-colors ${
+                !item.isRead ? 'bg-[#F0FDFA]/40' : 'hover:bg-[#FAFAFA]'
               }`}
             >
-              <div className="flex items-start gap-3.5">
+              <div className="flex items-start gap-3">
                 <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
-                    !item.isRead ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-500'
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                    !item.isRead
+                      ? 'bg-[#0F766E] text-white'
+                      : 'bg-[#F4F4F5] text-[#737373]'
                   }`}
                 >
-                  <Bell className="w-4 h-4" />
+                  <Bell size={16} strokeWidth={1.5} />
                 </div>
 
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-slate-900">{item.title}</span>
+                    <span className="text-sm font-medium text-[#171717]">{item.title}</span>
                     {!item.isRead && (
-                      <span className="w-2 h-2 rounded-full bg-teal-500 inline-block" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#0F766E] inline-block" />
                     )}
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{item.message}</p>
-                  <div className="flex items-center gap-3 pt-1 text-[11px] text-slate-400">
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
+                  <p className="text-sm text-[#525252] leading-relaxed">{item.message}</p>
+                  <div className="flex items-center gap-3 pt-1 text-xs text-[#737373]">
+                    <span className="flex items-center gap-1 custody-stamp">
+                      <Clock size={12} strokeWidth={1.5} />
                       {formatDateTimeIST(item.createdAt)}
                     </span>
 
@@ -228,33 +232,32 @@ export default function NotificationsPage() {
                       <Link
                         to={item.link}
                         onClick={() => !item.isRead && handleMarkAsRead(item._id)}
-                        className="text-teal-600 font-semibold hover:underline inline-flex items-center gap-1"
+                        className="text-[#0F766E] font-medium hover:underline inline-flex items-center gap-1"
                       >
-                        <span>View details</span>
-                        <ExternalLink className="w-3 h-3" />
+                        <span>Details</span>
+                        <ExternalLink size={12} strokeWidth={1.5} />
                       </Link>
                     )}
                   </div>
                 </div>
               </div>
 
-              {/* Item actions */}
               <div className="flex items-center gap-1 shrink-0">
                 {!item.isRead && (
                   <button
                     onClick={() => handleMarkAsRead(item._id)}
-                    className="p-1.5 text-slate-400 hover:text-teal-600 rounded-lg hover:bg-slate-100 transition"
+                    className="p-1.5 text-[#737373] hover:text-[#0F766E] rounded-lg hover:bg-[#F4F4F5] transition-colors"
                     title="Mark as read"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
+                    <CheckCircle2 size={16} strokeWidth={1.5} />
                   </button>
                 )}
                 <button
                   onClick={() => handleDelete(item._id)}
-                  className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-slate-100 transition"
+                  className="p-1.5 text-[#737373] hover:text-[#DC2626] rounded-lg hover:bg-[#F4F4F5] transition-colors"
                   title="Delete notification"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 size={16} strokeWidth={1.5} />
                 </button>
               </div>
             </div>
@@ -262,24 +265,23 @@ export default function NotificationsPage() {
         )}
       </div>
 
-      {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex justify-between items-center text-xs text-slate-500 px-2">
-          <span>
+        <div className="flex justify-between items-center text-xs text-[#737373] px-1">
+          <span className="tabular-nums">
             Page {page} of {totalPages}
           </span>
           <div className="flex gap-2">
             <button
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(p - 1, 1))}
-              className="px-3 py-1.5 border border-slate-200 rounded-lg bg-white disabled:opacity-40"
+              className="h-8 px-3 border border-neutral-900/10 rounded-lg bg-white text-[#171717] disabled:opacity-40"
             >
               Previous
             </button>
             <button
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
-              className="px-3 py-1.5 border border-slate-200 rounded-lg bg-white disabled:opacity-40"
+              className="h-8 px-3 border border-neutral-900/10 rounded-lg bg-white text-[#171717] disabled:opacity-40"
             >
               Next
             </button>

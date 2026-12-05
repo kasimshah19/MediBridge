@@ -121,7 +121,7 @@ export const NgoHandoversPage = () => {
               return (
                 <Card
                   key={transfer._id}
-                  className="p-5 border border-slate-200 bg-white hover:border-slate-300 transition-all flex flex-col justify-between"
+                  className="p-5 border border-slate-200 bg-white hover:border-slate-300 transition-colors flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">

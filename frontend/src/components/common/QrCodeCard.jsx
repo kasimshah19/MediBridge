@@ -1,8 +1,7 @@
-import React from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
-import { ExternalLink, CheckCircle } from 'lucide-react';
+import { ExternalLink, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export const QrCodeCard = ({
@@ -15,8 +14,8 @@ export const QrCodeCard = ({
   const targetUrl = verifyUrl || `${window.location.origin}/verify/${medicineId}`;
 
   return (
-    <Card className={`p-4 border border-slate-200 bg-white shadow-sm flex flex-col items-center text-center ${className}`}>
-      <div className="p-3 bg-white border border-slate-200 rounded-xl shadow-inner mb-3">
+    <Card className={`p-5 flex flex-col items-center text-center ${className}`}>
+      <div className="p-3 bg-white border border-neutral-900/8 rounded-xl mb-3">
         <QRCodeSVG
           value={targetUrl}
           size={160}
@@ -34,22 +33,24 @@ export const QrCodeCard = ({
       </div>
 
       <div className="w-full">
-        <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 py-1 px-2.5 rounded-full mb-2">
-          <CheckCircle className="w-3.5 h-3.5" />
-          <span>Verified Package QR</span>
+        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F766E] bg-[#F0FDFA] border border-[#0F766E]/20 py-1 px-2.5 rounded-md mb-2">
+          <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <span>Verified package QR</span>
         </div>
 
-        <h4 className="font-bold text-slate-800 text-sm truncate">{medicine.name}</h4>
-        <p className="text-xs text-slate-500 font-mono mt-0.5">{medicineId}</p>
+        <h4 className="font-medium text-[#171717] text-sm truncate">{medicine.name}</h4>
+        <p className="text-xs text-[#737373] custody-stamp mt-0.5 truncate">{medicineId}</p>
 
-        <div className="grid grid-cols-2 gap-2 text-left text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200 mt-2.5">
+        <div className="grid grid-cols-2 gap-2 text-left text-xs bg-[#FAFAFA] p-2.5 rounded-lg border border-neutral-900/8 mt-3">
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase font-semibold">Batch</span>
-            <span className="font-medium text-slate-700 truncate block">{medicine.batchNumber || 'N/A'}</span>
+            <span className="text-[#737373] block text-xs">Batch</span>
+            <span className="custody-stamp font-medium text-[#171717] truncate block">
+              {medicine.batchNumber || 'N/A'}
+            </span>
           </div>
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase font-semibold">Expiry</span>
-            <span className="font-medium text-slate-700 truncate block">
+            <span className="text-[#737373] block text-xs">Expiry</span>
+            <span className="custody-stamp font-medium text-[#171717] truncate block">
               {medicine.expiryDate
                 ? new Date(medicine.expiryDate).toLocaleDateString('en-IN', {
                     month: 'short',
@@ -62,9 +63,9 @@ export const QrCodeCard = ({
 
         {showVerifyLink && (
           <Link to={`/verify/${medicineId}`} target="_blank" className="mt-3 block">
-            <Button variant="outline" size="sm" className="w-full text-xs">
-              <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
-              Test Public Verification
+            <Button variant="outline" size="sm" className="w-full">
+              <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
+              Test public verification
             </Button>
           </Link>
         )}

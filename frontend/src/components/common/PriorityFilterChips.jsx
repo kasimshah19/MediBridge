@@ -42,7 +42,7 @@ export default function PriorityFilterChips({
             role="tab"
             aria-selected={isSelected}
             onClick={() => onSelect(item.key)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all duration-150 cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors duration-150 cursor-pointer ${
               isSelected
                 ? item.activeClass || 'bg-primary-600 text-white border-primary-600 shadow-sm'
                 : 'bg-white text-slate-700 border-slate-200 hover:border-primary-300 hover:bg-slate-50'

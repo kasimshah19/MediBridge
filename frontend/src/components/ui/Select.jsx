@@ -12,7 +12,7 @@ const Select = forwardRef(
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={selectId} className="block text-sm font-semibold text-text-heading mb-1.5">
+          <label htmlFor={selectId} className="block text-[13px] font-medium text-[#171717] mb-1.5">
             {label}
           </label>
         )}
@@ -21,26 +21,26 @@ const Select = forwardRef(
             ref={ref}
             id={selectId}
             className={cn(
-              'w-full appearance-none px-4 py-2.5 pr-10 rounded-xl border bg-white text-text-heading transition-all duration-200 text-sm cursor-pointer',
-              'focus:outline-none focus:ring-2 focus:ring-primary-400/50 focus:border-primary-500',
+              'w-full h-10 appearance-none px-3 pr-9 rounded-lg border bg-white text-[#171717] text-sm cursor-pointer transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
+              'focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15',
               error
-                ? 'border-rose-400 focus:ring-rose-200 focus:border-rose-500'
-                : 'border-slate-200 hover:border-primary-300',
+                ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
+                : 'border-neutral-900/12 hover:border-neutral-900/25',
               className
             )}
             {...props}
           >
             {children}
           </select>
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-text-muted">
-            <ChevronDown size={16} />
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#737373]">
+            <ChevronDown size={16} strokeWidth={1.5} />
           </div>
         </div>
         {helperText && !error && (
-          <p className="mt-1.5 text-xs text-text-muted leading-relaxed">{helperText}</p>
+          <p className="mt-1.5 text-xs text-[#737373] leading-relaxed">{helperText}</p>
         )}
         {error && (
-          <p className="mt-1.5 text-xs text-rose-600 font-medium leading-relaxed">{error}</p>
+          <p className="mt-1.5 text-xs text-[#DC2626] font-normal leading-relaxed">{error}</p>
         )}
       </div>
     );
@@ -50,4 +50,3 @@ const Select = forwardRef(
 Select.displayName = 'Select';
 
 export default Select;
-

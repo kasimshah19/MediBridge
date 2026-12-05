@@ -275,7 +275,7 @@ export default function DonorMatches() {
           </p>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700  mb-1.5">
               Optional Note for NGO
             </label>
             <textarea
@@ -323,7 +323,7 @@ export default function DonorMatches() {
           </p>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700  mb-1.5">
               Reason for Declining *
             </label>
             <textarea
@@ -376,7 +376,7 @@ export default function DonorMatches() {
           </p>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700  mb-1.5">
               Cancellation Reason *
             </label>
             <textarea

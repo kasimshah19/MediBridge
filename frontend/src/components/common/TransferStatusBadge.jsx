@@ -28,15 +28,15 @@ const statusConfig = {
 export const TransferStatusBadge = ({ status, className = '' }) => {
   const config = statusConfig[status] || {
     label: status ? status.replace(/_/g, ' ') : 'Unknown',
-    variant: 'default',
+    variant: 'neutral',
     icon: Clock,
   };
 
   const Icon = config.icon;
 
   return (
-    <Badge variant={config.variant} className={`inline-flex items-center gap-1.5 ${className}`}>
-      <Icon className="w-3.5 h-3.5" />
+    <Badge color={config.variant} className={`inline-flex items-center gap-1.5 ${className}`}>
+      <Icon className="w-3.5 h-3.5" strokeWidth={1.5} />
       <span className="capitalize">{config.label}</span>
     </Badge>
   );

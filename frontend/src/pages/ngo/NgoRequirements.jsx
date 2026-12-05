@@ -47,7 +47,7 @@ const NON_COMPLIANT_KEYWORDS = [
   {
     type: 'cold_chain',
     words: ['insulin', 'vaccine', 'vaccin', 'interferon', 'erythropoietin', 'botox', 'adalimumab'],
-    msg: 'Cold-chain items requiring 2-8°C refrigerated storage cannot be matched via standard logistics.',
+    msg: 'Cold-chain items requiring 2-8Â°C refrigerated storage cannot be matched via standard logistics.',
   },
   {
     type: 'injection',
@@ -342,7 +342,7 @@ export default function NgoRequirements() {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700  mb-1">
               Medicine Name *
             </label>
             <input
@@ -358,7 +358,7 @@ export default function NgoRequirements() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700  mb-1">
               Generic Name (Optional)
             </label>
             <input
@@ -373,7 +373,7 @@ export default function NgoRequirements() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-slate-700  mb-1">
                 Quantity Needed *
               </label>
               <input
@@ -388,7 +388,7 @@ export default function NgoRequirements() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-slate-700  mb-1">
                 Unit
               </label>
               <select
@@ -407,7 +407,7 @@ export default function NgoRequirements() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-slate-700  mb-1">
                 Urgency
               </label>
               <select
@@ -424,7 +424,7 @@ export default function NgoRequirements() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-slate-700  mb-1">
                 Needed By Date (Optional)
               </label>
               <input
@@ -438,7 +438,7 @@ export default function NgoRequirements() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700  mb-1">
               Description / Patient Need
             </label>
             <textarea
@@ -485,7 +485,7 @@ export default function NgoRequirements() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-slate-700  mb-1">
                 Quantity Needed
               </label>
               <input
@@ -499,7 +499,7 @@ export default function NgoRequirements() {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-slate-700  mb-1">
                 Urgency
               </label>
               <select
@@ -517,7 +517,7 @@ export default function NgoRequirements() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700  mb-1">
               Description
             </label>
             <textarea
@@ -564,7 +564,7 @@ export default function NgoRequirements() {
           </p>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-slate-700  mb-1">
               Reason for Closing
             </label>
             <input

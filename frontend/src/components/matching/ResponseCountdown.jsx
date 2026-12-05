@@ -47,7 +47,7 @@ export default function ResponseCountdown({ expiresAt, className = '' }) {
         isExpired
           ? 'bg-slate-100 text-slate-500 border border-slate-200'
           : isUrgent
-          ? 'bg-rose-50 text-rose-700 border border-rose-200/80 animate-pulse font-semibold'
+          ? 'bg-rose-50 text-rose-700 border border-rose-200/80  font-semibold'
           : 'bg-amber-50 text-amber-800 border border-amber-200/80'
       } ${className}`}
       title={new Date(expiresAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}

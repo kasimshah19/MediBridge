@@ -232,7 +232,7 @@ export const NgoHandoverScanPage = () => {
                 <button
                   type="button"
                   onClick={() => setInputMode('scan')}
-                  className={`px-4 py-1.5 text-xs font-semibold rounded-md flex items-center gap-1.5 transition-all ${
+                  className={`px-4 py-1.5 text-xs font-semibold rounded-md flex items-center gap-1.5 transition-colors ${
                     inputMode === 'scan' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -242,7 +242,7 @@ export const NgoHandoverScanPage = () => {
                 <button
                   type="button"
                   onClick={() => setInputMode('manual')}
-                  className={`px-4 py-1.5 text-xs font-semibold rounded-md flex items-center gap-1.5 transition-all ${
+                  className={`px-4 py-1.5 text-xs font-semibold rounded-md flex items-center gap-1.5 transition-colors ${
                     inputMode === 'manual' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >

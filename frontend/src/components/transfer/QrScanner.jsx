@@ -101,7 +101,7 @@ export const QrScanner = ({
 
         {!scannerStarted && !errorMessage && (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-4">
-            <Camera className="w-10 h-10 animate-pulse text-teal-400 mb-2" />
+            <Camera className="w-10 h-10  text-teal-400 mb-2" />
             <p className="text-xs font-medium">Requesting camera access...</p>
           </div>
         )}

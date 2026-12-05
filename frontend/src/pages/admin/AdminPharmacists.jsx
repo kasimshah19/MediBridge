@@ -107,7 +107,7 @@ export default function AdminPharmacists() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-text-heading">
+        <h1 className="text-2xl sm:text-3xl font-medium text-text-heading">
           Pharmacist Credential Verification
         </h1>
         <p className="text-xs sm:text-sm text-text-muted mt-0.5">
@@ -128,7 +128,7 @@ export default function AdminPharmacists() {
                 setPage(1);
                 setSearchParams({ status: tab.id });
               }}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center gap-2 ${
                 isActive
                   ? 'bg-sky-700 text-white shadow-soft'
                   : 'bg-white text-text-body hover:bg-slate-100 border border-slate-200'
@@ -136,7 +136,7 @@ export default function AdminPharmacists() {
             >
               <span>{tab.label}</span>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
                   isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
                 }`}
               >
@@ -178,7 +178,7 @@ export default function AdminPharmacists() {
           {/* Desktop Table View */}
           <div className="hidden lg:block overflow-hidden rounded-2xl border border-teal-900/10 bg-white shadow-soft">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-100 uppercase tracking-wider text-text-muted font-bold text-[10px]">
+              <thead className="bg-slate-50 border-b border-slate-100  text-text-muted font-bold text-[10px]">
                 <tr>
                   <th className="px-5 py-3.5">Pharmacist</th>
                   <th className="px-5 py-3.5">License Number</th>
@@ -194,7 +194,7 @@ export default function AdminPharmacists() {
                   <tr key={item._id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="px-5 py-4">
                       <p className="font-bold text-text-heading text-sm">{item.name}</p>
-                      <p className="text-text-muted text-[11px]">{item.email} • {item.phone}</p>
+                      <p className="text-text-muted text-[11px]">{item.email} â€¢ {item.phone}</p>
                     </td>
                     <td className="px-5 py-4 font-mono font-semibold text-teal-800">
                       {item.pharmacistProfile?.licenseNumber || 'N/A'}
@@ -347,7 +347,7 @@ export default function AdminPharmacists() {
           </p>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
+            <label className="block text-xs font-bold  text-text-heading mb-1.5">
               Review Note {actionType === 'rejected' && '* (Minimum 10 characters)'}
             </label>
             <textarea

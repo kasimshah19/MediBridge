@@ -128,7 +128,7 @@ export default function AdminVerification() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-heading font-medium text-slate-900 tracking-tight">
             Verification Oversight & Compliance
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -157,7 +157,7 @@ export default function AdminVerification() {
         />
         <StatCard
           title="Oldest Waiting Time"
-          value={summary?.oldestWaitingHours !== undefined ? `${summary.oldestWaitingHours}h` : '—'}
+          value={summary?.oldestWaitingHours !== undefined ? `${summary.oldestWaitingHours}h` : 'â€”'}
           description="Longest unverified donation"
           color="warning"
         />
@@ -169,7 +169,7 @@ export default function AdminVerification() {
         />
         <StatCard
           title="30-Day Approval Rate"
-          value={summary?.approvalRate30Days !== undefined ? `${summary.approvalRate30Days}%` : '—'}
+          value={summary?.approvalRate30Days !== undefined ? `${summary.approvalRate30Days}%` : 'â€”'}
           description="Approved vs rejected medicines"
           color="primary"
         />
@@ -209,7 +209,7 @@ export default function AdminVerification() {
                   </div>
                   <p className="text-slate-600 mt-1">
                     Claimed by: <strong>{claim.pharmacist?.name}</strong>{' '}
-                    {claim.pharmacist?.pharmacyName ? `(${claim.pharmacist.pharmacyName})` : ''} •{' '}
+                    {claim.pharmacist?.pharmacyName ? `(${claim.pharmacist.pharmacyName})` : ''} â€¢{' '}
                     <span className="text-slate-400">{claim.pharmacist?.email}</span>
                   </p>
                 </div>
@@ -303,7 +303,7 @@ export default function AdminVerification() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500  text-[11px] font-bold">
                   <th className="py-3 px-4">Medicine Item</th>
                   <th className="py-3 px-4">Donation</th>
                   <th className="py-3 px-4">Pharmacist Reviewer</th>
@@ -344,7 +344,7 @@ export default function AdminVerification() {
                           {rec.reason}
                         </p>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        <span className="text-slate-400">â€”</span>
                       )}
                     </td>
 
@@ -410,7 +410,7 @@ export default function AdminVerification() {
                 <DecisionChip decision={selectedRecord.decision} size="sm" />
               </div>
               <p className="font-mono text-slate-500">
-                Batch: {selectedRecord.batchNumber} • Donation: {selectedRecord.donationCode} • Round {selectedRecord.round}
+                Batch: {selectedRecord.batchNumber} â€¢ Donation: {selectedRecord.donationCode} â€¢ Round {selectedRecord.round}
               </p>
               <p className="text-slate-400 text-[11px]">
                 Verified on {new Date(selectedRecord.verifiedAt).toLocaleString('en-IN')}
@@ -423,7 +423,7 @@ export default function AdminVerification() {
               <p className="font-medium text-slate-800">{selectedRecord.pharmacist?.name}</p>
               <p className="text-slate-500">{selectedRecord.pharmacist?.email}</p>
               <p className="text-slate-500">
-                {selectedRecord.pharmacist?.pharmacyName} • License #{selectedRecord.pharmacist?.licenseNumber || 'Active'}
+                {selectedRecord.pharmacist?.pharmacyName} â€¢ License #{selectedRecord.pharmacist?.licenseNumber || 'Active'}
               </p>
             </div>
 
@@ -436,7 +436,7 @@ export default function AdminVerification() {
                     <div key={k} className="flex items-center justify-between py-1 border-b border-slate-100 last:border-0">
                       <span className="capitalize">{k.replace(/([A-Z])/g, ' $1')}</span>
                       <span className={v ? 'text-emerald-700 font-bold' : 'text-slate-400 font-medium'}>
-                        {v ? 'Passed ✓' : 'Not verified'}
+                        {v ? 'Passed âœ“' : 'Not verified'}
                       </span>
                     </div>
                   ))

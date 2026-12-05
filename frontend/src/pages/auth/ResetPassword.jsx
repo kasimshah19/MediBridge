@@ -78,20 +78,19 @@ export default function ResetPassword() {
 
   return (
     <AuthLayout
-      heading="Set a New Password"
-      subheading="Create a strong, secure password for your MediBridge account"
+      heading="Set a new password"
+      subheading="Choose a new password for your MediBridge account"
     >
-      {/* Expired / Invalid Token Banner */}
       {apiError && (
-        <div className="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200/90 text-xs text-rose-800 flex items-start gap-2.5">
-          <AlertCircle size={16} className="text-rose-600 flex-shrink-0 mt-0.5" />
+        <div className="mb-5 p-3.5 rounded-lg bg-[#FEF2F2] border border-[#DC2626]/20 text-xs text-[#991B1B] flex items-start gap-2.5">
+          <AlertCircle size={16} strokeWidth={1.5} className="text-[#DC2626] shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="font-semibold">{apiError}</p>
+            <p className="font-medium">{apiError}</p>
             <Link
               to="/forgot-password"
-              className="mt-1.5 inline-block text-primary-700 font-bold hover:underline"
+              className="mt-1.5 inline-block text-[#0F766E] font-medium hover:underline"
             >
-              Request a new password reset link →
+              Request a new reset link
             </Link>
           </div>
         </div>
@@ -99,93 +98,90 @@ export default function ResetPassword() {
 
       {isSuccess ? (
         <div className="text-center py-6 space-y-3">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200/80 flex items-center justify-center mx-auto shadow-soft">
-            <CheckCircle2 size={32} />
+          <div className="w-12 h-12 rounded-xl bg-[#F0FDF4] text-[#16A34A] border border-[#16A34A]/20 flex items-center justify-center mx-auto">
+            <CheckCircle2 size={22} strokeWidth={1.5} />
           </div>
-          <h4 className="text-base font-heading font-bold text-text-heading">
-            Password Reset Complete!
+          <h4 className="text-base font-medium text-[#171717]">
+            Password updated
           </h4>
-          <p className="text-xs text-text-muted">
-            Redirecting to sign-in page with your updated credentials...
+          <p className="text-xs text-[#525252]">
+            Redirecting to sign in with your updated credentials
           </p>
           <div className="pt-2">
             <Link to="/login">
               <Button variant="primary" size="md">
-                Sign In Now
+                Sign in
               </Button>
             </Link>
           </div>
         </div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          {/* New Password */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
-              New Password
+            <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+              New password
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-muted">
-                <Lock size={16} />
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                <Lock size={16} strokeWidth={1.5} />
               </div>
               <input
                 type={showPassword ? 'text' : 'password'}
                 {...register('password')}
-                placeholder="Min 8 characters"
-                className={`w-full pl-10 pr-10 py-2.5 rounded-xl border bg-white text-sm text-text-heading placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-400/50 ${
-                  errors.password ? 'border-rose-400' : 'border-slate-200 hover:border-primary-300'
+                placeholder="Minimum 8 characters"
+                className={`w-full h-10 pl-9 pr-9 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                  errors.password ? 'border-[#DC2626]' : 'border-neutral-900/12 hover:border-neutral-900/25'
                 }`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-text-muted hover:text-text-heading"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#737373] hover:text-[#171717]"
               >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                {showPassword ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
               </button>
             </div>
             {errors.password && (
-              <p className="mt-1 text-xs text-rose-600 font-medium">{errors.password.message}</p>
+              <p className="mt-1 text-xs text-[#DC2626]">{errors.password.message}</p>
             )}
           </div>
 
-          {/* Strength Meter */}
           {watchedPassword && (
-            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-              <div className="flex justify-between text-[11px]">
-                <span className="text-text-muted">Strength:</span>
-                <span className="font-bold text-text-heading">{strength.label}</span>
+            <div className="p-2.5 rounded-lg bg-[#FAFAFA] border border-neutral-900/8 space-y-1.5">
+              <div className="flex justify-between text-xs">
+                <span className="text-[#737373]">Strength</span>
+                <span className="font-medium text-[#171717]">{strength.label}</span>
               </div>
-              <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+              <div className="h-1 w-full bg-neutral-200 rounded-full overflow-hidden">
                 <div
-                  className={`h-full transition-all duration-300 ${strength.color}`}
+                  className={`h-full transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${strength.color}`}
                   style={{ width: `${strength.percent}%` }}
                 />
               </div>
             </div>
           )}
 
-          {/* Confirm Password */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
-              Confirm New Password
+            <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+              Confirm new password
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-muted">
-                <Lock size={16} />
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                <Lock size={16} strokeWidth={1.5} />
               </div>
               <input
                 type={showPassword ? 'text' : 'password'}
                 {...register('confirmPassword')}
                 placeholder="Re-enter new password"
-                className={`w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white text-sm text-text-heading placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-400/50 ${
+                className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                   errors.confirmPassword
-                    ? 'border-rose-400'
-                    : 'border-slate-200 hover:border-primary-300'
+                    ? 'border-[#DC2626]'
+                    : 'border-neutral-900/12 hover:border-neutral-900/25'
                 }`}
               />
             </div>
             {errors.confirmPassword && (
-              <p className="mt-1 text-xs text-rose-600 font-medium">
+              <p className="mt-1 text-xs text-[#DC2626]">
                 {errors.confirmPassword.message}
               </p>
             )}
@@ -197,10 +193,10 @@ export default function ResetPassword() {
               variant="primary"
               size="lg"
               loading={isSubmitting}
-              className="w-full shadow-hover"
+              className="w-full"
             >
-              <span>Update Password</span>
-              <ArrowRight size={16} className="ml-1" />
+              <span>Update password</span>
+              <ArrowRight size={16} strokeWidth={1.5} />
             </Button>
           </div>
         </form>

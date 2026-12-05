@@ -1,28 +1,17 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Shield,
-  Building2,
-  Users,
   CheckCircle2,
-  Clock,
   ArrowRight,
   Activity,
-  AlertCircle,
-  Stethoscope,
-  Sparkles,
-  AlertTriangle,
-  HeartHandshake,
-  GitPullRequest,
-  ClipboardCheck,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import Card from '../../components/ui/Card';
 import StatCard from '../../components/ui/StatCard';
-import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
+import PageHeader from '../../components/layout/PageHeader';
 import { getAdminOverview } from '../../api/admin.api';
 import { getExpirySummary } from '../../api/expiry.api';
 
@@ -48,230 +37,213 @@ export default function AdminDashboard() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
         <Spinner size="lg" />
-        <p className="text-xs text-text-muted">Loading administrative console...</p>
+        <p className="text-xs text-[#737373]">Loading administration overview</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
-      {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-teal-700 via-sky-700 to-indigo-800 rounded-3xl p-6 sm:p-8 text-white shadow-soft">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold backdrop-blur-md mb-3">
-          <Shield size={14} className="text-white" />
-          <span>Platform Governance & Compliance Console</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight">
-          Welcome back, {user?.name}
-        </h1>
-        <p className="text-xs sm:text-sm text-white/90 mt-1 max-w-xl leading-relaxed">
-          Manage organization verification requests, review licensed pharmacists, and monitor tamper-proof platform audit activity.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Administration overview"
+        subtitle={`Signed in as ${user?.name || 'Admin'}. Review organization applications, pharmacist licenses, and platform audit logs.`}
+        action={
+          <div className="flex items-center gap-2">
+            <Link to="/admin/audit">
+              <Button variant="outline" size="md">
+                Audit trail
+              </Button>
+            </Link>
+            <Link to="/admin/analytics">
+              <Button variant="primary" size="md">
+                Analytics
+                <ArrowRight size={15} strokeWidth={1.5} />
+              </Button>
+            </Link>
+          </div>
+        }
+      />
 
-      {/* Real Live StatCards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
-        <Link to="/admin/verification">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <Link to="/admin/verification" className="block">
           <StatCard
-            title="Awaiting Verification"
+            title="Awaiting verification"
             value={overview?.donationsAwaitingVerification ?? 0}
-            icon={ClipboardCheck}
-            color="amber"
             description={
               overview?.oldestWaitingHours
                 ? `Oldest waiting ${overview.oldestWaitingHours}h`
-                : 'Queue is clear'
+                : 'Queue clear'
             }
-            className="hover:border-amber-300 transition-all cursor-pointer"
+            className="h-full hover:border-neutral-900/20 transition-colors"
           />
         </Link>
 
-        <Link to="/admin/organizations?status=pending">
+        <Link to="/admin/organizations?status=pending" className="block">
           <StatCard
-            title="Pending Organizations"
+            title="Pending organizations"
             value={overview?.pendingOrganizations ?? 0}
-            icon={Clock}
-            color="amber"
-            description="Awaiting verification"
-            className="hover:border-amber-300 transition-all cursor-pointer"
+            description="Awaiting review"
+            className="h-full hover:border-neutral-900/20 transition-colors"
           />
         </Link>
 
-        <Link to="/admin/organizations?status=verified">
+        <Link to="/admin/organizations?status=verified" className="block">
           <StatCard
-            title="Verified Organizations"
+            title="Verified organizations"
             value={overview?.verifiedOrganizations ?? 0}
-            icon={CheckCircle2}
-            color="teal"
             description="Active clinics & NGOs"
-            className="hover:border-teal-300 transition-all cursor-pointer"
+            className="h-full hover:border-neutral-900/20 transition-colors"
           />
         </Link>
 
-        <Link to="/admin/pharmacists?status=pending">
+        <Link to="/admin/pharmacists?status=pending" className="block">
           <StatCard
-            title="Pending Pharmacists"
+            title="Pending pharmacists"
             value={overview?.pendingPharmacists ?? 0}
-            icon={Stethoscope}
-            color="sky"
-            description="Awaiting license review"
-            className="hover:border-sky-300 transition-all cursor-pointer"
+            description="License review"
+            className="h-full hover:border-neutral-900/20 transition-colors"
           />
         </Link>
 
-        <Link to="/admin/expiry?priority=critical">
+        <Link to="/admin/expiry?priority=critical" className="block">
           <StatCard
-            title="Critical Expiring"
+            title="Critical expiring"
             value={expirySummary?.critical ?? 0}
-            icon={AlertTriangle}
-            color="rose"
-            description="≤ 30 days left (needs match)"
-            className="hover:border-rose-300 transition-all cursor-pointer"
+            description="≤ 30 days remaining"
+            className="h-full hover:border-neutral-900/20 transition-colors"
           />
         </Link>
 
         <StatCard
-          title="Total Donors"
+          title="Total donors"
           value={overview?.totalDonors ?? 0}
-          icon={Users}
-          color="emerald"
-          description={`From ${overview?.totalUsers ?? 0} total users`}
+          description={`From ${overview?.totalUsers ?? 0} users`}
         />
       </div>
 
-      {/* Quick Action Shortcuts & Verification Queues */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Verification Queues */}
         <div className="lg:col-span-7 space-y-6">
-          <Card className="p-6 bg-white shadow-soft space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <Building2 size={18} className="text-teal-700" />
-                <h3 className="text-base font-bold text-text-heading">
-                  Organization Verification Queue
-                </h3>
-              </div>
-              <Link to="/admin/organizations">
-                <Button variant="ghost" size="sm">
-                  View All Organizations
-                  <ArrowRight size={14} className="ml-1" />
-                </Button>
+          <Card className="p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-neutral-900/8">
+              <h3 className="text-base font-medium text-[#171717]">
+                Organization verification queue
+              </h3>
+              <Link to="/admin/organizations" className="text-xs font-medium text-[#0F766E] hover:underline flex items-center gap-1">
+                View all
+                <ArrowRight size={13} strokeWidth={1.5} />
               </Link>
             </div>
 
             {overview?.pendingOrganizations > 0 ? (
-              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-between gap-4">
+              <div className="p-4 rounded-xl bg-[#FFFBEB] border border-[#B45309]/20 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+                  <div className="w-9 h-9 rounded-lg bg-white border border-[#B45309]/20 text-[#B45309] flex items-center justify-center font-medium tabular-nums">
                     {overview.pendingOrganizations}
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-amber-900">
-                      Organizations Pending Review
+                    <p className="text-sm font-medium text-[#92400E]">
+                      Organizations pending review
                     </p>
-                    <p className="text-xs text-amber-700">
-                      Official registration certificates & licenses require audit.
+                    <p className="text-xs text-[#92400E]/85">
+                      Registration certificates and clinic licenses require verification.
                     </p>
                   </div>
                 </div>
                 <Link to="/admin/organizations?status=pending">
                   <Button variant="primary" size="sm">
-                    Review Queue
+                    Review queue
                   </Button>
                 </Link>
               </div>
             ) : (
               <EmptyState
                 icon={CheckCircle2}
-                title="All Organizations Reviewed"
-                description="No organization profiles are currently pending review."
+                title="All organizations reviewed"
+                description="No organization profiles are pending review."
               />
             )}
           </Card>
 
-          {/* Pharmacists Queue */}
-          <Card className="p-6 bg-white shadow-soft space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <Stethoscope size={18} className="text-sky-700" />
-                <h3 className="text-base font-bold text-text-heading">
-                  Pharmacist Licensing Queue
-                </h3>
-              </div>
-              <Link to="/admin/pharmacists">
-                <Button variant="ghost" size="sm">
-                  View All Pharmacists
-                  <ArrowRight size={14} className="ml-1" />
-                </Button>
+          <Card className="p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-neutral-900/8">
+              <h3 className="text-base font-medium text-[#171717]">
+                Pharmacist licensing queue
+              </h3>
+              <Link to="/admin/pharmacists" className="text-xs font-medium text-[#0F766E] hover:underline flex items-center gap-1">
+                View all
+                <ArrowRight size={13} strokeWidth={1.5} />
               </Link>
             </div>
 
             {overview?.pendingPharmacists > 0 ? (
-              <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200/80 flex items-center justify-between gap-4">
+              <div className="p-4 rounded-xl bg-[#F0FDFA] border border-[#0F766E]/20 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold">
+                  <div className="w-9 h-9 rounded-lg bg-white border border-[#0F766E]/20 text-[#0F766E] flex items-center justify-center font-medium tabular-nums">
                     {overview.pendingPharmacists}
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-sky-900">
-                      Pharmacists Awaiting Approval
+                    <p className="text-sm font-medium text-[#171717]">
+                      Pharmacists awaiting approval
                     </p>
-                    <p className="text-xs text-sky-700">
-                      Verify state registration numbers & pharmacy affiliations.
+                    <p className="text-xs text-[#525252]">
+                      Verify state registration numbers and pharmacy affiliations.
                     </p>
                   </div>
                 </div>
                 <Link to="/admin/pharmacists?status=pending">
                   <Button variant="primary" size="sm">
-                    Review Licenses
+                    Review licenses
                   </Button>
                 </Link>
               </div>
             ) : (
               <EmptyState
                 icon={CheckCircle2}
-                title="All Pharmacists Reviewed"
-                description="No pharmacist accounts are currently pending review."
+                title="All pharmacists reviewed"
+                description="No pharmacist accounts are pending review."
               />
             )}
           </Card>
         </div>
 
-        {/* Real Platform Audit Trail */}
-        <div className="lg:col-span-5 space-y-6">
-          <Card className="p-6 bg-white shadow-soft">
-            <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 mb-4">
-              <Activity size={18} className="text-teal-700" />
-              <h3 className="text-base font-bold text-text-heading">Recent Platform Events</h3>
+        <div className="lg:col-span-5">
+          <Card className="p-6">
+            <div className="flex items-center justify-between pb-4 border-b border-neutral-900/8 mb-4">
+              <h3 className="text-base font-medium text-[#171717]">Recent platform events</h3>
+              <Link to="/admin/audit" className="text-xs font-medium text-[#0F766E] hover:underline">
+                Full log
+              </Link>
             </div>
 
             {!overview?.recentActivity || overview.recentActivity.length === 0 ? (
               <EmptyState
                 icon={Activity}
-                title="No Events Recorded"
-                description="Platform activity will be logged here automatically."
+                title="No events recorded"
+                description="Platform activity will appear here."
               />
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {overview.recentActivity.map((log) => (
                   <div
                     key={log._id}
-                    className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1"
+                    className="p-3 rounded-lg bg-[#FAFAFA] border border-neutral-900/8 text-xs space-y-1"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-teal-800">{log.action}</span>
-                      <span className="text-[10px] text-text-muted">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="custody-stamp font-medium text-[#171717] truncate">
+                        {log.action}
+                      </span>
+                      <span className="custody-stamp text-xs text-[#737373] shrink-0">
                         {new Date(log.createdAt).toLocaleTimeString([], {
                           hour: '2-digit',
                           minute: '2-digit',
                         })}
                       </span>
                     </div>
-                    <p className="text-text-muted truncate">
-                      By: {log.userId?.name || 'System / Guest'} ({log.userId?.role || 'anonymous'})
+                    <p className="text-[#525252] truncate">
+                      {log.userId?.name || 'System'} ({log.userId?.role || 'system'})
                     </p>
                     {log.meta && Object.keys(log.meta).length > 0 && (
-                      <p className="text-[10px] text-slate-500 truncate">
+                      <p className="custody-stamp text-xs text-[#737373] truncate">
                         {JSON.stringify(log.meta)}
                       </p>
                     )}

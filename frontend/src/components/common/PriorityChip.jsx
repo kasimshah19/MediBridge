@@ -58,30 +58,30 @@ export default function PriorityChip({
 
   const sizeClasses = {
     sm: 'text-xs px-2 py-0.5 gap-1 font-medium',
-    md: 'text-xs px-2.5 py-1 gap-1.5 font-semibold',
-    lg: 'text-sm px-3 py-1.5 gap-2 font-bold',
+    md: 'text-xs px-2.5 py-0.5 gap-1.5 font-medium',
+    lg: 'text-sm px-3 py-1 gap-2 font-medium',
   };
 
   const iconSizes = {
     sm: 12,
     md: 14,
-    lg: 16,
+    lg: 15,
   };
 
   return (
     <span
-      className={`inline-flex items-center rounded-lg border transition-all duration-150 ${config.bg} ${sizeClasses[size] || sizeClasses.md} ${className}`}
+      className={`inline-flex items-center rounded-md border custody-stamp ${config.bg} ${sizeClasses[size] || sizeClasses.md} ${className}`}
       title={config.description}
       role="status"
       aria-label={`Priority: ${config.label}`}
     >
       {showDot && (
         <span
-          className={`w-1.5 h-1.5 rounded-full ${config.dot} animate-pulse`}
+          className={`w-1.5 h-1.5 rounded-full ${config.dot}`}
           aria-hidden="true"
         />
       )}
-      <Icon size={iconSizes[size] || 14} className="shrink-0" aria-hidden="true" />
+      <Icon size={iconSizes[size] || 14} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
       <span>{config.label}</span>
     </span>
   );

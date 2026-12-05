@@ -134,37 +134,36 @@ export const CustodyTimeline = ({
           return (
             <div key={ev.seq || index} className="relative group">
               {/* Timeline circle icon */}
-              <div className="absolute -left-6 sm:-left-8 top-1.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white border-2 border-teal-600 flex items-center justify-center shadow-xs">
-                <span className="text-[10px] font-bold text-teal-700 font-mono">
+              <div className="absolute -left-6 sm:-left-8 top-1.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white border border-[#0F766E] flex items-center justify-center">
+                <span className="text-xs font-medium text-[#0F766E] custody-stamp">
                   {ev.seq}
                 </span>
               </div>
 
               {/* Event Card */}
-              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs hover:border-slate-300 transition-colors">
+              <div className="bg-white border border-neutral-900/8 rounded-xl p-4 hover:border-neutral-900/15 transition-colors">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-md border ${cfg.color}`}>
+                    <span className={`text-xs font-medium px-2 py-0.5 rounded-md border ${cfg.color}`}>
                       {cfg.title}
                     </span>
-                    <span className="text-xs text-slate-400">•</span>
-                    <span className="text-xs text-slate-500 capitalize bg-slate-100 px-2 py-0.5 rounded text-[11px] font-medium">
+                    <span className="text-xs text-[#525252] capitalize bg-[#F4F4F5] px-2 py-0.5 rounded-md font-normal">
                       {ev.actorRole || ev.actorType || 'system'}
                     </span>
                   </div>
 
-                  <span className="text-xs text-slate-400 font-mono">{dateStr} IST</span>
+                  <span className="text-xs text-[#737373] custody-stamp">{dateStr} IST</span>
                 </div>
 
                 {/* Cryptographic Hash Trail */}
-                <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-500 bg-slate-50 p-2 rounded-lg border border-slate-100">
-                  <span className="text-slate-400">prev:</span>
-                  <span className="text-slate-700 bg-white px-1.5 py-0.5 rounded border border-slate-200">
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs custody-stamp text-[#525252] bg-[#FAFAFA] p-2 rounded-lg border border-neutral-900/8">
+                  <span className="text-[#737373]">prev:</span>
+                  <span className="text-[#171717] bg-white px-1.5 py-0.5 rounded border border-neutral-900/8">
                     {prevHashShort}
                   </span>
-                  <ArrowRight className="w-3 h-3 text-slate-300" />
-                  <span className="text-slate-400">hash:</span>
-                  <span className="text-teal-700 font-bold bg-white px-1.5 py-0.5 rounded border border-teal-200">
+                  <ArrowRight className="w-3 h-3 text-[#737373]" strokeWidth={1.5} />
+                  <span className="text-[#737373]">hash:</span>
+                  <span className="text-[#0F766E] font-medium bg-white px-1.5 py-0.5 rounded border border-[#0F766E]/20">
                     {hashShort}
                   </span>
                 </div>

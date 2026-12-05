@@ -159,22 +159,22 @@ export default function DonorExpiry() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-              Medicine Expiry Tracker
+            <h1 className="text-[28px] font-medium text-[#171717] leading-[1.15] tracking-[-0.01em]">
+              Expiry tracker
             </h1>
             <PriorityLegendPopover />
           </div>
-          <p className="text-sm text-text-muted mt-0.5">
-            Real-time shelf-life tracking, automated expiry alerts, and priority redistribution monitoring.
+          <p className="text-sm text-[#525252] mt-1">
+            Shelf-life tracking, expiry alerts, and redistribution priority
           </p>
         </div>
 
         <Link
           to="/donor/donate"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-600 to-sky-600 text-white font-bold text-sm shadow-md shadow-primary-500/20 hover:shadow-lg hover:shadow-primary-500/30 transition-all self-start sm:self-auto"
+          className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white font-medium text-sm transition-colors self-start sm:self-auto"
         >
-          <PlusCircle size={18} />
-          <span>Donate Medicines</span>
+          <PlusCircle size={16} strokeWidth={1.5} />
+          <span>Donate medicines</span>
         </Link>
       </div>
 
@@ -189,86 +189,73 @@ export default function DonorExpiry() {
       )}
 
       {/* Top Summary Cards (Clickable) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {[
           {
             key: 'critical',
             label: 'Critical',
             count: summary?.critical ?? 0,
             sub: '≤ 30 days left',
-            icon: AlertTriangle,
-            activeColor: 'ring-2 ring-rose-500 bg-rose-50/60',
-            iconBg: 'bg-rose-100 text-rose-600',
-            badgeBg: 'bg-rose-100 text-rose-700',
+            activeBorder: 'border-[#DC2626] bg-[#FEF2F2]/60',
+            dotColor: 'bg-[#DC2626]',
           },
           {
             key: 'high',
-            label: 'High Urgency',
+            label: 'High urgency',
             count: summary?.high ?? 0,
-            sub: '31 - 90 days',
-            icon: Clock,
-            activeColor: 'ring-2 ring-amber-500 bg-amber-50/60',
-            iconBg: 'bg-amber-100 text-amber-600',
-            badgeBg: 'bg-amber-100 text-amber-700',
+            sub: '31–90 days',
+            activeBorder: 'border-[#B45309] bg-[#FFFBEB]/60',
+            dotColor: 'bg-[#D97706]',
           },
           {
             key: 'medium',
-            label: 'Medium Urgency',
+            label: 'Medium urgency',
             count: summary?.medium ?? 0,
-            sub: '91 - 180 days',
-            icon: Clock,
-            activeColor: 'ring-2 ring-sky-500 bg-sky-50/60',
-            iconBg: 'bg-sky-100 text-sky-600',
-            badgeBg: 'bg-sky-100 text-sky-700',
+            sub: '91–180 days',
+            activeBorder: 'border-[#0F766E] bg-[#F0FDFA]/60',
+            dotColor: 'bg-[#0F766E]',
           },
           {
             key: 'normal',
             label: 'Normal',
             count: summary?.normal ?? 0,
             sub: '> 180 days',
-            icon: ShieldCheck,
-            activeColor: 'ring-2 ring-emerald-500 bg-emerald-50/60',
-            iconBg: 'bg-emerald-100 text-emerald-600',
-            badgeBg: 'bg-emerald-100 text-emerald-700',
+            activeBorder: 'border-[#16A34A] bg-[#F0FDF4]/60',
+            dotColor: 'bg-[#16A34A]',
           },
           {
             key: 'expired',
             label: 'Expired',
             count: summary?.expiredTotal ?? 0,
             sub: 'Past shelf life',
-            icon: XCircle,
-            activeColor: 'ring-2 ring-slate-500 bg-slate-100/70',
-            iconBg: 'bg-slate-200 text-slate-700',
-            badgeBg: 'bg-slate-200 text-slate-700',
+            activeBorder: 'border-neutral-900/40 bg-[#F4F4F5]',
+            dotColor: 'bg-[#737373]',
           },
         ].map((card) => {
           const isSelected = priorityParam === card.key;
-          const Icon = card.icon;
 
           return (
             <button
               key={card.key}
               type="button"
               onClick={() => handlePrioritySelect(isSelected ? 'all' : card.key)}
-              className={`p-4 rounded-2xl border text-left bg-white transition-all duration-200 cursor-pointer shadow-xs hover:shadow-md ${
+              className={`p-4 rounded-xl border text-left bg-white transition-colors duration-150 cursor-pointer ${
                 isSelected
-                  ? `${card.activeColor} border-transparent`
-                  : 'border-slate-200/80 hover:border-slate-300'
+                  ? card.activeBorder
+                  : 'border-neutral-900/8 hover:border-neutral-900/20'
               }`}
             >
-              <div className="flex items-center justify-between mb-2">
-                <span className={`p-2 rounded-xl shrink-0 ${card.iconBg}`}>
-                  <Icon size={16} />
-                </span>
-                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${card.badgeBg}`}>
-                  {card.sub}
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="inline-flex items-center gap-1.5 text-[13px] text-[#525252]">
+                  <span className={`w-1.5 h-1.5 rounded-full ${card.dotColor}`} />
+                  {card.label}
                 </span>
               </div>
-              <div className="text-2xl font-black text-slate-900 tracking-tight">
-                {loading ? '...' : card.count}
+              <div className="text-[28px] font-medium text-[#171717] leading-none tabular-nums">
+                {loading ? '—' : card.count}
               </div>
-              <div className="text-xs font-semibold text-text-heading mt-0.5">
-                {card.label}
+              <div className="text-xs text-[#737373] custody-stamp mt-1.5">
+                {card.sub}
               </div>
             </button>
           );
@@ -404,46 +391,46 @@ export default function DonorExpiry() {
       </div>
 
       {/* Medicines Table / Cards */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-neutral-900/8 shadow-soft overflow-hidden">
         {itemsLoading ? (
-          <div className="p-8 space-y-4">
+          <div className="p-8 space-y-3">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="animate-pulse flex items-center justify-between gap-4">
-                <div className="h-4 bg-slate-200 rounded w-1/4" />
-                <div className="h-4 bg-slate-200 rounded w-1/6" />
-                <div className="h-4 bg-slate-200 rounded w-1/6" />
-                <div className="h-4 bg-slate-200 rounded w-1/6" />
+              <div key={i} className="flex items-center justify-between gap-4">
+                <div className="h-4 bg-[#EFEFEF] rounded w-1/4" />
+                <div className="h-4 bg-[#EFEFEF] rounded w-1/6" />
+                <div className="h-4 bg-[#EFEFEF] rounded w-1/6" />
+                <div className="h-4 bg-[#EFEFEF] rounded w-1/6" />
               </div>
             ))}
           </div>
         ) : items.length === 0 ? (
-          <div className="py-16 px-4 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center mx-auto mb-4">
-              <Calendar size={28} />
+          <div className="py-12 px-4 text-center">
+            <div className="w-10 h-10 rounded-lg bg-[#F4F4F5] text-[#737373] border border-neutral-900/8 flex items-center justify-center mx-auto mb-3">
+              <Calendar size={18} strokeWidth={1.5} />
             </div>
-            <h3 className="text-base font-bold text-slate-900">
-              No Tracked Medicines Found
+            <h3 className="text-sm font-medium text-[#171717]">
+              No tracked medicines found
             </h3>
-            <p className="text-xs text-text-muted max-w-sm mx-auto mt-1 mb-5">
+            <p className="text-xs text-[#737373] max-w-sm mx-auto mt-1 mb-5">
               {searchParam || priorityParam !== 'all' || statusParam !== 'all'
-                ? 'Try clearing your search or adjusting your status/priority filters.'
-                : 'You do not have any medicines under active tracking yet. Submit a donation to track shelf-life!'}
+                ? 'Clear your search or adjust status and priority filters.'
+                : 'Submit a donation to begin shelf-life tracking.'}
             </p>
             {searchParam || priorityParam !== 'all' || statusParam !== 'all' ? (
               <button
                 type="button"
                 onClick={() => setSearchParams({})}
-                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition-colors"
+                className="h-8 px-3.5 rounded-lg bg-[#F4F4F5] text-[#171717] text-xs font-medium hover:bg-neutral-200 transition-colors"
               >
-                Clear Filters
+                Clear filters
               </button>
             ) : (
               <Link
                 to="/donor/donate"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold hover:bg-primary-700 transition-colors"
+                className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-[#0F766E] text-white text-xs font-medium hover:bg-[#115E59] transition-colors"
               >
-                <PlusCircle size={15} />
-                <span>Donate Medicines</span>
+                <PlusCircle size={15} strokeWidth={1.5} />
+                <span>Donate medicines</span>
               </Link>
             )}
           </div>
@@ -452,19 +439,19 @@ export default function DonorExpiry() {
             {/* Desktop Table View */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50/75 border-b border-slate-100 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
+                <thead className="bg-[#FAFAFA] border-b border-neutral-900/8 text-[#737373] font-medium">
                   <tr>
-                    <th className="py-3 px-4">Medicine Info</th>
-                    <th className="py-3 px-4">Batch Number</th>
-                    <th className="py-3 px-4">Quantity</th>
-                    <th className="py-3 px-4">Expiry Date</th>
-                    <th className="py-3 px-4">Shelf-Life</th>
-                    <th className="py-3 px-4">Priority</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4 text-right">Donation</th>
+                    <th className="py-3 px-4 font-medium">Medicine</th>
+                    <th className="py-3 px-4 font-medium">Batch</th>
+                    <th className="py-3 px-4 font-medium">Quantity</th>
+                    <th className="py-3 px-4 font-medium">Expiry</th>
+                    <th className="py-3 px-4 font-medium">Shelf life</th>
+                    <th className="py-3 px-4 font-medium">Priority</th>
+                    <th className="py-3 px-4 font-medium">Status</th>
+                    <th className="py-3 px-4 font-medium text-right">Donation</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-neutral-900/8">
                   {items.map((item) => {
                     const isMuted = item.isExpired || item.status === 'expired';
                     const expDateFormatted = item.expiryDate

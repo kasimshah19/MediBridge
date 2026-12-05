@@ -20,7 +20,7 @@ export default function ClaimTimeline({ statusHistory = [], className = '' }) {
           <div key={idx} className="relative flex items-start space-x-3.5 group">
             {/* Timeline bullet node */}
             <div
-              className={`w-7 h-7 rounded-full flex items-center justify-center z-10 flex-shrink-0 border-2 transition-all ${
+              className={`w-7 h-7 rounded-full flex items-center justify-center z-10 flex-shrink-0 border-2 transition-colors ${
                 isLatest
                   ? 'bg-teal-600 border-teal-200 text-white shadow-sm ring-4 ring-teal-50'
                   : 'bg-white border-slate-300 text-slate-500'

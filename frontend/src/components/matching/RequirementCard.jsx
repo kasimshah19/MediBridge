@@ -47,7 +47,7 @@ export default function RequirementCard({
         </div>
 
         <div className="text-right flex-shrink-0">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Needed</span>
+          <span className="text-xs font-semibold  text-slate-400 block">Needed</span>
           <span className="text-sm font-bold text-slate-900">
             {requirement.quantityNeeded} {requirement.unit || 'units'}
           </span>

@@ -5,22 +5,22 @@ import Button from '../../components/ui/Button';
 export default function NotFound() {
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-16">
-      <div className="max-w-md w-full text-center space-y-6 bg-white/80 backdrop-blur-md p-8 rounded-3xl border border-teal-900/10 shadow-soft">
-        <div className="w-16 h-16 rounded-2xl bg-teal-50 border border-teal-200/80 text-teal-600 flex items-center justify-center mx-auto">
-          <FileQuestion className="w-8 h-8" />
+      <div className="max-w-md w-full text-center space-y-5 bg-white p-8 rounded-2xl border border-neutral-900/8 shadow-soft">
+        <div className="w-12 h-12 rounded-xl bg-[#F4F4F5] border border-neutral-900/8 text-[#525252] flex items-center justify-center mx-auto">
+          <FileQuestion className="w-6 h-6" strokeWidth={1.5} />
         </div>
-        <div className="space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-primary-600">404 Error</span>
-          <h2 className="text-2xl font-heading font-extrabold text-text-heading">Page Not Found</h2>
-          <p className="text-sm text-text-body leading-relaxed">
-            The page or resource you requested does not exist or has been relocated within the MediBridge network.
+        <div className="space-y-1.5">
+          <span className="custody-stamp text-xs text-[#737373]">404</span>
+          <h2 className="text-2xl font-medium text-[#171717]">Page not found</h2>
+          <p className="text-sm text-[#525252] leading-relaxed">
+            The requested page does not exist or has moved.
           </p>
         </div>
         <div>
           <Link to="/">
             <Button variant="primary" size="md" className="w-full">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Return to Platform Home
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
+              Return to home
             </Button>
           </Link>
         </div>
@@ -28,4 +28,3 @@ export default function NotFound() {
     </div>
   );
 }
-

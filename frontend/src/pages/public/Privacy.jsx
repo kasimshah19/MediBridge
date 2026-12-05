@@ -1,48 +1,48 @@
-import Badge from '../../components/ui/Badge';
-
 export default function Privacy() {
   return (
-    <div className="max-w-3xl mx-auto py-10 space-y-8">
-      <div className="space-y-3">
-        <Badge color="warning">Student Project Template</Badge>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-text-heading">Privacy Policy</h1>
-        <p className="text-xs text-text-muted">Last updated: November 2026 • Academic Demonstration</p>
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+      <div className="space-y-2">
+        <h1 className="text-3xl sm:text-4xl font-medium text-[#171717] tracking-[-0.015em]">
+          Privacy policy
+        </h1>
+        <p className="text-xs text-[#737373] custody-stamp">
+          Updated November 2026 · Academic demonstration
+        </p>
       </div>
 
-      <div className="p-4 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 leading-relaxed">
-        <strong>Notice:</strong> This privacy policy demonstrates adherence to data protection best practices for the MediBridge educational platform prototype.
+      <div className="p-4 rounded-xl bg-white border border-neutral-900/8 text-xs text-[#525252] leading-relaxed">
+        <strong className="font-medium text-[#171717]">Notice:</strong> This policy outlines data handling practices for the MediBridge academic platform prototype.
       </div>
 
-      <div className="space-y-6 text-xs sm:text-sm text-text-body leading-relaxed">
+      <div className="space-y-6 text-sm text-[#525252] leading-relaxed">
         <section className="space-y-2">
-          <h2 className="text-lg font-bold text-text-heading">1. Information We Collect</h2>
+          <h2 className="text-lg font-medium text-[#171717]">1. Information we collect</h2>
           <p>
             MediBridge collects basic account details (name, email address, phone number, role) and professional verification data (pharmacy license number, NGO registration certificates).
           </p>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-lg font-bold text-text-heading">2. Location Data Usage</h2>
+          <h2 className="text-lg font-medium text-[#171717]">2. Location data usage</h2>
           <p>
-            Location coordinates are collected solely to calculate geographical proximity between medicine donors and verified charitable clinics. Precise residential addresses are not published on public pages.
+            Location coordinates are collected solely to calculate proximity between medicine donors and verified charitable clinics. Exact residential addresses are not shown on public pages.
           </p>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-lg font-bold text-text-heading">3. Document Storage & Security</h2>
+          <h2 className="text-lg font-medium text-[#171717]">3. Document storage and security</h2>
           <p>
-            Verification documents uploaded by NGOs (registration documents, ID proofs) are stored in secure directories and served exclusively to verified organization owners and authorized administrators. They are never indexed publicly or made accessible to unauthenticated users.
+            Verification documents uploaded by NGOs are stored in access-controlled directories and served exclusively to verified organization owners and compliance administrators.
           </p>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-lg font-bold text-text-heading">4. Cookies & Session Storage</h2>
+          <h2 className="text-lg font-medium text-[#171717]">4. Cookies and session storage</h2>
           <p>
-            We utilize secure, httpOnly cookies (<code>mb_token</code>) to manage authenticated user sessions. No third-party ad tracking or commercial surveillance pixels are installed.
+            We use httpOnly cookies (<code className="custody-stamp text-xs bg-[#F4F4F5] px-1.5 py-0.5 rounded">mb_token</code>) to manage authenticated sessions. No third-party ad tracking is used.
           </p>
         </section>
       </div>
     </div>
   );
 }
-

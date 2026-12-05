@@ -1,27 +1,19 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   ShieldCheck,
   Building2,
-  Users,
   MapPin,
   CheckCircle2,
   XCircle,
   ArrowRight,
-  Sparkles,
   HeartHandshake,
-  QrCode,
-  FileCheck2,
   AlertCircle,
   RefreshCw,
-  Home as HomeIcon,
-  Stethoscope,
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import StatCard from '../../components/ui/StatCard';
-import Badge from '../../components/ui/Badge';
 import Skeleton from '../../components/ui/Skeleton';
 import EmptyState from '../../components/ui/EmptyState';
 import Accordion from '../../components/ui/Accordion';
@@ -29,24 +21,16 @@ import { getPublicStats, getPublicOrganizations } from '../../api/public.api';
 import useCountUp from '../../hooks/useCountUp';
 import usePageMeta from '../../hooks/usePageMeta';
 
-function AnimatedStat({ value, label, icon: Icon, color }) {
-  const animatedValue = useCountUp(value, 1500);
-  return (
-    <StatCard
-      title={label}
-      value={animatedValue}
-      icon={Icon}
-      color={color}
-      className="bg-white/80 backdrop-blur-sm border-teal-900/10 shadow-soft"
-    />
-  );
+function AnimatedStat({ value, label }) {
+  const animatedValue = useCountUp(value, 1200);
+  return <StatCard title={label} value={animatedValue} />;
 }
 
 export default function Home() {
   usePageMeta({
-    title: 'Turn Unused Medicines Into Second Chances',
+    title: 'Turn unused medicines into clinic supply',
     description:
-      'MediBridge connects verified medicine donors, licensed pharmacists, and non-profit hospitals/NGOs through pharmacist screening, geofenced matching, and QR chain of custody.',
+      'MediBridge connects verified medicine donors, licensed pharmacists, and non-profit clinics through pharmacist screening, geo-matched clinics, and QR chain of custody.',
   });
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
@@ -100,575 +84,488 @@ export default function Home() {
     {
       question: 'What medicines are eligible for donation?',
       answer:
-        'We only accept unused, sealed, and undamaged medicines with clear expiry dates printed on the original blister strip or bottle. Medicines must have at least 60 days of remaining shelf life. Opened strips, loose tablets, injections, narcotics, and refrigerated cold-chain medicines are strictly prohibited.',
+        'We only accept unused, sealed, and undamaged medicines with clear expiry dates printed on the original blister strip or bottle. Medicines must have at least 60 days of remaining shelf life. Opened strips, loose tablets, injections, narcotics, and refrigerated cold-chain medicines are prohibited.',
     },
     {
       question: 'How are donated medicines verified for safety?',
       answer:
-        'Every medicine batch is inspected by registered, licensed pharmacists before redistribution. Pharmacists verify batch integrity, packaging seals, expiration dates, and physical conditions against regulated standards.',
+        'Every medicine batch is inspected by registered, licensed pharmacists before redistribution. Pharmacists verify batch integrity, packaging seals, expiration dates, and physical condition.',
     },
     {
-      question: 'How are NGOs and Charitable Clinics verified?',
+      question: 'How are NGOs and charitable clinics verified?',
       answer:
-        'Non-profit organizations and clinics must complete our multi-step verification process, submitting their official registration certificates, 12A/80G tax exemption records, ID proofs, and healthcare licenses. Every profile is independently audited and approved by the MediBridge administrative compliance team.',
+        'Non-profit organizations and clinics submit official registration certificates, 12A/80G tax records, signatory ID proofs, and clinic licenses. Each profile is audited and approved by compliance administrators.',
     },
     {
-      question: 'Is MediBridge free to use for donors and NGOs?',
+      question: 'Is MediBridge free for donors and NGOs?',
       answer:
-        'Yes, MediBridge is 100% free. We are a social impact platform dedicated to eliminating medicine wastage and expanding healthcare accessibility. No fees are charged to donors or receiving charitable clinics.',
+        'Yes. MediBridge is non-commercial and free for both individual donors and receiving charitable clinics.',
     },
     {
       question: 'How is user and location data protected?',
       answer:
-        'All data is encrypted in transit and at rest. Precise home addresses of donors are never publicly displayed; only general neighborhood coordinates are utilized for radius-based matching with verified clinics.',
+        'All data is encrypted in transit and at rest. Exact donor home addresses are never shown publicly; only neighborhood radius coordinates are used to match nearby clinics.',
     },
     {
-      question: 'Is this process legally and regulatory compliant?',
+      question: 'How is the chain of custody tracked?',
       answer:
-        'MediBridge adheres to strict drug safety guidelines. By routing all donations through licensed pharmacists and accredited charitable dispensaries with digital chain-of-custody tracking, every medicine exchange is fully documented and audit-ready.',
+        'Each approved medicine batch receives a signed QR passport. Both donor handover and NGO receipt are logged with cryptographic hash chaining.',
+    },
+  ];
+
+  const steps = [
+    {
+      num: '01',
+      title: 'Submit sealed medicines',
+      body: 'Donors log batch numbers, expiry dates, and clear photos of unopened blister strips or bottles.',
+    },
+    {
+      num: '02',
+      title: 'Pharmacist inspection',
+      body: 'Licensed pharmacists verify packaging seals, expiry margins, and manufacturer markings before approval.',
+    },
+    {
+      num: '03',
+      title: 'Geo-radius matching',
+      body: 'Approved stock is matched with verified charitable clinics nearby based on active clinic requirements.',
+    },
+    {
+      num: '04',
+      title: 'QR custody handover',
+      body: 'Donor and clinic representative confirm physical transfer via dual QR scan, sealing the audit record.',
     },
   ];
 
   return (
-    <div className="space-y-24 py-6 sm:py-10">
-      {/* ─────────────────────────────────────────────────────────────
-          1. HERO SECTION
-         ───────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden pt-4 pb-12">
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-24">
+      {/* 1. Hero — asymmetric split with coded Chain-of-Custody Verification Slip */}
+      <section className="pt-4 sm:pt-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Headline & CTAs */}
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold tracking-wide">
-              <ShieldCheck className="w-4 h-4 text-teal-600" />
-              <span>Verified by licensed pharmacists</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-text-heading leading-tight">
-              Turn unused medicines into{' '}
-              <span className="bg-gradient-to-r from-teal-600 via-teal-700 to-sky-600 bg-clip-text text-transparent">
-                second chances
-              </span>
+          <div className="lg:col-span-6 space-y-6 text-left">
+            <h1 className="text-[38px] sm:text-[48px] lg:text-[56px] font-medium tracking-[-0.025em] text-[#171717] leading-[1.06]">
+              Turn unused sealed medicines into verified clinic supply
             </h1>
 
-            <p className="text-base sm:text-lg text-text-body max-w-2xl leading-relaxed mx-auto lg:mx-0">
-              Millions of sealed, unexpired medicines go to waste each year while underserved patients struggle for basic treatment. MediBridge bridges this gap through verified pharmacist inspection, geo-matched clinics, and QR-coded chain of custody.
+            <p className="text-base sm:text-[18px] text-[#525252] max-w-[36rem] leading-[1.6]">
+              MediBridge routes unopened, unexpired medicines from donors through licensed pharmacist inspection to nearby non-profit clinics with QR custody records.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-2">
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <Link to="/register">
-                <Button variant="primary" size="lg" className="w-full sm:w-auto shadow-hover">
+                <Button variant="primary" size="lg" className="w-full sm:w-auto">
                   Donate medicines
-                  <ArrowRight className="w-4 h-4 ml-2" />
+                  <ArrowRight size={16} strokeWidth={1.5} />
                 </Button>
               </Link>
-              <Link to="/register">
-                <Button variant="secondary" size="lg" className="w-full sm:w-auto">
+              <Link to="/for-ngos">
+                <Button variant="outline" size="lg" className="w-full sm:w-auto">
                   Register your NGO
                 </Button>
               </Link>
             </div>
 
-            <div className="pt-4 flex items-center justify-center lg:justify-start gap-6 text-xs text-text-muted">
-              <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-teal-600" />
-                <span>100% Free Platform</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-teal-600" />
-                <span>Geo-Radius Matching</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-teal-600" />
-                <span>Tamper-evident Audits</span>
-              </div>
+            <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[#525252]">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E]" />
+                Pharmacist inspected
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E]" />
+                Geo-radius matched
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E]" />
+                SHA-256 QR custody
+              </span>
             </div>
           </div>
 
-          {/* Right Layered SVG/CSS Illustration */}
-          <div className="lg:col-span-5 relative flex justify-center">
-            <div className="relative w-full max-w-md aspect-square rounded-3xl bg-gradient-to-tr from-teal-100/60 via-sky-50/70 to-teal-50 p-6 flex items-center justify-center border border-teal-900/10 shadow-xl overflow-hidden">
-              {/* Background ambient gradient blobs */}
-              <div className="absolute -top-12 -right-12 w-48 h-48 bg-teal-300/30 rounded-full blur-2xl" />
-              <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-sky-300/30 rounded-full blur-2xl" />
-
-              {/* Central Bridge Diagram (SVG) */}
-              <svg
-                viewBox="0 0 360 260"
-                className="w-full h-auto drop-shadow-md z-10"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                {/* Connecting Arc (Bridge) */}
-                <path
-                  d="M 60 160 Q 180 40 300 160"
-                  stroke="url(#bridgeGradient)"
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                  strokeDasharray="6 4"
-                />
-                <path
-                  d="M 60 160 Q 180 80 300 160"
-                  stroke="#0EA5E9"
-                  strokeWidth="2"
-                  opacity="0.5"
-                />
-
-                {/* Left Node: Donor House */}
-                <circle cx="60" cy="160" r="34" fill="#FFFFFF" stroke="#0D9488" strokeWidth="3" />
-                <circle cx="60" cy="160" r="28" fill="#F0FDFA" />
-
-                {/* Right Node: Verified Clinic */}
-                <circle cx="300" cy="160" r="34" fill="#FFFFFF" stroke="#0EA5E9" strokeWidth="3" />
-                <circle cx="300" cy="160" r="28" fill="#F0F9FF" />
-
-                {/* Center Pharmacist Node */}
-                <circle cx="180" cy="95" r="24" fill="#0D9488" filter="drop-shadow(0 4px 10px rgba(13,148,136,0.3))" />
-
-                <defs>
-                  <linearGradient id="bridgeGradient" x1="60" y1="160" x2="300" y2="160" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#0D9488" />
-                    <stop offset="0.5" stopColor="#0EA5E9" />
-                    <stop offset="1" stopColor="#0D9488" />
-                  </linearGradient>
-                </defs>
-              </svg>
-
-              {/* Center Icons Overlay */}
-              <div className="absolute left-[54px] top-[148px] z-20 text-teal-700 pointer-events-none">
-                <HomeIcon size={24} />
-              </div>
-              <div className="absolute right-[54px] top-[148px] z-20 text-sky-700 pointer-events-none">
-                <Building2 size={24} />
-              </div>
-              <div className="absolute top-[83px] z-20 text-white pointer-events-none">
-                <Stethoscope size={20} />
+          {/* Right Moment: Coded Chain-of-Custody Verification Slip */}
+          <div className="lg:col-span-6">
+            <div className="rounded-2xl bg-white border border-neutral-900/10 shadow-hover overflow-hidden">
+              <div className="px-5 py-3.5 bg-[#FAFAFA] border-b border-neutral-900/8 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
+                  <span className="text-xs font-medium text-[#171717]">
+                    Pharmacist Verification Slip
+                  </span>
+                </div>
+                <span className="custody-stamp text-xs text-[#525252]">
+                  MED-2026-0419
+                </span>
               </div>
 
-              {/* Floating Glass Card 1: Verified */}
-              <motion.div
-                animate={{ y: [0, -6, 0] }}
-                transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute top-4 left-4 z-20 bg-white/90 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-soft border border-teal-900/10 flex items-center gap-2"
-              >
-                <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                  <CheckCircle2 size={14} />
+              <div className="p-6 space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <h2 className="text-lg font-medium text-[#171717]">
+                      Amoxicillin 500 mg capsules
+                    </h2>
+                    <p className="text-sm text-[#525252] mt-0.5">
+                      4 sealed blister strips (40 units) · Oral solid dosage
+                    </p>
+                  </div>
+                  <span className="custody-stamp text-xs px-2.5 py-1 rounded-md bg-[#F0FDF4] text-[#15803D] border border-[#16A34A]/20">
+                    Cleared for transfer
+                  </span>
                 </div>
-                <div>
-                  <p className="text-[11px] font-bold text-text-heading">Pharmacist Verified</p>
-                  <p className="text-[9px] text-text-muted">Batch & Expiry Checked</p>
-                </div>
-              </motion.div>
 
-              {/* Floating Glass Card 2: Matched Nearby */}
-              <motion.div
-                animate={{ y: [0, 8, 0] }}
-                transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
-                className="absolute bottom-6 left-6 z-20 bg-white/90 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-soft border border-teal-900/10 flex items-center gap-2"
-              >
-                <div className="w-6 h-6 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center">
-                  <MapPin size={14} />
+                <div className="grid grid-cols-3 gap-3 p-3.5 rounded-xl bg-[#FAFAFA] border border-neutral-900/8">
+                  <div>
+                    <span className="text-xs text-[#737373] block">Batch</span>
+                    <span className="custody-stamp text-sm font-medium text-[#171717]">
+                      B-40928
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-xs text-[#737373] block">Expiry</span>
+                    <span className="custody-stamp text-sm font-medium text-[#171717]">
+                      Nov 2027
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-xs text-[#737373] block">Shelf life</span>
+                    <span className="custody-stamp text-sm font-medium text-[#0F766E]">
+                      342 days
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-[11px] font-bold text-text-heading">Matched Nearby</p>
-                  <p className="text-[9px] text-text-muted">Radius-based allocation</p>
-                </div>
-              </motion.div>
 
-              {/* Floating Glass Card 3: Handover Recorded */}
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-                className="absolute top-10 right-4 z-20 bg-white/90 backdrop-blur-md px-3.5 py-2 rounded-2xl shadow-soft border border-teal-900/10 flex items-center gap-2"
-              >
-                <div className="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
-                  <QrCode size={14} />
+                <div className="space-y-2.5 text-[13px]">
+                  <div className="flex items-center justify-between py-1.5 border-b border-neutral-900/8">
+                    <span className="text-[#525252]">1. Donor seal declaration</span>
+                    <span className="custody-stamp text-xs text-[#171717]">Intact blister</span>
+                  </div>
+                  <div className="flex items-center justify-between py-1.5 border-b border-neutral-900/8">
+                    <span className="text-[#525252]">2. Licensed pharmacist review</span>
+                    <span className="custody-stamp text-xs text-[#0F766E]">RPh #48219 · Passed</span>
+                  </div>
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-[#525252]">3. Matched dispensary</span>
+                    <span className="custody-stamp text-xs text-[#171717]">Seva Clinic · 2.4 km</span>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-[11px] font-bold text-text-heading">Chain of Custody</p>
-                  <p className="text-[9px] text-text-muted">QR Handover Tracking</p>
+
+                <div className="pt-3 border-t border-neutral-900/8 flex items-center justify-between text-xs text-[#737373]">
+                  <span className="custody-stamp">sha256: 9f4c...81e2</span>
+                  <Link
+                    to="/verify"
+                    className="text-[#0F766E] font-medium hover:underline inline-flex items-center gap-1"
+                  >
+                    Verify a batch QR
+                    <ArrowRight size={13} strokeWidth={1.5} />
+                  </Link>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─────────────────────────────────────────────────────────────
-          2. LIVE IMPACT STRIP
-         ───────────────────────────────────────────────────────────── */}
+      {/* 2. Live Platform Impact */}
       <section className="space-y-6">
-        <div className="text-center max-w-xl mx-auto space-y-2">
-          <Badge color="success">Real-Time Telemetry</Badge>
-          <h2 className="text-2xl sm:text-3xl font-bold text-text-heading">Live Platform Impact</h2>
-          <p className="text-xs sm:text-sm text-text-muted">
-            Directly synced from real database registrations and verified operations.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-900/8 pb-4">
+          <div>
+            <h2 className="text-2xl sm:text-[28px] font-medium text-[#171717] tracking-[-0.01em]">
+              Live network metrics
+            </h2>
+            <p className="text-sm text-[#525252] mt-1">
+              Counts synced directly from verified database records
+            </p>
+          </div>
+          <Link to="/verify" className="text-sm font-medium text-[#0F766E] hover:underline">
+            Verify a medicine ID
+          </Link>
         </div>
 
         {statsLoading && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <Skeleton className="h-28 rounded-2xl" />
-            <Skeleton className="h-28 rounded-2xl" />
-            <Skeleton className="h-28 rounded-2xl" />
-            <Skeleton className="h-28 rounded-2xl" />
+            <Skeleton className="h-28" />
+            <Skeleton className="h-28" />
+            <Skeleton className="h-28" />
+            <Skeleton className="h-28" />
           </div>
         )}
 
         {statsError && !statsLoading && (
-          <div className="p-6 rounded-2xl bg-white border border-rose-200 text-center space-y-3">
-            <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
-            <p className="text-sm font-semibold text-text-heading">Unable to load live impact metrics</p>
+          <Card className="p-6 text-center space-y-3 border-[#DC2626]/20">
+            <AlertCircle className="w-6 h-6 text-[#DC2626] mx-auto" strokeWidth={1.5} />
+            <p className="text-sm font-medium text-[#171717]">Unable to load live metrics</p>
             <Button variant="outline" size="sm" onClick={fetchStats}>
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Retry Connection
+              <RefreshCw size={14} strokeWidth={1.5} />
+              Retry
             </Button>
-          </div>
+          </Card>
         )}
 
         {!statsLoading && !statsError && stats && (
           <>
             {allStatsZero ? (
-              <Card className="p-8 text-center bg-gradient-to-r from-teal-50/80 via-white to-sky-50/80 border-teal-200/80">
-                <Sparkles className="w-8 h-8 text-teal-600 mx-auto mb-2" />
-                <h3 className="text-lg font-bold text-teal-900">We are just getting started!</h3>
-                <p className="text-sm text-text-muted max-w-md mx-auto mt-1 mb-4">
-                  Be among the first community donors, registered pharmacists, or non-profit clinics to join the network.
-                </p>
+              <Card className="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-base font-medium text-[#171717]">
+                    Network registrations are open
+                  </h3>
+                  <p className="text-sm text-[#525252] mt-0.5">
+                    Join as a donor, licensed pharmacist, or verified non-profit clinic.
+                  </p>
+                </div>
                 <Link to="/register">
                   <Button variant="primary" size="sm">
-                    Become a Founding Member
+                    Register account
                   </Button>
                 </Link>
               </Card>
             ) : (
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <AnimatedStat
-                  label="Verified Organizations"
-                  value={stats.verifiedOrganizations}
-                  icon={Building2}
-                  color="teal"
-                />
-                <AnimatedStat
-                  label="Registered Donors"
-                  value={stats.registeredDonors}
-                  icon={Users}
-                  color="sky"
-                />
-                <AnimatedStat
-                  label="Licensed Pharmacists"
-                  value={stats.verifiedPharmacists}
-                  icon={ShieldCheck}
-                  color="emerald"
-                />
-                <AnimatedStat
-                  label="Cities Covered"
-                  value={stats.citiesCovered}
-                  icon={MapPin}
-                  color="amber"
-                />
+                <AnimatedStat label="Verified organizations" value={stats.verifiedOrganizations} />
+                <AnimatedStat label="Registered donors" value={stats.registeredDonors} />
+                <AnimatedStat label="Licensed pharmacists" value={stats.verifiedPharmacists} />
+                <AnimatedStat label="Cities covered" value={stats.citiesCovered} />
               </div>
             )}
           </>
         )}
       </section>
 
-      {/* ─────────────────────────────────────────────────────────────
-          3. HOW IT WORKS TIMELINE
-         ───────────────────────────────────────────────────────────── */}
-      <section id="how-it-works" className="space-y-12">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <Badge color="info">Simple 4-Step Journey</Badge>
-          <h2 className="text-3xl font-extrabold text-text-heading">How MediBridge Works</h2>
-          <p className="text-sm text-text-muted">
-            End-to-end transparent process ensuring every strip of medicine is handled safely.
+      {/* 3. How It Works */}
+      <section id="how-it-works" className="space-y-8">
+        <div className="max-w-2xl">
+          <h2 className="text-2xl sm:text-[28px] font-medium text-[#171717] tracking-[-0.01em]">
+            How MediBridge works
+          </h2>
+          <p className="text-sm text-[#525252] mt-1.5">
+            Four gated steps ensure no unverified or compromised strip reaches a patient
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 relative">
-          {/* Step 1 */}
-          <div className="relative bg-white rounded-2xl p-6 border border-teal-900/10 shadow-soft space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-sm">
-              01
-            </div>
-            <h3 className="text-base font-bold text-text-heading">Donate Medicine</h3>
-            <p className="text-xs text-text-muted leading-relaxed">
-              Donors submit details and photos of sealed, unexpired medicines with batch and expiry details.
-            </p>
-          </div>
-
-          {/* Step 2 */}
-          <div className="relative bg-white rounded-2xl p-6 border border-teal-900/10 shadow-soft space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center font-bold text-sm">
-              02
-            </div>
-            <h3 className="text-base font-bold text-text-heading">Pharmacist Verification</h3>
-            <p className="text-xs text-text-muted leading-relaxed">
-              Licensed pharmacists review batch safety, expiry dates, and seal authenticity before approval.
-            </p>
-          </div>
-
-          {/* Step 3 */}
-          <div className="relative bg-white rounded-2xl p-6 border border-teal-900/10 shadow-soft space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-sm">
-              03
-            </div>
-            <h3 className="text-base font-bold text-text-heading">Geo-Matching</h3>
-            <p className="text-xs text-text-muted leading-relaxed">
-              Approved medicines are matched with verified local NGOs or clinics based on proximity and patient need.
-            </p>
-          </div>
-
-          {/* Step 4 */}
-          <div className="relative bg-white rounded-2xl p-6 border border-teal-900/10 shadow-soft space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm">
-              04
-            </div>
-            <h3 className="text-base font-bold text-text-heading">QR Code Handover</h3>
-            <p className="text-xs text-text-muted leading-relaxed">
-              Medicine handover is tracked with mutual QR verification, completing an immutable custody audit.
-            </p>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          {steps.map((step) => (
+            <Card key={step.num} className="p-5 flex flex-col justify-between gap-4">
+              <span className="custody-stamp text-xs font-medium text-[#0F766E]">{step.num}</span>
+              <div>
+                <h3 className="text-base font-medium text-[#171717]">{step.title}</h3>
+                <p className="text-[13px] text-[#525252] leading-relaxed mt-1.5">
+                  {step.body}
+                </p>
+              </div>
+            </Card>
+          ))}
         </div>
       </section>
 
-      {/* ─────────────────────────────────────────────────────────────
-          4. WHO IS IT FOR (BENTO GRID)
-         ───────────────────────────────────────────────────────────── */}
-      <section className="space-y-12">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <Badge color="info">Ecosystem Roles</Badge>
-          <h2 className="text-3xl font-extrabold text-text-heading">Who Is MediBridge For?</h2>
-          <p className="text-sm text-text-muted">
-            A collaborative platform bringing together citizens, medical professionals, and charitable organizations.
+      {/* 4. Who Is It For */}
+      <section className="space-y-8">
+        <div className="max-w-2xl">
+          <h2 className="text-2xl sm:text-[28px] font-medium text-[#171717] tracking-[-0.01em]">
+            Built for three verified roles
+          </h2>
+          <p className="text-sm text-[#525252] mt-1.5">
+            Donors, licensed pharmacists, and charitable dispensaries operate in separated permission scopes
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Card 1: Donors */}
-          <Card className="p-8 flex flex-col justify-between hover:border-teal-300 transition-colors">
-            <div className="space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center">
-                <HeartHandshake size={24} />
-              </div>
-              <h3 className="text-xl font-bold text-text-heading">For Donors</h3>
-              <p className="text-xs text-text-muted leading-relaxed">
-                Have unexpired, sealed medicines after recovery? Don’t let them end up in landfills.
+          <Card className="p-6 flex flex-col justify-between gap-6">
+            <div className="space-y-3">
+              <HeartHandshake size={18} strokeWidth={1.5} className="text-[#0F766E]" />
+              <h3 className="text-lg font-medium text-[#171717]">For donors</h3>
+              <p className="text-sm text-[#525252] leading-relaxed">
+                Donate sealed, unexpired surplus medicines instead of discarding them.
               </p>
-              <ul className="space-y-2 text-xs text-text-body pt-2">
+              <ul className="space-y-2 text-[13px] text-[#525252] pt-2">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-teal-600 flex-shrink-0" />
-                  <span>Simple upload with medicine details</span>
+                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
+                  <span>Guided batch and photo upload</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-teal-600 flex-shrink-0" />
-                  <span>Live tracking until patient handover</span>
+                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
+                  <span>Live status through clinic receipt</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-teal-600 flex-shrink-0" />
-                  <span>Direct community healthcare impact</span>
+                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
+                  <span>Approximate radius privacy</span>
                 </li>
               </ul>
             </div>
-            <div className="pt-6">
-              <Link to="/register">
-                <Button variant="outline" size="sm" className="w-full">
-                  Join as Donor
-                </Button>
-              </Link>
-            </div>
+            <Link to="/register">
+              <Button variant="outline" size="md" className="w-full">
+                Join as donor
+              </Button>
+            </Link>
           </Card>
 
-          {/* Card 2: Pharmacists */}
-          <Card className="p-8 flex flex-col justify-between hover:border-teal-300 transition-colors bg-gradient-to-b from-white to-teal-50/30">
-            <div className="space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
-                <ShieldCheck size={24} />
-              </div>
-              <h3 className="text-xl font-bold text-text-heading">For Pharmacists</h3>
-              <p className="text-xs text-text-muted leading-relaxed">
-                Volunteer your pharmaceutical expertise to ensure maximum safety and compliance for donated stocks.
+          <Card className="p-6 flex flex-col justify-between gap-6">
+            <div className="space-y-3">
+              <ShieldCheck size={18} strokeWidth={1.5} className="text-[#0F766E]" />
+              <h3 className="text-lg font-medium text-[#171717]">For pharmacists</h3>
+              <p className="text-sm text-[#525252] leading-relaxed">
+                Screen submitted stock against batch, expiry, and packaging rules.
               </p>
-              <ul className="space-y-2 text-xs text-text-body pt-2">
+              <ul className="space-y-2 text-[13px] text-[#525252] pt-2">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-emerald-600 flex-shrink-0" />
-                  <span>Digital inspection workbench</span>
+                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
+                  <span>Dedicated inspection queue</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-emerald-600 flex-shrink-0" />
-                  <span>Batch & packaging validity verification</span>
+                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
+                  <span>Clarification requests for unclear labels</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-emerald-600 flex-shrink-0" />
-                  <span>Accredited public health contribution</span>
+                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
+                  <span>Signed audit history per decision</span>
                 </li>
               </ul>
             </div>
-            <div className="pt-6">
-              <Link to="/register">
-                <Button variant="primary" size="sm" className="w-full">
-                  Volunteer as Pharmacist
-                </Button>
-              </Link>
-            </div>
+            <Link to="/register">
+              <Button variant="primary" size="md" className="w-full">
+                Volunteer as pharmacist
+              </Button>
+            </Link>
           </Card>
 
-          {/* Card 3: NGOs & Clinics */}
-          <Card className="p-8 flex flex-col justify-between hover:border-teal-300 transition-colors">
-            <div className="space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-sky-100 text-sky-800 flex items-center justify-center">
-                <Building2 size={24} />
-              </div>
-              <h3 className="text-xl font-bold text-text-heading">For NGOs & Clinics</h3>
-              <p className="text-xs text-text-muted leading-relaxed">
-                Registered non-profits and charitable dispensaries receive free, verified medicines for patients.
+          <Card className="p-6 flex flex-col justify-between gap-6">
+            <div className="space-y-3">
+              <Building2 size={18} strokeWidth={1.5} className="text-[#0F766E]" />
+              <h3 className="text-lg font-medium text-[#171717]">For NGOs and clinics</h3>
+              <p className="text-sm text-[#525252] leading-relaxed">
+                Request needed formulations and claim verified donations nearby.
               </p>
-              <ul className="space-y-2 text-xs text-text-body pt-2">
+              <ul className="space-y-2 text-[13px] text-[#525252] pt-2">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-sky-600 flex-shrink-0" />
-                  <span>Streamlined online verification</span>
+                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
+                  <span>Document-verified onboarding</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-sky-600 flex-shrink-0" />
-                  <span>Request specific medicine categories</span>
+                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
+                  <span>Geo-radius discovery and matching</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-sky-600 flex-shrink-0" />
-                  <span>Digital inventory management</span>
+                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
+                  <span>QR handover confirmation</span>
                 </li>
               </ul>
             </div>
-            <div className="pt-6">
-              <Link to="/for-ngos">
-                <Button variant="outline" size="sm" className="w-full">
-                  NGO Onboarding Guide
-                </Button>
-              </Link>
-            </div>
+            <Link to="/for-ngos">
+              <Button variant="outline" size="md" className="w-full">
+                NGO onboarding guide
+              </Button>
+            </Link>
           </Card>
         </div>
       </section>
 
-      {/* ─────────────────────────────────────────────────────────────
-          5. SAFETY & COMPLIANCE (TWO COLUMNS)
-         ───────────────────────────────────────────────────────────── */}
-      <section className="space-y-8 bg-slate-50/60 p-8 sm:p-12 rounded-3xl border border-teal-900/10">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <Badge color="warning">Zero Compromise Standards</Badge>
-          <h2 className="text-3xl font-extrabold text-text-heading">Safety & Regulatory Compliance</h2>
-          <p className="text-sm text-text-muted">
-            We adhere to strict medical standards. Nothing is approved without pharmacist verification.
+      {/* 5. Safety & Compliance */}
+      <section className="space-y-8 bg-white p-6 sm:p-10 rounded-2xl border border-neutral-900/8">
+        <div className="max-w-2xl">
+          <h2 className="text-2xl sm:text-[28px] font-medium text-[#171717] tracking-[-0.01em]">
+            Safety & regulatory rules
+          </h2>
+          <p className="text-sm text-[#525252] mt-1.5">
+            No batch is cleared for matching without licensed pharmacist approval
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {/* What We Accept */}
-          <div className="bg-white rounded-2xl p-6 border border-emerald-200 shadow-soft space-y-4">
-            <div className="flex items-center gap-2 text-emerald-800 font-bold text-base border-b border-emerald-100 pb-3">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-              <span>What We Accept</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-[#FAFAFA] rounded-xl p-6 border border-neutral-900/8 space-y-4">
+            <div className="flex items-center gap-2 text-[#15803D] font-medium text-sm border-b border-neutral-900/8 pb-3">
+              <CheckCircle2 size={16} strokeWidth={1.5} />
+              <span>Accepted for screening</span>
             </div>
-            <ul className="space-y-3 text-xs sm:text-sm text-text-body">
+            <ul className="space-y-3 text-sm text-[#525252]">
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} className="text-emerald-600 flex-shrink-0 mt-0.5" />
-                <span><strong>Intact Sealed Packaging:</strong> Completely sealed blister strips, foil packs, and sealed bottles.</span>
+                <CheckCircle2 size={16} strokeWidth={1.5} className="text-[#16A34A] shrink-0 mt-0.5" />
+                <span><strong className="font-medium text-[#171717]">Intact sealed packaging:</strong> Unopened blister strips, foil packs, and factory-sealed bottles.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} className="text-emerald-600 flex-shrink-0 mt-0.5" />
-                <span><strong>Unexpired Products:</strong> Minimum 60 days of remaining shelf life from the date of submission.</span>
+                <CheckCircle2 size={16} strokeWidth={1.5} className="text-[#16A34A] shrink-0 mt-0.5" />
+                <span><strong className="font-medium text-[#171717]">Minimum shelf life:</strong> At least 60 days remaining from submission date.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} className="text-emerald-600 flex-shrink-0 mt-0.5" />
-                <span><strong>Legible Manufacturer Info:</strong> Clear batch number, manufacturing date, and expiry date.</span>
+                <CheckCircle2 size={16} strokeWidth={1.5} className="text-[#16A34A] shrink-0 mt-0.5" />
+                <span><strong className="font-medium text-[#171717]">Legible manufacturer markings:</strong> Clear batch number, manufacture date, and expiry date.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} className="text-emerald-600 flex-shrink-0 mt-0.5" />
-                <span><strong>Standard Formulations:</strong> Sealed tablets, capsules, sealed syrups, and unopened topical ointments.</span>
+                <CheckCircle2 size={16} strokeWidth={1.5} className="text-[#16A34A] shrink-0 mt-0.5" />
+                <span><strong className="font-medium text-[#171717]">Standard formulations:</strong> Tablets, capsules, sealed syrups, and unopened topical tubes.</span>
               </li>
             </ul>
           </div>
 
-          {/* What We Never Accept */}
-          <div className="bg-white rounded-2xl p-6 border border-rose-200 shadow-soft space-y-4">
-            <div className="flex items-center gap-2 text-rose-800 font-bold text-base border-b border-rose-100 pb-3">
-              <XCircle className="w-5 h-5 text-rose-600" />
-              <span>What We Never Accept</span>
+          <div className="bg-[#FAFAFA] rounded-xl p-6 border border-neutral-900/8 space-y-4">
+            <div className="flex items-center gap-2 text-[#B91C1C] font-medium text-sm border-b border-neutral-900/8 pb-3">
+              <XCircle size={16} strokeWidth={1.5} />
+              <span>Strictly prohibited</span>
             </div>
-            <ul className="space-y-3 text-xs sm:text-sm text-text-body">
+            <ul className="space-y-3 text-sm text-[#525252]">
               <li className="flex items-start gap-2.5">
-                <XCircle size={16} className="text-rose-600 flex-shrink-0 mt-0.5" />
-                <span><strong>Opened or Cut Strips:</strong> Cut foil strips or broken protective seals of any kind.</span>
+                <XCircle size={16} strokeWidth={1.5} className="text-[#DC2626] shrink-0 mt-0.5" />
+                <span><strong className="font-medium text-[#171717]">Opened or cut strips:</strong> Cut foil strips or broken protective seals.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <XCircle size={16} className="text-rose-600 flex-shrink-0 mt-0.5" />
-                <span><strong>Loose Tablets / Capsules:</strong> Medicines stored in unlabelled containers or zip-lock bags.</span>
+                <XCircle size={16} strokeWidth={1.5} className="text-[#DC2626] shrink-0 mt-0.5" />
+                <span><strong className="font-medium text-[#171717]">Loose tablets or capsules:</strong> Unlabelled containers or repacked bags.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <XCircle size={16} className="text-rose-600 flex-shrink-0 mt-0.5" />
-                <span><strong>Injections & Cold-Chain:</strong> Vaccines, insulin, vials, and temperature-sensitive biologicals.</span>
+                <XCircle size={16} strokeWidth={1.5} className="text-[#DC2626] shrink-0 mt-0.5" />
+                <span><strong className="font-medium text-[#171717]">Injections and cold-chain:</strong> Vaccines, insulin, vials, and refrigerated biologicals.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <XCircle size={16} className="text-rose-600 flex-shrink-0 mt-0.5" />
-                <span><strong>Narcotics & Controlled Substances:</strong> Schedule X or H1 psychotropic drugs are blocked.</span>
+                <XCircle size={16} strokeWidth={1.5} className="text-[#DC2626] shrink-0 mt-0.5" />
+                <span><strong className="font-medium text-[#171717]">Controlled substances:</strong> Schedule X and H1 psychotropic or narcotic drugs.</span>
               </li>
             </ul>
           </div>
-        </div>
-
-        <div className="text-center pt-2">
-          <p className="text-xs font-semibold text-teal-800 bg-teal-50 inline-block px-4 py-2 rounded-full border border-teal-200/60">
-            ⚖️ Strict rule: Nothing is approved without pharmacist verification.
-          </p>
         </div>
       </section>
 
-      {/* ─────────────────────────────────────────────────────────────
-          6. VERIFIED PARTNERS SHOWCASE
-         ───────────────────────────────────────────────────────────── */}
+      {/* 6. Verified Partners */}
       <section className="space-y-8">
-        <div className="text-center max-w-xl mx-auto space-y-2">
-          <Badge color="info">Our Network</Badge>
-          <h2 className="text-3xl font-extrabold text-text-heading">Verified Partner Organizations</h2>
-          <p className="text-sm text-text-muted">
-            Accredited clinics and charities verified by our compliance team.
+        <div className="max-w-2xl">
+          <h2 className="text-2xl sm:text-[28px] font-medium text-[#171717] tracking-[-0.01em]">
+            Verified partner organizations
+          </h2>
+          <p className="text-sm text-[#525252] mt-1.5">
+            Charitable clinics and non-profits approved after compliance review
           </p>
         </div>
 
         {partnersLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Skeleton className="h-36 rounded-2xl" />
-            <Skeleton className="h-36 rounded-2xl" />
-            <Skeleton className="h-36 rounded-2xl" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <Skeleton className="h-32" />
+            <Skeleton className="h-32" />
+            <Skeleton className="h-32" />
           </div>
         ) : partners.length === 0 ? (
           <EmptyState
             icon={Building2}
-            title="Our first partner organizations will appear here"
-            description="Organizations are currently undergoing verification. Verified non-profits and clinics will be listed automatically."
+            title="Verified partner organizations will appear here"
+            description="Organizations undergoing compliance review are listed once approved."
             actionLabel="Register your organization"
             onAction={() => (window.location.href = '/register')}
           />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {partners.map((partner) => (
-              <Card key={partner._id || partner.name} className="p-6 hover:shadow-hover transition-all">
+              <Card key={partner._id || partner.name} hover className="p-5">
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div>
-                    <h3 className="text-base font-bold text-text-heading">{partner.name}</h3>
-                    <p className="text-xs text-text-muted flex items-center gap-1 mt-1">
-                      <MapPin size={12} className="text-teal-600" />
+                    <h3 className="text-base font-medium text-[#171717]">{partner.name}</h3>
+                    <p className="text-xs text-[#737373] flex items-center gap-1 mt-1">
+                      <MapPin size={13} strokeWidth={1.5} />
                       <span>{partner.city}, {partner.state}</span>
                     </p>
                   </div>
-                  <Badge color="success" className="capitalize text-[10px]">
+                  <span className="text-xs px-2 py-0.5 rounded-md bg-[#F0FDF4] text-[#15803D] border border-[#16A34A]/20 capitalize shrink-0">
                     {partner.type?.replace('_', ' ')}
-                  </Badge>
+                  </span>
                 </div>
                 {partner.servicesOffered && partner.servicesOffered.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+                  <div className="flex flex-wrap gap-1.5 pt-3 border-t border-neutral-900/8">
                     {partner.servicesOffered.slice(0, 3).map((srv) => (
                       <span
                         key={srv}
-                        className="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-medium text-slate-700 capitalize"
+                        className="px-2 py-0.5 rounded-md bg-[#F4F4F5] text-xs text-[#525252] capitalize"
                       >
                         {srv.replace('_', ' ')}
                       </span>
@@ -681,52 +578,41 @@ export default function Home() {
         )}
       </section>
 
-      {/* ─────────────────────────────────────────────────────────────
-          7. FAQ ACCORDION
-         ───────────────────────────────────────────────────────────── */}
-      <section className="space-y-8 max-w-3xl mx-auto">
-        <div className="text-center space-y-2">
-          <Badge color="info">Got Questions?</Badge>
-          <h2 className="text-3xl font-extrabold text-text-heading">Frequently Asked Questions</h2>
-          <p className="text-sm text-text-muted">
-            Everything you need to know about safety, verification, and donation protocols.
+      {/* 7. FAQ Accordion */}
+      <section className="space-y-6 max-w-3xl mx-auto">
+        <div>
+          <h2 className="text-2xl sm:text-[28px] font-medium text-[#171717] tracking-[-0.01em]">
+            Frequently asked questions
+          </h2>
+          <p className="text-sm text-[#525252] mt-1.5">
+            Eligibility, pharmacist review, and custody rules
           </p>
         </div>
 
         <Accordion items={faqItems} />
       </section>
 
-      {/* ─────────────────────────────────────────────────────────────
-          8. FINAL CALL TO ACTION BANNER
-         ───────────────────────────────────────────────────────────── */}
-      <section className="rounded-3xl p-8 sm:p-14 bg-gradient-to-r from-teal-600 via-teal-700 to-sky-600 text-white shadow-xl text-center space-y-6">
-        <div className="max-w-2xl mx-auto space-y-3">
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Ready to make healthcare accessible?
+      {/* 8. Final CTA */}
+      <section className="rounded-2xl p-8 sm:p-12 bg-[#14201E] text-white flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="max-w-xl space-y-2">
+          <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.01em] text-white">
+            Start donating or onboarding your clinic
           </h2>
-          <p className="text-teal-50 text-sm sm:text-base leading-relaxed">
-            Join MediBridge today. Whether you have unused medicines to share or are a clinic serving patients in need, your participation saves lives.
+          <p className="text-sm text-[#A3B1AE] leading-relaxed">
+            Submit sealed medicines for pharmacist review or apply as a verified receiving dispensary.
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center pt-2">
+        <div className="flex flex-col sm:flex-row gap-3 shrink-0">
           <Link to="/register">
-            <Button
-              variant="secondary"
-              size="lg"
-              className="w-full sm:w-auto bg-white text-teal-800 hover:bg-teal-50 border-none shadow-md font-bold"
-            >
-              Get Started Now
-              <ArrowRight className="w-4 h-4 ml-2" />
+            <Button variant="secondary" size="lg" className="w-full sm:w-auto bg-white text-[#171717] hover:bg-neutral-100 border-transparent">
+              Get started
+              <ArrowRight size={16} strokeWidth={1.5} />
             </Button>
           </Link>
           <Link to="/for-ngos">
-            <Button
-              variant="outline"
-              size="lg"
-              className="w-full sm:w-auto text-white border-white/60 hover:bg-white/10"
-            >
-              Learn about NGO Onboarding
+            <Button variant="ghost" size="lg" className="w-full sm:w-auto text-[#EDEDED] border border-white/15 hover:bg-white/10 hover:text-white">
+              NGO onboarding
             </Button>
           </Link>
         </div>

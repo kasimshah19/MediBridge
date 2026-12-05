@@ -2,39 +2,42 @@ import { cn } from '../../utils/cn';
 import Card from './Card';
 
 /**
- * StatCard component displaying metric value, icon, label, and trend indicators.
+ * StatCard component — numbers-first display with tabular figures and optional comparison text.
+ * Accepts both `label` and `title` props for caller compatibility.
  */
 export default function StatCard({
-  icon: Icon,
   label,
+  title,
   value,
+  description,
   trend,
   trendUp = true,
   className,
 }) {
+  const heading = title || label;
+
   return (
-    <Card hover className={cn('flex items-start gap-4', className)}>
-      {Icon && (
-        <div className="p-3 rounded-xl bg-primary-50 text-primary-600 border border-primary-100 flex-shrink-0">
-          <Icon className="w-6 h-6" />
-        </div>
+    <Card className={cn('p-5 flex flex-col justify-between gap-2', className)}>
+      {heading && (
+        <p className="text-[13px] font-normal text-[#525252] leading-snug truncate">
+          {heading}
+        </p>
       )}
-      <div className="flex-1 min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</p>
-        <p className="text-2xl font-bold font-heading text-text-heading mt-1 truncate">{value}</p>
-        {trend && (
-          <p
-            className={cn(
-              'text-xs font-medium mt-1 flex items-center gap-1',
-              trendUp ? 'text-emerald-600' : 'text-rose-600'
-            )}
-          >
-            <span>{trendUp ? '↑' : '↓'}</span>
-            <span>{trend}</span>
-          </p>
-        )}
-      </div>
+      <p className="text-[28px] font-medium text-[#171717] leading-none tabular-nums tracking-[-0.01em] truncate">
+        {value}
+      </p>
+      {trend ? (
+        <p
+          className={cn(
+            'text-xs font-normal leading-4 truncate',
+            trendUp ? 'text-[#16A34A]' : 'text-[#DC2626]'
+          )}
+        >
+          {trend}
+        </p>
+      ) : description ? (
+        <p className="text-xs font-normal text-[#737373] leading-4 truncate">{description}</p>
+      ) : null}
     </Card>
   );
 }
-

@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 /**
- * Accessible FAQ Accordion component with animated collapse and expand.
+ * Accessible FAQ Accordion component with calm CSS disclosure transitions.
  */
 export default function Accordion({ items = [], className }) {
   const [openIndex, setOpenIndex] = useState(0);
@@ -14,44 +13,32 @@ export default function Accordion({ items = [], className }) {
   };
 
   return (
-    <div className={cn('space-y-3', className)}>
+    <div className={cn('divide-y divide-neutral-900/8 rounded-xl border border-neutral-900/8 bg-white overflow-hidden', className)}>
       {items.map((item, index) => {
         const isOpen = openIndex === index;
         return (
-          <div
-            key={index}
-            className="rounded-2xl border border-teal-900/10 bg-white shadow-soft transition-all duration-200 overflow-hidden"
-          >
+          <div key={index}>
             <button
               type="button"
               onClick={() => toggle(index)}
-              className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-text-heading text-sm sm:text-base hover:text-teal-700 transition-colors focus:outline-none"
+              className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-medium text-[#171717] text-sm sm:text-[15px] hover:bg-[#FAFAFA] transition-colors focus-ring"
               aria-expanded={isOpen}
             >
               <span>{item.question}</span>
-              <motion.div
-                animate={{ rotate: isOpen ? 180 : 0 }}
-                transition={{ duration: 0.2 }}
-                className="flex-shrink-0 text-teal-600"
-              >
-                <ChevronDown size={18} />
-              </motion.div>
+              <ChevronDown
+                size={16}
+                strokeWidth={1.5}
+                className={cn(
+                  'shrink-0 text-[#737373] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                  isOpen && 'rotate-180 text-[#171717]'
+                )}
+              />
             </button>
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  key="content"
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.25, ease: 'easeInOut' }}
-                >
-                  <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-text-muted leading-relaxed border-t border-slate-100">
-                    {item.answer}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {isOpen && (
+              <div className="px-5 pb-5 pt-1 text-sm text-[#525252] leading-relaxed">
+                {item.answer}
+              </div>
+            )}
           </div>
         );
       })}

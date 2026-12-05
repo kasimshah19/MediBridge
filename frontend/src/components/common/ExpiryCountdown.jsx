@@ -1,9 +1,8 @@
-import React from 'react';
 import { Calendar, AlertCircle, Clock } from 'lucide-react';
 
 /**
  * ExpiryCountdown Component
- * Displays server-computed expiryLabel with visual shelf-life indicator.
+ * Displays server-computed expiryLabel with shelf-life indicator.
  */
 export default function ExpiryCountdown({
   daysLeft = 0,
@@ -14,30 +13,24 @@ export default function ExpiryCountdown({
   className = '',
 }) {
   const isExpiresToday = !isExpired && daysLeft === 0;
-
-  // Calculate percentage remaining (0% = expired or today, 100% = 365+ days)
   const clampedDays = Math.max(0, Math.min(daysLeft, maxReferenceDays));
   const percentRemaining = Math.round((clampedDays / maxReferenceDays) * 100);
 
-  // Determine urgency color
-  let colorClass = 'text-emerald-700 bg-emerald-50 border-emerald-200';
-  let barColor = 'bg-emerald-500';
+  let colorClass = 'text-[#15803D] bg-[#F0FDF4] border-[#16A34A]/20';
+  let barColor = 'bg-[#16A34A]';
 
   if (isExpired) {
-    colorClass = 'text-slate-600 bg-slate-100 border-slate-300';
-    barColor = 'bg-slate-400';
-  } else if (isExpiresToday) {
-    colorClass = 'text-rose-700 bg-rose-50 border-rose-300 animate-pulse font-bold';
-    barColor = 'bg-rose-500';
-  } else if (daysLeft <= 30) {
-    colorClass = 'text-rose-700 bg-rose-50 border-rose-200';
-    barColor = 'bg-rose-500';
+    colorClass = 'text-[#525252] bg-[#F4F4F5] border-neutral-900/10';
+    barColor = 'bg-[#A3A3A3]';
+  } else if (isExpiresToday || daysLeft <= 30) {
+    colorClass = 'text-[#B91C1C] bg-[#FEF2F2] border-[#DC2626]/20';
+    barColor = 'bg-[#DC2626]';
   } else if (daysLeft <= 90) {
-    colorClass = 'text-amber-700 bg-amber-50 border-amber-200';
-    barColor = 'bg-amber-500';
+    colorClass = 'text-[#B45309] bg-[#FFFBEB] border-[#B45309]/20';
+    barColor = 'bg-[#D97706]';
   } else if (daysLeft <= 180) {
-    colorClass = 'text-sky-700 bg-sky-50 border-sky-200';
-    barColor = 'bg-sky-500';
+    colorClass = 'text-[#0F766E] bg-[#F0FDFA] border-[#0F766E]/20';
+    barColor = 'bg-[#0F766E]';
   }
 
   const displayText = expiryLabel || (isExpired ? 'Expired' : `${daysLeft} days left`);
@@ -45,13 +38,13 @@ export default function ExpiryCountdown({
   if (compact) {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium border ${colorClass} ${className}`}
+        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium custody-stamp border ${colorClass} ${className}`}
         title={`Shelf life: ${displayText}`}
       >
         {isExpiresToday || daysLeft <= 30 ? (
-          <AlertCircle size={12} className="shrink-0" />
+          <AlertCircle size={12} strokeWidth={1.5} className="shrink-0" />
         ) : (
-          <Clock size={12} className="shrink-0" />
+          <Clock size={12} strokeWidth={1.5} className="shrink-0" />
         )}
         <span>{displayText}</span>
       </span>
@@ -59,23 +52,23 @@ export default function ExpiryCountdown({
   }
 
   return (
-    <div className={`flex flex-col gap-1 ${className}`}>
-      <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs border font-semibold ${colorClass}`}>
+    <div className={`flex flex-col gap-1.5 ${className}`}>
+      <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border font-medium custody-stamp ${colorClass}`}>
         {isExpiresToday || (daysLeft <= 30 && !isExpired) ? (
-          <AlertCircle size={13} className="shrink-0" />
+          <AlertCircle size={13} strokeWidth={1.5} className="shrink-0" />
         ) : (
-          <Calendar size={13} className="shrink-0" />
+          <Calendar size={13} strokeWidth={1.5} className="shrink-0" />
         )}
         <span>{displayText}</span>
       </div>
 
       {!isExpired && (
         <div
-          className="w-full bg-slate-100 rounded-full h-1 overflow-hidden"
+          className="w-full bg-[#F4F4F5] rounded-full h-1 overflow-hidden"
           title={`${percentRemaining}% shelf life remaining`}
         >
           <div
-            className={`h-full transition-all duration-300 ${barColor}`}
+            className={`h-full transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${barColor}`}
             style={{ width: `${percentRemaining}%` }}
           />
         </div>
@@ -83,4 +76,3 @@ export default function ExpiryCountdown({
     </div>
   );
 }
-

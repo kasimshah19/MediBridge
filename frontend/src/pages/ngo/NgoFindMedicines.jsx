@@ -189,7 +189,7 @@ export default function NgoFindMedicines() {
 
         {/* Results List */}
         <div className="lg:col-span-7 order-1 lg:order-2 space-y-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 px-1 font-semibold uppercase tracking-wider">
+          <div className="flex items-center justify-between text-xs text-slate-500 px-1 font-semibold ">
             <span>Available Donations ({total})</span>
             <span>Ranked by Matching Score</span>
           </div>
@@ -251,7 +251,7 @@ export default function NgoFindMedicines() {
 
                   {/* Medicines List in this donation */}
                   <div className="divide-y divide-slate-100 bg-slate-50/60 rounded-xl p-3 border border-slate-100 space-y-2">
-                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                    <span className="text-[11px] font-bold text-slate-500  block">
                       Approved Viable Medicines ({d.items?.length || 0})
                     </span>
 
@@ -311,7 +311,7 @@ export default function NgoFindMedicines() {
           {/* Link to Open Clinic Requirement */}
           {openReqs.length > 0 && (
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700  mb-1.5">
                 Link to Clinic Requirement (Optional)
               </label>
               <select
@@ -333,7 +333,7 @@ export default function NgoFindMedicines() {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700  mb-1.5">
               Message / Pickup Availability
             </label>
             <textarea
