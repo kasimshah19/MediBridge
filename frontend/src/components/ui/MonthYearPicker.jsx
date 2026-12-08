@@ -100,7 +100,13 @@ export default function MonthYearPicker({
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <select value={month} onChange={handleMonthChange} disabled={disabled} className={selectClass}>
+        <select
+          aria-label={label ? `${label} Month` : 'Expiration Month'}
+          value={month}
+          onChange={handleMonthChange}
+          disabled={disabled}
+          className={selectClass}
+        >
           <option value="">Month</option>
           {MONTHS.map((m) => (
             <option key={m.value} value={m.value}>
@@ -109,7 +115,13 @@ export default function MonthYearPicker({
           ))}
         </select>
 
-        <select value={year} onChange={handleYearChange} disabled={disabled} className={selectClass}>
+        <select
+          aria-label={label ? `${label} Year` : 'Expiration Year'}
+          value={year}
+          onChange={handleYearChange}
+          disabled={disabled}
+          className={selectClass}
+        >
           <option value="">Year</option>
           {years.map((y) => (
             <option key={y} value={String(y)}>

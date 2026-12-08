@@ -225,6 +225,7 @@ export default function AdminOrganizations() {
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <Filter size={16} className="text-slate-400" />
           <select
+            aria-label="Filter organizations by type"
             value={selectedType}
             onChange={(e) => {
               setSelectedType(e.target.value);

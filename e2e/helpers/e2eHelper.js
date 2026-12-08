@@ -1,5 +1,5 @@
-export const API_URL = process.env.E2E_API_URL || 'http://localhost:5000/api';
-export const BASE_URL = process.env.E2E_BASE_URL || 'http://localhost:5173';
+export const API_URL = process.env.E2E_API_URL || 'http://127.0.0.1:5055/api';
+export const BASE_URL = process.env.E2E_BASE_URL || 'http://127.0.0.1:4173';
 export const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || 'admin@medibridge.local';
 export const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'Admin@12345';
 
@@ -40,6 +40,15 @@ export async function registerUserViaApi(request, payload) {
 }
 
 export async function loginInBrowser(page, email, password) {
+  if (page.url().startsWith('http')) {
+    await page.context().clearCookies();
+    await page.evaluate(() => {
+      try {
+        sessionStorage.clear();
+        localStorage.clear();
+      } catch {}
+    });
+  }
   await page.goto('/login');
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[type="password"]').fill(password);

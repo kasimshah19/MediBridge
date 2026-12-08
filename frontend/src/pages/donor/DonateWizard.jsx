@@ -975,6 +975,7 @@ export default function DonateWizard() {
                             Packaging Unit
                           </label>
                           <select
+                            aria-label="Packaging Unit"
                             value={item.unit}
                             onChange={(e) => handleItemFieldChange(index, 'unit', e.target.value)}
                             className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-slate-200 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20"
@@ -1062,6 +1063,7 @@ export default function DonateWizard() {
                           Domestic Storage Condition
                         </label>
                         <select
+                          aria-label="Domestic Storage Condition"
                           value={item.storageCondition}
                           onChange={(e) => handleItemFieldChange(index, 'storageCondition', e.target.value)}
                           className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-slate-200 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20"
@@ -1275,6 +1277,7 @@ export default function DonateWizard() {
                 Preferred Pickup Time Window
               </label>
               <select
+                aria-label="Preferred Pickup Time Window"
                 value={preferredTimeSlot}
                 onChange={(e) => setPreferredTimeSlot(e.target.value)}
                 className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-slate-200 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20"
@@ -1364,11 +1367,11 @@ export default function DonateWizard() {
                     <div>
                       <p className="font-semibold text-text-heading">{item.name}</p>
                       <p className="text-xs text-text-muted mt-0.5">
-                        Batch: {item.batchNumber} â€¢ Expiry: {item.expiryDate} â€¢ Qty: {item.quantity} {item.unit}
+                        Batch: {item.batchNumber} • Expiry: {item.expiryDate} • Qty: {item.quantity} {item.unit}
                       </p>
                       {warnings.length > 0 && (
                         <p className="text-xs text-rose-600 font-semibold mt-1">
-                          âš ï¸ {warnings[0].text}
+                          Warning: {warnings[0].text}
                         </p>
                       )}
                     </div>

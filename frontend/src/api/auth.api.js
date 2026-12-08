@@ -20,6 +20,11 @@ export const getMe = async () => {
   return response.data;
 };
 
+export const getSession = async () => {
+  const response = await api.get('/auth/session');
+  return response.data;
+};
+
 export const forgotPassword = async (data) => {
   const response = await api.post('/auth/forgot-password', data);
   return response.data;

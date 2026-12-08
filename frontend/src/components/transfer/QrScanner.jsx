@@ -19,50 +19,71 @@ export const QrScanner = ({
   const fileInputRef = useRef(null);
 
   useEffect(() => {
-    const html5QrCode = new Html5Qrcode(elementId);
-    scannerRef.current = html5QrCode;
+    let cancelled = false;
+    try {
+      const html5QrCode = new Html5Qrcode(elementId);
+      scannerRef.current = html5QrCode;
 
-    Html5Qrcode.getCameras()
-      .then((cameras) => {
-        if (!cameras || cameras.length === 0) {
-          setHasCamera(false);
-          setErrorMessage('No camera found on this device. You can upload a QR image below.');
-          return;
-        }
-
-        const cameraId = cameras[cameras.length - 1].id; // Prefer back camera
-        html5QrCode
-          .start(
-            cameraId,
-            { fps, qrbox, aspectRatio },
-            (decodedText, decodedResult) => {
-              if (onScanSuccess) {
-                onScanSuccess(decodedText, decodedResult);
-              }
-            },
-            (error) => {
-              if (onScanFailure) {
-                onScanFailure(error);
-              }
-            }
-          )
-          .then(() => {
-            setScannerStarted(true);
-            setErrorMessage(null);
-          })
-          .catch((err) => {
-            console.warn('Unable to start camera:', err);
-            setScannerStarted(false);
-            setErrorMessage('Camera access denied or unavailable. Please upload a photo instead.');
-          });
-      })
-      .catch((err) => {
-        console.warn('Camera enumeration error:', err);
+      if (typeof navigator === 'undefined' || !navigator.mediaDevices) {
         setHasCamera(false);
-        setErrorMessage('Camera permission not granted. You can scan by uploading an image.');
-      });
+        setErrorMessage('Camera scanner is unavailable in this browser/context. Use QR image upload or manual code.');
+        return undefined;
+      }
+
+      Promise.resolve(Html5Qrcode.getCameras())
+        .then((cameras) => {
+          if (cancelled) return;
+          if (!cameras || cameras.length === 0) {
+            setHasCamera(false);
+            setErrorMessage('No camera found on this device. You can upload a QR image below.');
+            return;
+          }
+
+          const cameraId = cameras[cameras.length - 1].id; // Prefer back camera
+          html5QrCode
+            .start(
+              cameraId,
+              { fps, qrbox, aspectRatio },
+              (decodedText, decodedResult) => {
+                if (onScanSuccess) {
+                  onScanSuccess(decodedText, decodedResult);
+                }
+              },
+              (error) => {
+                if (onScanFailure) {
+                  onScanFailure(error);
+                }
+              }
+            )
+            .then(() => {
+              if (!cancelled) {
+                setScannerStarted(true);
+                setErrorMessage(null);
+              }
+            })
+            .catch((err) => {
+              console.warn('Unable to start camera:', err);
+              if (!cancelled) {
+                setScannerStarted(false);
+                setErrorMessage('Camera access denied or unavailable. Please upload a photo instead.');
+              }
+            });
+        })
+        .catch((err) => {
+          console.warn('Camera enumeration error:', err);
+          if (!cancelled) {
+            setHasCamera(false);
+            setErrorMessage('Camera permission not granted. You can scan by uploading an image.');
+          }
+        });
+    } catch (syncErr) {
+      console.warn('QR Scanner initialization error:', syncErr);
+      setHasCamera(false);
+      setErrorMessage('Camera scanner is unavailable. You can scan by uploading an image or use manual code.');
+    }
 
     return () => {
+      cancelled = true;
       if (scannerRef.current) {
         if (scannerRef.current.isScanning) {
           scannerRef.current
@@ -72,7 +93,9 @@ export const QrScanner = ({
         } else {
           try {
             scannerRef.current.clear();
-          } catch {}
+          } catch {
+            // Ignore cleanup errors when scanner already stopped
+          }
         }
       }
     };

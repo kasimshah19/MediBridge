@@ -831,6 +831,7 @@ export default function NgoOnboarding() {
                 Document type
               </label>
               <select
+                aria-label="Select document type"
                 value={selectedDocType}
                 onChange={(e) => setSelectedDocType(e.target.value)}
                 className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 text-sm bg-white text-[#171717] focus:outline-none focus:border-[#0F766E]"

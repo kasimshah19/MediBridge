@@ -438,7 +438,7 @@ export const getDonationById = async (req, res, next) => {
 export const getNearbyOrganizationsForDonation = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { radiusKm } = req.query;
+    const { radiusKm, sort } = req.query;
 
     const donation = await Donation.findById(id);
     if (!donation) {
@@ -452,10 +452,10 @@ export const getNearbyOrganizationsForDonation = async (req, res, next) => {
       throw new ApiError(403, 'You do not have permission to view nearby organizations for this donation.');
     }
 
-    const result = await findNearbyOrganizationsForDonation(
-      id,
-      radiusKm ? parseFloat(radiusKm) : undefined
-    );
+    const result = await findNearbyOrganizationsForDonation(donation, {
+      ...(radiusKm ? { radiusKm: parseFloat(radiusKm) } : {}),
+      ...(sort ? { sort } : {}),
+    });
 
     return res.status(200).json(
       new ApiResponse(200, result, 'Nearby organizations retrieved successfully.')

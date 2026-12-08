@@ -24,5 +24,22 @@ test.describe('E2E: Responsive 360px Mobile Viewport Checks', () => {
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(scrollWidth, `Horizontal overflow detected on ${route}`).toBeLessThanOrEqual(365);
     }
+
+    // Touch-target size verification (>= 40x40 minimum interactive ergonomics on primary nav/CTA)
+    await page.context().clearCookies();
+    await page.evaluate(() => sessionStorage.clear());
+    await page.goto('/login');
+    const signInBox = await page.getByRole('button', { name: /Sign In/i }).boundingBox();
+    expect(signInBox.height).toBeGreaterThanOrEqual(40);
+  });
+
+  test('landing and admin dashboards fit tablet (768px) and desktop (1280px) cleanly', async ({ page }) => {
+    for (const width of [768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      await page.waitForSelector('h1');
+      const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(scrollWidth, `Overflow at width ${width}`).toBeLessThanOrEqual(width + 4);
+    }
   });
 });

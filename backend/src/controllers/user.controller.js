@@ -28,11 +28,15 @@ export const updateMe = asyncHandler(async (req, res, next) => {
 
   const user = req.user;
 
-  // Apply allowed updates
+  // Apply allowed updates (convert Mongoose subdocuments cleanly via .toObject())
   allowedUpdates.forEach((field) => {
     if (req.body[field] !== undefined) {
       if (typeof req.body[field] === 'object' && !Array.isArray(req.body[field]) && req.body[field] !== null) {
-        user[field] = { ...user[field], ...req.body[field] };
+        const existing =
+          user[field] && typeof user[field].toObject === 'function'
+            ? user[field].toObject()
+            : user[field] || {};
+        user[field] = { ...existing, ...req.body[field] };
       } else {
         user[field] = req.body[field];
       }

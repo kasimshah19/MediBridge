@@ -4,13 +4,14 @@ import {
   login,
   logout,
   getMe,
+  getSession,
   forgotPassword,
   resetPassword,
 } from '../controllers/auth.controller.js';
 import protect from '../middleware/auth.middleware.js';
 import authorizeRoles from '../middleware/role.middleware.js';
 import validate from '../middleware/validate.middleware.js';
-import { authLimiter } from '../middleware/rateLimiter.js';
+import { authLimiter, passwordResetLimiter } from '../middleware/rateLimiter.js';
 import {
   registerSchema,
   loginSchema,
@@ -24,11 +25,12 @@ const router = Router();
 // Public auth endpoints with strict rate limiting
 router.post('/register', authLimiter, validate(registerSchema), register);
 router.post('/login', authLimiter, validate(loginSchema), login);
-router.post('/forgot-password', authLimiter, validate(forgotPasswordSchema), forgotPassword);
-router.post('/reset-password/:token', authLimiter, validate(resetPasswordSchema), resetPassword);
+router.post('/forgot-password', passwordResetLimiter, validate(forgotPasswordSchema), forgotPassword);
+router.post('/reset-password/:token', passwordResetLimiter, validate(resetPasswordSchema), resetPassword);
 
-// Authenticated session endpoints
+// Authenticated & session bootstrap endpoints
 router.post('/logout', protect, logout);
+router.get('/session', getSession);
 router.get('/me', protect, getMe);
 
 // RBAC Test endpoints (used for verification & test suite)

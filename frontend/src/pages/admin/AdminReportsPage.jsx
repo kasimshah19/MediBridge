@@ -136,6 +136,7 @@ export default function AdminReportsPage() {
             <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
             <input
               type="date"
+              aria-label="Report start date"
               value={dateRange.from}
               onChange={(e) => setDateRange((r) => ({ ...r, from: e.target.value }))}
               className="bg-transparent text-slate-700 outline-none"
@@ -143,6 +144,7 @@ export default function AdminReportsPage() {
             <span className="text-slate-400 font-medium">to</span>
             <input
               type="date"
+              aria-label="Report end date"
               value={dateRange.to}
               onChange={(e) => setDateRange((r) => ({ ...r, to: e.target.value }))}
               className="bg-transparent text-slate-700 outline-none"

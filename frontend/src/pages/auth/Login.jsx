@@ -31,8 +31,14 @@ export default function Login() {
 
   const searchParams = new URLSearchParams(location.search);
   const isExpired = searchParams.get('expired') === '1';
-  const rawNext = searchParams.get('next') || '';
-  const safeNext = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '';
+  const stateFrom = location.state?.from
+    ? `${location.state.from.pathname || ''}${location.state.from.search || ''}`
+    : '';
+  const rawNext = searchParams.get('next') || stateFrom || '';
+  const safeNext =
+    rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.startsWith('/\\')
+      ? rawNext
+      : '';
 
   const {
     register,

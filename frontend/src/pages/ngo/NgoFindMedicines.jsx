@@ -263,7 +263,13 @@ export default function NgoFindMedicines() {
                             <p className="text-xs text-slate-500 truncate">{item.genericName}</p>
                           )}
                           <div className="flex items-center gap-2 mt-1 text-xs">
-                            <ExpiryCountdown expiryDate={item.expiryDate} size="xs" />
+                            <ExpiryCountdown
+                              daysLeft={item.daysLeft}
+                              expiryDate={item.expiryDate}
+                              expiryLabel={item.expiryLabel}
+                              isExpired={item.isExpired}
+                              compact
+                            />
                             {item.matchScore > 0 && (
                               <span className="text-xs font-semibold text-teal-700 bg-teal-50 px-1.5 py-0.2 rounded">
                                 {item.matchScore}% Match
@@ -315,6 +321,7 @@ export default function NgoFindMedicines() {
                 Link to Clinic Requirement (Optional)
               </label>
               <select
+                aria-label="Link to NGO requirement"
                 value={linkedReqId}
                 onChange={(e) => setLinkedReqId(e.target.value)}
                 className="w-full text-xs border border-slate-300 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"

@@ -22,7 +22,9 @@ api.interceptors.request.use((config) => {
   }
 
   const isBootstrapCall =
-    config.url?.includes('/auth/me') || config.url?.includes('/health');
+    config.url?.includes('/auth/session') ||
+    config.url?.includes('/auth/me') ||
+    config.url?.includes('/health');
 
   if (typeof window !== 'undefined' && isBootstrapCall && !config._skipWakeDetect) {
     config._wakeTimer = window.setTimeout(() => {
@@ -59,7 +61,8 @@ api.interceptors.response.use(
     const config = error.config || {};
     clearWakeTimer(config);
 
-    const isAuthBootstrap = config.url?.includes('/auth/me');
+    const isAuthBootstrap =
+      config.url?.includes('/auth/session') || config.url?.includes('/auth/me');
     const isHealthCheck = config.url?.includes('/health');
     const isLoginEndpoint = config.url?.includes('/auth/login');
     const isRegisterEndpoint = config.url?.includes('/auth/register');

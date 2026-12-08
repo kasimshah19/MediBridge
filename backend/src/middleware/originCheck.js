@@ -67,7 +67,7 @@ export const originCheck = async (req, res, next) => {
   ) {
     await recordAuditLog({
       action: AUDIT_ACTIONS.ORIGIN_CHECK_FAILED,
-      actorType: 'anonymous',
+      actorType: 'system',
       meta: {
         method: req.method,
         path: req.originalUrl || req.path,

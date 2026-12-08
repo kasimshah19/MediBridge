@@ -275,7 +275,10 @@ export const findAvailableMedicinesNear = async (
       }
 
       itemsAvailable.push({
+        _id: item._id,
         medicineId: item._id,
+        status: item.status,
+        reservation: item.reservation || null,
         name: item.name,
         genericName: item.genericName || '',
         manufacturer: item.manufacturer || '',
@@ -295,11 +298,14 @@ export const findAvailableMedicinesNear = async (
     if (itemsAvailable.length === 0) continue;
 
     groups.push({
+      _id: d._id,
       donationId: d._id,
       donationCode: d.donationCode,
       city: d.pickupAddress?.city || '—',
+      location: approxLoc,
       approximateLocation: approxLoc,
       distanceKm,
+      items: itemsAvailable,
       itemsAvailable,
       bestMatchScore,
       hasActiveClaim,
@@ -331,6 +337,7 @@ export const findAvailableMedicinesNear = async (
 
   return {
     donations: paginatedGroups,
+    total,
     pagination: {
       page: pageNum,
       limit: limitNum,

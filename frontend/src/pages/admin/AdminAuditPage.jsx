@@ -116,6 +116,7 @@ export default function AdminAuditPage() {
           </form>
 
           <select
+            aria-label="Filter audit logs by action"
             value={actionFilter}
             onChange={(e) => {
               setActionFilter(e.target.value);

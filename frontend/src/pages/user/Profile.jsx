@@ -305,10 +305,11 @@ export default function Profile() {
           <form onSubmit={handleProfileSubmit(onSaveProfile)} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                <label htmlFor="profile-name" className="block text-[13px] font-medium text-[#171717] mb-1.5">
                   Full name
                 </label>
                 <input
+                  id="profile-name"
                   type="text"
                   {...registerProfile('name')}
                   className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
@@ -319,10 +320,11 @@ export default function Profile() {
               </div>
 
               <div>
-                <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                <label htmlFor="profile-email" className="block text-[13px] font-medium text-[#171717] mb-1.5">
                   Email (immutable)
                 </label>
                 <input
+                  id="profile-email"
                   type="email"
                   disabled
                   value={user?.email || ''}
@@ -333,10 +335,11 @@ export default function Profile() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                <label htmlFor="profile-phone" className="block text-[13px] font-medium text-[#171717] mb-1.5">
                   Mobile number
                 </label>
                 <input
+                  id="profile-phone"
                   type="tel"
                   {...registerProfile('phone')}
                   className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] custody-stamp focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
@@ -347,10 +350,11 @@ export default function Profile() {
               </div>
 
               <div>
-                <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                <label htmlFor="profile-city" className="block text-[13px] font-medium text-[#171717] mb-1.5">
                   City
                 </label>
                 <input
+                  id="profile-city"
                   type="text"
                   {...registerProfile('city')}
                   className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
@@ -361,10 +365,11 @@ export default function Profile() {
               </div>
 
               <div>
-                <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                <label htmlFor="profile-state" className="block text-[13px] font-medium text-[#171717] mb-1.5">
                   State
                 </label>
                 <input
+                  id="profile-state"
                   type="text"
                   {...registerProfile('state')}
                   className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
@@ -373,10 +378,11 @@ export default function Profile() {
             </div>
 
             <div>
-              <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+              <label htmlFor="profile-address" className="block text-[13px] font-medium text-[#171717] mb-1.5">
                 Street address
               </label>
               <textarea
+                id="profile-address"
                 rows={2}
                 {...registerProfile('address')}
                 className="w-full px-3 py-2 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
@@ -391,20 +397,22 @@ export default function Profile() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#525252] mb-1">
+                    <label htmlFor="profile-license" className="block text-xs font-medium text-[#525252] mb-1">
                       Pharmacy license number
                     </label>
                     <input
+                      id="profile-license"
                       type="text"
                       {...registerProfile('licenseNumber')}
                       className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717] custody-stamp"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#525252] mb-1">
+                    <label htmlFor="profile-pharmacy" className="block text-xs font-medium text-[#525252] mb-1">
                       Pharmacy establishment
                     </label>
                     <input
+                      id="profile-pharmacy"
                       type="text"
                       {...registerProfile('pharmacyName')}
                       className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717]"
@@ -422,20 +430,22 @@ export default function Profile() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#525252] mb-1">
+                    <label htmlFor="profile-org-name" className="block text-xs font-medium text-[#525252] mb-1">
                       Organization name
                     </label>
                     <input
+                      id="profile-org-name"
                       type="text"
                       {...registerProfile('organizationName')}
                       className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#525252] mb-1">
+                    <label htmlFor="profile-designation" className="block text-xs font-medium text-[#525252] mb-1">
                       Designation
                     </label>
                     <input
+                      id="profile-designation"
                       type="text"
                       {...registerProfile('designation')}
                       className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717]"

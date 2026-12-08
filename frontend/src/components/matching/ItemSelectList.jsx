@@ -78,8 +78,14 @@ export default function ItemSelectList({
 
                 <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-500">
                   <span>Batch: <code className="font-mono text-slate-700">{item.batchNumber}</code></span>
-                  <span>â€¢</span>
-                  <ExpiryCountdown expiryDate={item.expiryDate} size="xs" />
+                  <span>•</span>
+                  <ExpiryCountdown
+                    daysLeft={item.daysLeft}
+                    expiryDate={item.expiryDate}
+                    expiryLabel={item.expiryLabel}
+                    isExpired={item.isExpired}
+                    compact
+                  />
                 </div>
               </div>
             </div>

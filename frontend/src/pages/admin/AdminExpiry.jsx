@@ -517,6 +517,7 @@ export default function AdminExpiry() {
 
           <div className="flex items-center gap-2">
             <select
+              aria-label="Filter medicines by status"
               value={statusParam}
               onChange={handleStatusChange}
               className="py-2 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-400/40"

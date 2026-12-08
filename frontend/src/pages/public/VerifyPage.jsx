@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import Navbar from '../../components/layout/Navbar';
-import Footer from '../../components/layout/Footer';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
@@ -83,10 +81,7 @@ export const VerifyPage = () => {
   const tokenValid = verificationData?.tokenValid;
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] flex flex-col">
-      <Navbar />
-
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-12">
+    <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-12">
         <div className="max-w-2xl mb-8">
           <h1 className="text-[32px] font-medium text-[#171717] tracking-[-0.015em] leading-[1.15]">
             Verify medicine authenticity
@@ -291,9 +286,6 @@ export const VerifyPage = () => {
             </Card>
           </div>
         )}
-      </main>
-
-      <Footer />
     </div>
   );
 };

@@ -335,6 +335,7 @@ export default function DonorNearby() {
                   Choose Approved Donation
                 </label>
                 <select
+                  aria-label="Select donation to match"
                   value={selectedDonationId}
                   onChange={handleDonationChange}
                   className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"

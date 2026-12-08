@@ -392,6 +392,7 @@ export default function NgoRequirements() {
                 Unit
               </label>
               <select
+                aria-label="Medicine unit"
                 value={formData.unit}
                 onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
                 className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 capitalize"
@@ -411,6 +412,7 @@ export default function NgoRequirements() {
                 Urgency
               </label>
               <select
+                aria-label="Requirement urgency"
                 value={formData.urgency}
                 onChange={(e) => setFormData({ ...formData, urgency: e.target.value })}
                 className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
@@ -503,6 +505,7 @@ export default function NgoRequirements() {
                 Urgency
               </label>
               <select
+                aria-label="Requirement urgency"
                 value={formData.urgency}
                 onChange={(e) => setFormData({ ...formData, urgency: e.target.value })}
                 className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white"

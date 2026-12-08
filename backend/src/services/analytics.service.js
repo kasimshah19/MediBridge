@@ -237,7 +237,11 @@ export const getOverviewKPIs = async (range) => {
         $group: {
           _id: null,
           count: { $sum: 1 },
-          units: { $sum: '$items.quantity' },
+          units: {
+            $sum: {
+              $ifNull: ['$items.receivedQuantity', { $ifNull: ['$items.snapshot.quantity', 0] }],
+            },
+          },
         },
       },
     ]);

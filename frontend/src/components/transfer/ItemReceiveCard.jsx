@@ -246,6 +246,7 @@ export const ItemReceiveCard = ({
               Rejection Reason *
             </label>
             <select
+              aria-label="Rejection Reason Code"
               value={reasonCode}
               onChange={(e) =>
                 onChange({

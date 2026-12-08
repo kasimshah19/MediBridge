@@ -490,7 +490,7 @@ export default function Home() {
             </Button>
           </Link>
           <Link to="/for-ngos">
-            <Button variant="ghost" size="lg" className="w-full sm:w-auto text-[#EDEDED] border border-white/15 hover:bg-white/10 hover:text-white">
+            <Button variant="ghost" size="lg" className="w-full sm:w-auto !bg-transparent text-[#EDEDED] border border-white/25 hover:bg-white/10 hover:text-white">
               NGO onboarding
             </Button>
           </Link>

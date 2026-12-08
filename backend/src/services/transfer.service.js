@@ -397,6 +397,8 @@ export const receiveTransferItems = async ({
   const now = new Date();
   const orgName = transfer.organizationId.name || 'Verified Organization';
 
+  // Pre-validate all submitted items before consuming the single-use token or mutating DB state
+  const validatedPlans = [];
   for (const submission of items) {
     const {
       medicineId,
@@ -417,7 +419,6 @@ export const receiveTransferItems = async ({
     }
 
     if (transferItem.status !== TRANSFER_ITEM_STATUS.PENDING) {
-      // Already decided, skip or reject
       continue;
     }
 
@@ -427,7 +428,6 @@ export const receiveTransferItems = async ({
     }
 
     if (decision === RECEIPT_DECISION.RECEIVED) {
-      // Validate checklist: all 4 must be true
       const checklistPassed = RECEIPT_CHECKLIST_KEYS.every(
         (key) => checklist && checklist[key] === true
       );
@@ -446,10 +446,8 @@ export const receiveTransferItems = async ({
         );
       }
 
-      // Check shelf life not expired at receipt
       assertNotExpired(med.expiryDate);
 
-      // Verify label token if provided
       let labelVerified = false;
       if (labelToken && typeof labelToken === 'string') {
         labelVerified = verifyMedicineToken(
@@ -458,7 +456,62 @@ export const receiveTransferItems = async ({
           med.qr?.issuedAt || null
         );
       }
+      validatedPlans.push({
+        transferItem,
+        med,
+        decision,
+        qty,
+        labelVerified,
+        note: (note || '').trim(),
+      });
+    } else if (decision === RECEIPT_DECISION.REJECTED) {
+      if (!reasonCode || !RECEIPT_REJECTION_CODES_ARRAY.includes(reasonCode)) {
+        throw new ApiError(
+          422,
+          `Valid rejection reasonCode is required when rejecting '${transferItem.snapshot.name}'.`
+        );
+      }
+      validatedPlans.push({
+        transferItem,
+        med,
+        decision,
+        reasonCode,
+        note: (note || '').trim(),
+      });
+    } else if (decision === RECEIPT_DECISION.NOT_PRESENTED) {
+      // Leave item pending for future handover attempt (partial completion)
+      continue;
+    } else {
+      throw new ApiError(422, `Invalid receipt decision for '${transferItem.snapshot.name}'.`);
+    }
+  }
 
+  // Atomically consume the single-use handover token so parallel receive requests cannot both proceed
+  const consumedLock = await Transfer.findOneAndUpdate(
+    {
+      _id: transferId,
+      status: { $in: [TRANSFER_STATUS.SCHEDULED, TRANSFER_STATUS.PARTIALLY_COMPLETED] },
+      'handoverToken.usedAt': null,
+      'handoverToken.expiresAt': { $gt: now },
+    },
+    {
+      $set: {
+        'handoverToken.usedAt': now,
+        'handoverToken.expiresAt': now,
+      },
+    },
+    { new: true }
+  );
+
+  if (!consumedLock) {
+    throw new ApiError(400, 'Handover pass token has already been used or expired.');
+  }
+
+  for (const plan of validatedPlans) {
+    const { transferItem, med, decision } = plan;
+
+    if (decision === RECEIPT_DECISION.RECEIVED) {
+      const { qty, labelVerified, note } = plan;
       transferItem.status = TRANSFER_ITEM_STATUS.RECEIVED;
       transferItem.receivedQuantity = qty;
       transferItem.receivedAt = now;
@@ -471,9 +524,8 @@ export const receiveTransferItems = async ({
       };
       transferItem.labelVerified = labelVerified;
       transferItem.reasonCode = null;
-      transferItem.note = (note || '').trim();
+      transferItem.note = note;
 
-      // Update Medicine status
       med.status = MEDICINE_STATUS.TRANSFERRED;
       med.currentHolder = {
         type: 'organization',
@@ -488,7 +540,6 @@ export const receiveTransferItems = async ({
       });
       await med.save();
 
-      // Record Custody Event
       await recordEvent({
         medicineId: med._id,
         eventType: CUSTODY_EVENT_TYPES.HANDOVER_RECEIVED,
@@ -503,21 +554,14 @@ export const receiveTransferItems = async ({
         },
       });
     } else if (decision === RECEIPT_DECISION.REJECTED) {
-      if (!reasonCode || !RECEIPT_REJECTION_CODES_ARRAY.includes(reasonCode)) {
-        throw new ApiError(
-          422,
-          `Valid rejection reasonCode is required when rejecting '${transferItem.snapshot.name}'.`
-        );
-      }
-
+      const { reasonCode, note } = plan;
       transferItem.status = TRANSFER_ITEM_STATUS.REJECTED;
       transferItem.receivedQuantity = null;
       transferItem.receivedAt = now;
       transferItem.receivedBy = user._id;
       transferItem.reasonCode = reasonCode;
-      transferItem.note = (note || '').trim();
+      transferItem.note = note;
 
-      // Update Medicine status
       med.status = MEDICINE_STATUS.REJECTED;
       med.rejectionSource = REJECTION_SOURCES.RECEIVING_ORG;
       med.rejectionReason = note || reasonCode;
@@ -529,7 +573,6 @@ export const receiveTransferItems = async ({
       });
       await med.save();
 
-      // Record Custody Event
       await recordEvent({
         medicineId: med._id,
         eventType: CUSTODY_EVENT_TYPES.HANDOVER_REJECTED_AT_RECEIPT,
@@ -538,7 +581,7 @@ export const receiveTransferItems = async ({
         data: {
           transferCode: transfer.transferCode,
           reasonCode,
-          note: (note || '').trim(),
+          note,
           organizationName: orgName,
         },
       });

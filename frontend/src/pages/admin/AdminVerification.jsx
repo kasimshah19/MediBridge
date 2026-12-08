@@ -245,6 +245,7 @@ export default function AdminVerification() {
 
           <div className="sm:col-span-3">
             <select
+              aria-label="Filter verifications by decision"
               value={decisionFilter}
               onChange={(e) => {
                 setDecisionFilter(e.target.value);
