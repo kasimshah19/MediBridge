@@ -48,6 +48,7 @@ export default function GoogleLocationPicker({
   height = 'h-64 sm:h-72',
   disabled = false,
   error = null,
+  bounds = INDIA_BOUNDS,
 }) {
   const mapState = useGoogleMapState();
   const mapId = mapState?.mapId || (import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || '').trim();
@@ -487,7 +488,7 @@ export default function GoogleLocationPicker({
           defaultCenter={initialMarker || INDIA_CENTER}
           defaultZoom={initialMarker ? 15 : 5}
           minZoom={4}
-          restriction={{ latLngBounds: INDIA_BOUNDS, strictBounds: false }}
+          restriction={{ latLngBounds: bounds, strictBounds: false }}
           colorScheme={ColorScheme.LIGHT}
           gestureHandling="cooperative"
           zoomControl={!disabled}

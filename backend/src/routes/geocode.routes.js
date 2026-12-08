@@ -1,3 +1,7 @@
+/**
+ * @deprecated The frontend has migrated to Google Maps Platform (`Places API` + `Geocoding API`)
+ * and no longer invokes `/api/geocode/*`. Kept temporarily for backwards API compatibility.
+ */
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { searchLocation, reverseGeocode } from '../controllers/geocode.controller.js';

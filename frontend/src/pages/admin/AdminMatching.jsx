@@ -29,7 +29,7 @@ import Modal from '../../components/ui/Modal';
 import ClaimStatusBadge from '../../components/matching/ClaimStatusBadge';
 import DistanceBadge from '../../components/matching/DistanceBadge';
 import UrgencyChip from '../../components/matching/UrgencyChip';
-import NearbyMap from '../../components/matching/NearbyMap';
+import MapViewSwitch from '../../components/maps/MapViewSwitch';
 
 const TABS = [
   { key: 'claims', label: 'Claims Registry' },
@@ -128,11 +128,28 @@ export default function AdminMatching() {
     }
   };
 
+  const [selectedOrgId, setSelectedOrgId] = useState(null);
+  const [openReqCounts, setOpenReqCounts] = useState({});
+
   const loadMap = async () => {
     setMapLoading(true);
     try {
-      const res = await getOrganizationsMap();
-      setMapOrgs(res.data?.organizations || []);
+      const [mapRes, reqsRes] = await Promise.all([
+        getOrganizationsMap(),
+        getAdminRequirements({ status: 'open', limit: 100 }).catch(() => null),
+      ]);
+      setMapOrgs(mapRes.data?.organizations || []);
+
+      const counts = {};
+      const openList = reqsRes?.data?.requirements || [];
+      openList.forEach((r) => {
+        const orgId = r.organizationId?._id || r.organizationId;
+        if (orgId) {
+          const key = String(orgId);
+          counts[key] = (counts[key] || 0) + 1;
+        }
+      });
+      setOpenReqCounts(counts);
     } catch (_err) {
       toast.error('Failed to load organizations map.');
     } finally {
@@ -172,9 +189,13 @@ export default function AdminMatching() {
     id: org._id,
     lat: org.location?.coordinates?.[1],
     lng: org.location?.coordinates?.[0],
-    title: org.name,
-    subtitle: `${org.type?.replace('_', ' ')} â€¢ ${org.city}, ${org.state}`,
-    type: 'org',
+    label: org.name,
+    sublabel: `${org.type?.replace(/_/g, ' ') || 'NGO'} • ${org.city}, ${org.state}`,
+    type: 'organization',
+    data: {
+      ...org,
+      openRequirementsCount: openReqCounts[String(org._id)] || 0,
+    },
   }));
 
   return (
@@ -435,7 +456,7 @@ export default function AdminMatching() {
         <div className="space-y-3">
           <div className="flex items-center justify-between px-1 text-xs text-slate-500">
             <span>Verified Healthcare Organizations Across India ({mapOrgs.length})</span>
-            <span>Blue pins indicate verified charitable clinics & NGOs</span>
+            <span>Teal markers indicate verified charitable clinics &amp; NGOs</span>
           </div>
 
           {mapLoading ? (
@@ -443,12 +464,33 @@ export default function AdminMatching() {
               <Spinner size="lg" />
             </div>
           ) : (
-            <NearbyMap
-              center={{ lat: 20.5937, lng: 78.9629 }}
-              radiusKm={0}
+            <MapViewSwitch
+              center={{ lat: 22.5, lng: 79 }}
               markers={mapMarkers}
-              originLabel="Geographic Center"
-              height="550px"
+              selectedId={selectedOrgId}
+              onSelectMarker={(m) => setSelectedOrgId(m ? m.id : null)}
+              clustering={true}
+              height="h-[480px] sm:h-[550px]"
+              ariaLabel="Verified healthcare organizations nationwide map"
+              renderPopupContent={(marker) => {
+                const org = marker.data;
+                return (
+                  <div className="space-y-1.5 text-xs">
+                    <p className="font-semibold text-slate-900">{org.name}</p>
+                    <p className="text-[11px] text-slate-600 capitalize">
+                      {org.type?.replace(/_/g, ' ') || 'Organization'} • {org.city}, {org.state} {org.pincode || ''}
+                    </p>
+                    <p className="text-[11px] font-medium text-[#0F766E]">
+                      Open Requirements: {org.openRequirementsCount ?? 0}
+                    </p>
+                    {Array.isArray(org.servicesOffered) && org.servicesOffered.length > 0 && (
+                      <p className="text-[11px] text-slate-500">
+                        Services: {org.servicesOffered.slice(0, 3).map((s) => s.replace(/_/g, ' ')).join(', ')}
+                      </p>
+                    )}
+                  </div>
+                );
+              }}
             />
           )}
         </div>

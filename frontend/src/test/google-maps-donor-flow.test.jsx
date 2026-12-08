@@ -167,10 +167,11 @@ vi.mock('react-leaflet', () => {
     TileLayer: () => null,
     Marker: MockLeafletMarker,
     useMapEvents: () => null,
+    useMap: () => ({ setView: vi.fn(), getZoom: () => 14, fitBounds: vi.fn() }),
   };
 });
 
-vi.mock('../utils/leafletSetup', () => ({
+vi.mock('../components/maps/fallback/leafletSetup', () => ({
   OSM_ATTRIBUTION: 'OpenStreetMap',
 }));
 

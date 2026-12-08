@@ -149,7 +149,7 @@ export default function LeafletMapView({
           type="button"
           onClick={onCenterOnMe}
           disabled={locating}
-          aria-label="Center map on my location"
+          aria-label="Center on me"
           className="absolute top-3 right-3 z-[400] min-h-[38px] px-3 py-1.5 rounded-xl bg-white/95 border border-slate-200 shadow-sm text-xs font-medium text-slate-800 inline-flex items-center gap-1.5"
         >
           <Crosshair size={14} className={`text-teal-600 ${locating ? 'animate-spin' : ''}`} />

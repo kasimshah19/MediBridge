@@ -2,32 +2,38 @@ import { useState, useEffect } from 'react';
 import {
   Phone,
   Mail,
-  MapPin,
   Clock,
   ShieldCheck,
   Building2,
   User,
   Copy,
   Check,
-  ExternalLink,
   PackageCheck,
+  Navigation,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Drawer from '../ui/Drawer';
 import Spinner from '../ui/Spinner';
-import Button from '../ui/Button';
 import DistanceBadge from './DistanceBadge';
-import { getHandoverDetails } from '../../api/claim.api';
+import PreviewSwitch from '../maps/PreviewSwitch';
+import { toLatLng, buildGoogleMapsDirectionsUrl } from '../maps/indiaGeo';
+import { getHandoverDetails, getClaimById } from '../../api/claim.api';
 
 export default function HandoverDetailsDrawer({
   isOpen,
   onClose,
   claimId,
   userRole = 'donor',
+  pickupCoordinates = null,
 }) {
   const [loading, setLoading] = useState(false);
   const [details, setDetails] = useState(null);
+  const [resolvedPickupCoords, setResolvedPickupCoords] = useState(() => toLatLng(pickupCoordinates));
   const [copiedKey, setCopiedKey] = useState(null);
+
+  useEffect(() => {
+    setResolvedPickupCoords(toLatLng(pickupCoordinates));
+  }, [pickupCoordinates]);
 
   useEffect(() => {
     if (isOpen && claimId) {
@@ -40,8 +46,16 @@ export default function HandoverDetailsDrawer({
   const loadDetails = async () => {
     setLoading(true);
     try {
-      const res = await getHandoverDetails(claimId);
-      setDetails(res.data);
+      const passedCoords = toLatLng(pickupCoordinates);
+      const [detailsRes, claimRes] = await Promise.all([
+        getHandoverDetails(claimId),
+        passedCoords ? Promise.resolve(null) : getClaimById(claimId).catch(() => null),
+      ]);
+      setDetails(detailsRes.data);
+      const claimCoords = passedCoords || toLatLng(claimRes?.data?.claim?.donationId?.location);
+      if (claimCoords) {
+        setResolvedPickupCoords(claimCoords);
+      }
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to unlock handover contact details.');
       onClose();
@@ -153,6 +167,36 @@ export default function HandoverDetailsDrawer({
                 <span>Preferred Timings: <strong>{details.donor.pickupTimings}</strong></span>
               </div>
             )}
+
+            {resolvedPickupCoords && (
+              <div className="pt-2 border-t border-slate-100">
+                <PreviewSwitch
+                  value={resolvedPickupCoords}
+                  height="h-44"
+                  title="Confirmed handover pickup location"
+                />
+              </div>
+            )}
+
+            {(() => {
+              const pickupText = details.donor.pickupAddress
+                ? `${details.donor.pickupAddress.line1}, ${details.donor.pickupAddress.city}, ${details.donor.pickupAddress.state} - ${details.donor.pickupAddress.pincode}`
+                : '';
+              const pickupDirUrl = buildGoogleMapsDirectionsUrl(resolvedPickupCoords || pickupText);
+              return pickupDirUrl ? (
+                <div className="pt-1">
+                  <a
+                    href={pickupDirUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F766E] hover:text-[#115E59] hover:underline"
+                  >
+                    <Navigation size={13} aria-hidden="true" />
+                    <span>Get directions to pickup</span>
+                  </a>
+                </div>
+              ) : null;
+            })()}
           </div>
 
           {/* NGO Details Section */}
@@ -210,11 +254,35 @@ export default function HandoverDetailsDrawer({
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-100 text-xs">
-              <span className="text-slate-400 block text-xs font-medium mb-1">Office / Clinic Address</span>
-              <p className="text-slate-700 font-medium">
-                {details.organization.address}, {details.organization.city}, {details.organization.state} - {details.organization.pincode}
-              </p>
+            <div className="pt-2 border-t border-slate-100 text-xs space-y-2">
+              <div>
+                <span className="text-slate-400 block text-xs font-medium mb-1">Office / Clinic Address</span>
+                <p className="text-slate-700 font-medium">
+                  {details.organization.address}, {details.organization.city}, {details.organization.state} - {details.organization.pincode}
+                </p>
+              </div>
+              {(() => {
+                const orgAddressStr = [
+                  details.organization.address,
+                  details.organization.city,
+                  details.organization.state,
+                  details.organization.pincode,
+                ]
+                  .filter(Boolean)
+                  .join(', ');
+                const orgDirUrl = buildGoogleMapsDirectionsUrl(orgAddressStr);
+                return orgDirUrl ? (
+                  <a
+                    href={orgDirUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F766E] hover:text-[#115E59] hover:underline"
+                  >
+                    <Navigation size={13} aria-hidden="true" />
+                    <span>Get directions to organization</span>
+                  </a>
+                ) : null;
+              })()}
             </div>
           </div>
 

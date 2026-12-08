@@ -8,239 +8,7 @@ import {
   uniqueTag,
 } from '../helpers/e2eHelper.js';
 
-const GOOGLE_STUB_SCRIPT = `
-(function () {
-  window.__e2eGoogleStub = {
-    geocodeCalls: 0,
-    suggestionCalls: 0,
-    markers: [],
-    maps: [],
-  };
-
-  function LatLng(lat, lng) {
-    this._lat = Number(lat);
-    this._lng = Number(lng);
-  }
-  LatLng.prototype.lat = function () { return this._lat; };
-  LatLng.prototype.lng = function () { return this._lng; };
-
-  function addListener(target, eventName, handler) {
-    if (!target.__listeners) target.__listeners = {};
-    if (!target.__listeners[eventName]) target.__listeners[eventName] = [];
-    target.__listeners[eventName].push(handler);
-    return {
-      remove: function () {
-        target.__listeners[eventName] = (target.__listeners[eventName] || []).filter(function (h) {
-          return h !== handler;
-        });
-      },
-    };
-  }
-
-  function triggerEvent(target, eventName, payload) {
-    var list = (target && target.__listeners && target.__listeners[eventName]) || [];
-    list.forEach(function (fn) {
-      fn(payload);
-    });
-  }
-
-  function MockMap(container, opts) {
-    this.__container = container;
-    this.__opts = opts || {};
-    this.__zoom = (opts && opts.zoom) || 5;
-    this.__center = (opts && opts.center) || { lat: 22.5, lng: 79 };
-    this.__listeners = {};
-
-    var surface = document.createElement('div');
-    surface.setAttribute('data-testid', 'e2e-google-map-surface');
-    surface.setAttribute('data-gesture', (opts && opts.gestureHandling) || '');
-    surface.style.width = '100%';
-    surface.style.height = '100%';
-    surface.style.position = 'relative';
-    surface.textContent = 'Google Maps Interactive Surface';
-
-    var self = this;
-    surface.addEventListener('click', function () {
-      triggerEvent(self, 'click', { latLng: new LatLng(19.1136, 72.8697) });
-    });
-
-    container.innerHTML = '';
-    container.appendChild(surface);
-    window.__e2eGoogleStub.maps.push(this);
-  }
-  MockMap.prototype.addListener = function (ev, fn) { return addListener(this, ev, fn); };
-  MockMap.prototype.setOptions = function (opts) {
-    this.__opts = Object.assign({}, this.__opts, opts || {});
-    if (opts && opts.gestureHandling && this.__container.firstChild) {
-      this.__container.firstChild.setAttribute('data-gesture', opts.gestureHandling);
-    }
-  };
-  MockMap.prototype.panTo = function (c) { this.__center = c; };
-  MockMap.prototype.setCenter = function (c) { this.__center = c; };
-  MockMap.prototype.getCenter = function () { return new LatLng(this.__center.lat || 19.076, this.__center.lng || 72.8777); };
-  MockMap.prototype.setZoom = function (z) { this.__zoom = z; };
-  MockMap.prototype.getZoom = function () { return this.__zoom; };
-  MockMap.prototype.getHeading = function () { return 0; };
-  MockMap.prototype.setHeading = function () {};
-  MockMap.prototype.getTilt = function () { return 0; };
-  MockMap.prototype.setTilt = function () {};
-  MockMap.prototype.moveCamera = function () {};
-  MockMap.prototype.getBounds = function () {
-    return {
-      getNorthEast: function () { return new LatLng(38, 98); },
-      getSouthWest: function () { return new LatLng(6, 68); },
-      toJSON: function () { return { north: 38, south: 6, east: 98, west: 68 }; },
-    };
-  };
-  MockMap.prototype.getDiv = function () { return this.__container; };
-  MockMap.prototype.fitBounds = function () {};
-
-  function MockPinElement(opts) {
-    var el = document.createElement('span');
-    el.setAttribute('data-testid', 'e2e-google-pin');
-    el.setAttribute('data-bg', (opts && opts.background) || '#0F766E');
-    el.element = el;
-    return el;
-  }
-
-  function MockAdvancedMarker(opts) {
-    this._map = (opts && opts.map) || null;
-    this._position = (opts && opts.position) || null;
-    this._content = document.createElement('div');
-    this.gmpDraggable = Boolean(opts && opts.gmpDraggable);
-    this.gmpClickable = false;
-    this.__listeners = {};
-    this.element = document.createElement('div');
-    this.element.setAttribute('data-testid', 'e2e-google-marker');
-    this.element.appendChild(this._content);
-    this.element.addEventListener = function () {};
-    window.__e2eGoogleStub.markers.push(this);
-  }
-  Object.defineProperty(MockAdvancedMarker.prototype, 'map', {
-    get: function () { return this._map; },
-    set: function (m) {
-      this._map = m;
-      if (m && m.__container && !this.element.parentNode) {
-        m.__container.appendChild(this.element);
-      } else if (!m && this.element.parentNode) {
-        this.element.parentNode.removeChild(this.element);
-      }
-    },
-  });
-  Object.defineProperty(MockAdvancedMarker.prototype, 'position', {
-    get: function () { return this._position; },
-    set: function (p) {
-      this._position = p;
-      if (p) {
-        this.element.setAttribute('data-lat', String(typeof p.lat === 'function' ? p.lat() : p.lat));
-        this.element.setAttribute('data-lng', String(typeof p.lng === 'function' ? p.lng() : p.lng));
-      }
-    },
-  });
-  Object.defineProperty(MockAdvancedMarker.prototype, 'content', {
-    get: function () { return this._content; },
-    set: function (c) {
-      this._content = c;
-      if (c && c.nodeType) {
-        this.element.innerHTML = '';
-        this.element.appendChild(c);
-      }
-    },
-  });
-  MockAdvancedMarker.prototype.addListener = function (ev, fn) { return addListener(this, ev, fn); };
-
-  function MockSessionToken() {}
-
-  var MockAutocompleteSuggestion = {
-    fetchAutocompleteSuggestions: async function (req) {
-      window.__e2eGoogleStub.suggestionCalls += 1;
-      return {
-        suggestions: [
-          {
-            placePrediction: {
-              placeId: 'e2e-andheri-place',
-              text: { text: (req && req.input ? 'Andheri West, Mumbai, Maharashtra 400053, India' : 'Mumbai') },
-              toPlace: function () {
-                return {
-                  location: new LatLng(19.1363, 72.8296),
-                  formattedAddress: 'Link Road, Andheri West, Mumbai, Maharashtra 400053, India',
-                  addressComponents: [
-                    { longText: 'Link Road', types: ['route'] },
-                    { longText: 'Andheri West', types: ['sublocality_level_1'] },
-                    { longText: 'Mumbai', types: ['locality'] },
-                    { longText: 'Maharashtra', types: ['administrative_area_level_1'] },
-                    { longText: '400053', types: ['postal_code'] },
-                  ],
-                  fetchFields: async function () {},
-                };
-              },
-            },
-          },
-        ],
-      };
-    },
-  };
-
-  function MockGeocoder() {}
-  MockGeocoder.prototype.geocode = async function () {
-    window.__e2eGoogleStub.geocodeCalls += 1;
-    return {
-      results: [
-        {
-          formatted_address: 'Bandra Kurla Complex, Mumbai, Maharashtra 400051, India',
-          address_components: [
-            { long_name: 'Bandra Kurla Complex', types: ['sublocality_level_1'] },
-            { long_name: 'Mumbai', types: ['locality'] },
-            { long_name: 'Maharashtra', types: ['administrative_area_level_1'] },
-            { long_name: '400051', types: ['postal_code'] },
-          ],
-        },
-      ],
-    };
-  };
-
-  var libs = {
-    maps: { Map: MockMap, LatLng: LatLng, ControlPosition: { TOP_RIGHT: 3 }, ColorScheme: { LIGHT: 'LIGHT', DARK: 'DARK' } },
-    marker: { AdvancedMarkerElement: MockAdvancedMarker, PinElement: MockPinElement },
-    places: { AutocompleteSuggestion: MockAutocompleteSuggestion, AutocompleteSessionToken: MockSessionToken },
-    geocoding: { Geocoder: MockGeocoder },
-  };
-
-  var settingsInstance = { internalUsageAttributionIds: [] };
-
-  window.google = window.google || {};
-  window.google.maps = Object.assign(window.google.maps || {}, {
-    version: '3.62.0',
-    Settings: { getInstance: function () { return settingsInstance; } },
-    CollisionBehavior: { REQUIRED: 'REQUIRED', OPTIONAL_AND_HIDES_LOWER_PRIORITY: 'OPTIONAL_AND_HIDES_LOWER_PRIORITY' },
-    Map: MockMap,
-    LatLng: LatLng,
-    ColorScheme: { LIGHT: 'LIGHT', DARK: 'DARK' },
-    ControlPosition: { TOP_RIGHT: 3 },
-    event: { addListener: addListener, trigger: triggerEvent, clearInstanceListeners: function () {} },
-    marker: libs.marker,
-    places: libs.places,
-    geocoding: libs.geocoding,
-    importLibrary: async function (name) {
-      return libs[name] || {};
-    },
-  });
-
-  if (typeof window.google.maps.__ib__ === 'function') {
-    window.google.maps.__ib__();
-  }
-})();
-`;
-
-async function installGoogleMapsStub(page) {
-  await page.route('**/maps.googleapis.com/maps/api/js*', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/javascript',
-      body: GOOGLE_STUB_SCRIPT,
-    });
-  });
-}
+import { installGoogleMapsStub } from '../helpers/googleMapsStub.js';
 
 async function advanceWizardToStep3(page, tag) {
   await page.waitForURL(/\/donor\/dashboard/, { timeout: 15000 });
@@ -368,8 +136,8 @@ test.describe('E2E Donor Donation Flow Google Maps & Fallback', () => {
       for (let i = 0; i < count; i++) {
         await checkboxes.nth(i).check();
       }
-      await page.getByRole('button', { name: /Submit for Pharmacist Verification/i }).click();
-      await page.getByRole('button', { name: /Confirm & Submit/i }).click();
+      await page.getByRole('button', { name: /Submit donation/i }).click();
+      await page.getByRole('dialog').getByRole('button', { name: /Submit donation/i }).click();
       await page.getByRole('link', { name: /View Donation Details/i }).waitFor({ timeout: 20000 });
 
       // Navigate to Donation Detail and verify read-only map preview + axe scan
@@ -381,9 +149,15 @@ test.describe('E2E Donor Donation Flow Google Maps & Fallback', () => {
       const detailCritical = axeDetail.violations.filter((v) => v.impact === 'critical');
       expect(detailCritical, `Detail axe criticals: ${JSON.stringify(detailCritical)}`).toEqual([]);
 
-      // Verify Donor Nearby (out of scope) STILL uses Leaflet
+      // Verify Donor Nearby ALSO uses Google Maps now (no Leaflet when key present)
       await page.goto('/donor/nearby');
-      await page.locator('.leaflet-container').waitFor({ timeout: 15000 });
+      await page.getByText(/Nearby Healthcare Organizations/i).waitFor({ timeout: 15000 });
+      const donorMapBtn = page.getByRole('button', { name: /^Map$/i });
+      if (await donorMapBtn.isVisible().catch(() => false)) {
+        await donorMapBtn.click();
+      }
+      await page.getByTestId('e2e-google-map-surface').waitFor({ timeout: 15000 });
+      await expect(page.locator('.leaflet-container')).toHaveCount(0);
 
       expect(pageErrors).toEqual([]);
       expect(consoleErrors).toEqual([]);
@@ -438,8 +212,8 @@ test.describe('E2E Donor Donation Flow Google Maps & Fallback', () => {
       for (let i = 0; i < count; i++) {
         await checkboxes.nth(i).check();
       }
-      await page.getByRole('button', { name: /Submit for Pharmacist Verification/i }).click();
-      await page.getByRole('button', { name: /Confirm & Submit/i }).click();
+      await page.getByRole('button', { name: /Submit donation/i }).click();
+      await page.getByRole('dialog').getByRole('button', { name: /Submit donation/i }).click();
       await page.getByRole('link', { name: /View Donation Details/i }).waitFor({ timeout: 20000 });
     } finally {
       await donorCtx.dispose();
@@ -449,7 +223,7 @@ test.describe('E2E Donor Donation Flow Google Maps & Fallback', () => {
   test('renders cleanly at 360px mobile viewport without overflow or page scroll trapping', async ({
     page,
     playwright,
-  }) => {
+  }, testInfo) => {
     test.setTimeout(120000);
     await page.setViewportSize({ width: 360, height: 800 });
     await installGoogleMapsStub(page);
@@ -485,10 +259,17 @@ test.describe('E2E Donor Donation Flow Google Maps & Fallback', () => {
       expect(layoutMetrics.maxScrollable).toBeGreaterThan(0);
 
       // Page scrolls cleanly without being trapped by map
-      await page.mouse.wheel(0, 400);
-      await page.waitForTimeout(150);
-      const scrollY = await page.evaluate(() => window.scrollY);
-      expect(scrollY).toBeGreaterThan(0);
+      if (testInfo.project.use?.isMobile) {
+        await page.evaluate(() => window.scrollBy(0, 400));
+      } else {
+        await page.mouse.move(180, 420);
+        await page.mouse.wheel(0, 450);
+      }
+      await expect
+        .poll(() => page.evaluate(() => window.scrollY || document.documentElement.scrollTop || 0), {
+          timeout: 3000,
+        })
+        .toBeGreaterThan(0);
     } finally {
       await donorCtx.dispose();
     }

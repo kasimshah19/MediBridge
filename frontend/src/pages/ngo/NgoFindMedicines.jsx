@@ -1,29 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Search,
-  Filter,
   MapPin,
   Package,
-  Sparkles,
-  Calendar,
-  Layers,
-  Send,
+  Map as MapIcon,
+  List as ListIcon,
   AlertCircle,
-  HelpCircle,
-  ShieldCheck,
-  ChevronRight,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { getAvailableMedicines } from '../../api/ngo.api';
 import { getMyRequirements } from '../../api/requirement.api';
 import { createClaim } from '../../api/claim.api';
-import NearbyMap from '../../components/matching/NearbyMap';
+import MapViewSwitch from '../../components/maps/MapViewSwitch';
 import RadiusSelector from '../../components/matching/RadiusSelector';
 import DistanceBadge from '../../components/matching/DistanceBadge';
 import MatchBadge from '../../components/matching/MatchBadge';
 import ExpiryCountdown from '../../components/common/ExpiryCountdown';
 import ItemSelectList from '../../components/matching/ItemSelectList';
+import usePublicConfig from '../../hooks/usePublicConfig';
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
@@ -31,12 +26,22 @@ import EmptyState from '../../components/ui/EmptyState';
 
 export default function NgoFindMedicines() {
   const { user } = useAuth();
+  const { config } = usePublicConfig();
+  const configuredRadii = Array.isArray(config?.geoRadiiKm) ? config.geoRadiiKm : [];
+  const defaultRadius =
+    configuredRadii.length > 0 ? configuredRadii[Math.floor(configuredRadii.length / 2)] : null;
 
-  const [radiusKm, setRadiusKm] = useState(10);
+  const [selectedRadiusKm, setSelectedRadiusKm] = useState(null);
+  const radiusKm = selectedRadiusKm ?? defaultRadius;
+  const maxRadius = configuredRadii.length > 0 ? Math.max(...configuredRadii) : radiusKm;
+  const setRadiusKm = setSelectedRadiusKm;
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState([]);
   const [total, setTotal] = useState(0);
+  const [selectedDonationId, setSelectedDonationId] = useState(null);
+  const [mobileView, setMobileView] = useState('list');
+  const cardRefs = useRef({});
 
   // Request modal state
   const [requestModalOpen, setRequestModalOpen] = useState(false);
@@ -120,17 +125,28 @@ export default function NgoFindMedicines() {
     }
   };
 
-  // Prepare Map markers with rounded approximate coordinates
+  const handleSelectDonation = (markerOrDonation) => {
+    if (!markerOrDonation) {
+      setSelectedDonationId(null);
+      return;
+    }
+    const id = markerOrDonation.id || markerOrDonation._id;
+    setSelectedDonationId(id);
+    const el = cardRefs.current[id];
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
+
+  // Prepare Map markers with rounded approximate coordinates (~1 km grid; never exact)
   const mapMarkers = results.map((d) => ({
     id: d._id,
     lat: d.location?.lat,
     lng: d.location?.lng,
-    title: `Donation ${d.donationCode}`,
-    subtitle: `${d.city} (${d.items?.length || 0} medicines)`,
-    distanceKm: d.distanceKm,
-    type: 'medicine',
-    actionLabel: 'Request Items',
-    onAction: () => openRequestModal(d),
+    label: `Donation ${d.donationCode}`,
+    sublabel: `${d.city || 'Nearby area'} (${d.items?.length || 0} medicines)`,
+    type: 'donation-approximate',
+    data: d,
   }));
 
   const activeAvailableItems = (targetDonation?.items || []).filter(
@@ -150,7 +166,7 @@ export default function NgoFindMedicines() {
           </p>
         </div>
 
-        <RadiusSelector value={radiusKm} onChange={setRadiusKm} />
+        <RadiusSelector value={radiusKm} onChange={setRadiusKm} radii={configuredRadii} />
       </div>
 
       {/* Search & Radius Info */}
@@ -162,7 +178,7 @@ export default function NgoFindMedicines() {
             placeholder="Search by medicine name, generic name, or therapeutic class..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 text-sm bg-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            className="w-full min-h-[38px] pl-9 pr-3 py-1.5 text-sm bg-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20"
           />
         </div>
         <div className="flex items-center gap-2 text-xs text-slate-500 w-full sm:w-auto justify-end px-2">
@@ -171,24 +187,84 @@ export default function NgoFindMedicines() {
         </div>
       </div>
 
+      {/* Mobile List / Map Switcher */}
+      <div className="flex lg:hidden rounded-xl bg-slate-100 p-1 border border-slate-200">
+        <button
+          type="button"
+          onClick={() => setMobileView('list')}
+          className={`flex-1 min-h-[40px] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+            mobileView === 'list' ? 'bg-white text-[#0F766E] shadow-xs' : 'text-slate-600'
+          }`}
+        >
+          <ListIcon size={14} />
+          <span>List ({total})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileView('map')}
+          className={`flex-1 min-h-[40px] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+            mobileView === 'map' ? 'bg-white text-[#0F766E] shadow-xs' : 'text-slate-600'
+          }`}
+        >
+          <MapIcon size={14} />
+          <span>Map</span>
+        </button>
+      </div>
+
       {/* Main Grid: Map & Donation Results */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Map View */}
-        <div className="lg:col-span-5 order-2 lg:order-1 sticky top-6">
-          <NearbyMap
-            center={defaultCenter}
+        <div
+          className={`lg:col-span-5 lg:order-1 lg:sticky lg:top-6 ${
+            mobileView === 'map' ? 'block' : 'hidden lg:block'
+          }`}
+        >
+          <MapViewSwitch
+            origin={defaultCenter}
+            originLabel="Your Organization"
             radiusKm={radiusKm}
             markers={mapMarkers}
-            originLabel="Your Organization"
-            height="460px"
+            selectedId={selectedDonationId}
+            onSelectMarker={handleSelectDonation}
+            height="h-[420px] sm:h-[460px]"
+            ariaLabel="Approximate available donations map"
+            renderPopupContent={(marker) => {
+              const d = marker.data;
+              return (
+                <div className="space-y-2 text-xs">
+                  <div>
+                    <p className="font-mono font-semibold text-slate-900">Donation {d.donationCode}</p>
+                    <p className="text-[11px] text-slate-600">
+                      {d.city || 'Nearby area'} • {d.items?.length || 0} medicines
+                    </p>
+                    {d.distanceKm !== undefined && (
+                      <p className="text-[11px] font-medium text-[#0F766E] mt-0.5">
+                        ~{d.distanceKm.toFixed(1)} km away
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openRequestModal(d)}
+                    className="w-full py-1.5 px-2.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold text-[11px] transition-colors"
+                  >
+                    Request Items
+                  </button>
+                </div>
+              );
+            }}
           />
-          <p className="text-xs text-slate-400 mt-2 px-1 text-center">
-            Locations are displayed with privacy approximation (~1 km grid). Exact pickup address is disclosed upon match acceptance.
+          <p className="text-xs text-slate-500 mt-2 px-1 text-center">
+            Approximate location (~1 km grid). Exact pickup address is disclosed upon match acceptance.
           </p>
         </div>
 
         {/* Results List */}
-        <div className="lg:col-span-7 order-1 lg:order-2 space-y-4">
+        <div
+          className={`lg:col-span-7 lg:order-2 space-y-4 ${
+            mobileView === 'list' ? 'block' : 'hidden lg:block'
+          }`}
+        >
           <div className="flex items-center justify-between text-xs text-slate-500 px-1 font-semibold ">
             <span>Available Donations ({total})</span>
             <span>Ranked by Matching Score</span>
@@ -203,21 +279,31 @@ export default function NgoFindMedicines() {
             <EmptyState
               icon={Package}
               title="No Medicines Available in this Radius"
-              description={`No approved donations found within ${radiusKm} km. Try expanding to 20 km or adjusting your search terms.`}
+              description={`No approved donations found within ${radiusKm} km. Try expanding to ${maxRadius} km or adjusting your search terms.`}
               action={
-                radiusKm < 20 && (
-                  <Button size="sm" variant="outline" onClick={() => setRadiusKm(20)}>
-                    Expand to 20 km
+                radiusKm < maxRadius && (
+                  <Button size="sm" variant="outline" onClick={() => setRadiusKm(maxRadius)}>
+                    Expand to {maxRadius} km
                   </Button>
                 )
               }
             />
           ) : (
             <div className="space-y-4">
-              {results.map((d) => (
+              {results.map((d) => {
+                const isSelected = String(selectedDonationId) === String(d._id);
+                return (
                 <div
                   key={d._id}
-                  className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs hover:shadow-sm transition space-y-3"
+                  ref={(el) => {
+                    if (el) cardRefs.current[d._id] = el;
+                  }}
+                  onClick={() => setSelectedDonationId(d._id)}
+                  className={`bg-white rounded-xl p-4 sm:p-5 shadow-xs hover:shadow-sm transition space-y-3 cursor-pointer ${
+                    isSelected
+                      ? 'border-2 border-[#0F766E] ring-2 ring-[#0F766E]/10'
+                      : 'border border-slate-200'
+                  }`}
                 >
                   {/* Donation Header */}
                   <div className="flex items-start justify-between gap-3">
@@ -285,7 +371,8 @@ export default function NgoFindMedicines() {
                     ))}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

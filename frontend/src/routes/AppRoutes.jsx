@@ -55,7 +55,7 @@ const ApprovalPending = lazyWithRetry(() => import('../pages/auth/ApprovalPendin
 const Profile = lazyWithRetry(() => import('../pages/user/Profile'));
 const NotificationsPage = lazyWithRetry(() => import('../pages/user/NotificationsPage'));
 
-// Donor pages (DonateWizard & DonorNearby pull heavy dropzone/leaflet chunks)
+// Donor pages (DonateWizard & DonorNearby lazy-load dropzone/map switches)
 const DonorDashboard = lazyWithRetry(() => import('../pages/donor/DonorDashboard'));
 const DonateWizard = lazyWithRetry(() => import('../pages/donor/DonateWizard'));
 const MyDonations = lazyWithRetry(() => import('../pages/donor/MyDonations'));
@@ -73,7 +73,7 @@ const VerificationDetail = lazyWithRetry(() => import('../pages/pharmacist/Verif
 const PharmacistHistory = lazyWithRetry(() => import('../pages/pharmacist/PharmacistHistory'));
 const PharmacistExpiry = lazyWithRetry(() => import('../pages/pharmacist/PharmacistExpiry'));
 
-// NGO pages (FindMedicines uses Leaflet map; HandoverScan uses html5-qrcode camera scanner)
+// NGO pages (FindMedicines uses Google Maps view; HandoverScan uses html5-qrcode camera scanner)
 const NgoDashboard = lazyWithRetry(() => import('../pages/ngo/NgoDashboard'));
 const NgoOnboarding = lazyWithRetry(() => import('../pages/ngo/NgoOnboarding'));
 const NgoRequirements = lazyWithRetry(() => import('../pages/ngo/NgoRequirements'));
@@ -83,7 +83,7 @@ const NgoHandoversPage = lazyWithRetry(() => import('../pages/ngo/NgoHandoversPa
 const NgoHandoverScanPage = lazyWithRetry(() => import('../pages/ngo/NgoHandoverScanPage'));
 const NgoHandoverDetailPage = lazyWithRetry(() => import('../pages/ngo/NgoHandoverDetailPage'));
 
-// Admin pages (Analytics uses Recharts + Leaflet)
+// Admin pages (Analytics uses Recharts + Google Maps density layer)
 const AdminDashboard = lazyWithRetry(() => import('../pages/admin/AdminDashboard'));
 const AdminAnalyticsPage = lazyWithRetry(() => import('../pages/admin/AdminAnalyticsPage'));
 const AdminReportsPage = lazyWithRetry(() => import('../pages/admin/AdminReportsPage'));

@@ -38,7 +38,7 @@ MediBridge connects donors, pharmacists, and NGOs on a trusted platform to ensur
 | **Backend**  | Node.js, Express.js, MongoDB (Mongoose)          |
 | **Auth**     | JWT + bcrypt (cookie-based)                      |
 | **Validation** | Zod (server & client)                         |
-| **Maps**     | Google Maps JS / Places API (Donor Donation Flow) + Leaflet/OpenStreetMap (NGO, Nearby & Admin maps; automatic Leaflet backup fallback) |
+| **Maps**     | Google Maps Platform (`@vis.gl/react-google-maps`, Places API New, Geocoding, Geometry, MarkerClusterer) with automatic lazy Leaflet fallback |
 | **QR**       | qrcode (generate) + html5-qrcode (scan)         |
 | **Email**    | Nodemailer                                       |
 | **Icons**    | Lucide React                                     |
@@ -175,10 +175,10 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | Variable                     | Required | Description                                                                                             |
 | ---------------------------- | -------- | ------------------------------------------------------------------------------------------------------- |
 | `VITE_API_URL`               | Yes      | Backend API URL (default: http://localhost:5000/api)                                                    |
-| `VITE_GOOGLE_MAPS_API_KEY`   | Optional | Google Maps JS API browser key (if omitted/invalid, Donor donation maps fall back to Leaflet)           |
+| `VITE_GOOGLE_MAPS_API_KEY`   | Optional | Google Maps JS API browser key (if omitted/invalid, interactive maps fall back to Leaflet)               |
 | `VITE_GOOGLE_MAPS_MAP_ID`    | Optional | Google Cloud light Map ID required for `AdvancedMarkerElement` (both key and Map ID required for Google) |
 
-#### Google Maps Setup (Donor Donation Flow)
+#### Google Maps Setup (App-Wide)
 
 1. In Google Cloud Console, enable **Maps JavaScript API**, **Places API (New)**, and **Geocoding API**.
 2. Create a browser API key and **restrict it strictly**:
@@ -186,9 +186,16 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
    - **API restrictions**: restrict the key to **Maps JavaScript API**, **Places API (New)**, and **Geocoding API** only.
 3. Create a **Map ID** (Vector/Raster Light style) under **Map Management** for draggable `AdvancedMarkerElement` pins.
 4. Set daily **API quotas** and Google Cloud **Billing Budget Alerts** (for example at ₹500 / \$5 thresholds) — remember `VITE_*` variables are public in client bundles.
-5. **Fallback & Map Scope**:
-   - **Google Maps (`@vis.gl/react-google-maps`, lazy-loaded chunk)**: Donate Wizard Step 3 (`Pickup & contact`), Donate Wizard Step 4 (`Review & submit`), and Donation Detail (`/donor/donations/:id`).
-   - **Leaflet + OpenStreetMap**: NGO Onboarding, Nearby Organizations (`/donor/nearby`), Find Medicines (`/ngo/find`), Admin Organizations, Admin Matching, Admin Analytics, and the automatic backup map (`"Showing the backup map"`) whenever Google credentials are missing or rejected (`gm_authFailure`).
+5. **Architecture & Automatic Backup Fallback**:
+   - **Single Lazy Google Provider**: Initialized once via `GoogleMapHost` at app root only when a user opens a route containing a map (`libraries: ['places', 'marker', 'geometry']`), so landing and non-map routes pay zero bundle cost.
+   - **Covered Surfaces**: Donor Donate Wizard Step 3 & 4, Donation Detail preview & nearby panel, Nearby Organizations (`/donor/nearby`), NGO Onboarding Step 2 & 4 & Status preview, Find Medicines (`/ngo/find`, ~1 km approximate markers), Handover Details Drawer (`"Get directions"` link + exact pin after acceptance), Admin Organizations review drawer, Admin Matching map (`MarkerClusterer`), and Admin Analytics geographic density circles.
+   - **Fallback Adapter**: Leaflet + OpenStreetMap components live strictly under `frontend/src/components/maps/fallback/` and load automatically with `"Showing the backup map"` whenever credentials are absent, blocked, or rejected (`gm_authFailure`). Note: Backend `/api/geocode/*` routes are retained `@deprecated` for API compatibility and are never called by the frontend.
+6. **Cost Control & Quota Safeguards**:
+   - Single `APIProvider` mounted lazily at app root via `GoogleMapHost` only when a map view renders (landing/auth/pharmacist routes never load Google Maps).
+   - `IntersectionObserver` (`rootMargin: '120px'`) defers mounting below-the-fold previews, maps, and density layers until visible.
+   - Places Autocomplete (New) reuses one `AutocompleteSessionToken` per search session, requests only `location`, `formattedAddress`, and `addressComponents`, and never stores Google Place IDs or raw API responses.
+   - Reverse geocoding executes solely on explicit click, `dragend`, place select, or geolocation actions (debounced + coordinate-cached).
+   - Zero calls to paid Static Maps API or Directions API (`"Open in Google Maps"` and `"Get directions"` use plain Google Maps URLs), and zero polling loops reload maps.
 
 ---
 

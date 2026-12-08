@@ -25,7 +25,7 @@ export default function Privacy() {
         <section className="space-y-2">
           <h2 className="text-lg font-medium text-[#171717]">2. Location data usage</h2>
           <p>
-            Location coordinates are collected solely to calculate proximity between medicine donors and verified charitable clinics. Exact residential addresses are not shown on public pages. In the donor donation flow, your pickup search text and selected coordinates are sent to Google Maps Platform (or the backup OpenStreetMap geocoder when fallback mode is active) to provide place search and address lookup; no external Google Maps response data is stored beyond the coordinates and address you confirm.
+            Location coordinates are collected solely to calculate proximity between medicine donors and verified charitable clinics. Exact residential addresses are never shown to verifying pharmacists or public users, and NGO discovery views display ~1 km rounded approximate markers until a match is mutually accepted. Across interactive map views (donation pickup, NGO onboarding, nearby matching, handover details, and admin regional analytics), place search text and coordinates are handled via Google Maps Platform (or our lazy backup map when Google Maps credentials are unavailable), and no third-party map response payload is persisted beyond the coordinates and address you confirm.
           </p>
         </section>
 

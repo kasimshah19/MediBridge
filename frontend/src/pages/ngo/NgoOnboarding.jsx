@@ -1,8 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { useDropzone } from 'react-dropzone';
-import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import toast from 'react-hot-toast';
 import {
   Building2,
@@ -17,8 +16,6 @@ import {
   UploadCloud,
   ArrowRight,
   ArrowLeft,
-  Navigation,
-  Search,
   ExternalLink,
   Sparkles,
 } from 'lucide-react';
@@ -29,6 +26,9 @@ import Input from '../../components/ui/Input';
 import Spinner from '../../components/ui/Spinner';
 import Stepper from '../../components/ui/Stepper';
 import Modal from '../../components/ui/Modal';
+import LocationPickerSwitch from '../../components/maps/LocationPickerSwitch';
+import PreviewSwitch from '../../components/maps/PreviewSwitch';
+import { isValidCoord, isWithinIndiaBounds } from '../../components/maps/indiaGeo';
 import { useAuth } from '../../context/AuthContext';
 import {
   getMyOrganization,
@@ -39,10 +39,6 @@ import {
   getDocumentBlob,
   submitOrganization,
 } from '../../api/organization.api';
-import { searchGeocode, reverseGeocode } from '../../api/geocode.api';
-import { useDebounce } from '../../hooks/useDebounce';
-import '../../utils/leafletSetup';
-import { OSM_ATTRIBUTION } from '../../utils/leafletSetup';
 
 const SERVICES_OPTIONS = [
   { id: 'general_medicine', label: 'General Medicine' },
@@ -61,34 +57,6 @@ const DOC_TYPES = [
   { id: 'other', label: 'Other Official Document' },
 ];
 
-// Helper Leaflet component to handle draggable marker and map clicks
-function DraggablePin({ position, onMove }) {
-  const markerRef = useRef(null);
-
-  useMapEvents({
-    click(e) {
-      onMove([e.latlng.lat, e.latlng.lng]);
-    },
-  });
-
-  return (
-    <Marker
-      draggable
-      position={position}
-      ref={markerRef}
-      eventHandlers={{
-        dragend() {
-          const marker = markerRef.current;
-          if (marker != null) {
-            const latlng = marker.getLatLng();
-            onMove([latlng.lat, latlng.lng]);
-          }
-        },
-      }}
-    />
-  );
-}
-
 export default function NgoOnboarding() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -99,15 +67,11 @@ export default function NgoOnboarding() {
   const [submitting, setSubmitting] = useState(false);
   const [forceEdit, setForceEdit] = useState(false);
 
-  // Search & Geocoding State
-  const [searchQuery, setSearchQuery] = useState('');
-  const debouncedSearch = useDebounce(searchQuery, 600);
-  const [searchResults, setSearchResults] = useState([]);
-  const [searchingLocation, setSearchingLocation] = useState(false);
-
-  // Map Coordinates: [lat, lng]
-  const [coords, setCoords] = useState([19.076, 72.8777]); // Default Mumbai center
-  const [locationPristine, setLocationPristine] = useState(true);
+  // Map Coordinates: { lat, lng }
+  const [coords, setCoords] = useState({ lat: 19.076, lng: 72.8777 }); // Initial coordinate fallback before Step 2 confirmation
+  const [pinConfirmed, setPinConfirmed] = useState(false);
+  const [lastResolvedAddress, setLastResolvedAddress] = useState(null);
+  const [manualAddressDirty, setManualAddressDirty] = useState(false);
 
   // Documents state
   const [selectedDocType, setSelectedDocType] = useState('registration_certificate');
@@ -175,8 +139,10 @@ export default function NgoOnboarding() {
         setValue('operatingHours', o.operatingHours || '');
 
         if (o.location?.coordinates && o.location.coordinates[0] !== 0) {
-          setCoords([o.location.coordinates[1], o.location.coordinates[0]]);
-          setLocationPristine(false);
+          setCoords({ lat: o.location.coordinates[1], lng: o.location.coordinates[0] });
+          if (o.address && o.address !== 'Address Pending') {
+            setPinConfirmed(true);
+          }
         }
 
         // If verified, redirect to NGO dashboard
@@ -196,76 +162,33 @@ export default function NgoOnboarding() {
     loadOrganization();
   }, []);
 
-  // 2. Debounced search geocode
-  useEffect(() => {
-    const doSearch = async () => {
-      if (debouncedSearch && debouncedSearch.trim().length >= 3) {
-        setSearchingLocation(true);
-        try {
-          const res = await searchGeocode(debouncedSearch);
-          if (res?.success) {
-            setSearchResults(res.data.results || []);
-          }
-        } catch {
-          setSearchResults([]);
-        } finally {
-          setSearchingLocation(false);
-        }
-      } else {
-        setSearchResults([]);
-      }
-    };
-    doSearch();
-  }, [debouncedSearch]);
-
-  // Handle address auto-fill on marker move
-  const handleMarkerMove = async ([newLat, newLng]) => {
-    setCoords([newLat, newLng]);
-    setLocationPristine(false);
-    try {
-      const res = await reverseGeocode(newLat, newLng);
-      if (res?.success && res.data.location) {
-        const loc = res.data.location;
-        if (loc.city) setValue('city', loc.city);
-        if (loc.state) setValue('state', loc.state);
-        if (loc.pincode) setValue('pincode', loc.pincode);
-        if (loc.label) {
-          setValue('address', loc.label.split(',').slice(0, 3).join(',').trim());
-        }
-        toast.success(`Location updated: ${loc.city || 'Coordinates saved'}`);
-      }
-    } catch {
-      // Fallback silently if Nominatim reverse fails
+  const applyResolvedAddress = (parts) => {
+    if (!parts) return;
+    if (parts.line1 || parts.formattedAddress) {
+      setValue('address', parts.line1 || parts.formattedAddress.split(',').slice(0, 3).join(',').trim(), {
+        shouldValidate: true,
+      });
     }
+    if (parts.city) setValue('city', parts.city, { shouldValidate: true });
+    if (parts.state) setValue('state', parts.state, { shouldValidate: true });
+    if (parts.pincode) setValue('pincode', parts.pincode, { shouldValidate: true });
   };
 
-  const handleUseCurrentLocation = () => {
-    if (!navigator.geolocation) {
-      toast.error('Geolocation is not supported by your browser.');
-      return;
-    }
-    toast.loading('Detecting your location...', { id: 'geo' });
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        toast.dismiss('geo');
-        handleMarkerMove([pos.coords.latitude, pos.coords.longitude]);
-      },
-      () => {
-        toast.dismiss('geo');
-        toast.error('Location permission was denied. Please select your pin manually on the map.');
-      },
-      { timeout: 8000 }
-    );
+  const handleLocationChange = (nextCoords) => {
+    if (!isValidCoord(nextCoords)) return;
+    setCoords({ lat: Number(nextCoords.lat), lng: Number(nextCoords.lng) });
+    setPinConfirmed(true);
   };
 
-  const handleSelectSearchResult = (item) => {
-    handleMarkerMove([item.lat, item.lng]);
-    if (item.city) setValue('city', item.city);
-    if (item.state) setValue('state', item.state);
-    if (item.pincode) setValue('pincode', item.pincode);
-    if (item.label) setValue('address', item.label.split(',').slice(0, 3).join(',').trim());
-    setSearchResults([]);
-    setSearchQuery('');
+  const handleAddressResolved = (parts) => {
+    if (!parts) return;
+    setLastResolvedAddress(parts);
+    if (!manualAddressDirty) {
+      applyResolvedAddress(parts);
+      if (parts.city) {
+        toast.success(`Location updated: ${parts.city}`);
+      }
+    }
   };
 
   // Toggle services chip
@@ -284,9 +207,13 @@ export default function NgoOnboarding() {
   const saveDraft = async (data) => {
     const payload = {
       ...data,
+      address: data.address?.trim() || 'Address Pending',
+      city: data.city?.trim() || user?.city || 'Mumbai',
+      state: data.state?.trim() || user?.state || 'Maharashtra',
+      pincode: /^\d{6}$/.test((data.pincode || '').trim()) ? data.pincode.trim() : '400001',
       location: {
-        lat: coords[0],
-        lng: coords[1],
+        lat: coords.lat,
+        lng: coords.lng,
       },
     };
 
@@ -314,9 +241,9 @@ export default function NgoOnboarding() {
         }
       })();
     } else if (step === 2) {
-      // Validate map coordinates inside India
-      if (coords[0] < 6 || coords[0] > 38 || coords[1] < 68 || coords[1] > 98) {
-        toast.error('Location pin must be placed within India.');
+      // Validate explicit pin confirmation & India bounding box
+      if (!pinConfirmed || !isWithinIndiaBounds(coords.lat, coords.lng)) {
+        toast.error('Please click on the map, search your address, or use your current location to pin your facility within India.');
         return;
       }
       handleSubmit(async (data) => {
@@ -488,6 +415,21 @@ export default function NgoOnboarding() {
               >
                 Edit Details & Resubmit Application
               </Button>
+            </div>
+          )}
+
+          {/* Facility Map Preview */}
+          {org.location?.coordinates && org.location.coordinates[0] !== 0 && (
+            <div className="text-left space-y-2 pt-2">
+              <h4 className="text-xs font-medium text-[#737373]">Registered facility location</h4>
+              <PreviewSwitch
+                value={{
+                  lat: org.location.coordinates[1],
+                  lng: org.location.coordinates[0],
+                }}
+                height="h-44"
+                title={`${org.name} location preview`}
+              />
             </div>
           )}
 
@@ -699,80 +641,49 @@ export default function NgoOnboarding() {
         </Card>
       )}
 
-      {/* STEP 2: LOCATION & LEAFLET MAP */}
+      {/* STEP 2: LOCATION & GOOGLE MAPS PICKER */}
       {step === 2 && (
         <Card className="p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="text-lg font-semibold text-text-heading">Step 2: Location & Service Center Pin</h3>
-              <p className="text-xs text-text-muted mt-0.5">
-                Pin your clinic on the map for accurate proximity-based donation matching.
-              </p>
-            </div>
-            <Button variant="outline" size="sm" onClick={handleUseCurrentLocation}>
-              <Navigation size={14} className="mr-1.5 text-teal-600" />
-              Use My Current Location
-            </Button>
+          <div>
+            <h3 className="text-lg font-semibold text-text-heading">Step 2: Location & Service Center Pin</h3>
+            <p className="text-xs text-text-muted mt-0.5">
+              Search your address, detect your current location, or drag the pin on the map for accurate proximity matching.
+            </p>
           </div>
 
-          {/* Search Box with Suggestions Dropdown */}
-          <div className="relative">
-            <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search location (e.g. Bandra West, Mumbai or pincode)..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400/50 focus:border-teal-500"
-              />
-              {searchingLocation && (
-                <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
-                  <Spinner size="sm" />
-                </div>
-              )}
-            </div>
-
-            {searchResults.length > 0 && (
-              <div className="absolute z-30 mt-1 w-full bg-white rounded-2xl shadow-xl border border-slate-200 max-h-60 overflow-y-auto p-1.5 space-y-1">
-                {searchResults.map((item, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => handleSelectSearchResult(item)}
-                    className="w-full px-3 py-2 text-left text-xs hover:bg-teal-50 rounded-xl text-text-heading flex items-start gap-2 transition-colors"
-                  >
-                    <MapPin size={14} className="text-teal-600 flex-shrink-0 mt-0.5" />
-                    <span>{item.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Leaflet Map */}
-          <div className="rounded-2xl overflow-hidden border border-slate-200 h-72 sm:h-80 relative z-10 shadow-inner">
-            <MapContainer
-              center={coords}
-              zoom={13}
-              scrollWheelZoom={false}
-              className="h-full w-full"
-            >
-              <TileLayer
-                attribution={OSM_ATTRIBUTION}
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              />
-              <DraggablePin position={coords} onMove={handleMarkerMove} />
-            </MapContainer>
-          </div>
+          <LocationPickerSwitch
+            value={pinConfirmed ? coords : null}
+            onChange={handleLocationChange}
+            onAddressResolved={handleAddressResolved}
+            height="h-72 sm:h-80"
+          />
 
           <p className="text-xs text-text-muted flex items-center gap-1.5">
             <MapPin size={13} className="text-teal-600" />
             <span>Drag the marker or click on the map to position your facility accurately.</span>
           </p>
 
+          {manualAddressDirty && lastResolvedAddress && (
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-teal-50/70 border border-teal-900/10 px-3.5 py-2">
+              <p className="text-xs text-[#171717]">
+                You edited the address manually. Refresh fields from the selected map pin?
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  applyResolvedAddress(lastResolvedAddress);
+                  setManualAddressDirty(false);
+                }}
+              >
+                Update address from pin
+              </Button>
+            </div>
+          )}
+
           {/* Address Fields */}
-          <div className="space-y-4 pt-2">
+          <div className="space-y-4 pt-2" onInput={() => setManualAddressDirty(true)}>
             <Input
               label="Street Address *"
               placeholder="Building, street, landmark"
@@ -990,11 +901,13 @@ export default function NgoOnboarding() {
                   Edit
                 </button>
               </div>
-              <div className="text-xs text-[#525252] space-y-1">
+              <div className="text-xs text-[#525252] space-y-3">
                 <p><strong className="font-medium text-[#171717]">Address:</strong> {org?.address}, {org?.city}, {org?.state} - {org?.pincode}</p>
-                <p className="text-xs text-[#737373] custody-stamp">
-                  {coords[0].toFixed(4)}°N, {coords[1].toFixed(4)}°E
-                </p>
+                <PreviewSwitch
+                  value={coords}
+                  height="h-44"
+                  title="Registered facility location preview"
+                />
               </div>
             </div>
 

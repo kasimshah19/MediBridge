@@ -36,7 +36,6 @@ import Spinner from '../../components/ui/Spinner';
 import Stepper from '../../components/ui/Stepper';
 import Modal from '../../components/ui/Modal';
 import MonthYearPicker from '../../components/ui/MonthYearPicker';
-import DonorMapScope from '../../components/maps/DonorMapScope';
 import LocationPickerSwitch from '../../components/maps/LocationPickerSwitch';
 import PreviewSwitch from '../../components/maps/PreviewSwitch';
 import Lightbox from '../../components/ui/Lightbox';
@@ -757,11 +756,12 @@ export default function DonateWizard() {
 
           {/* Action buttons */}
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link to={`/donor/donations/${submitResult._id}`}>
-              <Button variant="primary" size="md" className="w-full sm:w-auto text-xs font-semibold">
-                <span>View Donation Details</span>
-                <ArrowRight size={14} className="ml-1.5" />
-              </Button>
+            <Link
+              to={`/donor/donations/${submitResult._id}`}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold transition-colors shadow-xs"
+            >
+              <span>View Donation Details</span>
+              <ArrowRight size={14} aria-hidden="true" />
             </Link>
             <Button
               variant="outline"
@@ -830,8 +830,7 @@ export default function DonateWizard() {
   };
 
   return (
-    <DonorMapScope active={activeStep >= 2}>
-      <div className="max-w-4xl mx-auto space-y-6 pb-12">
+    <div className="max-w-4xl mx-auto space-y-6 pb-12">
       {/* Header */}
       <div>
         <div className="flex items-center gap-2 mb-1">
@@ -1651,7 +1650,6 @@ export default function DonateWizard() {
         title={lightboxState.title}
       />
     </div>
-    </DonorMapScope>
   );
 }
 

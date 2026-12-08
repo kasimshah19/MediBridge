@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker } from 'react-leaflet';
 import toast from 'react-hot-toast';
 import {
   Building2,
@@ -32,8 +31,7 @@ import {
 } from '../../api/admin.api';
 import { getDocumentBlob } from '../../api/organization.api';
 import { useDebounce } from '../../hooks/useDebounce';
-import '../../utils/leafletSetup';
-import { OSM_ATTRIBUTION } from '../../utils/leafletSetup';
+import PreviewSwitch from '../../components/maps/PreviewSwitch';
 
 export default function AdminOrganizations() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -462,23 +460,20 @@ export default function AdminOrganizations() {
               <label className="block text-xs font-semibold  text-text-heading">
                 Facility Map Coordinates
               </label>
-              <div className="h-56 rounded-2xl overflow-hidden border border-slate-200 relative z-10 shadow-inner">
-                {detailOrg.location?.coordinates && detailOrg.location.coordinates[0] !== 0 ? (
-                  <MapContainer
-                    center={[detailOrg.location.coordinates[1], detailOrg.location.coordinates[0]]}
-                    zoom={14}
-                    scrollWheelZoom={false}
-                    className="h-full w-full"
-                  >
-                    <TileLayer attribution={OSM_ATTRIBUTION} url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-                    <Marker position={[detailOrg.location.coordinates[1], detailOrg.location.coordinates[0]]} />
-                  </MapContainer>
-                ) : (
-                  <div className="flex items-center justify-center h-full text-xs text-text-muted">
-                    No map coordinates registered
-                  </div>
-                )}
-              </div>
+              {detailOrg.location?.coordinates && detailOrg.location.coordinates[0] !== 0 ? (
+                <PreviewSwitch
+                  value={{
+                    lat: detailOrg.location.coordinates[1],
+                    lng: detailOrg.location.coordinates[0],
+                  }}
+                  height="h-56"
+                  title={`${detailOrg.name || 'Organization'} location preview`}
+                />
+              ) : (
+                <div className="h-56 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-center text-xs text-text-muted">
+                  No map coordinates registered
+                </div>
+              )}
               <p className="text-xs text-text-muted">
                 {detailOrg.address}, {detailOrg.city}, {detailOrg.state} - {detailOrg.pincode}
               </p>

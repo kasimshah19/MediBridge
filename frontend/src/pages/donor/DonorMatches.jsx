@@ -44,6 +44,7 @@ export default function DonorMatches() {
 
   // Handover drawer state
   const [handoverClaimId, setHandoverClaimId] = useState(null);
+  const [handoverPickupCoords, setHandoverPickupCoords] = useState(null);
   const [handoverDrawerOpen, setHandoverDrawerOpen] = useState(false);
 
   // Accept modal state
@@ -181,6 +182,7 @@ export default function DonorMatches() {
   // Handover coordinates drawer trigger
   const handleViewHandover = (claim) => {
     setHandoverClaimId(claim._id);
+    setHandoverPickupCoords(claim?.donationId?.location || null);
     setHandoverDrawerOpen(true);
   };
 
@@ -423,6 +425,7 @@ export default function DonorMatches() {
         onClose={() => setHandoverDrawerOpen(false)}
         claimId={handoverClaimId}
         userRole="donor"
+        pickupCoordinates={handoverPickupCoords}
       />
     </div>
   );

@@ -51,8 +51,11 @@ import {
 } from '../../api/donation.api';
 import { downloadLabelsPdf } from '../../api/qr.api';
 import { getDonationCustody } from '../../api/custody.api';
-import DonorMapScope from '../../components/maps/DonorMapScope';
+import { getNearbyOrganizations } from '../../api/geo.api';
 import PreviewSwitch from '../../components/maps/PreviewSwitch';
+import MapViewSwitch from '../../components/maps/MapViewSwitch';
+import RadiusSelector from '../../components/matching/RadiusSelector';
+import DistanceBadge from '../../components/matching/DistanceBadge';
 
 function ItemClarificationForm({ donationId, item, onSubmitted }) {
   const [message, setMessage] = useState('');
@@ -237,6 +240,13 @@ export default function DonationDetail() {
   const [custodyTrace, setCustodyTrace] = useState(null);
   const [loadingCustody, setLoadingCustody] = useState(false);
 
+  // Inline "Find a nearby organization" panel state
+  const [showNearbyPanel, setShowNearbyPanel] = useState(false);
+  const [nearbyRadius, setNearbyRadius] = useState(10);
+  const [nearbyOrgs, setNearbyOrgs] = useState([]);
+  const [loadingNearby, setLoadingNearby] = useState(false);
+  const [selectedNearbyOrgId, setSelectedNearbyOrgId] = useState(null);
+
   const fetchDetails = async () => {
     try {
       setLoading(true);
@@ -277,6 +287,36 @@ export default function DonationDetail() {
         .finally(() => setLoadingCustody(false));
     }
   }, [donation?._id]);
+
+  const coordinates = donation?.location?.coordinates || [72.8777, 19.076];
+  const position = [coordinates[1], coordinates[0]]; // [lat, lng]
+
+  useEffect(() => {
+    if (!showNearbyPanel || donation?.status !== 'approved') return undefined;
+    let active = true;
+    const fetchOrgs = async () => {
+      setLoadingNearby(true);
+      try {
+        const res = await getNearbyOrganizations({
+          lat: position[0],
+          lng: position[1],
+          radiusKm: nearbyRadius,
+          limit: 15,
+        });
+        if (active) {
+          setNearbyOrgs(res.data?.organizations || []);
+        }
+      } catch {
+        if (active) setNearbyOrgs([]);
+      } finally {
+        if (active) setLoadingNearby(false);
+      }
+    };
+    fetchOrgs();
+    return () => {
+      active = false;
+    };
+  }, [showNearbyPanel, nearbyRadius, donation?.status, position[0], position[1]]);
 
   const handleDownloadLabels = async () => {
     try {
@@ -331,12 +371,8 @@ export default function DonationDetail() {
   const cancellableStatuses = ['submitted', 'under_verification', 'more_info_required'];
   const canCancel = cancellableStatuses.includes(donation.status);
 
-  const coordinates = donation.location?.coordinates || [72.8777, 19.076];
-  const position = [coordinates[1], coordinates[0]]; // [lat, lng]
-
   return (
-    <DonorMapScope active={true}>
-      <div className="max-w-7xl mx-auto space-y-6 pb-12">
+    <div className="max-w-7xl mx-auto space-y-6 pb-12">
       {/* Top Breadcrumb & Action Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -436,25 +472,119 @@ export default function DonationDetail() {
             </div>
           )}
 
-          {/* Phase 6: Approved for Matching Banner */}
+          {/* Phase 6: Approved for Matching Banner & Find Nearby Organization Panel */}
           {donation.status === 'approved' && (
-            <div className="bg-teal-50 border border-teal-200/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-              <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center text-teal-700 shrink-0">
-                  <Building2 className="w-5 h-5" />
+            <div className="bg-teal-50 border border-teal-200/80 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center text-teal-700 shrink-0">
+                    <Building2 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-semibold text-teal-950">Ready for Healthcare Matching</h3>
+                    <p className="text-xs text-teal-800 mt-0.5 leading-relaxed">
+                      All verified items in this donation are approved. Explore nearby verified NGOs around your donation pin or open the full explorer.
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-teal-950">Ready for Healthcare Matching</h3>
-                  <p className="text-xs text-teal-800 mt-0.5 leading-relaxed">
-                    All verified items in this donation are approved. You can explore nearby verified NGOs to initiate a direct donation offer.
-                  </p>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="bg-white border-teal-300 text-teal-800 hover:bg-teal-50 font-semibold"
+                    onClick={() => setShowNearbyPanel((prev) => !prev)}
+                  >
+                    {showNearbyPanel ? 'Hide Nearby Map' : 'Find a nearby organization'}
+                  </Button>
+                  <Link to="/donor/nearby">
+                    <Button size="sm" variant="primary" className="bg-teal-600 hover:bg-teal-700 font-semibold">
+                      Open Full Explorer
+                    </Button>
+                  </Link>
                 </div>
               </div>
-              <Link to="/donor/nearby" className="shrink-0">
-                <Button size="sm" variant="primary" className="bg-teal-600 hover:bg-teal-700 font-semibold">
-                  Find Nearby NGOs
-                </Button>
-              </Link>
+
+              {showNearbyPanel && (
+                <div className="pt-3 border-t border-teal-200/70 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-teal-900">
+                      Showing organizations near this donation ({nearbyOrgs.length})
+                    </span>
+                    <RadiusSelector value={nearbyRadius} onChange={setNearbyRadius} />
+                  </div>
+
+                  {loadingNearby ? (
+                    <div className="h-64 rounded-2xl bg-white/80 border border-teal-200/70 flex items-center justify-center">
+                      <Spinner size="md" />
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                      <div className="lg:col-span-7">
+                        <MapViewSwitch
+                          origin={{ lat: position[0], lng: position[1] }}
+                          originLabel="Donation Pickup Pin"
+                          radiusKm={nearbyRadius}
+                          markers={nearbyOrgs.map((org) => ({
+                            id: org._id,
+                            lat: org.location?.coordinates?.[1],
+                            lng: org.location?.coordinates?.[0],
+                            label: org.name,
+                            sublabel: `${org.type?.replace(/_/g, ' ') || 'NGO'} • ${org.city}`,
+                            type: 'organization',
+                            data: org,
+                          }))}
+                          selectedId={selectedNearbyOrgId}
+                          onSelectMarker={(m) => setSelectedNearbyOrgId(m ? m.id : null)}
+                          height="h-64 sm:h-72"
+                          ariaLabel="Nearby verified organizations for this donation"
+                          renderPopupContent={(marker) => (
+                            <div className="space-y-1 text-xs">
+                              <p className="font-semibold text-slate-900">{marker.data.name}</p>
+                              <p className="text-[11px] text-slate-600">
+                                {marker.data.city}, {marker.data.state}
+                              </p>
+                              {marker.data.distanceKm !== undefined && (
+                                <p className="text-[11px] font-medium text-[#0F766E]">
+                                  {marker.data.distanceKm.toFixed(1)} km away
+                                </p>
+                              )}
+                            </div>
+                          )}
+                        />
+                      </div>
+
+                      <div className="lg:col-span-5 space-y-2 max-h-72 overflow-y-auto pr-1">
+                        {nearbyOrgs.length === 0 ? (
+                          <div className="p-4 rounded-xl bg-white border border-teal-200/60 text-xs text-slate-600">
+                            No verified NGOs found within {nearbyRadius} km. Try expanding the search radius.
+                          </div>
+                        ) : (
+                          nearbyOrgs.slice(0, 6).map((org) => (
+                            <div
+                              key={org._id}
+                              onClick={() => setSelectedNearbyOrgId(org._id)}
+                              className={`p-3 rounded-xl bg-white cursor-pointer transition border ${
+                                String(selectedNearbyOrgId) === String(org._id)
+                                  ? 'border-[#0F766E] ring-1 ring-[#0F766E]/20'
+                                  : 'border-slate-200 hover:border-teal-300'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-slate-900 truncate">{org.name}</span>
+                                <DistanceBadge distanceKm={org.distanceKm} />
+                              </div>
+                              <p className="text-[11px] text-slate-500 capitalize mt-0.5">
+                                {org.type?.replace(/_/g, ' ')} • {org.city}
+                              </p>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
@@ -981,9 +1111,9 @@ export default function DonationDetail() {
         onClose={() => setHandoverDrawerOpen(false)}
         claimId={handoverClaimId}
         userRole="donor"
+        pickupCoordinates={{ lat: position[0], lng: position[1] }}
       />
     </div>
-    </DonorMapScope>
   );
 }
 

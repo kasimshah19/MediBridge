@@ -1,3 +1,7 @@
+/**
+ * @deprecated Frontend address autocomplete and reverse geocoding now run directly against Google Maps Platform.
+ * Kept unmodified for backwards backend API contract compatibility.
+ */
 import axios from 'axios';
 import asyncHandler from '../middleware/asyncHandler.js';
 import ApiError from '../utils/ApiError.js';

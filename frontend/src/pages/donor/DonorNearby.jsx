@@ -1,27 +1,25 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Building2,
   MapPin,
   Search,
-  Filter,
-  Send,
-  Sparkles,
-  Phone,
-  Mail,
-  ChevronRight,
-  ShieldCheck,
+  Navigation,
+  Map as MapIcon,
+  List as ListIcon,
   AlertCircle,
-  HelpCircle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { getNearbyOrganizations } from '../../api/geo.api';
 import { getMyDonations } from '../../api/donation.api';
 import { createClaim } from '../../api/claim.api';
-import NearbyMap from '../../components/matching/NearbyMap';
+import MapViewSwitch from '../../components/maps/MapViewSwitch';
+import LocationPickerSwitch from '../../components/maps/LocationPickerSwitch';
 import RadiusSelector from '../../components/matching/RadiusSelector';
 import DistanceBadge from '../../components/matching/DistanceBadge';
 import ItemSelectList from '../../components/matching/ItemSelectList';
+import usePublicConfig from '../../hooks/usePublicConfig';
+import { getCurrentIndiaLocation } from '../../components/maps/indiaGeo';
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
@@ -29,18 +27,34 @@ import EmptyState from '../../components/ui/EmptyState';
 
 export default function DonorNearby() {
   const { user } = useAuth();
+  const { config } = usePublicConfig();
+  const configuredRadii = Array.isArray(config?.geoRadiiKm) ? config.geoRadiiKm : [];
+  const defaultRadius =
+    configuredRadii.length > 0 ? configuredRadii[Math.floor(configuredRadii.length / 2)] : null;
 
-  // Coordinates default to user location or Mumbai
-  const [coords, setCoords] = useState({
+  const savedOrigin = {
     lat: user?.location?.coordinates?.[1] || 19.076,
     lng: user?.location?.coordinates?.[0] || 72.8777,
-  });
+  };
 
-  const [radiusKm, setRadiusKm] = useState(10);
+  // Coordinates default to user location or Mumbai
+  const [coords, setCoords] = useState(savedOrigin);
+  const [originMode, setOriginMode] = useState('saved'); // 'saved' | 'gps' | 'custom'
+  const [originLabel, setOriginLabel] = useState('Saved location');
+  const [areaPickerOpen, setAreaPickerOpen] = useState(false);
+  const [locatingGps, setLocatingGps] = useState(false);
+
+  const [selectedRadiusKm, setSelectedRadiusKm] = useState(null);
+  const radiusKm = selectedRadiusKm ?? defaultRadius;
+  const maxRadius = configuredRadii.length > 0 ? Math.max(...configuredRadii) : radiusKm;
+  const setRadiusKm = setSelectedRadiusKm;
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
   const [organizations, setOrganizations] = useState([]);
   const [total, setTotal] = useState(0);
+  const [selectedOrgId, setSelectedOrgId] = useState(null);
+  const [mobileView, setMobileView] = useState('list'); // 'list' | 'map'
+  const cardRefs = useRef({});
 
   // Offer modal state
   const [offerModalOpen, setOfferModalOpen] = useState(false);
@@ -145,17 +159,45 @@ export default function DonorNearby() {
     (m) => m.status === 'approved' && !m.reservation
   );
 
-  // Markers for Leaflet map
+  const handleUseCurrentLocation = () => {
+    setLocatingGps(true);
+    getCurrentIndiaLocation({
+      onSuccess: (next) => {
+        setLocatingGps(false);
+        setCoords(next);
+        setOriginMode('gps');
+        setOriginLabel('Current GPS location');
+        toast.success('Map centered on your current location');
+      },
+      onError: (msg) => {
+        setLocatingGps(false);
+        toast.error(msg);
+      },
+    });
+  };
+
+  const handleSelectOrg = (markerOrOrg) => {
+    if (!markerOrOrg) {
+      setSelectedOrgId(null);
+      return;
+    }
+    const id = markerOrOrg.id || markerOrOrg._id;
+    setSelectedOrgId(id);
+    const cardEl = cardRefs.current[id];
+    if (cardEl && typeof cardEl.scrollIntoView === 'function') {
+      cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
+
+  // Markers for Google Maps explorer
   const mapMarkers = organizations.map((org) => ({
     id: org._id,
     lat: org.location?.coordinates?.[1],
     lng: org.location?.coordinates?.[0],
-    title: org.name,
-    subtitle: `${org.type?.replace('_', ' ')} â€¢ ${org.city}`,
-    distanceKm: org.distanceKm,
-    type: 'org',
-    actionLabel: 'Offer Donation',
-    onAction: () => openOfferModal(org),
+    label: org.name,
+    sublabel: `${org.type?.replace(/_/g, ' ') || 'NGO'} • ${org.city}`,
+    type: 'organization',
+    data: org,
   }));
 
   return (
@@ -171,45 +213,176 @@ export default function DonorNearby() {
           </p>
         </div>
 
-        <RadiusSelector value={radiusKm} onChange={setRadiusKm} />
+        <RadiusSelector value={radiusKm} onChange={setRadiusKm} radii={configuredRadii} />
       </div>
 
-      {/* Search & Location Bar */}
-      <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center gap-3">
-        <div className="relative flex-1 w-full">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+      {/* Origin Mode Selector + Search Bar */}
+      <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-slate-500">Origin:</span>
+            <button
+              type="button"
+              onClick={() => {
+                setCoords(savedOrigin);
+                setOriginMode('saved');
+                setOriginLabel('Saved location');
+              }}
+              className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium border transition-colors ${
+                originMode === 'saved'
+                  ? 'bg-teal-50 border-teal-200 text-[#0F766E]'
+                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              Saved location
+            </button>
+            <button
+              type="button"
+              onClick={handleUseCurrentLocation}
+              disabled={locatingGps}
+              className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium border inline-flex items-center gap-1.5 transition-colors ${
+                originMode === 'gps'
+                  ? 'bg-teal-50 border-teal-200 text-[#0F766E]'
+                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              <Navigation size={12} className={locatingGps ? 'animate-spin' : ''} />
+              <span>{locatingGps ? 'Locating...' : 'Current GPS'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAreaPickerOpen((prev) => !prev)}
+              className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium border inline-flex items-center gap-1.5 transition-colors ${
+                originMode === 'custom' || areaPickerOpen
+                  ? 'bg-teal-50 border-teal-200 text-[#0F766E]'
+                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              <MapPin size={12} />
+              <span>Search city or area</span>
+            </button>
+          </div>
+
+          <span className="text-xs text-slate-500 flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-teal-600" />
+            <span>
+              <strong>{originLabel}</strong> • {radiusKm} km
+            </span>
+          </span>
+        </div>
+
+        {areaPickerOpen && (
+          <div className="pt-2 border-t border-slate-100">
+            <LocationPickerSwitch
+              value={coords}
+              onChange={(next) => {
+                setCoords(next);
+                setOriginMode('custom');
+                setOriginLabel('Selected area');
+              }}
+              onAddressResolved={(parts) => {
+                if (parts?.city) {
+                  setOriginLabel(`${parts.city}${parts.state ? `, ${parts.state}` : ''}`);
+                }
+              }}
+              height="h-48"
+            />
+          </div>
+        )}
+
+        <div className="relative flex-1 w-full border-t border-slate-100 pt-2">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-[60%] -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search by organization name or specialty..."
+            placeholder="Filter results by organization name or specialty..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 text-sm bg-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+            className="w-full min-h-[38px] pl-9 pr-3 py-1.5 text-sm bg-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20"
           />
         </div>
-        <div className="flex items-center gap-2 text-xs text-slate-500 w-full sm:w-auto justify-end px-2">
-          <MapPin className="w-3.5 h-3.5 text-teal-600" />
-          <span>Searching within <strong>{radiusKm} km</strong></span>
-        </div>
+      </div>
+
+      {/* Mobile List / Map Switcher */}
+      <div className="flex lg:hidden rounded-xl bg-slate-100 p-1 border border-slate-200">
+        <button
+          type="button"
+          onClick={() => setMobileView('list')}
+          className={`flex-1 min-h-[40px] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+            mobileView === 'list' ? 'bg-white text-[#0F766E] shadow-xs' : 'text-slate-600'
+          }`}
+        >
+          <ListIcon size={14} />
+          <span>List ({total})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileView('map')}
+          className={`flex-1 min-h-[40px] rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+            mobileView === 'map' ? 'bg-white text-[#0F766E] shadow-xs' : 'text-slate-600'
+          }`}
+        >
+          <MapIcon size={14} />
+          <span>Map</span>
+        </button>
       </div>
 
       {/* Map & Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Interactive Map */}
-        <div className="lg:col-span-6 xl:col-span-5 order-2 lg:order-1 sticky top-6">
-          <NearbyMap
-            center={coords}
+        <div
+          className={`lg:col-span-6 xl:col-span-5 lg:order-1 lg:sticky lg:top-6 ${
+            mobileView === 'map' ? 'block' : 'hidden lg:block'
+          }`}
+        >
+          <MapViewSwitch
+            origin={coords}
+            originLabel={originLabel}
             radiusKm={radiusKm}
             markers={mapMarkers}
-            originLabel="Your Location"
-            height="460px"
+            selectedId={selectedOrgId}
+            onSelectMarker={handleSelectOrg}
+            showCenterOnMe={true}
+            onCenterOnMe={handleUseCurrentLocation}
+            locating={locatingGps}
+            height="h-[420px] sm:h-[460px]"
+            ariaLabel="Nearby healthcare organizations map"
+            renderPopupContent={(marker) => {
+              const org = marker.data;
+              return (
+                <div className="space-y-2 text-xs">
+                  <div>
+                    <p className="font-semibold text-slate-900">{org.name}</p>
+                    <p className="text-[11px] text-slate-500 capitalize">
+                      {org.type?.replace(/_/g, ' ')} • {org.city}
+                    </p>
+                    {org.distanceKm !== undefined && (
+                      <p className="text-[11px] font-medium text-[#0F766E] mt-0.5">
+                        {org.distanceKm.toFixed(1)} km away
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openOfferModal(org)}
+                    className="w-full py-1.5 px-2.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold text-[11px] transition-colors"
+                  >
+                    Offer Donation
+                  </button>
+                </div>
+              );
+            }}
           />
-          <p className="text-xs text-slate-400 mt-2 px-1 text-center">
-            Click pins on the map to view organization summary and directly initiate donation offers.
+          <p className="text-xs text-slate-500 mt-2 px-1 text-center">
+            Click pins on the map to highlight an organization or initiate a donation offer.
           </p>
         </div>
 
         {/* Organizations List */}
-        <div className="lg:col-span-6 xl:col-span-7 order-1 lg:order-2 space-y-4">
+        <div
+          className={`lg:col-span-6 xl:col-span-7 lg:order-2 space-y-4 ${
+            mobileView === 'list' ? 'block' : 'hidden lg:block'
+          }`}
+        >
           <div className="flex items-center justify-between text-xs text-slate-500 px-1 font-semibold ">
             <span>Verified Organizations ({total})</span>
             <span>Sorted by Distance</span>
@@ -224,21 +397,31 @@ export default function DonorNearby() {
             <EmptyState
               icon={Building2}
               title="No Organizations Found"
-              description={`No verified NGOs found within ${radiusKm} km. Try increasing your search radius to 20 km.`}
+              description={`No verified NGOs found within ${radiusKm} km. Try increasing your search radius to ${maxRadius} km.`}
               action={
-                radiusKm < 20 && (
-                  <Button size="sm" variant="outline" onClick={() => setRadiusKm(20)}>
-                    Expand to 20 km
+                radiusKm < maxRadius && (
+                  <Button size="sm" variant="outline" onClick={() => setRadiusKm(maxRadius)}>
+                    Expand to {maxRadius} km
                   </Button>
                 )
               }
             />
           ) : (
             <div className="space-y-3">
-              {organizations.map((org) => (
+              {organizations.map((org) => {
+                const isSelected = String(selectedOrgId) === String(org._id);
+                return (
                 <div
                   key={org._id}
-                  className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs hover:shadow-sm transition"
+                  ref={(el) => {
+                    if (el) cardRefs.current[org._id] = el;
+                  }}
+                  onClick={() => setSelectedOrgId(org._id)}
+                  className={`bg-white rounded-xl p-4 sm:p-5 shadow-xs hover:shadow-sm transition cursor-pointer ${
+                    isSelected
+                      ? 'border-2 border-[#0F766E] ring-2 ring-[#0F766E]/10'
+                      : 'border border-slate-200'
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
@@ -247,7 +430,7 @@ export default function DonorNearby() {
                         <DistanceBadge distanceKm={org.distanceKm} />
                       </div>
                       <p className="text-xs text-slate-500 capitalize mt-0.5">
-                        {org.type?.replace('_', ' ')} â€¢ {org.city}, {org.state}
+                        {org.type?.replace('_', ' ')} • {org.city}, {org.state}
                       </p>
                     </div>
 
@@ -255,7 +438,10 @@ export default function DonorNearby() {
                       size="sm"
                       variant="primary"
                       className="bg-teal-600 hover:bg-teal-700 font-semibold"
-                      onClick={() => openOfferModal(org)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openOfferModal(org);
+                      }}
                     >
                       Offer Donation
                     </Button>
@@ -303,7 +489,8 @@ export default function DonorNearby() {
                     </div>
                   )}
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

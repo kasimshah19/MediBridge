@@ -207,14 +207,19 @@ function ClusteredMarkersLayer({ map, markers, selectedId, onSelectMarker }) {
 export default function GoogleMapView({
   center = null,
   origin = null,
+  circle = null,
   originLabel = 'Your Location',
   radiusKm = null,
+  fitBounds = true,
   markers = [],
   selectedId = null,
   onSelectMarker,
+  onMarkerClick,
   renderPopupContent,
   clustering = false,
+  interactive = true,
   showCenterOnMe = false,
+  showMyLocation = false,
   onCenterOnMe,
   locating = false,
   height = 'h-80 sm:h-96',
@@ -247,19 +252,27 @@ export default function GoogleMapView({
     return () => observer.disconnect();
   }, [inView]);
 
+  const handleMarkerSelect = (markerOrNull) => {
+    onSelectMarker?.(markerOrNull);
+    if (markerOrNull) {
+      onMarkerClick?.(markerOrNull);
+    }
+  };
+
   // Close active InfoWindow on Escape
   useEffect(() => {
-    if (!selectedId || !onSelectMarker) return undefined;
+    if (!selectedId || (!onSelectMarker && !onMarkerClick)) return undefined;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        onSelectMarker(null);
+        onSelectMarker?.(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedId, onSelectMarker]);
+  }, [selectedId, onSelectMarker, onMarkerClick]);
 
-  const originPoint = useMemo(() => toLatLng(origin), [origin]);
+  const originPoint = useMemo(() => toLatLng(circle?.center || origin), [circle?.center, origin]);
+  const effectiveRadiusKm = circle?.radiusKm ?? radiusKm;
   const centerPoint = useMemo(() => toLatLng(center) || originPoint || INDIA_CENTER, [center, originPoint]);
 
   const validMarkers = useMemo(
@@ -280,6 +293,7 @@ export default function GoogleMapView({
   );
 
   const circleCenter = originPoint || toLatLng(center);
+  const canShowCenterBtn = Boolean((showCenterOnMe || showMyLocation) && onCenterOnMe);
 
   return (
     <div
@@ -297,27 +311,29 @@ export default function GoogleMapView({
           minZoom={4}
           restriction={{ latLngBounds: INDIA_BOUNDS, strictBounds: false }}
           colorScheme={ColorScheme.LIGHT}
-          gestureHandling="cooperative"
+          gestureHandling={interactive ? 'cooperative' : 'none'}
           clickableIcons={false}
           mapTypeControl={false}
           streetViewControl={false}
-          fullscreenControl={true}
-          zoomControl={true}
-          onClick={() => onSelectMarker?.(null)}
+          fullscreenControl={interactive}
+          zoomControl={interactive}
+          onClick={() => handleMarkerSelect(null)}
           className="w-full h-full"
           style={{ width: '100%', height: '100%' }}
         >
-          <MapBoundsController
-            map={map}
-            origin={originPoint}
-            markers={validMarkers}
-            radiusKm={radiusKm}
-          />
+          {fitBounds && (
+            <MapBoundsController
+              map={map}
+              origin={originPoint}
+              markers={validMarkers}
+              radiusKm={effectiveRadiusKm}
+            />
+          )}
 
           <SearchCircleLayer
             map={map}
             center={circleCenter}
-            radiusKm={radiusKm}
+            radiusKm={effectiveRadiusKm}
           />
 
           {originPoint && (
@@ -335,18 +351,18 @@ export default function GoogleMapView({
               map={map}
               markers={validMarkers}
               selectedId={selectedId}
-              onSelectMarker={onSelectMarker}
+              onSelectMarker={handleMarkerSelect}
             />
           ) : (
             validMarkers.map((marker) => {
-              const isSelected = String(marker.id) === String(selectedId);
+              const isSelected = String(marker.id) === String(selectedId) || Boolean(marker.selected);
               return (
                 <AdvancedMarker
                   key={marker.id}
                   position={{ lat: marker.lat, lng: marker.lng }}
                   title={marker.label || 'Location'}
                   zIndex={isSelected ? 50 : 20}
-                  onClick={() => onSelectMarker?.(marker)}
+                  onClick={() => handleMarkerSelect(marker)}
                 >
                   <TeardropMarkerIcon kind={marker.type} selected={isSelected} />
                 </AdvancedMarker>
@@ -382,12 +398,12 @@ export default function GoogleMapView({
         </div>
       )}
 
-      {showCenterOnMe && onCenterOnMe && (
+      {canShowCenterBtn && (
         <button
           type="button"
           onClick={onCenterOnMe}
           disabled={locating}
-          aria-label="Center map on my location"
+          aria-label="Center on me"
           title="Center on me"
           className="absolute top-3 left-3 z-10 min-h-[40px] px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white border border-teal-900/15 shadow-sm text-xs font-medium text-[#171717] inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] disabled:opacity-60"
         >

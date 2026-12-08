@@ -7,6 +7,7 @@ import AppRoutes from './routes/AppRoutes';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import OfflineBanner from './components/common/OfflineBanner';
 import ServerWakingBanner from './components/common/ServerWakingBanner';
+import GoogleMapHost from './components/maps/GoogleMapHost';
 
 function RouteFocusManager() {
   const { pathname } = useLocation();
@@ -111,7 +112,9 @@ export default function App() {
             <RouteFocusManager />
             <OfflineBanner />
             <ServerWakingBanner />
-            <AppRoutes />
+            <GoogleMapHost>
+              <AppRoutes />
+            </GoogleMapHost>
             <GlobalSecurityToasts />
             <div aria-live="polite" aria-atomic="true">
               <Toaster

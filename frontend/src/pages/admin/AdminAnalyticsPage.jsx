@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { MapContainer, TileLayer, CircleMarker, Tooltip as LeafletTooltip } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
+import DensitySwitch from '../../components/maps/DensitySwitch';
 import {
   AreaChart,
   Area,
@@ -851,36 +850,11 @@ export default function AdminAnalyticsPage() {
             <p className="text-xs text-slate-500">Privacy-rounded clusters (2 decimal places)</p>
           </div>
 
-          <div className="h-44 rounded-xl overflow-hidden border border-slate-200/80 z-0">
-            <MapContainer
-              center={[20.5937, 78.9629]}
-              zoom={4}
-              scrollWheelZoom={false}
-              className="h-full w-full"
-            >
-              <TileLayer
-                attribution="&copy; OpenStreetMap contributors"
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              />
-              {(geoData.mapPoints || []).map((pt, idx) => (
-                <CircleMarker
-                  key={idx}
-                  center={[pt.lat, pt.lng]}
-                  radius={Math.min(6 + (pt.count || 1) * 2, 18)}
-                  pathOptions={{
-                    color: '#0D9488',
-                    fillColor: '#0EA5E9',
-                    fillOpacity: 0.45,
-                    weight: 1.5,
-                  }}
-                >
-                  <LeafletTooltip>
-                    {pt.city}: {pt.count} donations
-                  </LeafletTooltip>
-                </CircleMarker>
-              ))}
-            </MapContainer>
-          </div>
+          <DensitySwitch
+            points={geoData.mapPoints || []}
+            height="h-52"
+            ariaLabel="Privacy-rounded regional donation density map"
+          />
 
           <div className="space-y-2">
             {(geoData.donationCities || []).length === 0 ? (

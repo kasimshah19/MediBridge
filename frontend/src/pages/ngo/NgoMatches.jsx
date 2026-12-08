@@ -42,6 +42,7 @@ export default function NgoMatches() {
 
   // Handover drawer state
   const [handoverClaimId, setHandoverClaimId] = useState(null);
+  const [handoverPickupCoords, setHandoverPickupCoords] = useState(null);
   const [handoverDrawerOpen, setHandoverDrawerOpen] = useState(false);
 
   // Accept modal state
@@ -178,6 +179,7 @@ export default function NgoMatches() {
   // Handover coordinates drawer trigger
   const handleViewHandover = (claim) => {
     setHandoverClaimId(claim._id);
+    setHandoverPickupCoords(claim?.donationId?.location || null);
     setHandoverDrawerOpen(true);
   };
 
@@ -413,6 +415,7 @@ export default function NgoMatches() {
         onClose={() => setHandoverDrawerOpen(false)}
         claimId={handoverClaimId}
         userRole="ngo"
+        pickupCoordinates={handoverPickupCoords}
       />
     </div>
   );
