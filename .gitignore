@@ -12,6 +12,7 @@ uploads/*
 
 # Build outputs
 dist/
+dist-e2e/
 build/
 
 # Logs
@@ -19,8 +20,9 @@ logs/
 *.log
 npm-debug.log*
 
-# Coverage
+# Coverage & QA temp artifacts
 coverage/
+docs/test/lighthouse/
 
 # Playwright E2E outputs
 test-results/

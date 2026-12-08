@@ -1,0 +1,19 @@
+{
+  "name": "medibridge-monorepo",
+  "private": true,
+  "description": "MediBridge Platform - Full-Stack Medicine Donation, Verification & Redistribution QA Root",
+  "scripts": {
+    "qa:backend": "npm --prefix backend test -- --coverage",
+    "qa:frontend": "npm --prefix frontend test && npm --prefix frontend run lint && npm --prefix frontend run build",
+    "qa:security": "npm --prefix backend run security:check",
+    "qa:geo": "npm --prefix backend run geo:check",
+    "qa:custody": "npm --prefix backend run custody:verify",
+    "qa:consistency": "npm --prefix backend run qa:consistency",
+    "qa:load": "node backend/scripts/qaLoadAndExplain.mjs",
+    "qa:e2e": "npm --prefix e2e test -- --project=chromium",
+    "qa:e2e:matrix": "npm --prefix e2e test",
+    "qa:a11y": "npm --prefix e2e test -- specs/accessibility.spec.js --project=chromium",
+    "qa:perf": "node e2e/setup/runLighthouse.mjs",
+    "qa:all": "npm run qa:backend && npm run qa:frontend && npm run qa:security && npm run qa:e2e && npm run qa:load"
+  }
+}

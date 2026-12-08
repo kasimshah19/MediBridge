@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   backend-test:
@@ -65,7 +66,36 @@ jobs:
       - name: Install Frontend Dependencies
         run: npm --prefix frontend ci
 
+      - name: Run Frontend Unit & Component Tests
+        run: npm --prefix frontend test
+
+      - name: Run Frontend ESLint
+        run: npm --prefix frontend run lint
+
       - name: Build Frontend Application
         run: npm --prefix frontend run build
         env:
           VITE_API_URL: https://medibridge-5n0o.onrender.com/api
+
+  e2e-suite:
+    name: Playwright E2E Suite (Manual Dispatch)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Dependencies
+        run: |
+          npm --prefix backend ci
+          npm --prefix frontend ci
+          npm --prefix e2e ci
+          npx --prefix e2e playwright install --with-deps chromium
+
+      - name: Run Playwright E2E (Chromium)
+        run: npm --prefix e2e test -- --project=chromium
