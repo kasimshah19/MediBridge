@@ -48,7 +48,7 @@ export const NgoHandoversPage = () => {
       {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Medicine Handovers</h1>
+            <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Medicine Handovers</h1>
             <p className="text-sm text-slate-500 mt-1">
               Verify donor passes at physical receipt, validate packaging integrity, and seal the custody chain.
             </p>
@@ -125,13 +125,13 @@ export const NgoHandoversPage = () => {
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="font-mono text-xs font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                      <span className="font-mono text-xs font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
                         {transfer.transferCode}
                       </span>
                       <TransferStatusBadge status={transfer.status} />
                     </div>
 
-                    <h3 className="font-bold text-slate-900 text-base">
+                    <h3 className="font-semibold text-slate-900 text-base">
                       Donor: {transfer.donorDisplayName || 'Verified Donor'}
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">

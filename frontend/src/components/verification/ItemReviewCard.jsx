@@ -94,7 +94,7 @@ export default function ItemReviewCard({
         >
           <div className="flex items-start gap-3">
             <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5 ${
+              className={`w-9 h-9 rounded-xl flex items-center justify-center font-semibold text-xs flex-shrink-0 mt-0.5 ${
                 item.status === 'approved'
                   ? 'bg-emerald-100 text-emerald-800'
                   : item.status === 'rejected'
@@ -111,16 +111,16 @@ export default function ItemReviewCard({
 
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                <h4 className="text-sm sm:text-base font-semibold text-slate-900 leading-snug">
                   {item.name}
                 </h4>
                 {item.isPrescriptionOnly && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 ">
+                  <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 ">
                     Rx Only
                   </span>
                 )}
                 {isSelected && (
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
                     Reviewing now
                   </span>
                 )}
@@ -216,42 +216,42 @@ export default function ItemReviewCard({
             {/* Grid of Medical & Storage Attributes */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="text-slate-400 block text-[11px]">Dosage Form</span>
+                <span className="text-slate-400 block text-xs">Dosage Form</span>
                 <span className="font-semibold text-slate-800 capitalize mt-0.5 block">
                   {item.medicineType || 'Tablet'}
                 </span>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="text-slate-400 block text-[11px]">Manufacturer</span>
+                <span className="text-slate-400 block text-xs">Manufacturer</span>
                 <span className="font-semibold text-slate-800 mt-0.5 block truncate">
                   {item.manufacturer || 'Not declared'}
                 </span>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="text-slate-400 block text-[11px]">Units per Pack</span>
+                <span className="text-slate-400 block text-xs">Units per Pack</span>
                 <span className="font-semibold text-slate-800 mt-0.5 block">
                   {item.unitsPerPack ? `${item.unitsPerPack} units` : 'Standard pack'}
                 </span>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="text-slate-400 block text-[11px]">Packaging Condition</span>
+                <span className="text-slate-400 block text-xs">Packaging Condition</span>
                 <span className="font-semibold text-slate-800 capitalize mt-0.5 block">
                   {item.packagingCondition?.replace(/_/g, ' ') || 'Sealed'}
                 </span>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="text-slate-400 block text-[11px]">Declared Storage</span>
+                <span className="text-slate-400 block text-xs">Declared Storage</span>
                 <span className="font-semibold text-slate-800 capitalize mt-0.5 block">
                   {item.storageCondition?.replace(/_/g, ' ') || 'Room temperature'}
                 </span>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="text-slate-400 block text-[11px]">Prescription Flag</span>
+                <span className="text-slate-400 block text-xs">Prescription Flag</span>
                 <span className="font-semibold text-slate-800 mt-0.5 block">
                   {item.isPrescriptionOnly ? 'Requires Rx' : 'OTC / General'}
                 </span>
@@ -325,7 +325,7 @@ export default function ItemReviewCard({
                             <Camera size={20} className="" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[11px] font-semibold">
+                        <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold">
                           Inspect
                         </div>
                       </div>
@@ -353,10 +353,10 @@ export default function ItemReviewCard({
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-800">Round {v.round}</span>
+                          <span className="font-semibold text-slate-800">Round {v.round}</span>
                           <DecisionChip decision={v.decision} size="sm" />
                         </div>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-xs text-slate-400">
                           {new Date(v.verifiedAt).toLocaleDateString('en-IN', {
                             day: 'numeric',
                             month: 'short',
@@ -399,7 +399,7 @@ export default function ItemReviewCard({
                 <p className="text-teal-950 font-medium leading-relaxed bg-white/80 p-2.5 rounded-lg border border-teal-100">
                   "{item.verificationState.moreInfo.donorResponse.message}"
                 </p>
-                <span className="text-[11px] text-teal-700 block">
+                <span className="text-xs text-teal-700 block">
                   Responded on{' '}
                   {new Date(
                     item.verificationState.moreInfo.donorResponse.respondedAt

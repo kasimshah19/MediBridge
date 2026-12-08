@@ -155,7 +155,7 @@ export default function AdminUsersPage() {
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 flex items-center gap-2">
               <Users className="w-6 h-6 text-teal-600" />
               <span>Platform User Directory</span>
             </h1>
@@ -205,7 +205,7 @@ export default function AdminUsersPage() {
 
       {/* Users Table */}
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
           <table className="w-full text-left text-xs sm:text-sm">
             <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100 text-xs ">
               <tr>
@@ -291,7 +291,7 @@ export default function AdminUsersPage() {
                       {/* Joined / Last Login */}
                       <td className="py-3.5 px-4 text-xs text-slate-500">
                         <div>{formatDateIST(u.createdAt)}</div>
-                        <div className="text-[11px] text-slate-400">
+                        <div className="text-xs text-slate-400">
                           Login: {u.lastLoginAt ? formatDateIST(u.lastLoginAt) : 'Never'}
                         </div>
                       </td>
@@ -383,7 +383,7 @@ export default function AdminUsersPage() {
           <div className="space-y-5 text-sm">
             <div>
               <span className="text-xs text-slate-400">Full Name</span>
-              <div className="font-bold text-slate-900 text-base">{selectedUser.name}</div>
+              <div className="font-semibold text-slate-900 text-base">{selectedUser.name}</div>
             </div>
 
             <div>
@@ -408,7 +408,7 @@ export default function AdminUsersPage() {
 
             {selectedUser.statusReason && (
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
-                <span className="font-bold block mb-1">Status Reason:</span>
+                <span className="font-semibold block mb-1">Status Reason:</span>
                 {selectedUser.statusReason}
               </div>
             )}
@@ -416,11 +416,11 @@ export default function AdminUsersPage() {
             <div className="border-t border-slate-100 pt-4 space-y-2 text-xs text-slate-500">
               <div>Joined: {formatDateTimeIST(selectedUser.createdAt)}</div>
               <div>Last Active: {selectedUser.lastLoginAt ? formatDateTimeIST(selectedUser.lastLoginAt) : 'Never'}</div>
-              <div>User ID: <span className="font-mono text-[10px]">{selectedUser._id}</span></div>
+              <div>User ID: <span className="font-mono text-xs">{selectedUser._id}</span></div>
             </div>
 
             <div className="border-t border-slate-100 pt-4">
-              <h4 className="text-xs font-bold  text-slate-500 mb-2">
+              <h4 className="text-xs font-semibold  text-slate-500 mb-2">
                 Recent Audit Activity
               </h4>
               {loadingAudit ? (
@@ -431,8 +431,8 @@ export default function AdminUsersPage() {
                 <ul className="space-y-2 text-xs">
                   {userAuditLogs.map((log) => (
                     <li key={log._id} className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                      <div className="font-semibold text-slate-800 font-mono text-[11px]">{log.action}</div>
-                      <div className="text-[11px] text-slate-500 mt-0.5 flex justify-between">
+                      <div className="font-semibold text-slate-800 font-mono text-xs">{log.action}</div>
+                      <div className="text-xs text-slate-500 mt-0.5 flex justify-between">
                         <span>{formatDateTimeIST(log.createdAt)}</span>
                         <span className="font-mono">{log.ip}</span>
                       </div>
@@ -449,7 +449,7 @@ export default function AdminUsersPage() {
       {statusDialog.isOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/40  flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100">
-            <h3 className="text-lg font-bold text-slate-900 mb-2 capitalize">
+            <h3 className="text-lg font-semibold text-slate-900 mb-2 capitalize">
               {statusDialog.action} Account Access
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">

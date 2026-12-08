@@ -30,7 +30,7 @@ import { useAuth, getDashboardPathForUser } from '../../context/AuthContext';
 const passwordPolicy = z
   .string()
   .min(8, 'Password must be at least 8 characters')
-  .regex(/[A-Z]/, 'Must contain at least 1 uppercase letter')
+  .regex(/[A-Z]/, 'Must contain at least 1 letter')
   .regex(/[a-z]/, 'Must contain at least 1 lowercase letter')
   .regex(/[0-9]/, 'Must contain at least 1 number');
 

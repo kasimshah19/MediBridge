@@ -78,6 +78,7 @@ export default function DonorDashboard() {
         }
       />
 
+      {!loading && !summary && <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Donation totals could not be loaded. Refresh the page to try again.</p>}
       {summary?.needsResponse > 0 && (
         <div className="bg-[#FFFBEB] border border-[#B45309]/25 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -129,22 +130,22 @@ export default function DonorDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total donations"
-          value={loading ? '—' : summary?.total || 0}
+          value={loading ? '—' : summary?.total ?? '—'}
           description={`${summary?.totalMedicineItems || 0} medicine items`}
         />
         <StatCard
           title="In review"
-          value={loading ? '—' : summary?.underVerification || 0}
+          value={loading ? '—' : summary?.underVerification ?? '—'}
           description="Awaiting pharmacist check"
         />
         <StatCard
           title="Approved"
-          value={loading ? '—' : summary?.approved || 0}
+          value={loading ? '—' : summary?.approved ?? '—'}
           description="Ready for clinic match"
         />
         <StatCard
           title="Rejected"
-          value={loading ? '—' : summary?.rejected || 0}
+          value={loading ? '—' : summary?.rejected ?? '—'}
           description="Non-compliant items"
         />
       </div>

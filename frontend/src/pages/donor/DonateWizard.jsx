@@ -664,7 +664,7 @@ export default function DonateWizard() {
         <Card className="p-8 text-center bg-white shadow-hover border border-teal-900/10">
           <div className="mb-4 flex justify-center">
             {isScreeningRejected ? (
-              <div className="w-20 h-20 rounded-3xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shadow-soft">
+              <div className="w-20 h-20 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shadow-soft">
                 <AlertOctagon size={42} />
               </div>
             ) : (
@@ -715,12 +715,12 @@ export default function DonateWizard() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="font-bold text-xs text-text-heading">{item.name}</span>
-                          <span className="text-[10px] font-mono text-slate-500">
+                          <span className="font-semibold text-xs text-text-heading">{item.name}</span>
+                          <span className="text-xs font-mono text-slate-500">
                             ({item.medicineId || `Item #${idx + 1}`})
                           </span>
                         </div>
-                        <p className="text-[11px] text-text-muted">
+                        <p className="text-xs text-text-muted">
                           Batch: {item.batchNumber} â€¢ Expiry: {new Date(item.expiryDate).toLocaleDateString()} â€¢ Qty: {item.quantity} {item.unit}
                         </p>
                       </div>
@@ -732,8 +732,8 @@ export default function DonateWizard() {
 
                     {!passed && item.screening?.reasons && item.screening.reasons.length > 0 && (
                       <div className="mt-3 pt-3 border-t border-rose-200/60 space-y-1">
-                        <p className="text-[11px] font-bold text-rose-800">Regulatory Reasons:</p>
-                        <ul className="text-[11px] text-rose-700 space-y-1 list-disc pl-5">
+                        <p className="text-xs font-semibold text-rose-800">Regulatory Reasons:</p>
+                        <ul className="text-xs text-rose-700 space-y-1 list-disc pl-5">
                           {item.screening.reasons.map((r, rIdx) => (
                             <li key={rIdx}>{r.message}</li>
                           ))}
@@ -749,7 +749,7 @@ export default function DonateWizard() {
           {/* Action buttons */}
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link to={`/donor/donations/${submitResult._id}`}>
-              <Button variant="primary" size="md" className="w-full sm:w-auto text-xs font-bold">
+              <Button variant="primary" size="md" className="w-full sm:w-auto text-xs font-semibold">
                 <span>View Donation Details</span>
                 <ArrowRight size={14} className="ml-1.5" />
               </Button>
@@ -817,7 +817,7 @@ export default function DonateWizard() {
       {activeStep === 0 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold text-text-heading">
+            <p className="text-xs font-semibold text-text-heading">
               Medicine Items ({items.length} of {config.maxItems})
             </p>
             <Button
@@ -851,14 +851,14 @@ export default function DonateWizard() {
                     className="p-4 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer flex items-center justify-between transition-colors border-b border-slate-100"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-7 h-7 rounded-lg bg-teal-100/70 text-teal-800 text-xs font-bold flex items-center justify-center flex-shrink-0">
+                      <div className="w-7 h-7 rounded-lg bg-teal-100/70 text-teal-800 text-xs font-semibold flex items-center justify-center flex-shrink-0">
                         #{index + 1}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-text-heading truncate">
+                        <p className="text-xs font-semibold text-text-heading truncate">
                           {item.name || 'Untitled Medicine Item'}
                         </p>
-                        <p className="text-[11px] text-text-muted">
+                        <p className="text-xs text-text-muted">
                           Batch: {item.batchNumber || 'â€”'} â€¢ Qty: {item.quantity} {item.unit}
                         </p>
                       </div>
@@ -907,11 +907,11 @@ export default function DonateWizard() {
                       {/* Live Policy Warning Banner */}
                       {warnings.length > 0 && (
                         <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs space-y-1">
-                          <p className="font-bold text-rose-800 flex items-center gap-1.5">
+                          <p className="font-semibold text-rose-800 flex items-center gap-1.5">
                             <AlertOctagon size={14} className="text-rose-600 flex-shrink-0" />
                             <span>This item will likely be rejected during automated screening:</span>
                           </p>
-                          <ul className="text-rose-700 text-[11px] list-disc pl-5 space-y-0.5">
+                          <ul className="text-rose-700 text-xs list-disc pl-5 space-y-0.5">
                             {warnings.map((w, wIdx) => (
                               <li key={wIdx}>{w.text}</li>
                             ))}
@@ -1040,7 +1040,7 @@ export default function DonateWizard() {
                                 }`}
                               >
                                 <div className="flex items-center justify-between mb-0.5">
-                                  <span className="text-xs font-bold text-text-heading">
+                                  <span className="text-xs font-semibold text-text-heading">
                                     {cond.label}
                                   </span>
                                   {cond.accepted ? (
@@ -1049,7 +1049,7 @@ export default function DonateWizard() {
                                     <Badge color="danger">Rejected</Badge>
                                   )}
                                 </div>
-                                <p className="text-[11px] text-text-muted">{cond.desc}</p>
+                                <p className="text-xs text-text-muted">{cond.desc}</p>
                               </div>
                             );
                           })}
@@ -1116,8 +1116,8 @@ export default function DonateWizard() {
           <Card className="p-4 bg-teal-50/50 border border-teal-200 text-xs text-teal-900 flex items-start gap-3">
             <Camera size={18} className="text-teal-700 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold">Photograph Verification Guidelines:</p>
-              <p className="text-[11px] text-teal-800 leading-relaxed mt-0.5">
+              <p className="font-semibold">Photograph Verification Guidelines:</p>
+              <p className="text-xs text-teal-800 leading-relaxed mt-0.5">
                 Please take clear, high-resolution photos of each medicine. We require at least 1 photo
                 showing the brand name, batch number, and expiration date on the original packaging.
                 Max {config.maxPhotos} photos per item (JPG, PNG, WebP up to 5MB).
@@ -1130,10 +1130,10 @@ export default function DonateWizard() {
               <Card key={item._id || item._tempId} className="p-5 border border-slate-200 bg-white">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                   <div>
-                    <span className="text-xs font-bold text-text-heading">
+                    <span className="text-xs font-semibold text-text-heading">
                       #{itemIdx + 1} {item.name}
                     </span>
-                    <p className="text-[11px] text-text-muted">
+                    <p className="text-xs text-text-muted">
                       Batch: {item.batchNumber} â€¢ Photos: {item.photos?.length || 0} of {config.maxPhotos}
                     </p>
                   </div>
@@ -1172,7 +1172,7 @@ export default function DonateWizard() {
                         ) : (
                           <div className="p-4 text-center">
                             <Spinner size="sm" />
-                            <p className="text-[10px] text-text-muted mt-1">Loading photo...</p>
+                            <p className="text-xs text-text-muted mt-1">Loading photo...</p>
                           </div>
                         )}
 
@@ -1217,7 +1217,7 @@ export default function DonateWizard() {
       {activeStep === 2 && (
         <Card className="p-6 bg-white border border-slate-200 space-y-6">
           <div>
-            <h3 className="text-sm font-heading font-bold text-text-heading">
+            <h3 className="text-sm font-heading font-semibold text-text-heading">
               Pickup Address & Contact Details
             </h3>
             <p className="text-xs text-text-muted mt-0.5">
@@ -1301,7 +1301,7 @@ export default function DonateWizard() {
             <label className="block text-xs font-semibold text-text-heading mb-1.5 flex items-center justify-between">
               <span>Pinpoint Exact Pickup Location <span className="text-rose-500">*</span></span>
               {location && (
-                <span className="text-[11px] font-mono text-teal-800">
+                <span className="text-xs font-mono text-teal-800">
                   {location.lat.toFixed(4)}Â° N, {location.lng.toFixed(4)}Â° E
                 </span>
               )}
@@ -1331,7 +1331,7 @@ export default function DonateWizard() {
           {/* Summary Card */}
           <Card className="p-6 bg-white border border-slate-200 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-sm font-heading font-bold text-text-heading">
+              <h3 className="text-sm font-heading font-semibold text-text-heading">
                 Donation Summary Review
               </h3>
               <Badge color="info">{items.length} Medicine(s)</Badge>
@@ -1340,13 +1340,13 @@ export default function DonateWizard() {
             {/* Warnings Alert if any items will be rejected */}
             {itemsWithWarningsCount > 0 && (
               <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs space-y-1">
-                <p className="font-bold text-amber-800 flex items-center gap-1.5">
+                <p className="font-semibold text-amber-800 flex items-center gap-1.5">
                   <AlertTriangle size={14} className="text-amber-600 flex-shrink-0" />
                   <span>
                     Notice: {itemsWithWarningsCount} of your {items.length} item(s) violate donation safety rules.
                   </span>
                 </p>
-                <p className="text-amber-700 text-[11px]">
+                <p className="text-amber-700 text-xs">
                   You can still submit; our automated engine will review each item individually. Non-compliant items will be rejected while safe items continue to pharmacist inspection.
                 </p>
               </div>
@@ -1362,19 +1362,19 @@ export default function DonateWizard() {
                     className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-3 text-xs"
                   >
                     <div>
-                      <p className="font-bold text-text-heading">{item.name}</p>
-                      <p className="text-[11px] text-text-muted mt-0.5">
+                      <p className="font-semibold text-text-heading">{item.name}</p>
+                      <p className="text-xs text-text-muted mt-0.5">
                         Batch: {item.batchNumber} â€¢ Expiry: {item.expiryDate} â€¢ Qty: {item.quantity} {item.unit}
                       </p>
                       {warnings.length > 0 && (
-                        <p className="text-[11px] text-rose-600 font-semibold mt-1">
+                        <p className="text-xs text-rose-600 font-semibold mt-1">
                           âš ï¸ {warnings[0].text}
                         </p>
                       )}
                     </div>
                     <div className="text-right flex-shrink-0">
                       {getShelfLifeChip(item.expiryDate)}
-                      <p className="text-[10px] text-text-muted mt-1">{item.photos?.length || 0} photo(s)</p>
+                      <p className="text-xs text-text-muted mt-1">{item.photos?.length || 0} photo(s)</p>
                     </div>
                   </div>
                 );
@@ -1383,11 +1383,11 @@ export default function DonateWizard() {
 
             {/* Pickup Location Preview */}
             <div className="p-4 rounded-2xl bg-teal-50/40 border border-teal-100 text-xs">
-              <p className="font-bold text-teal-900 mb-1">Pickup Information</p>
+              <p className="font-semibold text-teal-900 mb-1">Pickup Information</p>
               <p className="text-text-body">
                 {pickupAddress.line1}, {pickupAddress.city}, {pickupAddress.state} - {pickupAddress.pincode}
               </p>
-              <p className="text-[11px] text-text-muted mt-1">
+              <p className="text-xs text-text-muted mt-1">
                 Phone: {contactPhone} â€¢ Window: {preferredTimeSlot}
               </p>
             </div>
@@ -1396,7 +1396,7 @@ export default function DonateWizard() {
           {/* 4 Compliance Declarations */}
           <Card className="p-6 bg-white border border-slate-200 space-y-4">
             <div>
-              <h3 className="text-sm font-heading font-bold text-text-heading flex items-center gap-2">
+              <h3 className="text-sm font-heading font-semibold text-text-heading flex items-center gap-2">
                 <CheckSquare size={16} className="text-teal-700" />
                 <span>Mandatory Compliance Declarations</span>
               </h3>
@@ -1464,7 +1464,7 @@ export default function DonateWizard() {
             </div>
 
             {/* Platform legal disclaimer */}
-            <p className="text-[11px] text-text-muted leading-relaxed pt-2 border-t border-slate-100">
+            <p className="text-xs text-text-muted leading-relaxed pt-2 border-t border-slate-100">
               <strong>Compliance Notice:</strong> MediBridge is a software exchange platform. Donated
               medicines are redistributed strictly through verified, licensed charitable institutions
               and clinics following mandatory pharmacist physical inspection.
@@ -1498,7 +1498,7 @@ export default function DonateWizard() {
             size="md"
             onClick={handleNext}
             disabled={saving}
-            className="text-xs font-bold"
+            className="text-xs font-semibold"
           >
             {saving ? (
               <>
@@ -1525,7 +1525,7 @@ export default function DonateWizard() {
               !declarations.notControlled ||
               !declarations.genuineInfo
             }
-            className="text-xs font-bold bg-teal-700 hover:bg-teal-800"
+            className="text-xs font-semibold bg-teal-700 hover:bg-teal-800"
           >
             {submitting ? (
               <>
@@ -1535,7 +1535,7 @@ export default function DonateWizard() {
             ) : (
               <>
                 <ShieldCheck size={15} className="mr-1.5" />
-                <span>Submit for Pharmacist Verification</span>
+                <span>Submit donation</span>
               </>
             )}
           </Button>
@@ -1570,9 +1570,9 @@ export default function DonateWizard() {
               size="sm"
               onClick={handleFinalSubmit}
               disabled={submitting}
-              className="font-bold"
+              className="font-semibold"
             >
-              {submitting ? 'Screening...' : 'Confirm & Submit'}
+              {submitting ? 'Screening...' : 'Submit donation'}
             </Button>
           </div>
         </div>
@@ -1629,7 +1629,7 @@ function DropzoneItem({ onFileSelect, disabled }) {
       <p className="text-xs font-semibold text-text-heading">
         Drag & drop packaging photo or <span className="text-teal-700 underline">browse</span>
       </p>
-      <p className="text-[10px] text-text-muted mt-0.5">JPG, PNG, WebP up to 5MB</p>
+      <p className="text-xs text-text-muted mt-0.5">JPG, PNG, WebP up to 5MB</p>
     </div>
   );
 }

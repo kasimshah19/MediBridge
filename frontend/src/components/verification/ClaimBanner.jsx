@@ -49,7 +49,7 @@ export default function ClaimBanner({
           <div>
             <div className="flex items-center gap-2">
               <span className="font-semibold text-xs sm:text-sm">Reserved for your review</span>
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/80 border border-current">
+              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-white/80 border border-current">
                 Active session
               </span>
             </div>
@@ -102,7 +102,7 @@ export default function ClaimBanner({
               <span className="font-semibold text-xs sm:text-sm">
                 Under active review by {claim.claimedByName || 'another pharmacist'}
               </span>
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/80 border border-sky-300 text-sky-700">
+              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-white/80 border border-sky-300 text-sky-700">
                 Read-only mode
               </span>
             </div>

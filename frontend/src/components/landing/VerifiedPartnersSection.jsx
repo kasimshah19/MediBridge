@@ -34,10 +34,10 @@ export default function VerifiedPartnersSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-bold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold tracking-normal mb-2">
               <span>Verified Health Partners</span>
             </div>
-            <h2 className="text-3xl font-extrabold text-text-heading tracking-tight">
+            <h2 className="text-3xl font-semibold text-text-heading tracking-tight">
               Our Community Healthcare Network
             </h2>
             <p className="text-sm text-text-body mt-2 leading-relaxed">
@@ -57,14 +57,14 @@ export default function VerifiedPartnersSection() {
         {loading && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-44 rounded-3xl bg-white/80 border border-teal-100/60 p-6 animate-pulse" />
+              <div key={i} className="h-44 rounded-2xl bg-white/80 border border-teal-100/60 p-6 animate-pulse" />
             ))}
           </div>
         )}
 
         {/* Empty State */}
         {!loading && orgs.length === 0 && (
-          <div className="p-8 sm:p-12 rounded-3xl bg-white border border-teal-100 shadow-soft max-w-2xl mx-auto text-center">
+          <div className="p-8 sm:p-12 rounded-2xl bg-white border border-teal-100 shadow-soft max-w-2xl mx-auto text-center">
             <EmptyState
               icon={Building2}
               title="Our first partner organizations will appear here after verification"
@@ -83,7 +83,7 @@ export default function VerifiedPartnersSection() {
             {orgs.map((org, idx) => (
               <div
                 key={org._id || idx}
-                className="p-6 rounded-3xl bg-white border border-teal-100 shadow-soft hover:shadow-hover transition-all duration-300 flex flex-col justify-between"
+                className="p-6 rounded-2xl bg-white border border-teal-100 shadow-soft hover:border-neutral-300 transition-colors duration-300 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
@@ -96,7 +96,7 @@ export default function VerifiedPartnersSection() {
                     </div>
                   </div>
 
-                  <h3 className="text-lg font-bold text-text-heading mb-2">
+                  <h3 className="text-lg font-semibold text-text-heading mb-2">
                     {org.name}
                   </h3>
 
@@ -105,7 +105,7 @@ export default function VerifiedPartnersSection() {
                       {org.servicesOffered.slice(0, 3).map((svc, sIdx) => (
                         <span
                           key={sIdx}
-                          className="text-[10px] font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md"
+                          className="text-xs font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md"
                         >
                           {svc.replace('_', ' ')}
                         </span>
@@ -119,7 +119,7 @@ export default function VerifiedPartnersSection() {
                     <Stethoscope size={14} />
                     <span>Verified Dispenser</span>
                   </div>
-                  <span className="text-[11px] text-emerald-600 font-bold">Active Member</span>
+                  <span className="text-xs text-emerald-600 font-semibold">Active Member</span>
                 </div>
               </div>
             ))}

@@ -229,7 +229,7 @@ export default function AdminAnalyticsPage() {
       {/* Sticky Filter Header */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 sticky top-16 z-30 flex flex-col md:flex-row items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 flex items-center gap-2">
             <span>Platform Analytics & Impact</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -362,7 +362,7 @@ export default function AdminAnalyticsPage() {
             <span className="text-xs font-medium">Donations</span>
             <Package className="w-4 h-4 text-sky-600" />
           </div>
-          <div className="text-xl font-bold text-slate-900">
+          <div className="text-xl font-semibold text-slate-900">
             {formatNumberIndian(curr.donationsSubmitted)}
           </div>
           <div className="flex items-center gap-1 mt-1 text-xs">
@@ -375,7 +375,7 @@ export default function AdminAnalyticsPage() {
                 <TrendingDown className="w-3 h-3 mr-0.5" /> {chg.donationsSubmitted}%
               </span>
             )}
-            <span className="text-slate-400 text-[10px]">vs prev</span>
+            <span className="text-slate-400 text-xs">vs prev</span>
           </div>
         </div>
 
@@ -385,7 +385,7 @@ export default function AdminAnalyticsPage() {
             <span className="text-xs font-medium">Medicines</span>
             <Pill className="w-4 h-4 text-teal-600" />
           </div>
-          <div className="text-xl font-bold text-slate-900">
+          <div className="text-xl font-semibold text-slate-900">
             {formatNumberIndian(curr.medicinesSubmitted)}
           </div>
           <div className="flex items-center gap-1 mt-1 text-xs">
@@ -398,7 +398,7 @@ export default function AdminAnalyticsPage() {
                 <TrendingDown className="w-3 h-3 mr-0.5" /> {chg.medicinesSubmitted}%
               </span>
             )}
-            <span className="text-slate-400 text-[10px]">vs prev</span>
+            <span className="text-slate-400 text-xs">vs prev</span>
           </div>
         </div>
 
@@ -408,12 +408,12 @@ export default function AdminAnalyticsPage() {
             <span className="text-xs font-medium">Screening Pass</span>
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-xl font-bold text-slate-900">{curr.screeningPassRate}%</div>
+          <div className="text-xl font-semibold text-slate-900">{curr.screeningPassRate}%</div>
           <div className="flex items-center gap-1 mt-1 text-xs">
             <span className={chg.screeningPassRate >= 0 ? 'text-emerald-600' : 'text-rose-600'}>
               {chg.screeningPassRate >= 0 ? `+${chg.screeningPassRate}%` : `${chg.screeningPassRate}%`}
             </span>
-            <span className="text-slate-400 text-[10px]">diff</span>
+            <span className="text-slate-400 text-xs">diff</span>
           </div>
         </div>
 
@@ -423,12 +423,12 @@ export default function AdminAnalyticsPage() {
             <span className="text-xs font-medium">Approval Rate</span>
             <CheckCircle2 className="w-4 h-4 text-indigo-600" />
           </div>
-          <div className="text-xl font-bold text-slate-900">{curr.pharmacistApprovalRate}%</div>
+          <div className="text-xl font-semibold text-slate-900">{curr.pharmacistApprovalRate}%</div>
           <div className="flex items-center gap-1 mt-1 text-xs">
             <span className={chg.pharmacistApprovalRate >= 0 ? 'text-emerald-600' : 'text-rose-600'}>
               {chg.pharmacistApprovalRate >= 0 ? `+${chg.pharmacistApprovalRate}%` : `${chg.pharmacistApprovalRate}%`}
             </span>
-            <span className="text-slate-400 text-[10px]">diff</span>
+            <span className="text-slate-400 text-xs">diff</span>
           </div>
         </div>
 
@@ -438,14 +438,14 @@ export default function AdminAnalyticsPage() {
             <span className="text-xs font-medium">Matched</span>
             <HeartHandshake className="w-4 h-4 text-violet-600" />
           </div>
-          <div className="text-xl font-bold text-slate-900">
+          <div className="text-xl font-semibold text-slate-900">
             {formatNumberIndian(curr.medicinesMatched)}
           </div>
           <div className="flex items-center gap-1 mt-1 text-xs">
             <span className={chg.medicinesMatched >= 0 ? 'text-emerald-600' : 'text-rose-600'}>
               {chg.medicinesMatched >= 0 ? `+${chg.medicinesMatched}%` : `${chg.medicinesMatched}%`}
             </span>
-            <span className="text-slate-400 text-[10px]">vs prev</span>
+            <span className="text-slate-400 text-xs">vs prev</span>
           </div>
         </div>
 
@@ -455,14 +455,14 @@ export default function AdminAnalyticsPage() {
             <span className="text-xs font-medium">Handovers</span>
             <Truck className="w-4 h-4 text-amber-600" />
           </div>
-          <div className="text-xl font-bold text-slate-900">
+          <div className="text-xl font-semibold text-slate-900">
             {formatNumberIndian(curr.handoversCompleted)}
           </div>
           <div className="flex items-center gap-1 mt-1 text-xs">
             <span className={chg.handoversCompleted >= 0 ? 'text-emerald-600' : 'text-rose-600'}>
               {chg.handoversCompleted >= 0 ? `+${chg.handoversCompleted}%` : `${chg.handoversCompleted}%`}
             </span>
-            <span className="text-slate-400 text-[10px]">vs prev</span>
+            <span className="text-slate-400 text-xs">vs prev</span>
           </div>
         </div>
 
@@ -472,7 +472,7 @@ export default function AdminAnalyticsPage() {
             <span className="text-xs font-medium">Avg Verification</span>
             <Clock className="w-4 h-4 text-sky-600" />
           </div>
-          <div className="text-xl font-bold text-slate-900">{curr.avgVerificationHours}h</div>
+          <div className="text-xl font-semibold text-slate-900">{curr.avgVerificationHours}h</div>
           <div className="text-xs text-slate-400 mt-1">submit to decision</div>
         </div>
 
@@ -482,7 +482,7 @@ export default function AdminAnalyticsPage() {
             <span className="text-xs font-medium">Active Donors</span>
             <Users className="w-4 h-4 text-teal-600" />
           </div>
-          <div className="text-xl font-bold text-slate-900">
+          <div className="text-xl font-semibold text-slate-900">
             {formatNumberIndian(curr.activeDonors)}
           </div>
           <div className="text-xs text-slate-400 mt-1">in period</div>
@@ -494,7 +494,7 @@ export default function AdminAnalyticsPage() {
             <span className="text-xs font-medium">Verified NGOs</span>
             <Building2 className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-xl font-bold text-slate-900">
+          <div className="text-xl font-semibold text-slate-900">
             {formatNumberIndian(curr.verifiedOrganizations)}
           </div>
           <div className="text-xs text-slate-400 mt-1">total active</div>
@@ -639,7 +639,7 @@ export default function AdminAnalyticsPage() {
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900">Safety & Rejection Analysis</h2>
+              <h2 className="text-base font-semibold text-slate-900">Safety & Rejection Analysis</h2>
               <p className="text-xs text-slate-500">Reasons categorized by clinical & physical verification gate</p>
             </div>
 
@@ -672,9 +672,9 @@ export default function AdminAnalyticsPage() {
                 <div key={r.code || i} className="p-3 bg-slate-50 rounded-xl flex items-center justify-between text-xs">
                   <div>
                     <span className="font-semibold text-slate-800">{r.label}</span>
-                    <div className="text-[10px] text-slate-400 font-mono mt-0.5">{r.code}</div>
+                    <div className="text-xs text-slate-400 font-mono mt-0.5">{r.code}</div>
                   </div>
-                  <span className="px-2.5 py-1 bg-red-100 text-red-800 font-bold rounded-full">
+                  <span className="px-2.5 py-1 bg-red-100 text-red-800 font-semibold rounded-full">
                     {r.count}
                   </span>
                 </div>
@@ -688,7 +688,7 @@ export default function AdminAnalyticsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Expiry Risk Distribution */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-          <h2 className="text-base font-bold text-slate-900 mb-1">Active Medicine Shelf-Life Health</h2>
+          <h2 className="text-base font-semibold text-slate-900 mb-1">Active Medicine Shelf-Life Health</h2>
           <p className="text-xs text-slate-500 mb-4">Distribution by urgency threshold and 12-month expiry forecast</p>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
@@ -702,8 +702,8 @@ export default function AdminAnalyticsPage() {
                     className="w-2.5 h-2.5 rounded-full mb-1"
                     style={{ backgroundColor: PRIORITY_COLORS[pKey] || '#94a3b8' }}
                   />
-                  <span className="text-[11px] font-medium text-slate-600 capitalize">{pKey}</span>
-                  <span className="text-base font-bold text-slate-900">{formatNumberIndian(count)}</span>
+                  <span className="text-xs font-medium text-slate-600 capitalize">{pKey}</span>
+                  <span className="text-base font-semibold text-slate-900">{formatNumberIndian(count)}</span>
                 </div>
               ))}
           </div>
@@ -723,29 +723,29 @@ export default function AdminAnalyticsPage() {
 
         {/* Top Donated vs Requested Medicines */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-          <h2 className="text-base font-bold text-slate-900 mb-1">Most Donated vs Most Requested</h2>
+          <h2 className="text-base font-semibold text-slate-900 mb-1">Most Donated vs Most Requested</h2>
           <p className="text-xs text-slate-500 mb-4">Top medicine demands and supply patterns across listings</p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <h3 className="text-xs font-bold text-teal-700  mb-2">Top Donated</h3>
+              <h3 className="text-xs font-semibold text-teal-700  mb-2">Top Donated</h3>
               <div className="space-y-2">
                 {topMedicines.mostDonated.slice(0, 5).map((m, i) => (
                   <div key={i} className="flex justify-between items-center text-xs p-2 bg-slate-50 rounded-lg">
                     <span className="font-medium text-slate-800 truncate pr-2">{m.name}</span>
-                    <span className="font-bold text-slate-600 shrink-0">{formatNumberIndian(m.donationsCount)} units</span>
+                    <span className="font-semibold text-slate-600 shrink-0">{formatNumberIndian(m.donationsCount)} units</span>
                   </div>
                 ))}
               </div>
             </div>
 
             <div>
-              <h3 className="text-xs font-bold text-sky-700  mb-2">Top NGO Requirements</h3>
+              <h3 className="text-xs font-semibold text-sky-700  mb-2">Top NGO Requirements</h3>
               <div className="space-y-2">
                 {topMedicines.mostRequested.slice(0, 5).map((r, i) => (
                   <div key={i} className="flex justify-between items-center text-xs p-2 bg-slate-50 rounded-lg">
                     <span className="font-medium text-slate-800 truncate pr-2">{r.name}</span>
-                    <span className="font-bold text-slate-600 shrink-0">{formatNumberIndian(r.totalNeeded)} req</span>
+                    <span className="font-semibold text-slate-600 shrink-0">{formatNumberIndian(r.totalNeeded)} req</span>
                   </div>
                 ))}
               </div>
@@ -758,10 +758,10 @@ export default function AdminAnalyticsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Verified NGO Performance */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-          <h2 className="text-base font-bold text-slate-900 mb-1">Verified Organizations Activity</h2>
+          <h2 className="text-base font-semibold text-slate-900 mb-1">Verified Organizations Activity</h2>
           <p className="text-xs text-slate-500 mb-4">Claim turnaround, acceptance rate, and items received</p>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
@@ -788,7 +788,7 @@ export default function AdminAnalyticsPage() {
                       <td className="py-2.5 px-3 text-slate-700">{org.claimsReceived}</td>
                       <td className="py-2.5 px-3 font-medium text-emerald-600">{org.acceptanceRate}%</td>
                       <td className="py-2.5 px-3 text-slate-500">{org.avgResponseHours}h</td>
-                      <td className="py-2.5 px-3 font-bold text-slate-900">{formatNumberIndian(org.itemsReceived)}</td>
+                      <td className="py-2.5 px-3 font-semibold text-slate-900">{formatNumberIndian(org.itemsReceived)}</td>
                     </tr>
                   ))
                 )}
@@ -799,10 +799,10 @@ export default function AdminAnalyticsPage() {
 
         {/* Pharmacist Verification Performance (Privacy Compliant) */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-          <h2 className="text-base font-bold text-slate-900 mb-1">Pharmacist Verification Activity</h2>
+          <h2 className="text-base font-semibold text-slate-900 mb-1">Pharmacist Verification Activity</h2>
           <p className="text-xs text-slate-500 mb-4">First name and pharmacy only (Zero personal contact PII)</p>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
@@ -826,10 +826,10 @@ export default function AdminAnalyticsPage() {
                     <tr key={ph.pharmacistId} className="hover:bg-slate-50/60 transition">
                       <td className="py-2.5 px-3 font-semibold text-slate-900">{ph.firstName}</td>
                       <td className="py-2.5 px-3 text-slate-500 truncate max-w-[120px]">{ph.pharmacyName}</td>
-                      <td className="py-2.5 px-3 font-bold text-slate-900">{ph.decisions}</td>
+                      <td className="py-2.5 px-3 font-semibold text-slate-900">{ph.decisions}</td>
                       <td className="py-2.5 px-3 text-emerald-600 font-medium">{ph.approvedCount}</td>
                       <td className="py-2.5 px-3 text-amber-600 font-medium">{ph.moreInfoCount}</td>
-                      <td className="py-2.5 px-3 font-bold text-indigo-600">{ph.approvalRate}%</td>
+                      <td className="py-2.5 px-3 font-semibold text-indigo-600">{ph.approvalRate}%</td>
                     </tr>
                   ))
                 )}
@@ -844,7 +844,7 @@ export default function AdminAnalyticsPage() {
         {/* Geographic Distribution Map + City Card */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm lg:col-span-1 flex flex-col gap-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
+            <h2 className="text-base font-semibold text-slate-900 mb-1 flex items-center gap-2">
               <MapPin className="w-4 h-4 text-sky-600" />
               <span>Geographic Coverage</span>
             </h2>
@@ -889,7 +889,7 @@ export default function AdminAnalyticsPage() {
               (geoData.donationCities || []).slice(0, 5).map((c, idx) => (
                 <div key={idx} className="flex justify-between items-center text-xs p-2 bg-slate-50 rounded-lg">
                   <span className="font-semibold text-slate-800">{c.city}</span>
-                  <span className="font-bold text-sky-700">{formatNumberIndian(c.count)} donations</span>
+                  <span className="font-semibold text-sky-700">{formatNumberIndian(c.count)} donations</span>
                 </div>
               ))
             )}
@@ -898,7 +898,7 @@ export default function AdminAnalyticsPage() {
 
         {/* System Health Card */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm lg:col-span-2">
-          <h2 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
+          <h2 className="text-base font-semibold text-slate-900 mb-1 flex items-center gap-2">
             <Server className="w-4 h-4 text-emerald-600" />
             <span>Platform Infrastructure & Security Health</span>
           </h2>
@@ -906,26 +906,26 @@ export default function AdminAnalyticsPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
             <div className="p-3 bg-slate-50 rounded-xl">
-              <span className="text-[11px] text-slate-500">Total Users</span>
-              <div className="text-lg font-bold text-slate-900">
+              <span className="text-xs text-slate-500">Total Users</span>
+              <div className="text-lg font-semibold text-slate-900">
                 {formatNumberIndian(systemHealth?.collections?.users || 0)}
               </div>
             </div>
             <div className="p-3 bg-slate-50 rounded-xl">
-              <span className="text-[11px] text-slate-500">Transfers Tracked</span>
-              <div className="text-lg font-bold text-slate-900">
+              <span className="text-xs text-slate-500">Transfers Tracked</span>
+              <div className="text-lg font-semibold text-slate-900">
                 {formatNumberIndian(systemHealth?.collections?.transfers || 0)}
               </div>
             </div>
             <div className="p-3 bg-slate-50 rounded-xl">
-              <span className="text-[11px] text-slate-500">Custody Hashes</span>
-              <div className="text-lg font-bold text-slate-900">
+              <span className="text-xs text-slate-500">Custody Hashes</span>
+              <div className="text-lg font-semibold text-slate-900">
                 {formatNumberIndian(systemHealth?.collections?.custodyEvents || 0)}
               </div>
             </div>
             <div className="p-3 bg-slate-50 rounded-xl">
-              <span className="text-[11px] text-slate-500">Unread Notifications</span>
-              <div className="text-lg font-bold text-amber-600">
+              <span className="text-xs text-slate-500">Unread Notifications</span>
+              <div className="text-lg font-semibold text-amber-600">
                 {formatNumberIndian(systemHealth?.unreadNotificationsTotal || 0)}
               </div>
             </div>
@@ -938,7 +938,7 @@ export default function AdminAnalyticsPage() {
                 <div className="space-y-0.5 text-slate-600">
                   <div>
                     Status:{' '}
-                    <span className="font-bold text-emerald-600 uppercase">
+                    <span className="font-semibold text-emerald-600 uppercase">
                       {systemHealth.lastExpiryJob.status}
                     </span>
                   </div>

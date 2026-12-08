@@ -89,10 +89,10 @@ export default function ImpactSection() {
     <section className="py-12 border-y border-teal-900/10 bg-white/70 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-xl mx-auto mb-8">
-          <p className="text-xs font-bold uppercase tracking-wider text-teal-700 mb-1">
+          <p className="text-xs font-semibold tracking-normal text-teal-700 mb-1">
             Real Community Impact
           </p>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-text-heading">
+          <h2 className="text-2xl sm:text-3xl font-semibold text-text-heading">
             Live Platform Telemetry
           </h2>
           <p className="text-xs sm:text-sm text-text-muted mt-1.5">
@@ -124,11 +124,11 @@ export default function ImpactSection() {
 
         {/* If All Counts Are Zero: Friendly Launch Message */}
         {!loading && !error && allZero && (
-          <Card className="max-w-2xl mx-auto text-center p-8 bg-gradient-to-r from-teal-50 to-sky-50 border-teal-100 shadow-sm">
+          <Card className="max-w-2xl mx-auto text-center p-8 bg-bg-paper border-teal-100 shadow-sm">
             <div className="w-12 h-12 rounded-2xl bg-teal-600/15 text-teal-800 mx-auto flex items-center justify-center mb-4">
               <Sparkles size={24} />
             </div>
-            <h3 className="text-lg font-bold text-text-heading mb-1.5">
+            <h3 className="text-lg font-semibold text-text-heading mb-1.5">
               We are just getting started!
             </h3>
             <p className="text-sm text-text-body max-w-md mx-auto leading-relaxed mb-4">
@@ -148,79 +148,79 @@ export default function ImpactSection() {
         {!loading && !error && !allZero && stats && (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
             {/* Stat 1: Verified Organizations */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:shadow-hover transition-all duration-200">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:border-neutral-300 transition-colors duration-200">
               <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mb-2.5">
                 <Building2 size={18} />
               </div>
-              <p className="text-xl sm:text-2xl font-extrabold text-teal-900 tracking-tight">
+              <p className="text-xl sm:text-2xl font-semibold text-teal-900 tracking-tight">
                 <CountUpNumber end={stats.verifiedOrganizations || 0} />
               </p>
-              <p className="text-[10px] sm:text-xs font-semibold text-text-muted mt-1 uppercase tracking-wider">
+              <p className="text-xs sm:text-xs font-semibold text-text-muted mt-1 tracking-normal">
                 Clinics & NGOs
               </p>
             </div>
 
             {/* Stat 2: Registered Donors */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:shadow-hover transition-all duration-200">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:border-neutral-300 transition-colors duration-200">
               <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center mb-2.5">
                 <Users size={18} />
               </div>
-              <p className="text-xl sm:text-2xl font-extrabold text-sky-900 tracking-tight">
+              <p className="text-xl sm:text-2xl font-semibold text-sky-900 tracking-tight">
                 <CountUpNumber end={stats.registeredDonors || 0} />
               </p>
-              <p className="text-[10px] sm:text-xs font-semibold text-text-muted mt-1 uppercase tracking-wider">
+              <p className="text-xs sm:text-xs font-semibold text-text-muted mt-1 tracking-normal">
                 Active Donors
               </p>
             </div>
 
             {/* Stat 3: Verified Pharmacists */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:shadow-hover transition-all duration-200">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:border-neutral-300 transition-colors duration-200">
               <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-2.5">
                 <Award size={18} />
               </div>
-              <p className="text-xl sm:text-2xl font-extrabold text-emerald-900 tracking-tight">
+              <p className="text-xl sm:text-2xl font-semibold text-emerald-900 tracking-tight">
                 <CountUpNumber end={stats.verifiedPharmacists || 0} />
               </p>
-              <p className="text-[10px] sm:text-xs font-semibold text-text-muted mt-1 uppercase tracking-wider">
+              <p className="text-xs sm:text-xs font-semibold text-text-muted mt-1 tracking-normal">
                 Pharmacists
               </p>
             </div>
 
             {/* Stat 4: Cities Covered */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:shadow-hover transition-all duration-200">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:border-neutral-300 transition-colors duration-200">
               <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center mb-2.5">
                 <MapPinned size={18} />
               </div>
-              <p className="text-xl sm:text-2xl font-extrabold text-indigo-900 tracking-tight">
+              <p className="text-xl sm:text-2xl font-semibold text-indigo-900 tracking-tight">
                 <CountUpNumber end={stats.citiesCovered || 0} />
               </p>
-              <p className="text-[10px] sm:text-xs font-semibold text-text-muted mt-1 uppercase tracking-wider">
+              <p className="text-xs sm:text-xs font-semibold text-text-muted mt-1 tracking-normal">
                 Cities Covered
               </p>
             </div>
 
             {/* Stat 5: Completed Handovers */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:shadow-hover transition-all duration-200">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:border-neutral-300 transition-colors duration-200">
               <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center mb-2.5">
                 <CheckCircle2 size={18} />
               </div>
-              <p className="text-xl sm:text-2xl font-extrabold text-purple-900 tracking-tight">
+              <p className="text-xl sm:text-2xl font-semibold text-purple-900 tracking-tight">
                 <CountUpNumber end={stats.completedHandovers || 0} />
               </p>
-              <p className="text-[10px] sm:text-xs font-semibold text-text-muted mt-1 uppercase tracking-wider">
+              <p className="text-xs sm:text-xs font-semibold text-text-muted mt-1 tracking-normal">
                 Handovers
               </p>
             </div>
 
             {/* Stat 6: Medicines Transferred */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:shadow-hover transition-all duration-200">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:border-neutral-300 transition-colors duration-200">
               <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center mb-2.5">
                 <PackageCheck size={18} />
               </div>
-              <p className="text-xl sm:text-2xl font-extrabold text-rose-900 tracking-tight">
+              <p className="text-xl sm:text-2xl font-semibold text-rose-900 tracking-tight">
                 <CountUpNumber end={stats.medicinesTransferred || 0} />
               </p>
-              <p className="text-[10px] sm:text-xs font-semibold text-text-muted mt-1 uppercase tracking-wider">
+              <p className="text-xs sm:text-xs font-semibold text-text-muted mt-1 tracking-normal">
                 Units Transferred
               </p>
             </div>

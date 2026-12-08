@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
@@ -7,7 +7,8 @@ import { cn } from '../../utils/cn';
  */
 const Select = forwardRef(
   ({ className, label, helperText, error, id, children, ...props }, ref) => {
-    const selectId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
+    const generatedId = useId();
+    const selectId = id || generatedId;
 
     return (
       <div className="w-full">
@@ -20,6 +21,8 @@ const Select = forwardRef(
           <select
             ref={ref}
             id={selectId}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error || helperText ? `${selectId}-message` : undefined}
             className={cn(
               'w-full h-10 appearance-none px-3 pr-9 rounded-lg border bg-white text-[#171717] text-sm cursor-pointer transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
               'focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15',
@@ -37,10 +40,10 @@ const Select = forwardRef(
           </div>
         </div>
         {helperText && !error && (
-          <p className="mt-1.5 text-xs text-[#737373] leading-relaxed">{helperText}</p>
+          <p id={`${selectId}-message`} className="mt-1.5 text-xs text-[#737373] leading-relaxed">{helperText}</p>
         )}
         {error && (
-          <p className="mt-1.5 text-xs text-[#DC2626] font-normal leading-relaxed">{error}</p>
+          <p id={`${selectId}-message`} className="mt-1.5 text-xs text-[#DC2626] font-normal leading-relaxed">{error}</p>
         )}
       </div>
     );

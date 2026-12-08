@@ -444,13 +444,13 @@ export default function NgoOnboarding() {
     return (
       <div className="max-w-2xl mx-auto py-10 space-y-8">
         <Card className="p-8 sm:p-10 space-y-6 text-center border-teal-900/10 shadow-soft">
-          <div className="w-16 h-16 rounded-3xl mx-auto flex items-center justify-center shadow-soft">
+          <div className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center shadow-soft">
             {isPending ? (
-              <div className="w-16 h-16 rounded-3xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
                 <Clock size={32} />
               </div>
             ) : (
-              <div className="w-16 h-16 rounded-3xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
                 <XCircle size={32} />
               </div>
             )}
@@ -460,7 +460,7 @@ export default function NgoOnboarding() {
             <Badge color={isPending ? 'warning' : 'danger'} className="mb-2">
               {isPending ? 'Verification Under Review' : 'Action Required / Rejected'}
             </Badge>
-            <h1 className="text-2xl font-bold text-text-heading">{org.name}</h1>
+            <h1 className="text-2xl font-semibold text-text-heading">{org.name}</h1>
             <p className="text-xs text-text-muted mt-1">Registration No: {org.registrationNumber}</p>
           </div>
 
@@ -473,7 +473,7 @@ export default function NgoOnboarding() {
           {isRejected && (
             <div className="space-y-4">
               <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-left text-xs text-rose-900 leading-relaxed">
-                <p className="font-bold flex items-center gap-1.5 mb-1 text-rose-800">
+                <p className="font-semibold flex items-center gap-1.5 mb-1 text-rose-800">
                   <AlertCircle size={15} />
                   Administrator Feedback:
                 </p>
@@ -704,7 +704,7 @@ export default function NgoOnboarding() {
         <Card className="p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-lg font-bold text-text-heading">Step 2: Location & Service Center Pin</h3>
+              <h3 className="text-lg font-semibold text-text-heading">Step 2: Location & Service Center Pin</h3>
               <p className="text-xs text-text-muted mt-0.5">
                 Pin your clinic on the map for accurate proximity-based donation matching.
               </p>
@@ -766,7 +766,7 @@ export default function NgoOnboarding() {
             </MapContainer>
           </div>
 
-          <p className="text-[11px] text-text-muted flex items-center gap-1.5">
+          <p className="text-xs text-text-muted flex items-center gap-1.5">
             <MapPin size={13} className="text-teal-600" />
             <span>Drag the marker or click on the map to position your facility accurately.</span>
           </p>
@@ -819,7 +819,7 @@ export default function NgoOnboarding() {
       {step === 3 && (
         <Card className="p-6 sm:p-8 space-y-6">
           <div>
-            <h3 className="text-lg font-bold text-text-heading">Step 3: Verification Documents</h3>
+            <h3 className="text-lg font-semibold text-text-heading">Step 3: Verification Documents</h3>
             <p className="text-xs text-text-muted mt-0.5">
               Upload scanned documents in PDF, JPG, or PNG (Max 5MB each, up to 6 documents).
             </p>
@@ -898,8 +898,8 @@ export default function NgoOnboarding() {
                         <FileText size={18} />
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-text-heading">{doc.originalName}</p>
-                        <p className="text-[10px] text-text-muted capitalize">
+                        <p className="text-xs font-semibold text-text-heading">{doc.originalName}</p>
+                        <p className="text-xs text-text-muted capitalize">
                           {doc.type.replace(/_/g, ' ')} • {(doc.size / 1024).toFixed(1)} KB
                         </p>
                       </div>
@@ -946,7 +946,7 @@ export default function NgoOnboarding() {
       {step === 4 && (
         <Card className="p-6 sm:p-8 space-y-6">
           <div>
-            <h3 className="text-lg font-bold text-text-heading">Step 4: Review Application Summary</h3>
+            <h3 className="text-lg font-semibold text-text-heading">Step 4: Review Application Summary</h3>
             <p className="text-xs text-text-muted mt-0.5">
               Verify all details before submitting for official compliance review.
             </p>

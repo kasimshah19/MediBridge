@@ -128,7 +128,7 @@ export default function AdminPharmacists() {
                 setPage(1);
                 setSearchParams({ status: tab.id });
               }}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 ${
                 isActive
                   ? 'bg-sky-700 text-white shadow-soft'
                   : 'bg-white text-text-body hover:bg-slate-100 border border-slate-200'
@@ -136,7 +136,7 @@ export default function AdminPharmacists() {
             >
               <span>{tab.label}</span>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
+                className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                   isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
                 }`}
               >
@@ -178,7 +178,7 @@ export default function AdminPharmacists() {
           {/* Desktop Table View */}
           <div className="hidden lg:block overflow-hidden rounded-2xl border border-teal-900/10 bg-white shadow-soft">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-100  text-text-muted font-bold text-[10px]">
+              <thead className="bg-slate-50 border-b border-slate-100  text-text-muted font-semibold text-xs">
                 <tr>
                   <th className="px-5 py-3.5">Pharmacist</th>
                   <th className="px-5 py-3.5">License Number</th>
@@ -193,8 +193,8 @@ export default function AdminPharmacists() {
                 {data.users.map((item) => (
                   <tr key={item._id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="px-5 py-4">
-                      <p className="font-bold text-text-heading text-sm">{item.name}</p>
-                      <p className="text-text-muted text-[11px]">{item.email} â€¢ {item.phone}</p>
+                      <p className="font-semibold text-text-heading text-sm">{item.name}</p>
+                      <p className="text-text-muted text-xs">{item.email} â€¢ {item.phone}</p>
                     </td>
                     <td className="px-5 py-4 font-mono font-semibold text-teal-800">
                       {item.pharmacistProfile?.licenseNumber || 'N/A'}
@@ -241,7 +241,7 @@ export default function AdminPharmacists() {
                           </Button>
                         </div>
                       ) : (
-                        <span className="text-[11px] text-text-muted">
+                        <span className="text-xs text-text-muted">
                           {item.approvalStatus === 'approved' ? 'Verified' : 'Rejected'}
                         </span>
                       )}
@@ -258,7 +258,7 @@ export default function AdminPharmacists() {
               <Card key={item._id} className="p-5 space-y-3">
                 <div className="flex justify-between items-start">
                   <div>
-                    <h3 className="text-sm font-bold text-text-heading">{item.name}</h3>
+                    <h3 className="text-sm font-semibold text-text-heading">{item.name}</h3>
                     <p className="text-xs text-text-muted">Lic: {item.pharmacistProfile?.licenseNumber}</p>
                   </div>
                   <Badge
@@ -269,7 +269,7 @@ export default function AdminPharmacists() {
                         ? 'warning'
                         : 'danger'
                     }
-                    className="capitalize text-[10px]"
+                    className="capitalize text-xs"
                   >
                     {item.approvalStatus}
                   </Badge>
@@ -347,7 +347,7 @@ export default function AdminPharmacists() {
           </p>
 
           <div>
-            <label className="block text-xs font-bold  text-text-heading mb-1.5">
+            <label className="block text-xs font-semibold  text-text-heading mb-1.5">
               Review Note {actionType === 'rejected' && '* (Minimum 10 characters)'}
             </label>
             <textarea
@@ -358,7 +358,7 @@ export default function AdminPharmacists() {
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-text-heading focus:outline-none focus:ring-2 focus:ring-sky-400"
             />
             {actionType === 'rejected' && (
-              <span className="text-[10px] text-text-muted">{reviewNote.length} characters (min 10)</span>
+              <span className="text-xs text-text-muted">{reviewNote.length} characters (min 10)</span>
             )}
           </div>
 

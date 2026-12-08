@@ -188,12 +188,12 @@ export const NgoHandoverScanPage = () => {
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Handovers</span>
             </Link>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Physical Handover Verification</h1>
+            <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Physical Handover Verification</h1>
           </div>
 
           <div className="flex items-center gap-2">
             <span
-              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${
                 step >= 1 ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600'
               }`}
             >
@@ -201,7 +201,7 @@ export const NgoHandoverScanPage = () => {
             </span>
             <div className="w-6 h-0.5 bg-slate-200" />
             <span
-              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${
                 step >= 2 ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600'
               }`}
             >
@@ -209,7 +209,7 @@ export const NgoHandoverScanPage = () => {
             </span>
             <div className="w-6 h-0.5 bg-slate-200" />
             <span
-              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${
                 step === 3 ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600'
               }`}
             >
@@ -222,7 +222,7 @@ export const NgoHandoverScanPage = () => {
         {step === 1 && (
           <Card className="p-6 border border-slate-200 bg-white">
             <div className="text-center max-w-md mx-auto mb-6">
-              <h2 className="text-lg font-bold text-slate-800">Scan Donor Handover Pass</h2>
+              <h2 className="text-lg font-semibold text-slate-800">Scan Donor Handover Pass</h2>
               <p className="text-xs text-slate-500 mt-1">
                 Scan the QR code displayed on the donor's mobile screen or enter the 10-character verification pass code.
               </p>
@@ -315,15 +315,15 @@ export const NgoHandoverScanPage = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded border border-teal-300">
+                    <span className="font-mono text-sm font-semibold text-teal-800 bg-teal-100 px-2 py-0.5 rounded border border-teal-300">
                       {matchedTransfer.transferCode}
                     </span>
-                    <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <span className="text-xs bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
                       <ShieldCheck className="w-3.5 h-3.5" />
                       Pass Verified
                     </span>
                   </div>
-                  <h3 className="font-bold text-slate-900 text-base mt-2">
+                  <h3 className="font-semibold text-slate-900 text-base mt-2">
                     Donor: {matchedTransfer.donor?.displayName || 'Verified Donor'}
                   </h3>
                   <p className="text-xs text-slate-600 mt-0.5">
@@ -351,7 +351,7 @@ export const NgoHandoverScanPage = () => {
 
             {/* Items Inspection List */}
             <div className="space-y-4">
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 className="font-semibold text-slate-900 text-base">
                 Physical Inspection & Receipt Manifest ({matchedTransfer.items?.length || 0} items)
               </h3>
 
@@ -401,7 +401,7 @@ export const NgoHandoverScanPage = () => {
               <CheckCircle className="w-9 h-9" />
             </div>
 
-            <h2 className="text-2xl font-bold text-slate-900">Handover Finalized!</h2>
+            <h2 className="text-2xl font-semibold text-slate-900">Handover Finalized!</h2>
             <p className="text-sm text-slate-600 mt-2 mb-6">
               Transfer <strong className="font-mono text-slate-800">{completedTransfer.transferCode}</strong> has been successfully received and cryptographically sealed into the MediBridge chain of custody.
             </p>
@@ -409,17 +409,17 @@ export const NgoHandoverScanPage = () => {
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs space-y-2 mb-6 text-left">
               <div className="flex justify-between">
                 <span className="text-slate-500">Status:</span>
-                <span className="font-bold text-emerald-700 capitalize">{completedTransfer.status}</span>
+                <span className="font-semibold text-emerald-700 capitalize">{completedTransfer.status}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Items Received:</span>
-                <span className="font-bold text-slate-800">
+                <span className="font-semibold text-slate-800">
                   {completedTransfer.items?.filter((i) => i.status === 'received').length || 0} medicines
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Ledger Hash Sealed:</span>
-                <span className="font-mono text-teal-700 font-bold">SHA-256 VERIFIED</span>
+                <span className="font-mono text-teal-700 font-semibold">SHA-256 VERIFIED</span>
               </div>
             </div>
 

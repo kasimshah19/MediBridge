@@ -171,10 +171,10 @@ export default function PharmacistHistory() {
         </Card>
       ) : (
         <Card className="bg-white border border-slate-200 shadow-soft overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500  text-[11px] font-bold">
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500  text-xs font-semibold">
                   <th className="py-3 px-4">Medicine & Batch</th>
                   <th className="py-3 px-4">Donation</th>
                   <th className="py-3 px-4">Decision</th>
@@ -188,7 +188,7 @@ export default function PharmacistHistory() {
                   <tr key={record._id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="py-3 px-4 font-semibold text-slate-900">
                       <div>{record.medicineName}</div>
-                      <span className="font-mono text-[11px] text-slate-500 font-normal">
+                      <span className="font-mono text-xs text-slate-500 font-normal">
                         Batch: {record.batchNumber}
                       </span>
                     </td>

@@ -137,7 +137,7 @@ export default function VerificationQueue() {
             >
               <span>{tab.label}</span>
               <span
-                className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                   isActive
                     ? 'bg-teal-100 text-teal-800'
                     : 'bg-slate-100 text-slate-600'
@@ -236,14 +236,14 @@ export default function VerificationQueue() {
                 {/* Left block: Code, Donor, Waiting time */}
                 <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="font-mono font-bold text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded-lg">
+                    <span className="font-mono font-semibold text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded-lg">
                       {card.donationCode}
                     </span>
                     <StatusBadge status={card.status} size="sm" />
 
                     {/* Waiting time pill */}
                     <span
-                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 ${
+                      className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 ${
                         isWaitingCritical
                           ? 'bg-rose-100 text-rose-800 border border-rose-200'
                           : isWaitingWarning

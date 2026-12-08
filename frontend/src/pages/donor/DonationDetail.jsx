@@ -1,3 +1,4 @@
+import DonationTimeline from '../../components/common/DonationTimeline';
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker } from 'react-leaflet';
@@ -117,13 +118,13 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
     >
       <div className="flex items-center gap-2">
         <HelpCircle size={16} className="text-amber-700" />
-        <h4 className="text-xs font-heading font-bold text-amber-950">
+        <h4 className="text-xs font-heading font-semibold text-amber-950">
           Respond to Verifying Pharmacist
         </h4>
       </div>
 
       <div>
-        <label className="block text-[11px] font-semibold text-amber-900 mb-1">
+        <label className="block text-xs font-semibold text-amber-900 mb-1">
           Your Response / Clarification <span className="text-rose-500">*</span>
         </label>
         <textarea
@@ -135,7 +136,7 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
           className="w-full text-xs p-2.5 rounded-xl bg-white border border-amber-300 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20"
           required
         />
-        <div className="flex justify-between text-[10px] text-amber-800/80 mt-0.5">
+        <div className="flex justify-between text-xs text-amber-800/80 mt-0.5">
           <span>Minimum 5 characters</span>
           <span>{message.length} / 500</span>
         </div>
@@ -143,7 +144,7 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
 
       {(needsBatch || true) && (
         <div>
-          <label className="block text-[11px] font-semibold text-amber-900 mb-1">
+          <label className="block text-xs font-semibold text-amber-900 mb-1">
             Batch Number {needsBatch && <span className="text-amber-700 font-normal">(correction requested)</span>}
           </label>
           <input
@@ -158,7 +159,7 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
 
       {(needsStorage || true) && (
         <div>
-          <label className="block text-[11px] font-semibold text-amber-900 mb-1">
+          <label className="block text-xs font-semibold text-amber-900 mb-1">
             Storage Conditions History {needsStorage && <span className="text-amber-700 font-normal">(requested)</span>}
           </label>
           <input
@@ -174,10 +175,10 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
 
       {/* Upload Additional Photos */}
       <div>
-        <label className="block text-[11px] font-semibold text-amber-900 mb-1">
+        <label className="block text-xs font-semibold text-amber-900 mb-1">
           Upload Additional Photos {needsPhoto && <span className="text-amber-700 font-normal">(requested by pharmacist)</span>}
         </label>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 hover:bg-amber-50 text-xs font-semibold shadow-xs">
             <UploadCloud size={14} className="text-amber-700" />
             <span>{uploadingPhotos ? 'Uploading...' : 'Choose Photos to Upload'}</span>
@@ -190,7 +191,7 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
               className="hidden"
             />
           </label>
-          <span className="text-[10px] text-amber-800/80">JPEG, PNG, WebP (max 5 MB)</span>
+          <span className="text-xs text-amber-800/80">JPEG, PNG, WebP (max 5 MB)</span>
         </div>
       </div>
 
@@ -200,7 +201,7 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
           variant="primary"
           size="sm"
           disabled={submitting || uploadingPhotos || message.trim().length < 5}
-          className="bg-amber-600 hover:bg-amber-700 font-bold text-xs"
+          className="bg-amber-600 hover:bg-amber-700 font-semibold text-xs"
         >
           {submitting ? (
             'Submitting...'
@@ -339,7 +340,7 @@ export default function DonationDetail() {
   const position = [coordinates[1], coordinates[0]]; // [lat, lng]
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-12">
+    <div className="max-w-7xl mx-auto space-y-6 pb-12">
       {/* Top Breadcrumb & Action Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -350,24 +351,17 @@ export default function DonationDetail() {
             <ArrowLeft size={13} />
             <span>Back to My Donations</span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-heading font-medium text-text-heading font-mono">
               {donation.donationCode || 'DRAFT DONATION'}
             </h1>
             <StatusBadge status={donation.status} />
           </div>
-          <p className="text-xs text-text-muted mt-0.5">
-            Submitted on{' '}
-            {donation.submittedAt
-              ? new Date(donation.submittedAt).toLocaleDateString('en-IN', {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })
-              : new Date(donation.createdAt).toLocaleDateString()}
-          </p>
+          {donation.submittedAt && !Number.isNaN(new Date(donation.submittedAt).getTime()) && (
+            <p className="text-xs text-text-muted mt-1">
+              Submitted on {new Date(donation.submittedAt).toLocaleDateString('en-IN')}
+            </p>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -386,7 +380,7 @@ export default function DonationDetail() {
 
           {donation.status === 'draft' && (
             <Link to={`/donor/donate/${donation._id}`}>
-              <Button variant="primary" size="sm" className="text-xs font-bold">
+              <Button variant="primary" size="sm" className="text-xs font-semibold">
                 Continue Editing Draft
               </Button>
             </Link>
@@ -406,6 +400,7 @@ export default function DonationDetail() {
         </div>
       </div>
 
+      <DonationTimeline donation={donation} />
       {/* Main Grid: Details + Items vs. Status Timeline */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column (8 cols): Items list & Pickup */}
@@ -419,7 +414,7 @@ export default function DonationDetail() {
                   <HeartHandshake className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-emerald-950">Matched with Healthcare Organization</h3>
+                  <h3 className="text-sm font-semibold text-emerald-950">Matched with Healthcare Organization</h3>
                   <p className="text-xs text-emerald-800 mt-0.5 leading-relaxed">
                     This donation has been matched and accepted. Mutual pickup and handover details are unlocked.
                   </p>
@@ -453,7 +448,7 @@ export default function DonationDetail() {
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-teal-950">Ready for Healthcare Matching</h3>
+                  <h3 className="text-sm font-semibold text-teal-950">Ready for Healthcare Matching</h3>
                   <p className="text-xs text-teal-800 mt-0.5 leading-relaxed">
                     All verified items in this donation are approved. You can explore nearby verified NGOs to initiate a direct donation offer.
                   </p>
@@ -472,7 +467,7 @@ export default function DonationDetail() {
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <Package size={17} className="text-teal-700" />
-                <h3 className="text-sm font-heading font-bold text-text-heading">
+                <h3 className="text-sm font-heading font-semibold text-text-heading">
                   Donated Medicines ({donation.items?.length || 0})
                 </h3>
               </div>
@@ -492,15 +487,15 @@ export default function DonationDetail() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm text-text-heading">{item.name}</span>
+                          <span className="font-semibold text-sm text-text-heading">{item.name}</span>
                           {item.medicineId && (
-                            <span className="font-mono text-[10px] font-bold text-teal-800 bg-teal-100/60 px-2 py-0.5 rounded-full">
+                            <span className="font-mono text-xs font-semibold text-teal-800 bg-teal-100/60 px-2 py-0.5 rounded-full">
                               {item.medicineId}
                             </span>
                           )}
                         </div>
                         {item.genericName && (
-                          <p className="text-[11px] text-text-muted italic">{item.genericName}</p>
+                          <p className="text-xs text-text-muted italic">{item.genericName}</p>
                         )}
                       </div>
 
@@ -515,15 +510,15 @@ export default function DonationDetail() {
                     </div>
 
                     {/* Metadata chips */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-text-muted">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-text-muted">
                       <div>
-                        <span className="block text-[10px] uppercase font-bold text-slate-400">
+                        <span className="block text-xs font-semibold text-slate-400">
                           Batch No.
                         </span>
-                        <span className="font-mono font-bold text-slate-700">{item.batchNumber}</span>
+                        <span className="font-mono font-semibold text-slate-700">{item.batchNumber}</span>
                       </div>
                       <div>
-                        <span className="block text-[10px] uppercase font-bold text-slate-400">
+                        <span className="block text-xs font-semibold text-slate-400">
                           Expiration & Shelf-Life
                         </span>
                         <div className="flex flex-col gap-1 mt-0.5">
@@ -542,7 +537,7 @@ export default function DonationDetail() {
                         </div>
                       </div>
                       <div>
-                        <span className="block text-[10px] uppercase font-bold text-slate-400">
+                        <span className="block text-xs font-semibold text-slate-400">
                           Quantity
                         </span>
                         <span className="font-medium text-slate-700">
@@ -550,7 +545,7 @@ export default function DonationDetail() {
                         </span>
                       </div>
                       <div>
-                        <span className="block text-[10px] uppercase font-bold text-slate-400">
+                        <span className="block text-xs font-semibold text-slate-400">
                           Condition
                         </span>
                         <span className="capitalize font-medium text-slate-700">
@@ -570,13 +565,13 @@ export default function DonationDetail() {
                     {/* Screening Results if present */}
                     {item.screening?.status && item.screening.status !== 'not_checked' && (
                       <div
-                        className={`p-3 rounded-xl border text-[11px] ${
+                        className={`p-3 rounded-xl border text-xs ${
                           isPassed
                             ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800'
                             : 'bg-rose-50/70 border-rose-200 text-rose-800'
                         }`}
                       >
-                        <div className="flex items-center gap-1.5 font-bold mb-1">
+                        <div className="flex items-center gap-1.5 font-semibold mb-1">
                           {isPassed ? (
                             <>
                               <CheckCircle2 size={13} className="text-emerald-600" />
@@ -591,7 +586,7 @@ export default function DonationDetail() {
                         </div>
 
                         {isRejected && item.screening.reasons && (
-                          <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
+                          <ul className="list-disc pl-4 space-y-0.5 text-xs">
                             {item.screening.reasons.map((r, rIdx) => (
                               <li key={rIdx}>{r.message}</li>
                             ))}
@@ -612,7 +607,7 @@ export default function DonationDetail() {
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <div className="flex items-center gap-1.5 font-bold">
+                          <div className="flex items-center gap-1.5 font-semibold">
                             {item.verification.latestDecision === 'approved' && (
                               <>
                                 <CheckCircle2 size={15} className="text-emerald-600" />
@@ -633,7 +628,7 @@ export default function DonationDetail() {
                             )}
                           </div>
 
-                          <span className="text-[10px] font-semibold opacity-75">
+                          <span className="text-xs font-semibold opacity-75">
                             {item.verification.pharmacist?.firstName && (
                               <span>By Pharm. {item.verification.pharmacist.firstName} â€¢ </span>
                             )}
@@ -646,7 +641,7 @@ export default function DonationDetail() {
                         </div>
 
                         {item.verification.reason && (
-                          <p className="text-[11px] leading-relaxed opacity-90 pl-5">
+                          <p className="text-xs leading-relaxed opacity-90 pl-5">
                             <strong>Notes:</strong> {item.verification.reason}
                           </p>
                         )}
@@ -654,19 +649,19 @@ export default function DonationDetail() {
                         {item.verification.latestDecision === 'more_info_required' && (
                           <div className="pl-5 space-y-2">
                             {item.verification.question && (
-                              <div className="p-2.5 rounded-xl bg-white/80 border border-amber-200 text-[11px]">
-                                <span className="font-bold text-amber-900 block mb-0.5">Pharmacist's Question:</span>
+                              <div className="p-2.5 rounded-xl bg-white/80 border border-amber-200 text-xs">
+                                <span className="font-semibold text-amber-900 block mb-0.5">Pharmacist's Question:</span>
                                 <p className="text-amber-950 font-medium">{item.verification.question}</p>
                               </div>
                             )}
 
                             {item.verification.requestedTypes && item.verification.requestedTypes.length > 0 && (
                               <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                                <span className="text-[10px] uppercase font-bold text-amber-800">Requested Items:</span>
+                                <span className="text-xs font-semibold text-amber-800">Requested Items:</span>
                                 {item.verification.requestedTypes.map((t) => (
                                   <span
                                     key={t}
-                                    className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-200/70 text-amber-900 capitalize"
+                                    className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-200/70 text-amber-900 capitalize"
                                   >
                                     {t.replace(/_/g, ' ')}
                                   </span>
@@ -678,14 +673,14 @@ export default function DonationDetail() {
 
                         {item.verification.latestDecision === 'rejected' && (
                           <div className="pl-5 pt-1 space-y-2">
-                            <p className="text-[11px] text-rose-800 leading-relaxed">
+                            <p className="text-xs text-rose-800 leading-relaxed">
                               This medicine cannot be accepted for distribution under safety guidelines. We recommend safe local pharmaceutical disposal.
                             </p>
                             <Link to="/donor/donate">
                               <Button
                                 variant="outline"
                                 size="xs"
-                                className="border-rose-300 text-rose-700 hover:bg-rose-100/50 text-[11px]"
+                                className="border-rose-300 text-rose-700 hover:bg-rose-100/50 text-xs"
                               >
                                 Donate another medicine
                               </Button>
@@ -694,7 +689,7 @@ export default function DonationDetail() {
                         )}
 
                         {item.verification.latestDecision === 'approved' && item.verification.checksPassedCount > 0 && (
-                          <div className="pl-5 flex items-center gap-1.5 text-[11px] text-emerald-800 font-medium">
+                          <div className="pl-5 flex items-center gap-1.5 text-xs text-emerald-800 font-medium">
                             <ShieldCheck size={13} className="text-emerald-600" />
                             <span>{item.verification.checksPassedCount} of 6 safety points verified passed</span>
                           </div>
@@ -714,7 +709,7 @@ export default function DonationDetail() {
                     {/* Photos Gallery */}
                     {item.photos && item.photos.length > 0 && (
                       <div className="pt-2">
-                        <p className="text-[10px] font-bold  text-slate-400 mb-1.5 flex items-center gap-1">
+                        <p className="text-xs font-semibold  text-slate-400 mb-1.5 flex items-center gap-1">
                           <Camera size={11} />
                           <span>Verification Photographs ({item.photos.length})</span>
                         </p>
@@ -766,7 +761,7 @@ export default function DonationDetail() {
                     <QrCode size={18} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-heading font-bold text-text-heading">
+                    <h3 className="text-sm font-heading font-semibold text-text-heading">
                       Package QR Codes & Verification Seals
                     </h3>
                     <p className="text-xs text-text-muted">
@@ -807,7 +802,7 @@ export default function DonationDetail() {
                     <ShieldCheck size={18} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-heading font-bold text-text-heading">
+                    <h3 className="text-sm font-heading font-semibold text-text-heading">
                       Immutable Chain of Custody
                     </h3>
                     <p className="text-xs text-text-muted">
@@ -821,7 +816,7 @@ export default function DonationDetail() {
                 {custodyTrace.medicines.map((med) => (
                   <div key={med.medicineId} className="space-y-3">
                     <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                      <span className="font-mono text-xs font-bold text-slate-800">
+                      <span className="font-mono text-xs font-semibold text-slate-800">
                         {med.medicineCode || med.medicineId}
                       </span>
                       <span className="text-xs text-slate-500 font-medium">
@@ -843,7 +838,7 @@ export default function DonationDetail() {
           <Card className="p-6 bg-white border border-slate-200 shadow-soft space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
               <MapPin size={17} className="text-teal-700" />
-              <h3 className="text-sm font-heading font-bold text-text-heading">
+              <h3 className="text-sm font-heading font-semibold text-text-heading">
                 Pickup Location Details
               </h3>
             </div>
@@ -884,18 +879,18 @@ export default function DonationDetail() {
         {/* Right Column (4 cols): Real Status History Timeline */}
         <div className="lg:col-span-4 space-y-6">
           <Card className="p-6 bg-white border border-slate-200 shadow-soft">
-            <h3 className="text-sm font-heading font-bold text-text-heading pb-3 border-b border-slate-100 mb-4 flex items-center gap-2">
+            <h3 className="text-sm font-heading font-semibold text-text-heading pb-3 border-b border-slate-100 mb-4 flex items-center gap-2">
               <Clock size={16} className="text-teal-700" />
               <span>Status History Timeline</span>
             </h3>
 
             {donation.status === 'more_info_required' && (
               <div className="mb-4 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-300 text-xs text-amber-950 space-y-1">
-                <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                <div className="flex items-center gap-1.5 font-semibold text-amber-900">
                   <AlertTriangle size={14} className="text-amber-600 shrink-0" />
                   <span>Action Needed</span>
                 </div>
-                <p className="text-[11px] leading-relaxed text-amber-900/90">
+                <p className="text-xs leading-relaxed text-amber-900/90">
                   The verifying pharmacist has asked for clarification on one or more medicines above.
                   Please review and submit your responses to resume verification.
                 </p>
@@ -906,15 +901,15 @@ export default function DonationDetail() {
               {donation.statusHistory?.map((entry, idx) => (
                 <div key={idx} className="relative pl-7 text-xs">
                   <span className="absolute left-1.5 top-1 -translate-x-1/2 w-3 h-3 rounded-full bg-teal-600 border-2 border-white shadow-xs" />
-                  <p className="font-bold text-text-heading capitalize">
+                  <p className="font-semibold text-text-heading capitalize">
                     {entry.status?.replace(/_/g, ' ')}
                   </p>
                   {entry.note && (
-                    <p className="text-[11px] text-text-muted mt-0.5 leading-relaxed">
+                    <p className="text-xs text-text-muted mt-0.5 leading-relaxed">
                       {entry.note}
                     </p>
                   )}
-                  <p className="text-[10px] text-slate-400 mt-1">
+                  <p className="text-xs text-slate-400 mt-1">
                     {new Date(entry.at).toLocaleString('en-IN', {
                       month: 'short',
                       day: 'numeric',
@@ -928,8 +923,8 @@ export default function DonationDetail() {
 
             {donation.cancelReason && (
               <div className="mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
-                <p className="font-bold">Cancellation Reason:</p>
-                <p className="text-[11px] mt-0.5">{donation.cancelReason}</p>
+                <p className="font-semibold">Cancellation Reason:</p>
+                <p className="text-xs mt-0.5">{donation.cancelReason}</p>
               </div>
             )}
           </Card>
@@ -975,7 +970,7 @@ export default function DonationDetail() {
               size="sm"
               onClick={handleCancel}
               disabled={cancelling}
-              className="bg-rose-600 hover:bg-rose-700 font-bold"
+              className="bg-rose-600 hover:bg-rose-700 font-semibold"
             >
               {cancelling ? 'Cancelling...' : 'Confirm Cancellation'}
             </Button>

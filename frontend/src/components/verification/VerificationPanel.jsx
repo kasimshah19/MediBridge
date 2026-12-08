@@ -79,7 +79,7 @@ export default function VerificationPanel({
 
   if (!item) {
     return (
-      <div className="p-8 rounded-3xl border border-slate-200 bg-white text-center text-slate-500 space-y-2">
+      <div className="p-8 rounded-2xl border border-slate-200 bg-white text-center text-slate-500 space-y-2">
         <ShieldCheck size={32} className="mx-auto text-slate-300" />
         <p className="font-semibold text-slate-700">No Item Selected</p>
         <p className="text-xs text-slate-400">
@@ -143,14 +143,14 @@ export default function VerificationPanel({
 
   return (
     <div
-      className={`bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5 ${className}`}
+      className={`bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5 ${className}`}
     >
       {/* Header */}
       <div className="border-b border-slate-100 pb-4">
-        <span className="text-[11px] font-bold  text-teal-600 block mb-0.5">
+        <span className="text-xs font-semibold  text-teal-600 block mb-0.5">
           Active Clinical Review
         </span>
-        <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+        <h3 className="text-base sm:text-lg font-semibold text-slate-900 leading-snug">
           {item.name}
         </h3>
         <p className="text-xs text-slate-500 font-mono mt-0.5">
@@ -190,15 +190,15 @@ export default function VerificationPanel({
                 : 'bg-white border-slate-200 hover:border-slate-300'
             } ${!allChecksPassed ? 'opacity-85' : ''}`}
           >
-            <div className="flex items-center gap-1.5 text-emerald-700 font-bold text-xs">
+            <div className="flex items-center gap-1.5 text-emerald-700 font-semibold text-xs">
               <CheckCircle2 size={16} />
               <span>Approve</span>
             </div>
-            <p className="text-[11px] text-slate-500 mt-1 leading-tight">
+            <p className="text-xs text-slate-500 mt-1 leading-tight">
               Eligible for distribution
             </p>
             {!allChecksPassed && decision === 'approved' && (
-              <span className="text-[10px] text-amber-700 font-medium block mt-1.5">
+              <span className="text-xs text-amber-700 font-medium block mt-1.5">
                 Requires all 6 checks
               </span>
             )}
@@ -215,11 +215,11 @@ export default function VerificationPanel({
                 : 'bg-white border-slate-200 hover:border-slate-300'
             }`}
           >
-            <div className="flex items-center gap-1.5 text-rose-700 font-bold text-xs">
+            <div className="flex items-center gap-1.5 text-rose-700 font-semibold text-xs">
               <XCircle size={16} />
               <span>Reject</span>
             </div>
-            <p className="text-[11px] text-slate-500 mt-1 leading-tight">
+            <p className="text-xs text-slate-500 mt-1 leading-tight">
               Clinical safety violation
             </p>
           </button>
@@ -235,11 +235,11 @@ export default function VerificationPanel({
                 : 'bg-white border-slate-200 hover:border-slate-300'
             }`}
           >
-            <div className="flex items-center gap-1.5 text-amber-700 font-bold text-xs">
+            <div className="flex items-center gap-1.5 text-amber-700 font-semibold text-xs">
               <HelpCircle size={16} />
               <span>Clarification</span>
             </div>
-            <p className="text-[11px] text-slate-500 mt-1 leading-tight">
+            <p className="text-xs text-slate-500 mt-1 leading-tight">
               Ask donor for details
             </p>
           </button>
@@ -272,7 +272,7 @@ export default function VerificationPanel({
               <label className="font-semibold text-rose-950">
                 Clinical Note <span className="text-rose-600">*</span>
               </label>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-xs text-slate-400">
                 {reason.length} / 500 (min 10)
               </span>
             </div>
@@ -319,7 +319,7 @@ export default function VerificationPanel({
               <label className="font-semibold text-amber-950">
                 Specific Question for Donor <span className="text-amber-600">*</span>
               </label>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-xs text-slate-400">
                 {question.length} / 500 (min 10)
               </span>
             </div>
@@ -357,7 +357,7 @@ export default function VerificationPanel({
         </Button>
 
         {!isClaimedByMe && (
-          <p className="text-[11px] text-slate-400 text-center mt-2">
+          <p className="text-xs text-slate-400 text-center mt-2">
             You must hold an active claim on this donation to record decisions.
           </p>
         )}

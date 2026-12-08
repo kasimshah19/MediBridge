@@ -188,7 +188,7 @@ export default function PharmacistExpiry() {
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <BarChart2 size={16} className="text-teal-600" />
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-semibold text-slate-900">
                 6-Month Expiry Forecast Distribution
               </h3>
             </div>
@@ -261,10 +261,10 @@ export default function PharmacistExpiry() {
         </Card>
       ) : (
         <Card className="bg-white border border-slate-200 shadow-soft overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500  text-[11px] font-bold">
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500  text-xs font-semibold">
                   <th className="py-3 px-4">Medicine Item</th>
                   <th className="py-3 px-4">Batch Number</th>
                   <th className="py-3 px-4">Expiry Date</th>
@@ -279,7 +279,7 @@ export default function PharmacistExpiry() {
                     <td className="py-3 px-4 font-semibold text-slate-900">
                       <div>{item.name}</div>
                       {item.genericName && (
-                        <span className="text-[11px] text-slate-400 font-normal">
+                        <span className="text-xs text-slate-400 font-normal">
                           {item.genericName}
                         </span>
                       )}

@@ -106,7 +106,7 @@ export default function NearbyMap({
                   <h4 className="font-semibold text-slate-900 text-sm">{m.title}</h4>
                   {m.subtitle && <p className="text-xs text-slate-600 mt-0.5">{m.subtitle}</p>}
                   {m.distanceKm !== undefined && (
-                    <p className="text-[11px] font-medium text-emerald-700 mt-1">
+                    <p className="text-xs font-medium text-emerald-700 mt-1">
                       Distance: ~{typeof m.distanceKm === 'number' ? m.distanceKm.toFixed(1) : m.distanceKm} km
                     </p>
                   )}

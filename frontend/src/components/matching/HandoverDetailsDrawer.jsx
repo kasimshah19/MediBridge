@@ -80,7 +80,7 @@ export default function HandoverDetailsDrawer({
               <p className="text-emerald-800 mt-0.5 leading-relaxed">
                 Contact and pickup details have been unlocked for mutual coordination. Please get in touch to finalize handover timings.
               </p>
-              <div className="mt-2 flex items-center gap-3 text-[11px] font-mono text-emerald-900">
+              <div className="mt-2 flex items-center gap-3 text-xs font-mono text-emerald-900">
                 <span>Claim: {details.claimCode}</span>
                 <span>•</span>
                 <DistanceBadge distanceKm={details.distanceKm} />
@@ -92,17 +92,17 @@ export default function HandoverDetailsDrawer({
           <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
               <User className="w-4 h-4 text-primary-600" />
-              <h3 className="text-sm font-bold text-slate-900">Donor Information (Pickup Point)</h3>
+              <h3 className="text-sm font-semibold text-slate-900">Donor Information (Pickup Point)</h3>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-slate-400 block text-[11px] font-medium uppercase">Name</span>
+                <span className="text-slate-400 block text-xs font-medium uppercase">Name</span>
                 <span className="font-semibold text-slate-800">{details.donor.name}</span>
               </div>
 
               <div>
-                <span className="text-slate-400 block text-[11px] font-medium uppercase">Contact Phone</span>
+                <span className="text-slate-400 block text-xs font-medium uppercase">Contact Phone</span>
                 <div className="flex items-center gap-2 mt-0.5">
                   <a
                     href={`tel:${details.donor.phone}`}
@@ -124,7 +124,7 @@ export default function HandoverDetailsDrawer({
 
             {details.donor.pickupAddress && (
               <div className="pt-2 border-t border-slate-100 text-xs">
-                <span className="text-slate-400 block text-[11px] font-medium uppercase mb-1">Pickup Address</span>
+                <span className="text-slate-400 block text-xs font-medium mb-1">Pickup Address</span>
                 <div className="flex items-start justify-between gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
                   <div className="space-y-0.5 text-slate-700">
                     <p className="font-medium">{details.donor.pickupAddress.line1}</p>
@@ -159,27 +159,27 @@ export default function HandoverDetailsDrawer({
           <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
               <Building2 className="w-4 h-4 text-blue-600" />
-              <h3 className="text-sm font-bold text-slate-900">Receiving Organization</h3>
+              <h3 className="text-sm font-semibold text-slate-900">Receiving Organization</h3>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-slate-400 block text-[11px] font-medium uppercase">Organization</span>
+                <span className="text-slate-400 block text-xs font-medium uppercase">Organization</span>
                 <span className="font-semibold text-slate-800">{details.organization.name}</span>
                 {details.organization.registrationNumber && (
-                  <span className="text-[11px] text-slate-500 block font-mono">
+                  <span className="text-xs text-slate-500 block font-mono">
                     Reg: {details.organization.registrationNumber}
                   </span>
                 )}
               </div>
 
               <div>
-                <span className="text-slate-400 block text-[11px] font-medium uppercase">Contact Person</span>
+                <span className="text-slate-400 block text-xs font-medium uppercase">Contact Person</span>
                 <span className="font-semibold text-slate-800">{details.organization.contactPerson}</span>
               </div>
 
               <div>
-                <span className="text-slate-400 block text-[11px] font-medium uppercase">Phone</span>
+                <span className="text-slate-400 block text-xs font-medium uppercase">Phone</span>
                 <div className="flex items-center gap-2 mt-0.5">
                   <a
                     href={`tel:${details.organization.phone}`}
@@ -199,7 +199,7 @@ export default function HandoverDetailsDrawer({
               </div>
 
               <div>
-                <span className="text-slate-400 block text-[11px] font-medium uppercase">Email</span>
+                <span className="text-slate-400 block text-xs font-medium uppercase">Email</span>
                 <a
                   href={`mailto:${details.organization.email}`}
                   className="font-medium text-slate-700 hover:underline flex items-center gap-1 mt-0.5 truncate"
@@ -211,7 +211,7 @@ export default function HandoverDetailsDrawer({
             </div>
 
             <div className="pt-2 border-t border-slate-100 text-xs">
-              <span className="text-slate-400 block text-[11px] font-medium uppercase mb-1">Office / Clinic Address</span>
+              <span className="text-slate-400 block text-xs font-medium mb-1">Office / Clinic Address</span>
               <p className="text-slate-700 font-medium">
                 {details.organization.address}, {details.organization.city}, {details.organization.state} - {details.organization.pincode}
               </p>
@@ -223,7 +223,7 @@ export default function HandoverDetailsDrawer({
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <div className="flex items-center gap-2">
                 <PackageCheck className="w-4 h-4 text-emerald-600" />
-                <h3 className="text-sm font-bold text-slate-900">Handover Medicines</h3>
+                <h3 className="text-sm font-semibold text-slate-900">Handover Medicines</h3>
               </div>
               <span className="text-xs text-slate-500 font-medium">{details.items?.length || 0} item(s)</span>
             </div>
@@ -233,10 +233,10 @@ export default function HandoverDetailsDrawer({
                 <div key={idx} className="py-2.5 flex items-center justify-between text-xs">
                   <div>
                     <h5 className="font-semibold text-slate-900">{item.name}</h5>
-                    <p className="text-[11px] text-slate-500 font-mono">Batch: {item.batchNumber}</p>
+                    <p className="text-xs text-slate-500 font-mono">Batch: {item.batchNumber}</p>
                   </div>
                   <div className="text-right">
-                    <span className="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">
+                    <span className="font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">
                       {item.quantity} {item.unit}
                     </span>
                   </div>

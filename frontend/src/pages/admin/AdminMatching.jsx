@@ -181,7 +181,7 @@ export default function AdminMatching() {
     <div className="space-y-6">
       {/* Page Title */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Geo-Matching & Claims Control</h1>
+        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Geo-Matching & Claims Control</h1>
         <p className="text-sm text-slate-500 mt-1">
           Monitor matching demand, investigate active claims, force-cancel disputed transactions, and view verified coverage.
         </p>
@@ -190,7 +190,7 @@ export default function AdminMatching() {
       {/* Summary StatCards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-[11px] font-bold text-slate-400  block">
+          <span className="text-xs font-semibold text-slate-400  block">
             Total Claims
           </span>
           <p className="text-xl font-medium text-slate-900 font-mono mt-1">
@@ -199,7 +199,7 @@ export default function AdminMatching() {
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-[11px] font-bold text-slate-400  block">
+          <span className="text-xs font-semibold text-slate-400  block">
             Pending Claims
           </span>
           <p className="text-xl font-medium text-amber-600 font-mono mt-1">
@@ -208,7 +208,7 @@ export default function AdminMatching() {
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-[11px] font-bold text-slate-400  block">
+          <span className="text-xs font-semibold text-slate-400  block">
             Accepted Matches
           </span>
           <p className="text-xl font-medium text-emerald-600 font-mono mt-1">
@@ -217,7 +217,7 @@ export default function AdminMatching() {
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-[11px] font-bold text-slate-400  block">
+          <span className="text-xs font-semibold text-slate-400  block">
             Awaiting Match
           </span>
           <p className="text-xl font-medium text-teal-600 font-mono mt-1">
@@ -226,7 +226,7 @@ export default function AdminMatching() {
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-[11px] font-bold text-slate-400  block">
+          <span className="text-xs font-semibold text-slate-400  block">
             Open Demands
           </span>
           <p className="text-xl font-medium text-blue-600 font-mono mt-1">
@@ -235,7 +235,7 @@ export default function AdminMatching() {
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-[11px] font-bold text-slate-400  block">
+          <span className="text-xs font-semibold text-slate-400  block">
             Avg Distance
           </span>
           <p className="text-xl font-medium text-slate-800 font-mono mt-1">
@@ -314,9 +314,9 @@ export default function AdminMatching() {
             />
           ) : (
             <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold text-[10px] tracking-wider">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold text-xs tracking-normal">
                     <tr>
                       <th className="py-3 px-4">Claim Code</th>
                       <th className="py-3 px-4">Organization (NGO)</th>
@@ -330,18 +330,18 @@ export default function AdminMatching() {
                   <tbody className="divide-y divide-slate-100">
                     {claims.map((c) => (
                       <tr key={c._id} className="hover:bg-slate-50/70 transition">
-                        <td className="py-3 px-4 font-mono font-bold text-slate-900">
+                        <td className="py-3 px-4 font-mono font-semibold text-slate-900">
                           {c.claimCode}
                         </td>
                         <td className="py-3 px-4 font-medium text-slate-800">
                           {c.organizationId?.name || 'N/A'}
-                          <span className="text-[10px] text-slate-400 block font-normal">
+                          <span className="text-xs text-slate-400 block font-normal">
                             {c.organizationId?.city}
                           </span>
                         </td>
                         <td className="py-3 px-4 text-slate-700">
                           {c.donorId?.name || 'Donor'}
-                          <span className="text-[10px] text-slate-400 block">
+                          <span className="text-xs text-slate-400 block">
                             {c.donorId?.city}
                           </span>
                         </td>
@@ -411,14 +411,14 @@ export default function AdminMatching() {
                 <div key={req._id} className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h4 className="font-bold text-slate-900 text-sm truncate">{req.medicineName}</h4>
+                      <h4 className="font-semibold text-slate-900 text-sm truncate">{req.medicineName}</h4>
                       <p className="text-xs text-slate-500">{req.organizationId?.name} ({req.organizationId?.city})</p>
                     </div>
                     <UrgencyChip urgency={req.urgency} size="xs" />
                   </div>
                   <div className="flex items-center justify-between text-xs text-slate-600 pt-2 border-t border-slate-100">
                     <span>Needed: <strong>{req.quantityNeeded} {req.unit}</strong></span>
-                    <span className="capitalize px-2 py-0.5 rounded text-[11px] bg-slate-100 font-medium">
+                    <span className="capitalize px-2 py-0.5 rounded text-xs bg-slate-100 font-medium">
                       Status: {req.status}
                     </span>
                   </div>
@@ -481,7 +481,7 @@ export default function AdminMatching() {
               onChange={(e) => setCancelReason(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
             />
-            <span className="text-[10px] text-slate-400 block text-right">
+            <span className="text-xs text-slate-400 block text-right">
               {cancelReason.length}/300 characters (min 10)
             </span>
           </div>
@@ -500,7 +500,7 @@ export default function AdminMatching() {
               type="submit"
               variant="primary"
               size="sm"
-              className="bg-rose-600 hover:bg-rose-700 font-bold"
+              className="bg-rose-600 hover:bg-rose-700 font-semibold"
               disabled={cancelling || cancelReason.trim().length < 10}
             >
               {cancelling ? 'Cancelling...' : 'Force Cancel Claim'}

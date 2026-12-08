@@ -45,6 +45,9 @@ export default function DashboardLayout() {
 
             <div className="relative">
               <button
+                aria-label="Account menu"
+                aria-expanded={userDropdownOpen}
+                onKeyDown={(event) => { if (event.key === 'Escape') setUserDropdownOpen(false); }}
                 onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                 className="flex items-center gap-2.5 py-1 pl-2 pr-2.5 rounded-lg hover:bg-[#F4F4F5] transition-colors border border-transparent hover:border-neutral-900/8"
               >
@@ -100,7 +103,7 @@ export default function DashboardLayout() {
           </div>
         </header>
 
-        <main id="main-content" tabIndex={-1} className="flex-1 p-6 lg:p-8 overflow-y-auto outline-none">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto outline-none">
           <div className="max-w-[1440px] mx-auto w-full">
             <Outlet />
           </div>

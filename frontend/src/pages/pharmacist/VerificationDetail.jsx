@@ -1,3 +1,4 @@
+import DonationTimeline from '../../components/common/DonationTimeline';
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
@@ -116,7 +117,7 @@ export default function VerificationDetail() {
             <Skeleton className="h-64 rounded-2xl" />
           </div>
           <div className="lg:col-span-5">
-            <Skeleton className="h-96 rounded-3xl" />
+            <Skeleton className="h-96 rounded-2xl" />
           </div>
         </div>
       </div>
@@ -127,7 +128,7 @@ export default function VerificationDetail() {
     return (
       <Card className="p-8 text-center bg-white border border-rose-200 space-y-4 max-w-lg mx-auto">
         <AlertTriangle size={36} className="mx-auto text-rose-500" />
-        <h2 className="text-lg font-bold text-slate-900">Verification Access Error</h2>
+        <h2 className="text-lg font-semibold text-slate-900">Verification Access Error</h2>
         <p className="text-xs sm:text-sm text-slate-600">{errorMessage}</p>
         <Button onClick={() => navigate('/pharmacist/verification')} className="text-xs">
           Back to Verification Queue
@@ -174,7 +175,7 @@ export default function VerificationDetail() {
       </div>
 
       {/* Top Header Card */}
-      <div className="p-5 sm:p-6 bg-white rounded-3xl border border-slate-200 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 sm:p-6 bg-white rounded-2xl border border-slate-200 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-xl sm:text-2xl font-mono font-medium text-slate-900 tracking-tight">
@@ -200,6 +201,7 @@ export default function VerificationDetail() {
       </div>
 
       {/* Claim Management Banner */}
+      <DonationTimeline donation={donation} />
       <ClaimBanner
         claim={donation.claim}
         isClaimedByMe={donation.isClaimedByMe}
@@ -245,7 +247,7 @@ export default function VerificationDetail() {
               </div>
 
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-900">
+                <h3 className="text-base sm:text-lg font-semibold text-slate-900">
                   Clinical Review Complete
                 </h3>
                 <p className="text-xs text-slate-600 mt-1 max-w-xs mx-auto leading-relaxed">
@@ -256,15 +258,15 @@ export default function VerificationDetail() {
               {/* Outcomes breakdown */}
               <div className="grid grid-cols-3 gap-2 py-2">
                 <div className="p-2.5 rounded-xl bg-white border border-emerald-200">
-                  <span className="text-[11px] text-emerald-700 font-bold block">Approved</span>
+                  <span className="text-xs text-emerald-700 font-semibold block">Approved</span>
                   <span className="text-lg font-medium text-emerald-800">{approvedCount}</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white border border-rose-200">
-                  <span className="text-[11px] text-rose-700 font-bold block">Rejected</span>
+                  <span className="text-xs text-rose-700 font-semibold block">Rejected</span>
                   <span className="text-lg font-medium text-rose-800">{rejectedCount}</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white border border-amber-200">
-                  <span className="text-[11px] text-amber-700 font-bold block">Needs Info</span>
+                  <span className="text-xs text-amber-700 font-semibold block">Needs Info</span>
                   <span className="text-lg font-medium text-amber-800">{moreInfoCount}</span>
                 </div>
               </div>
