@@ -127,6 +127,28 @@ describe('Integration Section B.1 / B.2 / B.9: Auth, Organizations & Admin Users
         .set('Authorization', 'Bearer invalid.tampered.jwt');
       expect(tampered.status).toBe(401);
 
+      const unauthSession = await request(app).get('/api/auth/session');
+      expect(unauthSession.status).toBe(200);
+      expect(unauthSession.body.data).toEqual({ authenticated: false, user: null });
+
+      const tamperedSession = await request(app)
+        .get('/api/auth/session')
+        .set('Cookie', 'mb_token=invalid.tampered.jwt');
+      expect(tamperedSession.status).toBe(200);
+      expect(tamperedSession.body.data).toEqual({ authenticated: false, user: null });
+      expect(tamperedSession.headers['set-cookie']?.join(';')).toMatch(/mb_token=;/);
+
+      const regRes = await request(app).post('/api/auth/login').send({
+        email: donorPayload.email,
+        password: donorPayload.password,
+      });
+      const authSession = await request(app)
+        .get('/api/auth/session')
+        .set('Authorization', `Bearer ${regRes.body.data.token}`);
+      expect(authSession.status).toBe(200);
+      expect(authSession.body.data.authenticated).toBe(true);
+      expect(authSession.body.data.user.email).toBe(donorPayload.email);
+
       const expired = jwt.sign({ id: '65f1234567890abcdef12345', tokenVersion: 0 }, env.JWT_SECRET, {
         expiresIn: '-10s',
       });

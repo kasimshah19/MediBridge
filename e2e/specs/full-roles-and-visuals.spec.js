@@ -62,6 +62,14 @@ test.describe('E2E Section D: All Role Pages, Light UI Parity, Screenshots & Res
     const pageErrors = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
+    const publicHttp401s = [];
+    const trackPublic401 = (res) => {
+      if (res.status() === 401) {
+        publicHttp401s.push(`${res.status()} ${res.url()}`);
+      }
+    };
+    page.on('response', trackPublic401);
+
     const adminCtx = await playwright.request.newContext();
     const donorCtx = await playwright.request.newContext();
     const pharmCtx = await playwright.request.newContext();
@@ -86,6 +94,8 @@ test.describe('E2E Section D: All Role Pages, Light UI Parity, Screenshots & Res
           await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'verify-public.png'), fullPage: true });
         }
       }
+      page.off('response', trackPublic401);
+      expect(publicHttp401s, 'Public pages must not trigger 401 responses').toEqual([]);
 
       // 2. Donor routes & nearby match
       const donorEmail = `full.donor.${tag}@example.com`;

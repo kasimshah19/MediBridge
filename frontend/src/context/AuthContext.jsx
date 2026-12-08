@@ -1,5 +1,11 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { getMe, login as apiLogin, register as apiRegister, logout as apiLogout } from '../api/auth.api';
+import {
+  getMe,
+  getSession,
+  login as apiLogin,
+  register as apiRegister,
+  logout as apiLogout,
+} from '../api/auth.api';
 import { updateMe as apiUpdateMe } from '../api/user.api';
 import toast from 'react-hot-toast';
 
@@ -33,15 +39,33 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Bootstrap user from /auth/me
+  // Bootstrap user from /auth/session (non-401 check; falls back to /auth/me if needed)
   const refreshUser = useCallback(async () => {
     try {
-      const response = await getMe();
+      const response = typeof getSession === 'function' ? await getSession() : await getMe();
       if (response?.data?.user) {
         setUser(response.data.user);
         return response.data.user;
       }
-    } catch {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem('mb_auth_token');
+      }
+      setUser(null);
+    } catch (err) {
+      if (err?.response?.status === 404 && typeof getMe === 'function') {
+        try {
+          const fallback = await getMe();
+          if (fallback?.data?.user) {
+            setUser(fallback.data.user);
+            return fallback.data.user;
+          }
+        } catch {
+          // Fall through to unauthenticated state
+        }
+      }
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem('mb_auth_token');
+      }
       setUser(null);
     } finally {
       setLoading(false);

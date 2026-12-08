@@ -4,6 +4,7 @@ import {
   login,
   logout,
   getMe,
+  getSession,
   forgotPassword,
   resetPassword,
 } from '../controllers/auth.controller.js';
@@ -27,8 +28,9 @@ router.post('/login', authLimiter, validate(loginSchema), login);
 router.post('/forgot-password', passwordResetLimiter, validate(forgotPasswordSchema), forgotPassword);
 router.post('/reset-password/:token', passwordResetLimiter, validate(resetPasswordSchema), resetPassword);
 
-// Authenticated session endpoints
+// Authenticated & session bootstrap endpoints
 router.post('/logout', protect, logout);
+router.get('/session', getSession);
 router.get('/me', protect, getMe);
 
 // RBAC Test endpoints (used for verification & test suite)

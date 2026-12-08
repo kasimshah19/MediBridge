@@ -14,6 +14,7 @@ import App from '../App';
 
 vi.mock('../api/auth.api', () => ({
   getMe: vi.fn(),
+  getSession: vi.fn(),
   login: vi.fn(),
   register: vi.fn(),
   logout: vi.fn(),
@@ -28,7 +29,8 @@ function LocationSpy() {
 
 describe('Section C.2 & C.3: Routes, Form Validations & Auth/Axios State', () => {
   it('ProtectedRoute redirects unauthenticated users with safe ?next= and routes pending/unauthorized roles properly', async () => {
-    authApi.getMe.mockRejectedValueOnce(new Error('401'));
+    sessionStorage.setItem('mb_auth_token', 'stale-token');
+    authApi.getSession.mockResolvedValueOnce({ data: { authenticated: false, user: null } });
     render(
       <MemoryRouter initialEntries={['/donor/donations?tab=active']}>
         <AuthProvider>
@@ -46,10 +48,11 @@ describe('Section C.2 & C.3: Routes, Form Validations & Auth/Axios State', () =>
     expect(await screen.findByTestId('loc')).toHaveTextContent(
       '/login?next=%2Fdonor%2Fdonations%3Ftab%3Dactive'
     );
+    expect(sessionStorage.getItem('mb_auth_token')).toBeNull();
 
     // Role mismatch goes to /unauthorized
-    authApi.getMe.mockResolvedValueOnce({
-      data: { user: { _id: '1', name: 'Donor', role: 'donor', approvalStatus: 'not_required' } },
+    authApi.getSession.mockResolvedValueOnce({
+      data: { authenticated: true, user: { _id: '1', name: 'Donor', role: 'donor', approvalStatus: 'not_required' } },
     });
     render(
       <MemoryRouter initialEntries={['/admin/users']}>
@@ -66,8 +69,8 @@ describe('Section C.2 & C.3: Routes, Form Validations & Auth/Axios State', () =>
     expect(await screen.findByText('Unauthorized View')).toBeInTheDocument();
 
     // Pending pharmacist redirects to /approval-pending
-    authApi.getMe.mockResolvedValueOnce({
-      data: { user: { _id: '2', name: 'Pharm', role: 'pharmacist', approvalStatus: 'pending' } },
+    authApi.getSession.mockResolvedValueOnce({
+      data: { authenticated: true, user: { _id: '2', name: 'Pharm', role: 'pharmacist', approvalStatus: 'pending' } },
     });
     render(
       <MemoryRouter initialEntries={['/pharmacist/verification']}>
@@ -84,8 +87,8 @@ describe('Section C.2 & C.3: Routes, Form Validations & Auth/Axios State', () =>
     expect(await screen.findByText('Waiting Approval')).toBeInTheDocument();
 
     // Pending NGO redirects to /ngo/onboarding
-    authApi.getMe.mockResolvedValueOnce({
-      data: { user: { _id: '3', name: 'NGO', role: 'ngo', approvalStatus: 'pending' } },
+    authApi.getSession.mockResolvedValueOnce({
+      data: { authenticated: true, user: { _id: '3', name: 'NGO', role: 'ngo', approvalStatus: 'pending' } },
     });
     render(
       <MemoryRouter initialEntries={['/ngo/requirements']}>
@@ -102,8 +105,8 @@ describe('Section C.2 & C.3: Routes, Form Validations & Auth/Axios State', () =>
     expect(await screen.findByText('NGO Onboarding Step')).toBeInTheDocument();
 
     // PublicOnlyRoute redirects authenticated donor to /donor/dashboard
-    authApi.getMe.mockResolvedValueOnce({
-      data: { user: { _id: '4', name: 'Donor', role: 'donor', approvalStatus: 'not_required' } },
+    authApi.getSession.mockResolvedValueOnce({
+      data: { authenticated: true, user: { _id: '4', name: 'Donor', role: 'donor', approvalStatus: 'not_required' } },
     });
     render(
       <MemoryRouter initialEntries={['/login']}>
@@ -121,7 +124,7 @@ describe('Section C.2 & C.3: Routes, Form Validations & Auth/Axios State', () =>
   });
 
   it('Login validates fields and blocks open-redirect external ?next= URLs', async () => {
-    authApi.getMe.mockRejectedValue(new Error('401'));
+    authApi.getSession.mockResolvedValue({ data: { authenticated: false, user: null } });
     authApi.login.mockResolvedValue({
       data: {
         user: { _id: '10', name: 'Donor A', role: 'donor', approvalStatus: 'not_required' },
@@ -153,7 +156,7 @@ describe('Section C.2 & C.3: Routes, Form Validations & Auth/Axios State', () =>
   });
 
   it('Register supports all role selections, displays password strength meter, and Forgot/Reset password validate inputs', async () => {
-    authApi.getMe.mockRejectedValue(new Error('401'));
+    authApi.getSession.mockResolvedValue({ data: { authenticated: false, user: null } });
     render(
       <MemoryRouter initialEntries={['/register']}>
         <AuthProvider>
@@ -214,7 +217,7 @@ describe('Section C.2 & C.3: Routes, Form Validations & Auth/Axios State', () =>
   });
 
   it('App global listener shows session-expired dialog with safe next link and sanitizes external next URLs', async () => {
-    authApi.getMe.mockRejectedValue(new Error('401'));
+    authApi.getSession.mockResolvedValue({ data: { authenticated: false, user: null } });
     render(<App />);
 
     fireEvent(

@@ -5,6 +5,7 @@ import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import toSafeUser from '../utils/toSafeUser.js';
 import { generateToken, setAuthCookie, clearAuthCookie } from '../utils/token.js';
+import { resolveAuthenticatedUser } from '../middleware/auth.middleware.js';
 import { recordAuditLog } from '../services/audit.service.js';
 import { sendPasswordResetEmail } from '../services/email.service.js';
 import asyncHandler from '../middleware/asyncHandler.js';
@@ -239,6 +240,43 @@ export const getMe = asyncHandler(async (req, res) => {
         user: toSafeUser(req.user),
       },
       'User profile loaded'
+    )
+  );
+});
+
+/**
+ * Check current session state without emitting 401 for unauthenticated visitors.
+ * Used on initial frontend app mount to prevent spurious browser 401 console errors.
+ *
+ * @route GET /api/auth/session
+ */
+export const getSession = asyncHandler(async (req, res) => {
+  const { user, error } = await resolveAuthenticatedUser(req);
+
+  if (error || !user) {
+    if (req.cookies?.mb_token) {
+      clearAuthCookie(res);
+    }
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          authenticated: false,
+          user: null,
+        },
+        'No active session'
+      )
+    );
+  }
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        authenticated: true,
+        user: toSafeUser(user),
+      },
+      'Session active'
     )
   );
 });
