@@ -1,6 +1,7 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, useContext, memo } from 'react';
 import {
   APIProvider,
+  APIProviderContext,
   APILoadingStatus,
   useApiLoadingStatus,
 } from '@vis.gl/react-google-maps';
@@ -16,14 +17,62 @@ function GoogleApiStatusBridge({ onStatusChange }) {
   return null;
 }
 
+function HeadlessStateReporter({ baseState, onStateChange }) {
+  const apiContext = useContext(APIProviderContext);
+  const lastSigRef = useRef('');
+
+  const loadedLibsKey = apiContext?.loadedLibraries
+    ? Object.keys(apiContext.loadedLibraries).sort().join(',')
+    : '';
+  const sig = `${baseState.status}|${baseState.isLoaded}|${baseState.shouldFallback}|${baseState.fallbackReason || ''}|${Boolean(apiContext)}|${apiContext?.status || ''}|${loadedLibsKey}`;
+
+  useEffect(() => {
+    if (lastSigRef.current === sig) return;
+    lastSigRef.current = sig;
+    onStateChange?.({ ...baseState, apiContext: apiContext || null });
+  }, [sig, baseState, apiContext, onStateChange]);
+
+  return null;
+}
+
 /**
- * Provides a single lazy Google Maps JS API loader instance (`libraries: ['places', 'marker']`,
- * `language: 'en'`, `region: 'IN'`) and detects missing credentials, load errors, or `gm_authFailure`.
+ * Wraps `@vis.gl/react-google-maps`'s `APIProviderContext.Provider` when hydrated
+ * inside the sibling `GoogleMapHeadlessLoader` so child `<Map>` / `<AdvancedMarker>`
+ * components read the single shared app-wide `APIProvider` instance.
+ */
+export function GoogleApiContextReprovider({ apiContext, children }) {
+  if (!APIProviderContext || !apiContext) {
+    return <>{children}</>;
+  }
+  return (
+    <APIProviderContext.Provider value={apiContext}>
+      {children}
+    </APIProviderContext.Provider>
+  );
+}
+
+/**
+ * Sibling headless loader used by `GoogleMapHost` at app root so activating
+ * `@vis.gl/react-google-maps` never remounts `{children}` routes/wizards.
+ */
+export function GoogleMapHeadlessLoader({ onStateChange }) {
+  return <MemoGoogleMapLoader onStateChange={onStateChange} />;
+}
+
+const MemoGoogleMapLoader = memo(function MemoGoogleMapLoader({ onStateChange }) {
+  return <GoogleMapProvider headlessStateCallback={onStateChange} />;
+});
+
+/**
+ * Provides a single lazy Google Maps JS API loader instance
+ * (`libraries: ['places', 'marker', 'geometry']`, `language: 'en'`, `region: 'IN'`)
+ * and detects missing credentials, load errors, or `gm_authFailure`.
  */
 export default function GoogleMapProvider({
   apiKey: apiKeyProp,
   mapId: mapIdProp,
   onError,
+  headlessStateCallback,
   children,
 }) {
   const env = getGoogleMapsEnv();
@@ -133,6 +182,14 @@ export default function GoogleMapProvider({
   );
 
   if (shouldFallback) {
+    if (headlessStateCallback) {
+      return (
+        <HeadlessStateReporter
+          baseState={contextValue}
+          onStateChange={headlessStateCallback}
+        />
+      );
+    }
     return (
       <GoogleMapStateContext.Provider value={contextValue}>
         {children}
@@ -144,14 +201,21 @@ export default function GoogleMapProvider({
     <GoogleMapStateContext.Provider value={contextValue}>
       <APIProvider
         apiKey={resolvedApiKey}
-        libraries={['places', 'marker']}
+        libraries={['places', 'marker', 'geometry']}
         language="en"
         region="IN"
         onLoad={handleProviderLoad}
         onError={handleProviderError}
       >
         <GoogleApiStatusBridge onStatusChange={handleStatusChange} />
-        {children}
+        {headlessStateCallback ? (
+          <HeadlessStateReporter
+            baseState={contextValue}
+            onStateChange={headlessStateCallback}
+          />
+        ) : (
+          children
+        )}
       </APIProvider>
     </GoogleMapStateContext.Provider>
   );

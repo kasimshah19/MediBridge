@@ -1,13 +1,15 @@
-import { Suspense, lazy, useCallback } from 'react';
-import { getGoogleMapsEnv, useGoogleMapState } from './GoogleMapContext';
+import { lazy, useCallback } from 'react';
 import { isValidCoord } from './indiaGeo';
-import BackupMapNotice from './BackupMapNotice';
+import { MapSwitchFrame } from './MapSwitchShell';
 
-const LazyGoogleMapProvider = lazy(() => import('./GoogleMapProvider'));
 const LazyGoogleLocationPicker = lazy(() => import('./GoogleLocationPicker'));
-const LazyLeafletLocationPicker = lazy(() => import('../common/LocationPicker'));
+const LazyLeafletLocationPicker = lazy(() => import('./fallback/LeafletLocationPicker'));
 
-function PickerSwitchInner(props) {
+/**
+ * Selects GoogleLocationPicker when Google Maps is configured and healthy,
+ * or transparently falls back to LeafletLocationPicker under `maps/fallback/`.
+ */
+export default function LocationPickerSwitch(props) {
   const {
     value: valueProp,
     location: legacyLocationProp,
@@ -19,23 +21,16 @@ function PickerSwitchInner(props) {
     error = null,
   } = props;
 
-  const mapState = useGoogleMapState();
   const resolvedValue = isValidCoord(valueProp)
     ? valueProp
     : isValidCoord(legacyLocationProp)
       ? legacyLocationProp
       : null;
 
-  const shouldUseBackup = !mapState?.isConfigured || Boolean(mapState?.shouldFallback);
-
   const handleLeafletChange = useCallback(
     (newLoc, addressParts) => {
-      if (newLoc) {
-        onChange?.(newLoc);
-      }
-      if (addressParts) {
-        onAddressResolved?.(addressParts);
-      }
+      if (newLoc) onChange?.(newLoc);
+      if (addressParts) onAddressResolved?.(addressParts);
       onLocationChange?.(newLoc, addressParts);
     },
     [onChange, onAddressResolved, onLocationChange]
@@ -59,74 +54,31 @@ function PickerSwitchInner(props) {
     [onAddressResolved, onLocationChange, resolvedValue]
   );
 
-  if (shouldUseBackup) {
-    return (
-      <div className="space-y-2">
-        <BackupMapNotice />
-        <Suspense
-          fallback={
-            <div className={`rounded-2xl border border-neutral-900/10 bg-[#F7F6F2] animate-pulse ${height}`} />
-          }
-        >
-          <LazyLeafletLocationPicker
-            location={resolvedValue}
-            onLocationChange={handleLeafletChange}
-            disabled={disabled}
-            error={error}
-          />
-        </Suspense>
-      </div>
-    );
-  }
-
   return (
-    <Suspense
-      fallback={
-        <div className={`rounded-2xl border border-teal-900/10 bg-[#F7F6F2] animate-pulse ${height}`} />
-      }
-    >
-      <LazyGoogleLocationPicker
-        value={resolvedValue}
-        onChange={handleGoogleChange}
-        onAddressResolved={handleGoogleAddress}
-        height={height}
-        disabled={disabled}
-        error={error}
-      />
-    </Suspense>
-  );
-}
-
-/**
- * Selects GoogleLocationPicker when Google Maps is configured and healthy,
- * or transparently falls back to the Leaflet LocationPicker.
- */
-export default function LocationPickerSwitch(props) {
-  const existingState = useGoogleMapState();
-  const env = getGoogleMapsEnv();
-  const hasCredentials = Boolean(env.apiKey && env.mapId);
-
-  if (existingState) {
-    return <PickerSwitchInner {...props} />;
-  }
-
-  if (!hasCredentials) {
-    return <PickerSwitchInner {...props} />;
-  }
-
-  return (
-    <Suspense
-      fallback={
-        <div
-          className={`rounded-2xl border border-teal-900/10 bg-[#F7F6F2] animate-pulse ${
-            props.height || 'h-64 sm:h-72'
-          }`}
+    <MapSwitchFrame
+      height={height}
+      skeletonTestId="location-picker-loading"
+      renderGoogle={() => (
+        <LazyGoogleLocationPicker
+          value={resolvedValue}
+          onChange={handleGoogleChange}
+          onAddressResolved={handleGoogleAddress}
+          height={height}
+          disabled={disabled}
+          error={error}
         />
-      }
-    >
-      <LazyGoogleMapProvider>
-        <PickerSwitchInner {...props} />
-      </LazyGoogleMapProvider>
-    </Suspense>
+      )}
+      renderFallback={() => (
+        <LazyLeafletLocationPicker
+          value={resolvedValue}
+          location={resolvedValue}
+          onChange={onChange}
+          onLocationChange={handleLeafletChange}
+          height={height}
+          disabled={disabled}
+          error={error}
+        />
+      )}
+    />
   );
 }

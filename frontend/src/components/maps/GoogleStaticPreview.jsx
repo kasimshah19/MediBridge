@@ -12,6 +12,8 @@ export default function GoogleStaticPreview({
   value,
   height = 'h-52',
   title = 'Pickup location preview',
+  zoom = 15,
+  showCoordinates = true,
 }) {
   const mapState = useGoogleMapState();
   const mapId = mapState?.mapId || (import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || '').trim();
@@ -55,8 +57,8 @@ export default function GoogleStaticPreview({
             mapId={mapId}
             defaultCenter={coords}
             center={coords}
-            defaultZoom={15}
-            zoom={15}
+            defaultZoom={zoom}
+            zoom={zoom}
             colorScheme={ColorScheme.LIGHT}
             gestureHandling="none"
             disableDefaultUI={true}
@@ -85,9 +87,13 @@ export default function GoogleStaticPreview({
       </div>
 
       <div className="flex items-center justify-between text-xs text-[#525252]">
-        <span className="font-mono text-[11px] text-[#525252]">
-          {coords.lat.toFixed(4)}° N, {coords.lng.toFixed(4)}° E
-        </span>
+        {showCoordinates ? (
+          <span className="font-mono text-[11px] text-[#525252]">
+            {coords.lat.toFixed(4)}° N, {coords.lng.toFixed(4)}° E
+          </span>
+        ) : (
+          <span />
+        )}
         <a
           href={externalUrl}
           target="_blank"

@@ -13,11 +13,10 @@ L.Icon.Default.mergeOptions({
   shadowUrl: markerShadow,
 });
 
-export const defaultMapCenter = [20.5937, 78.9629]; // Geographic center of India
+export const defaultMapCenter = [20.5937, 78.9629];
 export const defaultZoom = 5;
 
 export const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
 
 export default L;
-

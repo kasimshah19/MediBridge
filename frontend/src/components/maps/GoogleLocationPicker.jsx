@@ -52,7 +52,8 @@ export default function GoogleLocationPicker({
   const mapState = useGoogleMapState();
   const mapId = mapState?.mapId || (import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || '').trim();
   const markFallback = mapState?.markFallback;
-  const map = useMap('donor-pickup-map');
+  const mapIdKey = useId();
+  const map = useMap(mapIdKey);
   const placesLib = useMapsLibrary('places');
   const geocodingLib = useMapsLibrary('geocoding');
 
@@ -481,7 +482,7 @@ export default function GoogleLocationPicker({
         className={`relative rounded-2xl overflow-hidden border border-teal-900/15 shadow-[0_8px_24px_-6px_rgba(15,118,110,0.14)] bg-[#F7F6F2] ${height}`}
       >
         <Map
-          id="donor-pickup-map"
+          id={mapIdKey}
           mapId={mapId}
           defaultCenter={initialMarker || INDIA_CENTER}
           defaultZoom={initialMarker ? 15 : 5}
@@ -502,7 +503,7 @@ export default function GoogleLocationPicker({
               position={markerPos}
               draggable={!disabled}
               onDragEnd={handleMarkerDragEnd}
-              title="Selected medicine pickup location"
+              title="Selected location"
             >
               <Pin
                 background="#0F766E"

@@ -34,6 +34,42 @@ export const buildGoogleMapsSearchUrl = (lat, lng) => {
 };
 
 /**
+ * Normalizes `{ lat, lng }`, GeoJSON `{ coordinates: [lng, lat] }`, or `[lat, lng]` into `{ lat, lng }`.
+ */
+export const toLatLng = (input) => {
+  if (!input) return null;
+  if (Array.isArray(input) && input.length >= 2) {
+    const lat = Number(input[0]);
+    const lng = Number(input[1]);
+    return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+  }
+  if (Array.isArray(input.coordinates) && input.coordinates.length >= 2) {
+    const lng = Number(input.coordinates[0]);
+    const lat = Number(input.coordinates[1]);
+    return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+  }
+  if (isValidCoord(input)) {
+    return { lat: Number(input.lat), lng: Number(input.lng) };
+  }
+  return null;
+};
+
+/**
+ * Builds a plain Google Maps Directions URL (`https://www.google.com/maps/dir/?api=1&destination=...`)
+ * accepting either coordinates or a street address string. No Directions API call required.
+ */
+export const buildGoogleMapsDirectionsUrl = (destination) => {
+  const coords = toLatLng(destination);
+  if (coords) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${coords.lat.toFixed(6)},${coords.lng.toFixed(6)}`;
+  }
+  if (typeof destination === 'string' && destination.trim()) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination.trim())}`;
+  }
+  return null;
+};
+
+/**
  * Normalizes address components from either the New Places API (`longText`/`types`)
  * or legacy Geocoding API (`long_name`/`types`) into `{ line1, city, state, pincode, formattedAddress }`.
  */

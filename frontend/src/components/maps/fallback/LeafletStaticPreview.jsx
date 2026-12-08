@@ -1,17 +1,18 @@
 import { MapContainer, TileLayer, Marker } from 'react-leaflet';
 import { ExternalLink } from 'lucide-react';
-import '../../utils/leafletSetup';
-import { OSM_ATTRIBUTION } from '../../utils/leafletSetup';
-import { isValidCoord, buildGoogleMapsSearchUrl } from './indiaGeo';
+import './leafletSetup';
+import { OSM_ATTRIBUTION } from './leafletSetup';
+import { isValidCoord, buildGoogleMapsSearchUrl } from '../indiaGeo';
 
 /**
- * Read-only Leaflet preview map used as a non-blocking backup when Google Maps
+ * Read-only Leaflet preview map used strictly as a non-blocking backup when Google Maps
  * is unconfigured or unavailable.
  */
-export default function LeafletMiniMap({
+export default function LeafletStaticPreview({
   value,
   height = 'h-52',
   title = 'Pickup location preview',
+  showCoordinates = true,
 }) {
   if (!isValidCoord(value)) return null;
 
@@ -43,9 +44,13 @@ export default function LeafletMiniMap({
       </div>
 
       <div className="flex items-center justify-between text-xs text-[#525252]">
-        <span className="font-mono text-[11px] text-[#525252]">
-          {coords.lat.toFixed(4)}° N, {coords.lng.toFixed(4)}° E
-        </span>
+        {showCoordinates ? (
+          <span className="font-mono text-[11px] text-[#525252]">
+            {coords.lat.toFixed(4)}° N, {coords.lng.toFixed(4)}° E
+          </span>
+        ) : (
+          <span />
+        )}
         <a
           href={externalUrl}
           target="_blank"
