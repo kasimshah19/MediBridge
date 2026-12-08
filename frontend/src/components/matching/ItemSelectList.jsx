@@ -67,7 +67,7 @@ export default function ItemSelectList({
               <div className="flex-1 min-w-0">
                 <div className="flex items-baseline justify-between gap-2">
                   <h4 className="text-sm font-semibold text-slate-900 truncate">{item.name}</h4>
-                  <span className="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
+                  <span className="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
                     {item.quantity} {item.unit || 'units'}
                   </span>
                 </div>
@@ -76,7 +76,7 @@ export default function ItemSelectList({
                   <p className="text-xs text-slate-500 truncate mt-0.5">{item.genericName}</p>
                 )}
 
-                <div className="flex flex-wrap items-center gap-2 mt-2 text-[11px] text-slate-500">
+                <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-500">
                   <span>Batch: <code className="font-mono text-slate-700">{item.batchNumber}</code></span>
                   <span>•</span>
                   <ExpiryCountdown

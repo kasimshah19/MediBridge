@@ -163,7 +163,7 @@ export default function DonorNearby() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
             Nearby Healthcare Organizations
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -203,7 +203,7 @@ export default function DonorNearby() {
             originLabel="Your Location"
             height="460px"
           />
-          <p className="text-[11px] text-slate-400 mt-2 px-1 text-center">
+          <p className="text-xs text-slate-400 mt-2 px-1 text-center">
             Click pins on the map to view organization summary and directly initiate donation offers.
           </p>
         </div>
@@ -243,7 +243,7 @@ export default function DonorNearby() {
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-base font-bold text-slate-900">{org.name}</h3>
+                        <h3 className="text-base font-semibold text-slate-900">{org.name}</h3>
                         <DistanceBadge distanceKm={org.distanceKm} />
                       </div>
                       <p className="text-xs text-slate-500 capitalize mt-0.5">
@@ -273,7 +273,7 @@ export default function DonorNearby() {
                       {org.servicesOffered.map((s, idx) => (
                         <span
                           key={idx}
-                          className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[11px] font-medium capitalize"
+                          className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-xs font-medium capitalize"
                         >
                           {s.replace(/_/g, ' ')}
                         </span>
@@ -284,7 +284,7 @@ export default function DonorNearby() {
                   {/* Open Requirements Highlights */}
                   {org.openRequirements && org.openRequirements.length > 0 && (
                     <div className="mt-3 pt-3 border-t border-slate-100">
-                      <span className="text-[11px] font-bold text-slate-500  block mb-2">
+                      <span className="text-xs font-semibold text-slate-500  block mb-2">
                         Active Medicine Requests ({org.openRequirementsCount || org.openRequirements.length})
                       </span>
                       <div className="space-y-1.5">
@@ -294,7 +294,7 @@ export default function DonorNearby() {
                             className="flex items-center justify-between text-xs bg-teal-50/50 border border-teal-100/70 p-2 rounded-lg"
                           >
                             <span className="font-semibold text-slate-800">{req.medicineName}</span>
-                            <span className="text-[11px] text-teal-800 font-medium">
+                            <span className="text-xs text-teal-800 font-medium">
                               Needs {req.quantityNeeded} {req.unit}
                             </span>
                           </div>
@@ -372,7 +372,7 @@ export default function DonorNearby() {
                   onChange={(e) => setOfferMessage(e.target.value)}
                   className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                 />
-                <span className="text-[10px] text-slate-400 block text-right">
+                <span className="text-xs text-slate-400 block text-right">
                   {offerMessage.length}/300 characters
                 </span>
               </div>

@@ -188,7 +188,7 @@ export default function DonorMatches() {
     <div className="space-y-6">
       {/* Page Title */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Medicine Matches & Claims</h1>
+        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Medicine Matches & Claims</h1>
         <p className="text-sm text-slate-500 mt-1">
           Review incoming requests from healthcare organizations and track your donation offers.
         </p>
@@ -336,7 +336,7 @@ export default function DonorMatches() {
               onChange={(e) => setDeclineReason(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
             />
-            <span className="text-[10px] text-slate-400 block text-right">
+            <span className="text-xs text-slate-400 block text-right">
               {declineReason.length}/300 characters
             </span>
           </div>
@@ -389,7 +389,7 @@ export default function DonorMatches() {
               onChange={(e) => setCancelReason(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
             />
-            <span className="text-[10px] text-slate-400 block text-right">
+            <span className="text-xs text-slate-400 block text-right">
               {cancelReason.length}/300 characters (min 10)
             </span>
           </div>

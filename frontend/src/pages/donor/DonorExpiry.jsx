@@ -263,14 +263,14 @@ export default function DonorExpiry() {
       </div>
 
       {/* 12-Month Expiry Timeline Chart */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs">
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-primary-50 text-primary-600">
               <BarChart2 size={18} />
             </span>
             <div>
-              <h3 className="text-base font-bold text-slate-900">12-Month Expiry Timeline</h3>
+              <h3 className="text-base font-semibold text-slate-900">12-Month Expiry Timeline</h3>
               <p className="text-xs text-text-muted">
                 Medicines approaching expiration month-by-month across your donations.
               </p>
@@ -470,14 +470,14 @@ export default function DonorExpiry() {
                         }`}
                       >
                         <td className="py-3.5 px-4">
-                          <div className="font-bold text-slate-900">{item.name}</div>
+                          <div className="font-semibold text-slate-900">{item.name}</div>
                           {item.genericName && (
-                            <div className="text-[11px] text-text-muted mt-0.5">
+                            <div className="text-xs text-text-muted mt-0.5">
                               {item.genericName}
                             </div>
                           )}
                           {isMuted && (
-                            <div className="text-[10px] text-rose-600 mt-1 font-semibold">
+                            <div className="text-xs text-rose-600 mt-1 font-semibold">
                               Expired — please dispose safely at pharmacy
                             </div>
                           )}
@@ -515,7 +515,7 @@ export default function DonorExpiry() {
                         <td className="py-3.5 px-4">
                           <StatusBadge status={item.status} size="sm" />
                           {item.status === 'reserved' && (
-                            <span className="block mt-1 text-[10px] font-semibold text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200/80 w-max">
+                            <span className="block mt-1 text-xs font-semibold text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200/80 w-max">
                               Reserved for match
                             </span>
                           )}
@@ -525,7 +525,7 @@ export default function DonorExpiry() {
                           {item.donationId ? (
                             <Link
                               to={`/donor/donations/${item.donationId}`}
-                              className="inline-flex items-center gap-1 font-bold text-primary-600 hover:text-primary-700 hover:underline"
+                              className="inline-flex items-center gap-1 font-semibold text-primary-600 hover:text-primary-700 hover:underline"
                             >
                               <span>{item.donationCode || 'View'}</span>
                               <ExternalLink size={12} />
@@ -559,7 +559,7 @@ export default function DonorExpiry() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h4 className="text-sm font-bold text-slate-900">{item.name}</h4>
+                        <h4 className="text-sm font-semibold text-slate-900">{item.name}</h4>
                         {item.genericName && (
                           <p className="text-xs text-text-muted">{item.genericName}</p>
                         )}
@@ -573,22 +573,22 @@ export default function DonorExpiry() {
 
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div>
-                        <span className="text-slate-400 block text-[11px]">Batch</span>
+                        <span className="text-slate-400 block text-xs">Batch</span>
                         <span className="font-mono font-medium">{item.batchNumber}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-[11px]">Quantity</span>
+                        <span className="text-slate-400 block text-xs">Quantity</span>
                         <span className="font-semibold">{item.quantity} {item.unit}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-[11px]">Expiry Month</span>
+                        <span className="text-slate-400 block text-xs">Expiry Month</span>
                         <span className="font-medium">{expDateFormatted}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-[11px]">Status</span>
+                        <span className="text-slate-400 block text-xs">Status</span>
                         <StatusBadge status={item.status} size="sm" />
                         {item.status === 'reserved' && (
-                          <span className="block mt-1 text-[10px] font-semibold text-teal-800 bg-teal-50 px-1 py-0.5 rounded border border-teal-200/80 w-max">
+                          <span className="block mt-1 text-xs font-semibold text-teal-800 bg-teal-50 px-1 py-0.5 rounded border border-teal-200/80 w-max">
                             Reserved
                           </span>
                         )}
@@ -602,7 +602,7 @@ export default function DonorExpiry() {
                     />
 
                     {isMuted && (
-                      <p className="text-[11px] text-rose-600 font-medium">
+                      <p className="text-xs text-rose-600 font-medium">
                         Expired items can no longer be redistributed. Please dispose of them safely at your local pharmacy.
                       </p>
                     )}
@@ -611,7 +611,7 @@ export default function DonorExpiry() {
                       <div className="pt-2 border-t border-slate-100 flex justify-end">
                         <Link
                           to={`/donor/donations/${item.donationId}`}
-                          className="inline-flex items-center gap-1 text-xs font-bold text-primary-600 hover:text-primary-700"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700"
                         >
                           <span>Donation {item.donationCode || ''}</span>
                           <ExternalLink size={12} />

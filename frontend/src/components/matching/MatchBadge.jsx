@@ -28,7 +28,7 @@ export default function MatchBadge({ score, reasons = [], showScore = true, clas
     >
       <Sparkles className="w-3 h-3 flex-shrink-0" />
       <span>{label}</span>
-      {showScore && <span className="font-semibold text-[11px] opacity-90">({score}%)</span>}
+      {showScore && <span className="font-semibold text-xs opacity-90">({score}%)</span>}
     </span>
   );
 }

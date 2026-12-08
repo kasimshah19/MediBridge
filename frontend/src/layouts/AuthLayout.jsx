@@ -36,32 +36,6 @@ export default function AuthLayout({
             Every donation passes licensed pharmacist inspection, radius-based NGO matching, and QR chain-of-custody logging.
           </p>
 
-          {/* Signature Coded Custody Slip Preview */}
-          <div className="rounded-xl bg-[#1B2A27] border border-white/10 p-4 mb-8 space-y-3">
-            <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-              <span className="custody-stamp text-xs text-[#A3B1AE]">
-                LOT · MB-2026-0419
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-xs text-[#6EE7B7]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#34D399]" />
-                Pharmacist cleared
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between gap-4">
-              <div>
-                <p className="text-sm font-medium text-white">Amoxicillin 500 mg capsules</p>
-                <p className="text-xs text-[#A3B1AE] mt-0.5">Sealed blister · 4 strips (40 units)</p>
-              </div>
-              <span className="custody-stamp text-xs text-[#D4DCD9] shrink-0">
-                EXP 11/2027
-              </span>
-            </div>
-            <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs text-[#A3B1AE]">
-              <span>Inspected · RPh Reg #48219</span>
-              <span className="custody-stamp">2.4 km match</span>
-            </div>
-          </div>
-
           <div className="space-y-3">
             <div className="flex items-center gap-3 text-[13px] text-[#D4DCD9]">
               <ShieldCheck size={16} strokeWidth={1.5} className="text-[#5EEAD4] shrink-0" />

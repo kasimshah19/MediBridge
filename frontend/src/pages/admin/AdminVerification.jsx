@@ -180,7 +180,7 @@ export default function AdminVerification() {
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2">
             <Clock size={16} className="text-teal-600" />
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-semibold text-slate-900">
               Active Pharmacist Claims in Progress ({activeClaims.length})
             </h3>
           </div>
@@ -200,7 +200,7 @@ export default function AdminVerification() {
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-slate-900 text-sm">
+                    <span className="font-mono font-semibold text-slate-900 text-sm">
                       {claim.donationCode}
                     </span>
                     <span className="font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
@@ -301,10 +301,10 @@ export default function AdminVerification() {
         </Card>
       ) : (
         <Card className="bg-white border border-slate-200 shadow-soft overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500  text-[11px] font-bold">
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500  text-xs font-semibold">
                   <th className="py-3 px-4">Medicine Item</th>
                   <th className="py-3 px-4">Donation</th>
                   <th className="py-3 px-4">Pharmacist Reviewer</th>
@@ -317,8 +317,8 @@ export default function AdminVerification() {
                 {log.map((rec) => (
                   <tr key={rec._id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="py-3 px-4">
-                      <div className="font-bold text-slate-900">{rec.medicineName}</div>
-                      <span className="font-mono text-[11px] text-slate-400">
+                      <div className="font-semibold text-slate-900">{rec.medicineName}</div>
+                      <span className="font-mono text-xs text-slate-400">
                         Batch: {rec.batchNumber}
                       </span>
                     </td>
@@ -329,7 +329,7 @@ export default function AdminVerification() {
 
                     <td className="py-3 px-4">
                       <div className="font-semibold text-slate-800">{rec.pharmacist?.name}</div>
-                      <span className="text-[11px] text-slate-400 block truncate">
+                      <span className="text-xs text-slate-400 block truncate">
                         {rec.pharmacist?.pharmacyName || rec.pharmacist?.email}
                       </span>
                     </td>
@@ -405,7 +405,7 @@ export default function AdminVerification() {
           <div className="space-y-5 text-xs text-slate-700">
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-900 text-sm">
+                <span className="font-semibold text-slate-900 text-sm">
                   {selectedRecord.medicineName}
                 </span>
                 <DecisionChip decision={selectedRecord.decision} size="sm" />
@@ -413,14 +413,14 @@ export default function AdminVerification() {
               <p className="font-mono text-slate-500">
                 Batch: {selectedRecord.batchNumber} â€¢ Donation: {selectedRecord.donationCode} â€¢ Round {selectedRecord.round}
               </p>
-              <p className="text-slate-400 text-[11px]">
+              <p className="text-slate-400 text-xs">
                 Verified on {new Date(selectedRecord.verifiedAt).toLocaleString('en-IN')}
               </p>
             </div>
 
             {/* Pharmacist Profile */}
             <div className="p-3.5 rounded-xl border border-slate-200 space-y-1">
-              <span className="font-bold text-slate-900 block text-xs">Reviewing Pharmacist</span>
+              <span className="font-semibold text-slate-900 block text-xs">Reviewing Pharmacist</span>
               <p className="font-medium text-slate-800">{selectedRecord.pharmacist?.name}</p>
               <p className="text-slate-500">{selectedRecord.pharmacist?.email}</p>
               <p className="text-slate-500">
@@ -430,13 +430,13 @@ export default function AdminVerification() {
 
             {/* 6-Point Checklist Snapshot */}
             <div className="space-y-2">
-              <span className="font-bold text-slate-900 block">Checklist Snapshot</span>
+              <span className="font-semibold text-slate-900 block">Checklist Snapshot</span>
               <div className="space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
                 {selectedRecord.checklist ? (
                   Object.entries(selectedRecord.checklist).map(([k, v]) => (
                     <div key={k} className="flex items-center justify-between py-1 border-b border-slate-100 last:border-0">
                       <span className="capitalize">{k.replace(/([A-Z])/g, ' $1')}</span>
-                      <span className={v ? 'text-emerald-700 font-bold' : 'text-slate-400 font-medium'}>
+                      <span className={v ? 'text-emerald-700 font-semibold' : 'text-slate-400 font-medium'}>
                         {v ? 'Passed âœ“' : 'Not verified'}
                       </span>
                     </div>
@@ -450,7 +450,7 @@ export default function AdminVerification() {
             {/* Clinical Reason or Question */}
             {selectedRecord.reason && (
               <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 space-y-1">
-                <span className="font-bold text-rose-900 block">Rejection Note</span>
+                <span className="font-semibold text-rose-900 block">Rejection Note</span>
                 {selectedRecord.reasonLabel && (
                   <p className="font-semibold text-rose-800">{selectedRecord.reasonLabel}</p>
                 )}

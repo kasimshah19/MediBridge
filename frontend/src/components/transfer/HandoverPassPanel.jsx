@@ -75,7 +75,7 @@ export const HandoverPassPanel = ({
       <div className="bg-teal-700 -mx-6 -mt-6 p-4 text-white flex items-center justify-between">
         <div className="flex items-center gap-2">
           <QrCode className="w-5 h-5 text-teal-200" />
-          <h3 className="font-bold text-base tracking-wide">DIGITAL HANDOVER PASS</h3>
+          <h3 className="font-semibold text-base tracking-wide">DIGITAL HANDOVER PASS</h3>
         </div>
         <span className="text-xs bg-teal-800/80 px-2.5 py-1 rounded-full font-mono text-teal-100 border border-teal-500/30">
           {transfer.transferCode}
@@ -117,7 +117,7 @@ export const HandoverPassPanel = ({
               {isExpired && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 rounded-2xl p-4">
                   <Clock className="w-8 h-8 text-rose-600 mb-1" />
-                  <span className="font-bold text-sm text-rose-700">Pass Expired</span>
+                  <span className="font-semibold text-sm text-rose-700">Pass Expired</span>
                   <span className="text-xs text-slate-500">Generate a fresh pass below</span>
                 </div>
               )}
@@ -126,7 +126,7 @@ export const HandoverPassPanel = ({
             {/* Formatted Text Code & Countdown */}
             <div className="mt-5 w-full flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3 px-4">
               <div className="text-left">
-                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
+                <span className="text-xs font-semibold text-slate-400 tracking-normal block">
                   Verification Code
                 </span>
                 <span className="font-mono text-2xl font-medium text-slate-800 tracking-widest">

@@ -142,7 +142,7 @@ export default function NgoFindMedicines() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
             Find Available Medicines
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -182,7 +182,7 @@ export default function NgoFindMedicines() {
             originLabel="Your Organization"
             height="460px"
           />
-          <p className="text-[11px] text-slate-400 mt-2 px-1 text-center">
+          <p className="text-xs text-slate-400 mt-2 px-1 text-center">
             Locations are displayed with privacy approximation (~1 km grid). Exact pickup address is disclosed upon match acceptance.
           </p>
         </div>
@@ -223,7 +223,7 @@ export default function NgoFindMedicines() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">
+                        <span className="font-mono text-xs font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">
                           {d.donationCode}
                         </span>
                         <DistanceBadge distanceKm={d.distanceKm} />
@@ -251,7 +251,7 @@ export default function NgoFindMedicines() {
 
                   {/* Medicines List in this donation */}
                   <div className="divide-y divide-slate-100 bg-slate-50/60 rounded-xl p-3 border border-slate-100 space-y-2">
-                    <span className="text-[11px] font-bold text-slate-500  block">
+                    <span className="text-xs font-semibold text-slate-500  block">
                       Approved Viable Medicines ({d.items?.length || 0})
                     </span>
 
@@ -260,9 +260,9 @@ export default function NgoFindMedicines() {
                         <div className="min-w-0 pr-2">
                           <h4 className="font-semibold text-slate-900 truncate">{item.name}</h4>
                           {item.genericName && (
-                            <p className="text-[11px] text-slate-500 truncate">{item.genericName}</p>
+                            <p className="text-xs text-slate-500 truncate">{item.genericName}</p>
                           )}
-                          <div className="flex items-center gap-2 mt-1 text-[11px]">
+                          <div className="flex items-center gap-2 mt-1 text-xs">
                             <ExpiryCountdown
                               daysLeft={item.daysLeft}
                               expiryDate={item.expiryDate}
@@ -271,14 +271,14 @@ export default function NgoFindMedicines() {
                               compact
                             />
                             {item.matchScore > 0 && (
-                              <span className="text-[10px] font-semibold text-teal-700 bg-teal-50 px-1.5 py-0.2 rounded">
+                              <span className="text-xs font-semibold text-teal-700 bg-teal-50 px-1.5 py-0.2 rounded">
                                 {item.matchScore}% Match
                               </span>
                             )}
                           </div>
                         </div>
 
-                        <span className="font-bold text-slate-800 bg-white border border-slate-200 px-2.5 py-1 rounded-md text-xs shrink-0">
+                        <span className="font-semibold text-slate-800 bg-white border border-slate-200 px-2.5 py-1 rounded-md text-xs shrink-0">
                           {item.quantity} {item.unit || 'units'}
                         </span>
                       </div>
@@ -333,7 +333,7 @@ export default function NgoFindMedicines() {
                   </option>
                 ))}
               </select>
-              <span className="text-[10px] text-slate-400 block mt-1">
+              <span className="text-xs text-slate-400 block mt-1">
                 If selected, accepting this claim will automatically credit fulfilled quantities toward this requirement.
               </span>
             </div>
@@ -351,7 +351,7 @@ export default function NgoFindMedicines() {
               onChange={(e) => setRequestMessage(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             />
-            <span className="text-[10px] text-slate-400 block text-right">
+            <span className="text-xs text-slate-400 block text-right">
               {requestMessage.length}/300 characters
             </span>
           </div>

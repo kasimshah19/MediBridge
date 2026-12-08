@@ -190,7 +190,7 @@ export default function AdminOrganizations() {
                 setPage(1);
                 setSearchParams({ status: tab.id });
               }}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 ${
                 isActive
                   ? 'bg-teal-700 text-white shadow-soft'
                   : 'bg-white text-text-body hover:bg-slate-100 border border-slate-200'
@@ -198,7 +198,7 @@ export default function AdminOrganizations() {
             >
               <span>{tab.label}</span>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
+                className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                   isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
                 }`}
               >
@@ -257,7 +257,7 @@ export default function AdminOrganizations() {
           {/* Desktop Table View */}
           <div className="hidden lg:block overflow-hidden rounded-2xl border border-teal-900/10 bg-white shadow-soft">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-100  text-text-muted font-bold text-[10px]">
+              <thead className="bg-slate-50 border-b border-slate-100  text-text-muted font-semibold text-xs">
                 <tr>
                   <th className="px-5 py-3.5">Organization</th>
                   <th className="px-5 py-3.5">Category</th>
@@ -276,11 +276,11 @@ export default function AdminOrganizations() {
                     className="hover:bg-teal-50/40 transition-colors cursor-pointer"
                   >
                     <td className="px-5 py-4">
-                      <p className="font-bold text-text-heading text-sm">{item.name}</p>
-                      <p className="text-text-muted text-[11px]">Reg: {item.registrationNumber}</p>
+                      <p className="font-semibold text-text-heading text-sm">{item.name}</p>
+                      <p className="text-text-muted text-xs">Reg: {item.registrationNumber}</p>
                     </td>
                     <td className="px-5 py-4">
-                      <Badge color="info" className="capitalize text-[10px]">
+                      <Badge color="info" className="capitalize text-xs">
                         {item.type?.replace('_', ' ')}
                       </Badge>
                     </td>
@@ -289,7 +289,7 @@ export default function AdminOrganizations() {
                     </td>
                     <td className="px-5 py-4 text-text-body">
                       <p className="font-semibold">{item.contactPerson}</p>
-                      <p className="text-text-muted text-[11px]">{item.phone}</p>
+                      <p className="text-text-muted text-xs">{item.phone}</p>
                     </td>
                     <td className="px-5 py-4">
                       <span className="inline-flex items-center gap-1 font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md">
@@ -339,7 +339,7 @@ export default function AdminOrganizations() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-bold text-text-heading">{item.name}</h3>
+                    <h3 className="text-sm font-semibold text-text-heading">{item.name}</h3>
                     <p className="text-xs text-text-muted">Reg: {item.registrationNumber}</p>
                   </div>
                   <Badge
@@ -350,7 +350,7 @@ export default function AdminOrganizations() {
                         ? 'warning'
                         : 'danger'
                     }
-                    className="capitalize text-[10px]"
+                    className="capitalize text-xs"
                   >
                     {item.verificationStatus}
                   </Badge>
@@ -416,8 +416,8 @@ export default function AdminOrganizations() {
             {detailOrg.verificationStatus === 'pending' && (
               <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold text-amber-900">Review Action Required</p>
-                  <p className="text-[11px] text-amber-700">Audit submitted credentials against state databases.</p>
+                  <p className="text-xs font-semibold text-amber-900">Review Action Required</p>
+                  <p className="text-xs text-amber-700">Audit submitted credentials against state databases.</p>
                 </div>
                 <div className="flex items-center gap-2 w-full sm:w-auto">
                   <Button
@@ -451,7 +451,7 @@ export default function AdminOrganizations() {
                     ? 'warning'
                     : 'danger'
                 }
-                className="capitalize text-xs font-bold"
+                className="capitalize text-xs font-semibold"
               >
                 {detailOrg.verificationStatus}
               </Badge>
@@ -459,7 +459,7 @@ export default function AdminOrganizations() {
 
             {/* Map Preview */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold  text-text-heading">
+              <label className="block text-xs font-semibold  text-text-heading">
                 Facility Map Coordinates
               </label>
               <div className="h-56 rounded-2xl overflow-hidden border border-slate-200 relative z-10 shadow-inner">
@@ -479,14 +479,14 @@ export default function AdminOrganizations() {
                   </div>
                 )}
               </div>
-              <p className="text-[11px] text-text-muted">
+              <p className="text-xs text-text-muted">
                 {detailOrg.address}, {detailOrg.city}, {detailOrg.state} - {detailOrg.pincode}
               </p>
             </div>
 
             {/* Organization Info Grid */}
             <div className="space-y-3">
-              <label className="block text-xs font-bold  text-text-heading">
+              <label className="block text-xs font-semibold  text-text-heading">
                 Profile Information
               </label>
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs text-text-body">
@@ -519,7 +519,7 @@ export default function AdminOrganizations() {
 
             {/* Uploaded Documents List with in-app viewer */}
             <div className="space-y-3">
-              <label className="block text-xs font-bold  text-text-heading">
+              <label className="block text-xs font-semibold  text-text-heading">
                 Uploaded Verification Documents ({detailOrg.documents?.length || 0})
               </label>
 
@@ -537,8 +537,8 @@ export default function AdminOrganizations() {
                           <FileText size={18} />
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-text-heading">{doc.originalName}</p>
-                          <p className="text-[10px] text-text-muted capitalize">
+                          <p className="text-xs font-semibold text-text-heading">{doc.originalName}</p>
+                          <p className="text-xs text-text-muted capitalize">
                             {doc.type.replace(/_/g, ' ')} â€¢ {(doc.size / 1024).toFixed(1)} KB
                           </p>
                         </div>
@@ -559,7 +559,7 @@ export default function AdminOrganizations() {
 
             {/* Review History Timeline */}
             <div className="space-y-3 pt-2">
-              <label className="block text-xs font-bold  text-text-heading">
+              <label className="block text-xs font-semibold  text-text-heading">
                 Audit & Review History
               </label>
 
@@ -575,11 +575,11 @@ export default function AdminOrganizations() {
                       <div className="flex justify-between items-center">
                         <Badge
                           color={rev.decision === 'verified' ? 'success' : 'danger'}
-                          className="capitalize text-[10px]"
+                          className="capitalize text-xs"
                         >
                           {rev.decision}
                         </Badge>
-                        <span className="text-[10px] text-text-muted">
+                        <span className="text-xs text-text-muted">
                           {new Date(rev.at).toLocaleString()}
                         </span>
                       </div>
@@ -627,7 +627,7 @@ export default function AdminOrganizations() {
           </p>
 
           <div>
-            <label className="block text-xs font-bold  text-text-heading mb-1.5">
+            <label className="block text-xs font-semibold  text-text-heading mb-1.5">
               Rejection Reason Note * (Minimum 10 characters)
             </label>
             <textarea
@@ -637,7 +637,7 @@ export default function AdminOrganizations() {
               placeholder="e.g. The uploaded registration certificate is illegible. Please re-upload a clear scanned copy of your 80G certificate..."
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-text-heading placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-rose-400"
             />
-            <span className="text-[10px] text-text-muted">{rejectReason.length} characters (min 10)</span>
+            <span className="text-xs text-text-muted">{rejectReason.length} characters (min 10)</span>
           </div>
 
           <div className="flex justify-end gap-3 pt-2">

@@ -122,7 +122,7 @@ export default function AdminReportsPage() {
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 flex items-center gap-2">
               <FileSpreadsheet className="w-6 h-6 text-teal-600" />
               <span>Compliance & Audit Reports</span>
             </h1>
@@ -184,12 +184,12 @@ export default function AdminReportsPage() {
                   <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
                     <IconComponent className="w-5 h-5 text-teal-600" />
                   </div>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold  ${rep.badgeColor}`}>
+                  <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold  ${rep.badgeColor}`}>
                     {rep.badge}
                   </span>
                 </div>
 
-                <h2 className="text-base font-bold text-slate-900 mb-1.5">{rep.title}</h2>
+                <h2 className="text-base font-semibold text-slate-900 mb-1.5">{rep.title}</h2>
                 <p className="text-xs text-slate-600 leading-relaxed mb-6">{rep.description}</p>
               </div>
 

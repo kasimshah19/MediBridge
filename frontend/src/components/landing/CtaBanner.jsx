@@ -6,7 +6,7 @@ export default function CtaBanner() {
   return (
     <section className="py-16 md:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-teal-700 via-teal-600 to-sky-600 text-white p-8 sm:p-12 md:p-16 shadow-xl">
+        <div className="relative rounded-2xl overflow-hidden bg-bg-paper text-white p-8 sm:p-12 md:p-16 shadow-xl">
           {/* Decorative background circles */}
           <div className="absolute top-0 right-0 -mr-16 -mt-16 w-80 h-80 rounded-full bg-white/10 blur-2xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-80 h-80 rounded-full bg-teal-400/20 blur-2xl pointer-events-none" />
@@ -17,7 +17,7 @@ export default function CtaBanner() {
               <span>Certified Community Medicine Exchange</span>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-tight">
               Ready to Bridge the Healthcare Gap in Your City?
             </h2>
 
@@ -29,7 +29,7 @@ export default function CtaBanner() {
               <Link to="/register" className="w-full sm:w-auto">
                 <Button
                   size="lg"
-                  className="w-full sm:w-auto bg-white text-teal-800 hover:bg-teal-50 shadow-md font-bold"
+                  className="w-full sm:w-auto bg-white text-teal-800 hover:bg-teal-50 shadow-md font-semibold"
                 >
                   <HeartHandshake className="w-5 h-5 mr-1 text-teal-700" />
                   Donate Medicines Now

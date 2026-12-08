@@ -96,6 +96,7 @@ export default function ChecklistToggle({ values = {}, onChange, disabled = fals
                 type="button"
                 role="switch"
                 aria-checked={isChecked}
+                aria-label={item.title}
                 disabled={disabled}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -117,7 +118,7 @@ export default function ChecklistToggle({ values = {}, onChange, disabled = fals
                 >
                   {item.title}
                 </p>
-                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-relaxed">
+                <p className="text-xs sm:text-xs text-slate-500 mt-0.5 leading-relaxed">
                   {item.description}
                 </p>
               </div>

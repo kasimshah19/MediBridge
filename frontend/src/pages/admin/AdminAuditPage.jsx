@@ -81,7 +81,7 @@ export default function AdminAuditPage() {
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 flex items-center gap-2">
               <ShieldAlert className="w-6 h-6 text-teal-600" />
               <span>Immutable Audit Trail</span>
             </h1>
@@ -139,9 +139,9 @@ export default function AdminAuditPage() {
 
       {/* Audit Log Table */}
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100  text-[11px]">
+            <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100  text-xs">
               <tr>
                 <th className="py-3 px-4">Action</th>
                 <th className="py-3 px-4">Actor</th>
@@ -166,7 +166,7 @@ export default function AdminAuditPage() {
               ) : (
                 logs.map((log) => (
                   <tr key={log._id} className="hover:bg-slate-50/70 transition">
-                    <td className="py-3 px-4 font-bold text-slate-900 font-sans">
+                    <td className="py-3 px-4 font-semibold text-slate-900 font-sans">
                       <span className="px-2 py-0.5 bg-slate-100 rounded text-xs">
                         {log.action}
                       </span>
@@ -174,7 +174,7 @@ export default function AdminAuditPage() {
                     <td className="py-3 px-4 text-slate-600 font-sans">
                       <div>{log.userId?.email || log.actorType || 'system'}</div>
                       {log.userId?.role && (
-                        <span className="text-[10px] text-slate-400 capitalize">
+                        <span className="text-xs text-slate-400 capitalize">
                           {log.userId.role}
                         </span>
                       )}
@@ -236,29 +236,29 @@ export default function AdminAuditPage() {
         {selectedLog && (
           <div className="space-y-4 text-xs font-sans">
             <div>
-              <span className="text-slate-400 block text-[11px]">Action</span>
-              <span className="font-bold text-slate-900 text-sm">{selectedLog.action}</span>
+              <span className="text-slate-400 block text-xs">Action</span>
+              <span className="font-semibold text-slate-900 text-sm">{selectedLog.action}</span>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <span className="text-slate-400 block text-[11px]">Actor Type</span>
+                <span className="text-slate-400 block text-xs">Actor Type</span>
                 <span className="font-semibold text-slate-700 capitalize">{selectedLog.actorType || 'system'}</span>
               </div>
               <div>
-                <span className="text-slate-400 block text-[11px]">Origin IP (Masked)</span>
+                <span className="text-slate-400 block text-xs">Origin IP (Masked)</span>
                 <span className="font-mono text-slate-700">{selectedLog.ip || 'N/A'}</span>
               </div>
             </div>
 
             <div>
-              <span className="text-slate-400 block text-[11px]">Recorded Timestamp</span>
+              <span className="text-slate-400 block text-xs">Recorded Timestamp</span>
               <span className="text-slate-700">{formatDateTimeIST(selectedLog.createdAt)}</span>
             </div>
 
             <div>
-              <span className="text-slate-400 block text-[11px] mb-1">Metadata Payload</span>
-              <pre className="bg-slate-900 text-slate-200 p-3 rounded-xl overflow-x-auto text-[11px] font-mono leading-relaxed">
+              <span className="text-slate-400 block text-xs mb-1">Metadata Payload</span>
+              <pre className="bg-slate-900 text-slate-200 p-3 rounded-xl overflow-x-auto text-xs font-mono leading-relaxed">
                 {JSON.stringify(selectedLog.meta || {}, null, 2)}
               </pre>
             </div>

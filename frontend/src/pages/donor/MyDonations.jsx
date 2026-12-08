@@ -224,7 +224,7 @@ export default function MyDonations() {
                 {donations.map((don) => (
                   <tr key={don._id} className="hover:bg-slate-50/60 transition-colors">
                     {/* Code */}
-                    <td className="py-3.5 px-5 font-mono font-bold text-teal-900">
+                    <td className="py-3.5 px-5 font-mono font-semibold text-teal-900">
                       {don.donationCode || <span className="text-amber-700 italic">DRAFT</span>}
                     </td>
 
@@ -233,7 +233,7 @@ export default function MyDonations() {
                       <p className="font-semibold text-text-heading line-clamp-1 max-w-xs">
                         {don.items?.map((i) => i.name).join(', ') || 'No medicines'}
                       </p>
-                      <p className="text-[11px] text-text-muted">
+                      <p className="text-xs text-text-muted">
                         {don.items?.length || 0} item(s) • Total Qty:{' '}
                         {don.items?.reduce((acc, curr) => acc + (curr.quantity || 0), 0)}
                       </p>
@@ -242,7 +242,7 @@ export default function MyDonations() {
                     {/* Location */}
                     <td className="py-3.5 px-5">
                       <p className="text-text-heading font-medium">{don.pickupAddress?.city || '—'}</p>
-                      <p className="text-[11px] text-text-muted truncate max-w-[140px]">
+                      <p className="text-xs text-text-muted truncate max-w-[140px]">
                         {don.pickupAddress?.line1}
                       </p>
                     </td>
@@ -299,23 +299,23 @@ export default function MyDonations() {
             {donations.map((don) => (
               <Card key={don._id} className="p-4 bg-white border border-slate-200 shadow-soft space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-teal-900">
+                  <span className="font-mono text-xs font-semibold text-teal-900">
                     {don.donationCode || <span className="text-amber-700">DRAFT</span>}
                   </span>
                   <StatusBadge status={don.status} size="xs" />
                 </div>
 
                 <div>
-                  <p className="text-xs font-bold text-text-heading">
+                  <p className="text-xs font-semibold text-text-heading">
                     {don.items?.map((i) => i.name).join(', ') || 'No medicines added'}
                   </p>
-                  <p className="text-[11px] text-text-muted mt-0.5">
+                  <p className="text-xs text-text-muted mt-0.5">
                     {don.items?.length || 0} item(s) • {don.pickupAddress?.city}
                   </p>
                 </div>
 
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="text-text-muted text-[11px]">
+                  <span className="text-text-muted text-xs">
                     {new Date(don.createdAt).toLocaleDateString()}
                   </span>
 
@@ -406,7 +406,7 @@ export default function MyDonations() {
               size="sm"
               onClick={handleDeleteDraft}
               disabled={deleting}
-              className="bg-rose-600 hover:bg-rose-700 font-bold"
+              className="bg-rose-600 hover:bg-rose-700 font-semibold"
             >
               {deleting ? 'Deleting...' : 'Confirm Delete'}
             </Button>

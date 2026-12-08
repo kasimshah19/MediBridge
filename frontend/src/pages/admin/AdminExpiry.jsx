@@ -235,7 +235,7 @@ export default function AdminExpiry() {
 
       {/* Expiry Job Health Card */}
       {jobHealth && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-3">
               <span className="p-2.5 rounded-2xl bg-teal-50 text-teal-600 border border-teal-100">
@@ -243,9 +243,9 @@ export default function AdminExpiry() {
               </span>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-bold text-slate-900">Scheduled Expiry Job Health</h3>
+                  <h3 className="text-base font-semibold text-slate-900">Scheduled Expiry Job Health</h3>
                   {jobHealth.isStale && (
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
                       Last run &gt; 26h ago
                     </span>
                   )}
@@ -258,7 +258,7 @@ export default function AdminExpiry() {
 
             <div className="flex items-center gap-2 text-xs">
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold ${
                   jobHealth.cronEnabled
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     : 'bg-slate-100 text-slate-600 border border-slate-200'
@@ -276,8 +276,8 @@ export default function AdminExpiry() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-slate-400 text-[11px] block">Last Execution</span>
-              <span className="font-bold text-slate-900 mt-0.5 block">
+              <span className="text-slate-400 text-xs block">Last Execution</span>
+              <span className="font-semibold text-slate-900 mt-0.5 block">
                 {jobHealth.lastRun?.startedAt
                   ? new Date(jobHealth.lastRun.startedAt).toLocaleString('en-IN', {
                       timeZone: 'Asia/Kolkata',
@@ -286,14 +286,14 @@ export default function AdminExpiry() {
                     })
                   : 'Never'}
               </span>
-              <span className="text-[10px] text-slate-500 mt-0.5 block">
+              <span className="text-xs text-slate-500 mt-0.5 block">
                 Trigger: {jobHealth.lastRun?.trigger || 'N/A'} ({jobHealth.lastRun?.durationMs || 0}ms)
               </span>
             </div>
 
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-slate-400 text-[11px] block">Next Scheduled Run</span>
-              <span className="font-bold text-slate-900 mt-0.5 block">
+              <span className="text-slate-400 text-xs block">Next Scheduled Run</span>
+              <span className="font-semibold text-slate-900 mt-0.5 block">
                 {jobHealth.nextScheduledRun
                   ? new Date(jobHealth.nextScheduledRun).toLocaleString('en-IN', {
                       timeZone: 'Asia/Kolkata',
@@ -302,27 +302,27 @@ export default function AdminExpiry() {
                     })
                   : 'N/A'}
               </span>
-              <span className="text-[10px] text-slate-500 mt-0.5 block">
+              <span className="text-xs text-slate-500 mt-0.5 block">
                 Schedule: {jobHealth.cronSchedule} (Asia/Kolkata)
               </span>
             </div>
 
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-slate-400 text-[11px] block">Last Scanned / Expired</span>
-              <span className="font-bold text-slate-900 mt-0.5 block">
+              <span className="text-slate-400 text-xs block">Last Scanned / Expired</span>
+              <span className="font-semibold text-slate-900 mt-0.5 block">
                 {jobHealth.lastRun?.stats?.scanned || 0} scanned
               </span>
-              <span className="text-[10px] text-rose-600 font-semibold mt-0.5 block">
+              <span className="text-xs text-rose-600 font-semibold mt-0.5 block">
                 {jobHealth.lastRun?.stats?.newlyExpired || 0} newly expired
               </span>
             </div>
 
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-slate-400 text-[11px] block">Priority Updated / Alerts</span>
-              <span className="font-bold text-slate-900 mt-0.5 block">
+              <span className="text-slate-400 text-xs block">Priority Updated / Alerts</span>
+              <span className="font-semibold text-slate-900 mt-0.5 block">
                 {jobHealth.lastRun?.stats?.priorityChanged || 0} updated
               </span>
-              <span className="text-[10px] text-sky-600 font-semibold mt-0.5 block">
+              <span className="text-xs text-sky-600 font-semibold mt-0.5 block">
                 {jobHealth.lastRun?.stats?.notificationsCreated || 0} notifications
               </span>
             </div>
@@ -402,7 +402,7 @@ export default function AdminExpiry() {
                 <span className={`p-2 rounded-xl shrink-0 ${card.iconBg}`}>
                   <Icon size={16} />
                 </span>
-                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${card.badgeBg}`}>
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${card.badgeBg}`}>
                   {card.sub}
                 </span>
               </div>
@@ -418,14 +418,14 @@ export default function AdminExpiry() {
       </div>
 
       {/* 12-Month Timeline */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs">
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-primary-50 text-primary-600">
               <BarChart2 size={18} />
             </span>
             <div>
-              <h3 className="text-base font-bold text-slate-900">National 12-Month Expiry Timeline</h3>
+              <h3 className="text-base font-semibold text-slate-900">National 12-Month Expiry Timeline</h3>
               <p className="text-xs text-text-muted">
                 Aggregated monthly expiry projections across all active donations nationwide.
               </p>
@@ -543,7 +543,7 @@ export default function AdminExpiry() {
       </div>
 
       {/* Medicines Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         {itemsLoading ? (
           <div className="p-8 space-y-4">
             {[1, 2, 3, 4, 5].map((i) => (
@@ -558,15 +558,15 @@ export default function AdminExpiry() {
         ) : items.length === 0 ? (
           <div className="py-16 px-4 text-center">
             <Calendar size={32} className="mx-auto mb-2 text-slate-300" />
-            <h3 className="text-base font-bold text-slate-900">No Medicines Found</h3>
+            <h3 className="text-base font-semibold text-slate-900">No Medicines Found</h3>
             <p className="text-xs text-text-muted mt-1">
               No inventory records matched your selected filters.
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/75 border-b border-slate-100 text-slate-500 font-bold  text-[11px]">
+              <thead className="bg-slate-50/75 border-b border-slate-100 text-slate-500 font-semibold  text-xs">
                 <tr>
                   <th className="py-3 px-4">Medicine Info</th>
                   <th className="py-3 px-4">Donor Name</th>
@@ -597,9 +597,9 @@ export default function AdminExpiry() {
                       }`}
                     >
                       <td className="py-3.5 px-4">
-                        <div className="font-bold text-slate-900">{item.name}</div>
+                        <div className="font-semibold text-slate-900">{item.name}</div>
                         {item.genericName && (
-                          <div className="text-[11px] text-text-muted mt-0.5">
+                          <div className="text-xs text-text-muted mt-0.5">
                             {item.genericName}
                           </div>
                         )}
@@ -641,7 +641,7 @@ export default function AdminExpiry() {
                       <td className="py-3.5 px-4">
                         <StatusBadge status={item.status} size="sm" />
                         {item.status === 'reserved' && (
-                          <span className="block mt-1 text-[10px] font-semibold text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200/80 w-max">
+                          <span className="block mt-1 text-xs font-semibold text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200/80 w-max">
                             Reserved for NGO
                           </span>
                         )}
@@ -649,7 +649,7 @@ export default function AdminExpiry() {
 
                       <td className="py-3.5 px-4 text-right">
                         {item.donationId ? (
-                          <span className="font-mono font-bold text-slate-700">
+                          <span className="font-mono font-semibold text-slate-700">
                             {item.donationCode || item.donationId}
                           </span>
                         ) : (
@@ -694,15 +694,15 @@ export default function AdminExpiry() {
 
       {/* Recent Expiry Job Runs History Table */}
       {jobHealth?.runs && jobHealth.runs.length > 0 && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-slate-900">Recent Job Execution History</h3>
+            <h3 className="text-base font-semibold text-slate-900">Recent Job Execution History</h3>
             <span className="text-xs text-text-muted">Last 10 executions</span>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-bold  text-[11px]">
+              <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold  text-xs">
                 <tr>
                   <th className="py-2.5 px-3">Run Date (IST)</th>
                   <th className="py-2.5 px-3">Trigger Source</th>
@@ -729,18 +729,18 @@ export default function AdminExpiry() {
                     </td>
                     <td className="py-2.5 px-3">
                       {run.dryRun ? (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                        <span className="px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                           Dry Run
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                           Live Write
                         </span>
                       )}
                     </td>
                     <td className="py-2.5 px-3">
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold ${
                           run.status === 'success'
                             ? 'bg-emerald-50 text-emerald-700'
                             : 'bg-rose-50 text-rose-700'
@@ -763,7 +763,7 @@ export default function AdminExpiry() {
                     <td className="py-2.5 px-3 font-medium text-sky-700">
                       {run.stats?.priorityChanged ?? 0}
                     </td>
-                    <td className="py-2.5 px-3 font-bold text-rose-700">
+                    <td className="py-2.5 px-3 font-semibold text-rose-700">
                       {run.stats?.newlyExpired ?? 0}
                     </td>
                   </tr>
@@ -777,14 +777,14 @@ export default function AdminExpiry() {
       {/* Manual Run & Dry-Run Preview Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/35">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-xl w-full p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-xl w-full p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <span className="p-2 rounded-xl bg-primary-50 text-primary-600">
                   <Play size={18} className="fill-current" />
                 </span>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-semibold text-slate-900">
                     Manual Expiry Job Execution
                   </h3>
                   <p className="text-xs text-text-muted">
@@ -811,33 +811,33 @@ export default function AdminExpiry() {
             ) : dryRunResult ? (
               <div className="space-y-4">
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-                  <div className="font-bold text-slate-900 flex items-center justify-between">
+                  <div className="font-semibold text-slate-900 flex items-center justify-between">
                     <span>Dry Run Impact Assessment:</span>
-                    <span className="text-[11px] font-mono font-semibold text-slate-500">
+                    <span className="text-xs font-mono font-semibold text-slate-500">
                       {dryRunResult.durationMs}ms
                     </span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-center">
                     <div className="p-2 rounded-xl bg-white border border-slate-100">
-                      <span className="text-slate-400 block text-[10px]">Scanned</span>
+                      <span className="text-slate-400 block text-xs">Scanned</span>
                       <strong className="text-slate-900 text-sm">
                         {dryRunResult.stats?.scanned || 0}
                       </strong>
                     </div>
                     <div className="p-2 rounded-xl bg-white border border-slate-100">
-                      <span className="text-slate-400 block text-[10px]">Priority Shift</span>
+                      <span className="text-slate-400 block text-xs">Priority Shift</span>
                       <strong className="text-sky-600 text-sm">
                         {dryRunResult.stats?.priorityChanged || 0}
                       </strong>
                     </div>
                     <div className="p-2 rounded-xl bg-white border border-slate-100">
-                      <span className="text-slate-400 block text-[10px]">Newly Expired</span>
+                      <span className="text-slate-400 block text-xs">Newly Expired</span>
                       <strong className="text-rose-600 text-sm">
                         {dryRunResult.stats?.newlyExpired || 0}
                       </strong>
                     </div>
                     <div className="p-2 rounded-xl bg-white border border-slate-100">
-                      <span className="text-slate-400 block text-[10px]">Donations Affected</span>
+                      <span className="text-slate-400 block text-xs">Donations Affected</span>
                       <strong className="text-amber-600 text-sm">
                         {dryRunResult.stats?.donationsAffected || 0}
                       </strong>
@@ -847,7 +847,7 @@ export default function AdminExpiry() {
 
                 {dryRunResult.sampleChanges && dryRunResult.sampleChanges.length > 0 ? (
                   <div className="space-y-1.5">
-                    <h5 className="text-xs font-bold text-slate-800">
+                    <h5 className="text-xs font-semibold text-slate-800">
                       Sample Modifications ({dryRunResult.sampleChanges.length} items):
                     </h5>
                     <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
@@ -857,12 +857,12 @@ export default function AdminExpiry() {
                           className="p-2.5 rounded-xl border border-slate-100 bg-slate-50/60 text-xs flex items-center justify-between gap-2"
                         >
                           <div>
-                            <div className="font-bold text-slate-900">{sample.name}</div>
-                            <div className="text-[10px] text-slate-400 font-mono">
+                            <div className="font-semibold text-slate-900">{sample.name}</div>
+                            <div className="text-xs text-slate-400 font-mono">
                               ID: {sample.medicineId} ({sample.daysLeft} days left)
                             </div>
                           </div>
-                          <div className="text-right text-[11px] font-semibold shrink-0">
+                          <div className="text-right text-xs font-semibold shrink-0">
                             {sample.fromStatus !== sample.toStatus ? (
                               <span className="text-rose-600">
                                 {sample.fromStatus} â†’ {sample.toStatus}
@@ -898,7 +898,7 @@ export default function AdminExpiry() {
                 type="button"
                 onClick={handleExecuteRealRun}
                 disabled={dryRunLoading || realRunLoading}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold shadow-md shadow-primary-500/20 hover:bg-primary-700 transition-colors disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-semibold shadow-md shadow-primary-500/20 hover:bg-primary-700 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {realRunLoading ? (
                   <>

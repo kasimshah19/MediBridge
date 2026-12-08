@@ -26,7 +26,7 @@ export default function UrgencyChip({ urgency = 'routine', className = '', size 
 
   const Icon = config.icon;
   const iconSize = size === 'xs' ? 'w-3 h-3' : 'w-3.5 h-3.5';
-  const textSize = size === 'xs' ? 'text-[10px] px-1.5 py-0.5' : 'text-xs px-2 py-0.5';
+  const textSize = size === 'xs' ? 'text-xs px-1.5 py-0.5' : 'text-xs px-2 py-0.5';
 
   return (
     <span

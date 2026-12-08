@@ -116,7 +116,7 @@ export const AdminHandoversPage = () => {
       {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Handovers & Custody Audit</h1>
+            <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Handovers & Custody Audit</h1>
             <p className="text-sm text-slate-500 mt-1">
               Oversee physical medicine handovers, inspect manifests, and audit cryptographic hash chains.
             </p>
@@ -147,7 +147,7 @@ export const AdminHandoversPage = () => {
         {/* Summary Stat Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <Card className="p-4 border border-slate-200 bg-white">
-            <span className="text-[11px] font-bold  text-slate-400 block">
+            <span className="text-xs font-semibold  text-slate-400 block">
               Total Transfers
             </span>
             <div className="text-2xl font-medium text-slate-800 mt-1">
@@ -156,7 +156,7 @@ export const AdminHandoversPage = () => {
           </Card>
 
           <Card className="p-4 border border-slate-200 bg-white">
-            <span className="text-[11px] font-bold  text-teal-600 block">
+            <span className="text-xs font-semibold  text-teal-600 block">
               Scheduled
             </span>
             <div className="text-2xl font-medium text-teal-700 mt-1">
@@ -165,7 +165,7 @@ export const AdminHandoversPage = () => {
           </Card>
 
           <Card className="p-4 border border-slate-200 bg-white">
-            <span className="text-[11px] font-bold  text-emerald-600 block">
+            <span className="text-xs font-semibold  text-emerald-600 block">
               Completed
             </span>
             <div className="text-2xl font-medium text-emerald-700 mt-1">
@@ -174,7 +174,7 @@ export const AdminHandoversPage = () => {
           </Card>
 
           <Card className="p-4 border border-slate-200 bg-white">
-            <span className="text-[11px] font-bold  text-purple-600 block">
+            <span className="text-xs font-semibold  text-purple-600 block">
               Meds Transferred
             </span>
             <div className="text-2xl font-medium text-purple-700 mt-1">
@@ -237,7 +237,7 @@ export const AdminHandoversPage = () => {
                   description="No transfers matched the current filter criteria."
                 />
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-slate-50 text-slate-500 font-semibold  border-b border-slate-200">
                       <tr>
@@ -253,17 +253,17 @@ export const AdminHandoversPage = () => {
                     <tbody className="divide-y divide-slate-100">
                       {transfers.map((tr) => (
                         <tr key={tr._id} className="hover:bg-slate-50/70 transition-colors">
-                          <td className="py-3 px-4 font-mono font-bold text-teal-800">
+                          <td className="py-3 px-4 font-mono font-semibold text-teal-800">
                             {tr.transferCode}
                           </td>
                           <td className="py-3 px-4">
                             <div className="font-semibold text-slate-900">{tr.organizationId?.name || 'NGO'}</div>
-                            <div className="text-[11px] text-slate-400">{tr.organizationId?.city}, {tr.organizationId?.state}</div>
+                            <div className="text-xs text-slate-400">{tr.organizationId?.city}, {tr.organizationId?.state}</div>
                           </td>
                           <td className="py-3 px-4 text-slate-700">
                             {tr.donorId?.name || 'Donor'}
                           </td>
-                          <td className="py-3 px-4 text-center font-bold text-slate-800">
+                          <td className="py-3 px-4 text-center font-semibold text-slate-800">
                             {tr.items?.length || 0}
                           </td>
                           <td className="py-3 px-4">
@@ -300,7 +300,7 @@ export const AdminHandoversPage = () => {
             <Card className="p-6 border border-slate-200 bg-white">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-semibold text-slate-900">
                     Cryptographic Hash Chain Verification Suite
                   </h3>
                   <p className="text-xs text-slate-500 mt-1 max-w-xl">
@@ -343,7 +343,7 @@ export const AdminHandoversPage = () => {
                     <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
                   )}
                   <div>
-                    <h4 className="font-bold text-sm">
+                    <h4 className="font-semibold text-sm">
                       {verificationResult.brokenChainsCount === 0
                         ? 'All Chains Verified Intact'
                         : `Compromised Chains Detected (${verificationResult.brokenChainsCount})`}
@@ -359,7 +359,7 @@ export const AdminHandoversPage = () => {
 
             {/* Quick Medicine Trace Lookup */}
             <Card className="p-5 border border-slate-200 bg-white">
-              <h3 className="text-xs font-bold text-slate-400  mb-3">
+              <h3 className="text-xs font-semibold text-slate-400  mb-3">
                 Inspect Specific Medicine Chain
               </h3>
               <form
@@ -394,7 +394,7 @@ export const AdminHandoversPage = () => {
             <div className="space-y-6 text-xs text-slate-700">
               <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                 <div>
-                  <span className="font-bold text-slate-900 text-sm block">
+                  <span className="font-semibold text-slate-900 text-sm block">
                     {selectedTransfer.organizationId?.name}
                   </span>
                   <span className="text-slate-500">
@@ -406,7 +406,7 @@ export const AdminHandoversPage = () => {
 
               {/* Items List */}
               <div>
-                <h4 className="font-bold text-slate-900 text-sm mb-3">Items ({selectedTransfer.items?.length || 0})</h4>
+                <h4 className="font-semibold text-slate-900 text-sm mb-3">Items ({selectedTransfer.items?.length || 0})</h4>
                 <div className="space-y-3">
                   {selectedTransfer.items?.map((it, idx) => (
                     <div
@@ -414,24 +414,24 @@ export const AdminHandoversPage = () => {
                       className="p-3 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between gap-3"
                     >
                       <div>
-                        <div className="font-bold text-slate-900">{it.snapshot?.name}</div>
-                        <div className="text-[11px] text-slate-500 font-mono">
+                        <div className="font-semibold text-slate-900">{it.snapshot?.name}</div>
+                        <div className="text-xs text-slate-500 font-mono">
                           {it.medicineCode} â€¢ Batch: {it.snapshot?.batchNumber}
                         </div>
-                        <div className="text-[11px] text-slate-600 mt-1">
+                        <div className="text-xs text-slate-600 mt-1">
                           Offered: {it.snapshot?.quantity} {it.snapshot?.unit} | Received: {it.receivedQuantity ? `${it.receivedQuantity} ${it.snapshot?.unit}` : '-'}
                         </div>
                       </div>
 
                       <div className="flex flex-col items-end gap-1">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold capitalize ${it.status === 'received' ? 'bg-emerald-100 text-emerald-800' : it.status === 'rejected' ? 'bg-rose-100 text-rose-800' : 'bg-slate-200 text-slate-700'}`}>
+                        <span className={`px-2 py-0.5 rounded text-xs font-semibold capitalize ${it.status === 'received' ? 'bg-emerald-100 text-emerald-800' : it.status === 'rejected' ? 'bg-rose-100 text-rose-800' : 'bg-slate-200 text-slate-700'}`}>
                           {it.status}
                         </span>
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => handleOpenCustodyTrace(it.medicineId)}
-                          className="text-[10px] h-6 px-1.5 text-teal-700 hover:text-teal-800"
+                          className="text-xs h-6 px-1.5 text-teal-700 hover:text-teal-800"
                         >
                           Trace
                         </Button>

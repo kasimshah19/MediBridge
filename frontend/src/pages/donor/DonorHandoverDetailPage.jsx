@@ -1,3 +1,4 @@
+import TransferProgress from '../../components/common/TransferProgress';
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Card from '../../components/ui/Card';
@@ -59,7 +60,7 @@ export const DonorHandoverDetailPage = () => {
     return (
       <div className="py-16 text-center max-w-md mx-auto">
         <Package className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-        <h2 className="text-lg font-bold text-slate-800">Handover Not Found</h2>
+        <h2 className="text-lg font-semibold text-slate-800">Handover Not Found</h2>
         <p className="text-sm text-slate-500 mt-1 mb-6">{error || 'This handover record could not be loaded.'}</p>
         <Link to="/donor/handovers">
           <Button variant="outline" size="sm">
@@ -76,6 +77,7 @@ export const DonorHandoverDetailPage = () => {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
+      <TransferProgress transfer={transfer} />
         {/* Back Link & Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -87,7 +89,7 @@ export const DonorHandoverDetailPage = () => {
               <span>Back to Handovers</span>
             </Link>
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight font-mono">
+              <h1 className="text-2xl font-semibold text-slate-900 tracking-tight font-mono">
                 {transfer.transferCode}
               </h1>
               <TransferStatusBadge status={transfer.status} />
@@ -119,12 +121,12 @@ export const DonorHandoverDetailPage = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Receiving Organization Info */}
           <Card className="p-5 border border-slate-200 bg-white">
-            <div className="flex items-center gap-2 text-xs font-bold text-teal-800  mb-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-teal-800  mb-3">
               <Building className="w-4 h-4 text-teal-600" />
               <span>Receiving NGO Entity</span>
             </div>
 
-            <h3 className="font-bold text-slate-900 text-base">
+            <h3 className="font-semibold text-slate-900 text-base">
               {transfer.organizationId?.name || 'Authorized NGO'}
             </h3>
             <p className="text-xs text-slate-500 mt-0.5 capitalize">
@@ -156,7 +158,7 @@ export const DonorHandoverDetailPage = () => {
 
           {/* Pickup & Match Reference */}
           <Card className="p-5 border border-slate-200 bg-white">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-700  mb-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700  mb-3">
               <Package className="w-4 h-4 text-slate-500" />
               <span>Donation & Pickup Details</span>
             </div>
@@ -166,7 +168,7 @@ export const DonorHandoverDetailPage = () => {
                 <span>Donation Reference:</span>
                 <Link
                   to={`/donor/donations/${transfer.donationId?._id}`}
-                  className="font-mono font-bold text-teal-600 hover:underline"
+                  className="font-mono font-semibold text-teal-600 hover:underline"
                 >
                   {transfer.donationId?.donationCode || 'View Donation'}
                 </Link>
@@ -175,7 +177,7 @@ export const DonorHandoverDetailPage = () => {
               {transfer.claimId?.claimCode && (
                 <div className="flex justify-between">
                   <span>Match Claim Code:</span>
-                  <span className="font-mono font-bold text-slate-800">
+                  <span className="font-mono font-semibold text-slate-800">
                     {transfer.claimId.claimCode}
                   </span>
                 </div>
@@ -215,13 +217,13 @@ export const DonorHandoverDetailPage = () => {
         {/* Handover Items Manifest Table */}
         <Card className="p-5 border border-slate-200 bg-white">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-slate-900 text-base">Handover Items Manifest</h3>
+            <h3 className="font-semibold text-slate-900 text-base">Handover Items Manifest</h3>
             <span className="text-xs text-slate-500">
               {transfer.items?.length || 0} item{transfer.items?.length === 1 ? '' : 's'}
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500 font-semibold  border-b border-slate-200">
                 <tr>
@@ -244,7 +246,7 @@ export const DonorHandoverDetailPage = () => {
                     <tr key={item._id || idx} className="hover:bg-slate-50/50">
                       <td className="py-3 px-3 font-medium text-slate-900">
                         <div>{snap.name}</div>
-                        <div className="font-mono text-[10px] text-slate-400">{item.medicineCode}</div>
+                        <div className="font-mono text-xs text-slate-400">{item.medicineCode}</div>
                       </td>
                       <td className="py-3 px-3 font-mono text-slate-600">{snap.batchNumber}</td>
                       <td className="py-3 px-3 text-slate-600">
@@ -258,12 +260,12 @@ export const DonorHandoverDetailPage = () => {
                       <td className="py-3 px-3 text-right text-slate-700 font-medium">
                         {snap.quantity} {snap.unit}
                       </td>
-                      <td className="py-3 px-3 text-right font-bold text-slate-800">
+                      <td className="py-3 px-3 text-right font-semibold text-slate-800">
                         {item.receivedQuantity ? `${item.receivedQuantity} ${snap.unit}` : '-'}
                       </td>
                       <td className="py-3 px-3">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold capitalize ${
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${
                             isReceived
                               ? 'bg-emerald-50 text-emerald-700'
                               : isRejected
@@ -279,12 +281,12 @@ export const DonorHandoverDetailPage = () => {
                       </td>
                       <td className="py-3 px-3 text-slate-500">
                         {item.labelVerified ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-700 text-[11px] font-semibold">
+                          <span className="inline-flex items-center gap-1 text-emerald-700 text-xs font-semibold">
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>QR Verified</span>
                           </span>
                         ) : (
-                          <span className="text-[11px] text-slate-400">Manual Check</span>
+                          <span className="text-xs text-slate-400">Manual Check</span>
                         )}
                       </td>
                     </tr>

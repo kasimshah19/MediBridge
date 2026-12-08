@@ -58,13 +58,13 @@ const personas = [
 
 export default function WhoIsItForSection() {
   return (
-    <section className="py-16 md:py-24 bg-gradient-to-b from-white/40 to-teal-50/40 relative">
+    <section className="py-16 md:py-24 bg-bg-paper relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-bold uppercase tracking-wider mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold tracking-normal mb-3">
             <span>Ecosystem Partners</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-text-heading tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-semibold text-text-heading tracking-tight">
             Who is MediBridge For?
           </h2>
           <p className="text-sm sm:text-base text-text-body mt-2.5 leading-relaxed">
@@ -78,19 +78,19 @@ export default function WhoIsItForSection() {
             return (
               <div
                 key={idx}
-                className={`p-7 sm:p-8 rounded-3xl bg-white border ${item.accent} shadow-soft hover:shadow-hover transition-all duration-300 flex flex-col justify-between`}
+                className={`p-7 sm:p-8 rounded-2xl bg-white border ${item.accent} shadow-soft hover:border-neutral-300 transition-colors duration-300 flex flex-col justify-between`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <div className={`w-12 h-12 rounded-2xl ${item.iconBg} flex items-center justify-center shadow-xs`}>
                       <Icon size={24} />
                     </div>
-                    <span className="text-[11px] font-bold text-teal-800 bg-teal-50 px-2.5 py-1 rounded-full border border-teal-200/50">
+                    <span className="text-xs font-semibold text-teal-800 bg-teal-50 px-2.5 py-1 rounded-full border border-teal-200/50">
                       {item.badge}
                     </span>
                   </div>
 
-                  <h3 className="text-xl font-bold text-text-heading mb-2">
+                  <h3 className="text-xl font-semibold text-text-heading mb-2">
                     {item.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-text-body leading-relaxed mb-6">
@@ -98,7 +98,7 @@ export default function WhoIsItForSection() {
                   </p>
 
                   <div className="space-y-3 pt-2 border-t border-slate-100">
-                    <p className="text-xs font-bold uppercase tracking-wider text-text-muted">
+                    <p className="text-xs font-semibold tracking-normal text-text-muted">
                       Key Capabilities:
                     </p>
                     {item.benefits.map((b, bIdx) => (

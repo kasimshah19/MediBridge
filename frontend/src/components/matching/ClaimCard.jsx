@@ -60,7 +60,7 @@ export default function ClaimCard({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono text-xs font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">
+          <span className="font-mono text-xs font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">
             {claim.claimCode}
           </span>
           <ClaimStatusBadge status={claim.status} size="sm" />
@@ -81,14 +81,14 @@ export default function ClaimCard({
             {isDonor ? <Building2 className="w-5 h-5 text-blue-600" /> : <User className="w-5 h-5 text-teal-600" />}
           </div>
           <div>
-            <h4 className="text-sm font-bold text-slate-900">{counterpartyName}</h4>
+            <h4 className="text-sm font-semibold text-slate-900">{counterpartyName}</h4>
             <p className="text-xs text-slate-500 capitalize">{counterpartySub}</p>
           </div>
         </div>
 
         {claim.donationId && (
           <div className="text-left sm:text-right text-xs">
-            <span className="text-slate-400 block text-[11px] font-medium">Donation Ref</span>
+            <span className="text-slate-400 block text-xs font-medium">Donation Ref</span>
             <span className="font-mono font-semibold text-slate-700">
               {claim.donationId.donationCode || claim.donationId}
             </span>
@@ -98,7 +98,7 @@ export default function ClaimCard({
 
       {/* Items Snapshot Preview */}
       <div className="bg-slate-50/70 border border-slate-100 rounded-lg p-3 my-2 space-y-1.5">
-        <div className="flex items-center justify-between text-[11px] text-slate-500 font-semibold  mb-1">
+        <div className="flex items-center justify-between text-xs text-slate-500 font-semibold  mb-1">
           <span>Requested Medicines</span>
           <span>{claim.itemsSnapshot?.length || 0} item(s)</span>
         </div>

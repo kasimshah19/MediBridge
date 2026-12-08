@@ -38,7 +38,7 @@ export default function RequirementCard({
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-bold text-slate-900 truncate">{requirement.medicineName}</h3>
+            <h3 className="text-base font-semibold text-slate-900 truncate">{requirement.medicineName}</h3>
             <UrgencyChip urgency={requirement.urgency} size="xs" />
           </div>
           {requirement.genericName && (
@@ -48,7 +48,7 @@ export default function RequirementCard({
 
         <div className="text-right flex-shrink-0">
           <span className="text-xs font-semibold  text-slate-400 block">Needed</span>
-          <span className="text-sm font-bold text-slate-900">
+          <span className="text-sm font-semibold text-slate-900">
             {requirement.quantityNeeded} {requirement.unit || 'units'}
           </span>
         </div>
@@ -73,13 +73,13 @@ export default function RequirementCard({
       <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
         <div className="flex items-center gap-3">
           {neededByDate && (
-            <span className="inline-flex items-center gap-1 text-[11px]">
+            <span className="inline-flex items-center gap-1 text-xs">
               <Calendar className="w-3 h-3 text-slate-400" />
               Needed by: {neededByDate}
             </span>
           )}
           {requirement.fulfilledQuantity > 0 && (
-            <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+            <span className="inline-flex items-center gap-1 text-xs text-emerald-700 font-medium">
               <CheckCircle2 className="w-3 h-3 text-emerald-600" />
               Fulfilled: {requirement.fulfilledQuantity} / {requirement.quantityNeeded}
             </span>

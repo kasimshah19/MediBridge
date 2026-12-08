@@ -69,7 +69,7 @@ export const ItemReceiveCard = ({
       {/* Header Info */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
         <div>
-          <h4 className="font-bold text-slate-800 text-base">{snapshot.name}</h4>
+          <h4 className="font-semibold text-slate-800 text-base">{snapshot.name}</h4>
           <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-500">
             <span className="font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-700">
               {item.medicineCode || snapshot.name}
@@ -140,7 +140,7 @@ export const ItemReceiveCard = ({
       {decision === 'received' && (
         <div className="mt-4 space-y-4">
           <div>
-            <span className="text-xs font-bold text-slate-700  block mb-2">
+            <span className="text-xs font-semibold text-slate-700  block mb-2">
               4-Point Physical Verification Checklist
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -185,7 +185,7 @@ export const ItemReceiveCard = ({
               </label>
             </div>
             {!allChecked && (
-              <p className="text-[11px] text-amber-600 mt-1.5 flex items-center gap-1">
+              <p className="text-xs text-amber-600 mt-1.5 flex items-center gap-1">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 All 4 criteria must be physically verified to receive this medicine.
               </p>

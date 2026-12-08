@@ -33,7 +33,7 @@ export default function ClaimTimeline({ statusHistory = [], className = '' }) {
             <div className="flex-1 bg-white border border-slate-200 rounded-lg p-3 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                 <ClaimStatusBadge status={item.status} size="xs" />
-                <span className="text-[11px] text-slate-400 font-medium">{formattedDate}</span>
+                <span className="text-xs text-slate-400 font-medium">{formattedDate}</span>
               </div>
               {item.note && <p className="text-xs text-slate-600 mt-1 leading-relaxed">{item.note}</p>}
             </div>

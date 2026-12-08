@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
@@ -16,6 +16,14 @@ export default function Modal({
   className,
   maxWidth = 'max-w-lg',
 }) {
+  const panelRef = useRef(null);
+  const titleId = useId();
+  useEffect(() => {
+    if (!isOpen) return;
+    const previous = document.activeElement;
+    panelRef.current?.focus();
+    return () => previous?.focus?.();
+  }, [isOpen]);
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && isOpen) {
@@ -51,6 +59,20 @@ export default function Modal({
           />
 
           <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            tabIndex={-1}
+            onKeyDown={(event) => {
+              if (event.key !== 'Tab') return;
+              const elements = [...panelRef.current.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')].filter(element => element.getClientRects().length);
+              const first = elements[0];
+              const last = elements[elements.length - 1];
+              if (!first) { event.preventDefault(); return; }
+              if (event.shiftKey && (document.activeElement === first || document.activeElement === panelRef.current)) { event.preventDefault(); last.focus(); }
+              else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+            }}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
@@ -62,7 +84,7 @@ export default function Modal({
             )}
           >
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-neutral-900/8">
-              <h3 className="text-base font-medium text-[#171717]">{title}</h3>
+              <h3 id={titleId} className="text-base font-medium text-[#171717]">{title}</h3>
               <button
                 onClick={onClose}
                 className="p-1.5 rounded-lg text-[#737373] hover:text-[#171717] hover:bg-[#F4F4F5] transition-colors"

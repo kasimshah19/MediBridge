@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import { cn } from '../../utils/cn';
 
 /**
@@ -6,7 +6,8 @@ import { cn } from '../../utils/cn';
  */
 const Input = forwardRef(
   ({ className, label, helperText, error, id, type = 'text', ...props }, ref) => {
-    const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
+    const generatedId = useId();
+    const inputId = id || generatedId;
 
     return (
       <div className="w-full">
@@ -19,6 +20,8 @@ const Input = forwardRef(
           ref={ref}
           id={inputId}
           type={type}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || helperText ? `${inputId}-message` : undefined}
           className={cn(
             'w-full h-10 px-3 rounded-lg border bg-white text-[#171717] placeholder:text-[#737373] text-sm transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
             'focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15',
@@ -30,10 +33,10 @@ const Input = forwardRef(
           {...props}
         />
         {helperText && !error && (
-          <p className="mt-1.5 text-xs text-[#737373] leading-relaxed">{helperText}</p>
+          <p id={`${inputId}-message`} className="mt-1.5 text-xs text-[#737373] leading-relaxed">{helperText}</p>
         )}
         {error && (
-          <p className="mt-1.5 text-xs text-[#DC2626] font-normal leading-relaxed">{error}</p>
+          <p id={`${inputId}-message`} className="mt-1.5 text-xs text-[#DC2626] font-normal leading-relaxed">{error}</p>
         )}
       </div>
     );
