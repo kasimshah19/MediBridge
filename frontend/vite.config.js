@@ -15,6 +15,7 @@ export default defineConfig({
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           charts: ['recharts'],
           maps: ['leaflet', 'react-leaflet'],
+          'google-maps': ['@vis.gl/react-google-maps'],
           motion: ['framer-motion'],
           qr: ['html5-qrcode', 'qrcode.react'],
         },

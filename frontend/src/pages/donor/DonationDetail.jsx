@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker } from 'react-leaflet';
 import {
   Package,
   Clock,
@@ -51,8 +50,8 @@ import {
 } from '../../api/donation.api';
 import { downloadLabelsPdf } from '../../api/qr.api';
 import { getDonationCustody } from '../../api/custody.api';
-import '../../utils/leafletSetup';
-import { OSM_ATTRIBUTION } from '../../utils/leafletSetup';
+import DonorMapScope from '../../components/maps/DonorMapScope';
+import PreviewSwitch from '../../components/maps/PreviewSwitch';
 
 function ItemClarificationForm({ donationId, item, onSubmitted }) {
   const [message, setMessage] = useState('');
@@ -335,7 +334,8 @@ export default function DonationDetail() {
   const position = [coordinates[1], coordinates[0]]; // [lat, lng]
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-12">
+    <DonorMapScope active={true}>
+      <div className="max-w-4xl mx-auto space-y-6 pb-12">
       {/* Top Breadcrumb & Action Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -835,7 +835,7 @@ export default function DonationDetail() {
             </Card>
           )}
 
-          {/* Pickup Address & Leaflet Map */}
+          {/* Pickup Address & Location Preview */}
           <Card className="p-6 bg-white border border-slate-200 shadow-soft space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
               <MapPin size={17} className="text-teal-700" />
@@ -854,7 +854,7 @@ export default function DonationDetail() {
               <p className="text-text-muted pt-1">
                 Contact: <strong className="text-text-heading">{donation.contactPhone}</strong>
                 {donation.preferredTimeSlot && (
-                  <span> â€¢ Preferred Time: {donation.preferredTimeSlot}</span>
+                  <span> • Preferred Time: {donation.preferredTimeSlot}</span>
                 )}
               </p>
               {donation.notes && (
@@ -862,18 +862,11 @@ export default function DonationDetail() {
               )}
             </div>
 
-            {/* Static Leaflet Map Preview */}
-            <div className="rounded-2xl overflow-hidden border border-slate-200 h-52">
-              <MapContainer
-                center={position}
-                zoom={14}
-                scrollWheelZoom={false}
-                className="w-full h-full"
-              >
-                <TileLayer attribution={OSM_ATTRIBUTION} url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-                <Marker position={position} />
-              </MapContainer>
-            </div>
+            <PreviewSwitch
+              value={{ lat: position[0], lng: position[1] }}
+              height="h-52"
+              title="Pickup location preview"
+            />
           </Card>
         </div>
 
@@ -995,6 +988,7 @@ export default function DonationDetail() {
         userRole="donor"
       />
     </div>
+    </DonorMapScope>
   );
 }
 

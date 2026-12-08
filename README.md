@@ -38,7 +38,7 @@ MediBridge connects donors, pharmacists, and NGOs on a trusted platform to ensur
 | **Backend**  | Node.js, Express.js, MongoDB (Mongoose)          |
 | **Auth**     | JWT + bcrypt (cookie-based)                      |
 | **Validation** | Zod (server & client)                         |
-| **Maps**     | Leaflet + OpenStreetMap/Nominatim                |
+| **Maps**     | Google Maps JS / Places API (Donor Donation Flow) + Leaflet/OpenStreetMap (NGO, Nearby & Admin maps; automatic Leaflet backup fallback) |
 | **QR**       | qrcode (generate) + html5-qrcode (scan)         |
 | **Email**    | Nodemailer                                       |
 | **Icons**    | Lucide React                                     |
@@ -172,9 +172,23 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 
 ### Frontend (`frontend/.env`)
 
-| Variable        | Required | Description                        |
-| --------------- | -------- | ---------------------------------- |
-| `VITE_API_URL` | Yes      | Backend API URL (default: http://localhost:5000/api) |
+| Variable                     | Required | Description                                                                                             |
+| ---------------------------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| `VITE_API_URL`               | Yes      | Backend API URL (default: http://localhost:5000/api)                                                    |
+| `VITE_GOOGLE_MAPS_API_KEY`   | Optional | Google Maps JS API browser key (if omitted/invalid, Donor donation maps fall back to Leaflet)           |
+| `VITE_GOOGLE_MAPS_MAP_ID`    | Optional | Google Cloud light Map ID required for `AdvancedMarkerElement` (both key and Map ID required for Google) |
+
+#### Google Maps Setup (Donor Donation Flow)
+
+1. In Google Cloud Console, enable **Maps JavaScript API**, **Places API (New)**, and **Geocoding API**.
+2. Create a browser API key and **restrict it strictly**:
+   - **Application restrictions (Websites / HTTP referrers)**: allow only `http://localhost:5173/*`, `http://127.0.0.1:4173/*`, and your production Vercel domain (`https://medi-bridge-taupe.vercel.app/*`).
+   - **API restrictions**: restrict the key to **Maps JavaScript API**, **Places API (New)**, and **Geocoding API** only.
+3. Create a **Map ID** (Vector/Raster Light style) under **Map Management** for draggable `AdvancedMarkerElement` pins.
+4. Set daily **API quotas** and Google Cloud **Billing Budget Alerts** (for example at ₹500 / \$5 thresholds) — remember `VITE_*` variables are public in client bundles.
+5. **Fallback & Map Scope**:
+   - **Google Maps (`@vis.gl/react-google-maps`, lazy-loaded chunk)**: Donate Wizard Step 3 (`Pickup & contact`), Donate Wizard Step 4 (`Review & submit`), and Donation Detail (`/donor/donations/:id`).
+   - **Leaflet + OpenStreetMap**: NGO Onboarding, Nearby Organizations (`/donor/nearby`), Find Medicines (`/ngo/find`), Admin Organizations, Admin Matching, Admin Analytics, and the automatic backup map (`"Showing the backup map"`) whenever Google credentials are missing or rejected (`gm_authFailure`).
 
 ---
 

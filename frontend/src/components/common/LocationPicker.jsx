@@ -7,6 +7,7 @@ import { searchGeocode, reverseGeocode } from '../../api/geocode.api';
 import { useDebounce } from '../../hooks/useDebounce';
 import '../../utils/leafletSetup';
 import { OSM_ATTRIBUTION } from '../../utils/leafletSetup';
+import { getCurrentIndiaLocation } from '../maps/indiaGeo';
 
 // Draggable Marker Hook Component
 function DraggablePin({ position, onDragEnd }) {
@@ -116,6 +117,7 @@ export default function LocationPicker({
 
   const handleMarkerDragEnd = async (lat, lng) => {
     setPosition({ lat, lng });
+    onLocationChange({ lat, lng }, null);
 
     try {
       const res = await reverseGeocode(lat, lng);
@@ -130,47 +132,27 @@ export default function LocationPicker({
         }
       );
     } catch {
-      onLocationChange({ lat, lng }, null);
+      // Non-fatal: coordinates already committed
     }
   };
 
   const handleUseCurrentLocation = () => {
-    if (!navigator.geolocation) {
-      toast.error('Geolocation is not supported by your browser.');
-      return;
-    }
-
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
+    getCurrentIndiaLocation({
+      onSuccess: ({ lat, lng }) => {
         setLocating(false);
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-
-        // Verify India bounds
-        if (lat < 6 || lat > 38 || lng < 68 || lng > 98) {
-          toast.error('Detected location appears to be outside of India operations.');
-          return;
-        }
-
         setPosition({ lat, lng });
         if (mapRef.current) {
           mapRef.current.flyTo([lat, lng], 16);
         }
-
         handleMarkerDragEnd(lat, lng);
         toast.success('Location pinpointed successfully!');
       },
-      (err) => {
+      onError: (msg) => {
         setLocating(false);
-        if (err.code === 1) {
-          toast.error('Location access was denied. Please drag the pin on the map.');
-        } else {
-          toast.error('Unable to retrieve current location.');
-        }
+        toast.error(msg);
       },
-      { timeout: 10000, enableHighAccuracy: true }
-    );
+    });
   };
 
   return (

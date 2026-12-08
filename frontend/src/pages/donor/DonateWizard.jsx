@@ -36,7 +36,9 @@ import Spinner from '../../components/ui/Spinner';
 import Stepper from '../../components/ui/Stepper';
 import Modal from '../../components/ui/Modal';
 import MonthYearPicker from '../../components/ui/MonthYearPicker';
-import LocationPicker from '../../components/common/LocationPicker';
+import DonorMapScope from '../../components/maps/DonorMapScope';
+import LocationPickerSwitch from '../../components/maps/LocationPickerSwitch';
+import PreviewSwitch from '../../components/maps/PreviewSwitch';
 import Lightbox from '../../components/ui/Lightbox';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -187,6 +189,13 @@ export default function DonateWizard() {
     pincode: '',
   });
   const [location, setLocation] = useState(null);
+  const [manuallyEditedAddress, setManuallyEditedAddress] = useState({
+    line1: false,
+    city: false,
+    state: false,
+    pincode: false,
+  });
+  const [lastPinAddress, setLastPinAddress] = useState(null);
   const [contactPhone, setContactPhone] = useState(user?.phone || '');
   const [preferredTimeSlot, setPreferredTimeSlot] = useState('Anytime (9 AM - 6 PM)');
   const [notes, setNotes] = useState('');
@@ -780,8 +789,49 @@ export default function DonateWizard() {
     (item) => getClientSideWarnings(item).length > 0
   ).length;
 
+  const handlePickupFieldChange = (field, value) => {
+    setManuallyEditedAddress((prev) => ({ ...prev, [field]: true }));
+    setPickupAddress((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handlePinAddressResolved = (addressParts) => {
+    if (!addressParts) return;
+    setLastPinAddress(addressParts);
+    setPickupAddress((prev) => ({
+      ...prev,
+      line1:
+        !manuallyEditedAddress.line1 && addressParts.line1 ? addressParts.line1 : prev.line1,
+      city: !manuallyEditedAddress.city && addressParts.city ? addressParts.city : prev.city,
+      state:
+        !manuallyEditedAddress.state && addressParts.state ? addressParts.state : prev.state,
+      pincode:
+        !manuallyEditedAddress.pincode && addressParts.pincode
+          ? addressParts.pincode
+          : prev.pincode,
+    }));
+  };
+
+  const handleApplyPinAddress = () => {
+    if (!lastPinAddress) return;
+    setPickupAddress((prev) => ({
+      ...prev,
+      line1: lastPinAddress.line1 || prev.line1,
+      city: lastPinAddress.city || prev.city,
+      state: lastPinAddress.state || prev.state,
+      pincode: lastPinAddress.pincode || prev.pincode,
+    }));
+    setManuallyEditedAddress({
+      line1: false,
+      city: false,
+      state: false,
+      pincode: false,
+    });
+    toast.success('Address updated from map pin.');
+  };
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-12">
+    <DonorMapScope active={activeStep >= 2}>
+      <div className="max-w-4xl mx-auto space-y-6 pb-12">
       {/* Header */}
       <div>
         <div className="flex items-center gap-2 mb-1">
@@ -1218,13 +1268,26 @@ export default function DonateWizard() {
       {/* STEP 3: PICKUP LOCATION & CONTACT */}
       {activeStep === 2 && (
         <Card className="p-6 bg-white border border-slate-200 space-y-6">
-          <div>
-            <h3 className="text-sm font-heading font-bold text-text-heading">
-              Pickup Address & Contact Details
-            </h3>
-            <p className="text-xs text-text-muted mt-0.5">
-              Specify where a volunteer or clinic courier can collect the verified medicines.
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-heading font-bold text-text-heading">
+                Pickup Address & Contact Details
+              </h3>
+              <p className="text-xs text-text-muted mt-0.5">
+                Specify where a volunteer or clinic courier can collect the verified medicines.
+              </p>
+            </div>
+            {lastPinAddress && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleApplyPinAddress}
+                className="min-h-[36px] text-xs whitespace-nowrap self-start sm:self-auto"
+              >
+                Update address from pin
+              </Button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1233,7 +1296,7 @@ export default function DonateWizard() {
                 label="Street Address / Building"
                 placeholder="e.g. Flat 302, Palm Heights, Main Street"
                 value={pickupAddress.line1}
-                onChange={(e) => setPickupAddress((p) => ({ ...p, line1: e.target.value }))}
+                onChange={(e) => handlePickupFieldChange('line1', e.target.value)}
                 required
               />
             </div>
@@ -1242,7 +1305,7 @@ export default function DonateWizard() {
               label="City"
               placeholder="e.g. Mumbai"
               value={pickupAddress.city}
-              onChange={(e) => setPickupAddress((p) => ({ ...p, city: e.target.value }))}
+              onChange={(e) => handlePickupFieldChange('city', e.target.value)}
               required
             />
 
@@ -1250,7 +1313,7 @@ export default function DonateWizard() {
               label="State"
               placeholder="e.g. Maharashtra"
               value={pickupAddress.state}
-              onChange={(e) => setPickupAddress((p) => ({ ...p, state: e.target.value }))}
+              onChange={(e) => handlePickupFieldChange('state', e.target.value)}
               required
             />
 
@@ -1259,7 +1322,7 @@ export default function DonateWizard() {
               placeholder="e.g. 400001"
               maxLength={6}
               value={pickupAddress.pincode}
-              onChange={(e) => setPickupAddress((p) => ({ ...p, pincode: e.target.value }))}
+              onChange={(e) => handlePickupFieldChange('pincode', e.target.value)}
               required
             />
 
@@ -1299,30 +1362,20 @@ export default function DonateWizard() {
             </div>
           </div>
 
-          {/* Interactive Leaflet Map Picker */}
+          {/* Interactive Pickup Map Picker (Google Maps with Leaflet backup) */}
           <div>
-            <label className="block text-xs font-semibold text-text-heading mb-1.5 flex items-center justify-between">
+            <div className="text-xs font-semibold text-text-heading mb-1.5 flex items-center justify-between">
               <span>Pinpoint Exact Pickup Location <span className="text-rose-500">*</span></span>
               {location && (
                 <span className="text-[11px] font-mono text-teal-800">
-                  {location.lat.toFixed(4)}Â° N, {location.lng.toFixed(4)}Â° E
+                  {location.lat.toFixed(4)}° N, {location.lng.toFixed(4)}° E
                 </span>
               )}
-            </label>
-            <LocationPicker
-              location={location}
-              onLocationChange={(newLoc, addressParts) => {
-                setLocation(newLoc);
-                if (addressParts) {
-                  setPickupAddress((prev) => ({
-                    ...prev,
-                    city: addressParts.city || prev.city,
-                    state: addressParts.state || prev.state,
-                    pincode: addressParts.pincode || prev.pincode,
-                    line1: addressParts.line1 || prev.line1,
-                  }));
-                }
-              }}
+            </div>
+            <LocationPickerSwitch
+              value={location}
+              onChange={(newLoc) => setLocation(newLoc)}
+              onAddressResolved={handlePinAddressResolved}
             />
           </div>
         </Card>
@@ -1385,14 +1438,23 @@ export default function DonateWizard() {
             </div>
 
             {/* Pickup Location Preview */}
-            <div className="p-4 rounded-2xl bg-teal-50/40 border border-teal-100 text-xs">
-              <p className="font-bold text-teal-900 mb-1">Pickup Information</p>
-              <p className="text-text-body">
-                {pickupAddress.line1}, {pickupAddress.city}, {pickupAddress.state} - {pickupAddress.pincode}
-              </p>
-              <p className="text-[11px] text-text-muted mt-1">
-                Phone: {contactPhone} â€¢ Window: {preferredTimeSlot}
-              </p>
+            <div className="p-4 rounded-2xl bg-teal-50/40 border border-teal-100 text-xs space-y-3">
+              <div>
+                <p className="font-bold text-teal-900 mb-1">Pickup Information</p>
+                <p className="text-text-body">
+                  {pickupAddress.line1}, {pickupAddress.city}, {pickupAddress.state} - {pickupAddress.pincode}
+                </p>
+                <p className="text-[11px] text-text-muted mt-1">
+                  Phone: {contactPhone} • Window: {preferredTimeSlot}
+                </p>
+              </div>
+              {location && (
+                <PreviewSwitch
+                  value={location}
+                  height="h-44"
+                  title="Pickup location preview"
+                />
+              )}
             </div>
           </Card>
 
@@ -1589,6 +1651,7 @@ export default function DonateWizard() {
         title={lightboxState.title}
       />
     </div>
+    </DonorMapScope>
   );
 }
 

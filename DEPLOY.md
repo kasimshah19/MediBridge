@@ -84,8 +84,13 @@ This document provides a production deployment guide for **MediBridge** across M
    - **Build Command**: `npm run build`
    - **Output Directory**: `dist`
    - **Install Command**: `npm install`
-3. Set Environment Variable:
+3. Set Environment Variables:
    - `VITE_API_URL`: `https://medibridge-5n0o.onrender.com/api` (Type: `Config`)
+   - `VITE_GOOGLE_MAPS_API_KEY`: Your browser-restricted Google Maps API key (required for Google Maps in Donate Wizard Step 3/4 and Donation Detail; omit or leave empty to force the automatic Leaflet backup map).
+   - `VITE_GOOGLE_MAPS_MAP_ID`: Your Google Cloud light-style Map ID for `AdvancedMarkerElement`.
+
+> **Security Note (`VITE_*` keys are public):** Vite bundles all `VITE_*` environment variables into client-side JavaScript visible to end users. You **MUST** apply **HTTP Referrer restrictions** (`https://medi-bridge-taupe.vercel.app/*` plus any custom domains — avoid wildcard `*.vercel.app` previews or restrict them carefully) and **API restrictions** (**Maps JavaScript API**, **Places API (New)**, **Geocoding API** only), along with daily **quotas and billing budget alerts** in Google Cloud Console before enabling billing.
+
 4. Click **Deploy**. Vercel will bundle the React application and deploy to edge locations.
 
 ---

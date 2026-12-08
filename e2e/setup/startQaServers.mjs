@@ -83,12 +83,18 @@ async function boot() {
   const viteBin = path.join(FRONTEND_DIR, 'node_modules/vite/bin/vite.js');
   if (process.env.E2E_REBUILD === '1' || !fs.existsSync(path.join(distE2eDir, 'index.html'))) {
     console.log(`[QA-E2E] Building frontend/dist-e2e with VITE_API_URL=${API_URL} ...`);
+    const e2eViteEnv = {
+      ...process.env,
+      VITE_API_URL: API_URL,
+      VITE_GOOGLE_MAPS_API_KEY: process.env.VITE_GOOGLE_MAPS_API_KEY || 'e2e-test-google-key',
+      VITE_GOOGLE_MAPS_MAP_ID: process.env.VITE_GOOGLE_MAPS_MAP_ID || 'e2e-test-map-id',
+    };
     const buildRes = spawnSync(
       process.execPath,
       [viteBin, 'build', '--outDir', 'dist-e2e'],
       {
         cwd: FRONTEND_DIR,
-        env: { ...process.env, VITE_API_URL: API_URL },
+        env: e2eViteEnv,
         stdio: 'inherit',
       }
     );
