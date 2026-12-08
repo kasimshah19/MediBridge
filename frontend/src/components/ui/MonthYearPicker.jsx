@@ -100,6 +100,7 @@ export default function MonthYearPicker({
       <div className="grid grid-cols-2 gap-2">
         {/* Month Selector */}
         <select
+          aria-label={label ? `${label} Month` : 'Expiration Month'}
           value={month}
           onChange={handleMonthChange}
           disabled={disabled}
@@ -119,6 +120,7 @@ export default function MonthYearPicker({
 
         {/* Year Selector */}
         <select
+          aria-label={label ? `${label} Year` : 'Expiration Year'}
           value={year}
           onChange={handleYearChange}
           disabled={disabled}

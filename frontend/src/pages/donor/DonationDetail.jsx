@@ -141,36 +141,32 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
         </div>
       </div>
 
-      {(needsBatch || true) && (
-        <div>
-          <label className="block text-[11px] font-semibold text-amber-900 mb-1">
-            Batch Number {needsBatch && <span className="text-amber-700 font-normal">(correction requested)</span>}
-          </label>
-          <input
-            type="text"
-            value={batchNumber}
-            onChange={(e) => setBatchNumber(e.target.value)}
-            placeholder="e.g. BATCH-9921"
-            className="w-full text-xs px-3 py-2 rounded-xl bg-white border border-amber-300 outline-none focus:border-amber-600 font-mono"
-          />
-        </div>
-      )}
+      <div>
+        <label className="block text-[11px] font-semibold text-amber-900 mb-1">
+          Batch Number {needsBatch && <span className="text-amber-700 font-normal">(correction requested)</span>}
+        </label>
+        <input
+          type="text"
+          value={batchNumber}
+          onChange={(e) => setBatchNumber(e.target.value)}
+          placeholder="e.g. BATCH-9921"
+          className="w-full text-xs px-3 py-2 rounded-xl bg-white border border-amber-300 outline-none focus:border-amber-600 font-mono"
+        />
+      </div>
 
-      {(needsStorage || true) && (
-        <div>
-          <label className="block text-[11px] font-semibold text-amber-900 mb-1">
-            Storage Conditions History {needsStorage && <span className="text-amber-700 font-normal">(requested)</span>}
-          </label>
-          <input
-            type="text"
-            value={storageHistory}
-            onChange={(e) => setStorageHistory(e.target.value)}
-            placeholder="e.g. Stored in dry medicine cabinet at room temperature (< 25°C), away from sunlight."
-            maxLength={300}
-            className="w-full text-xs px-3 py-2 rounded-xl bg-white border border-amber-300 outline-none focus:border-amber-600"
-          />
-        </div>
-      )}
+      <div>
+        <label className="block text-[11px] font-semibold text-amber-900 mb-1">
+          Storage Conditions History {needsStorage && <span className="text-amber-700 font-normal">(requested)</span>}
+        </label>
+        <input
+          type="text"
+          value={storageHistory}
+          onChange={(e) => setStorageHistory(e.target.value)}
+          placeholder="e.g. Stored in dry medicine cabinet at room temperature (< 25°C), away from sunlight."
+          maxLength={300}
+          className="w-full text-xs px-3 py-2 rounded-xl bg-white border border-amber-300 outline-none focus:border-amber-600"
+        />
+      </div>
 
       {/* Upload Additional Photos */}
       <div>

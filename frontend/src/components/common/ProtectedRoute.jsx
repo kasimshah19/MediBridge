@@ -21,7 +21,12 @@ export default function ProtectedRoute({ allowedRoles = [] }) {
 
   // Not authenticated
   if (!user) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    const nextPath = `${location.pathname}${location.search || ''}`;
+    const target =
+      nextPath && nextPath !== '/' && nextPath.startsWith('/') && !nextPath.startsWith('//')
+        ? `/login?next=${encodeURIComponent(nextPath)}`
+        : '/login';
+    return <Navigate to={target} state={{ from: location }} replace />;
   }
 
   // NGO approval flow routes to /ngo/onboarding

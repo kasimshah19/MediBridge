@@ -168,6 +168,7 @@ export default function VerificationQueue() {
           {/* Sort Select */}
           <div className="sm:col-span-4 relative">
             <select
+              aria-label="Sort verification queue"
               value={sortBy}
               onChange={(e) => {
                 setSortBy(e.target.value);
@@ -186,6 +187,7 @@ export default function VerificationQueue() {
           {/* Priority Filter */}
           <div className="sm:col-span-3 relative">
             <select
+              aria-label="Filter by priority"
               value={priorityFilter}
               onChange={(e) => {
                 setPriorityFilter(e.target.value);

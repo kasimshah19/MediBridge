@@ -67,7 +67,7 @@ export default function ConfirmDialog({
             variant={getConfirmButtonVariant()}
             size="sm"
             onClick={onConfirm}
-            isLoading={isLoading}
+            loading={isLoading}
           >
             {confirmText}
           </Button>

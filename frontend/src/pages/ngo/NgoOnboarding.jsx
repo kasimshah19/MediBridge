@@ -837,6 +837,7 @@ export default function NgoOnboarding() {
                 Select Document Type Before Uploading
               </label>
               <select
+                aria-label="Select document type"
                 value={selectedDocType}
                 onChange={(e) => setSelectedDocType(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white text-text-heading focus:outline-none focus:ring-2 focus:ring-teal-400"

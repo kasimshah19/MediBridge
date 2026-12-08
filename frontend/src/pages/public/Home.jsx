@@ -724,7 +724,7 @@ export default function Home() {
             <Button
               variant="outline"
               size="lg"
-              className="w-full sm:w-auto text-white border-white/60 hover:bg-white/10"
+              className="w-full sm:w-auto !bg-transparent !text-white !border-white/70 hover:!bg-white/15"
             >
               Learn about NGO Onboarding
             </Button>

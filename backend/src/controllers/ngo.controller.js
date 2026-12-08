@@ -49,14 +49,11 @@ export const getNgoSummary = asyncHandler(async (req, res) => {
     (org.location.coordinates[0] !== 0 || org.location.coordinates[1] !== 0)
   ) {
     try {
-      const nearbyRes = await findAvailableMedicinesNear({
-        lat: org.location.coordinates[1],
-        lng: org.location.coordinates[0],
+      const nearbyRes = await findAvailableMedicinesNear(org, {
         radiusKm: DEFAULT_RADIUS_KM,
-        organizationId: org._id,
         limit: 1,
       });
-      availableNearbyCount = nearbyRes.total;
+      availableNearbyCount = nearbyRes.pagination?.total ?? nearbyRes.total ?? 0;
     } catch (_err) {
       availableNearbyCount = 0;
     }
@@ -84,17 +81,36 @@ export const getNgoSummary = asyncHandler(async (req, res) => {
  */
 export const getAvailableMedicines = asyncHandler(async (req, res) => {
   const org = req.organization;
-  const { radiusKm = DEFAULT_RADIUS_KM, search = '', page = 1, limit = 10 } = req.query;
+  const {
+    radiusKm = DEFAULT_RADIUS_KM,
+    search = '',
+    type = null,
+    priority = null,
+    matchOnly = false,
+    sort = 'best_match',
+    page = 1,
+    limit = 10,
+  } = req.query;
 
-  const lat = req.query.lat ? parseFloat(req.query.lat) : org.location.coordinates[1];
-  const lng = req.query.lng ? parseFloat(req.query.lng) : org.location.coordinates[0];
+  const hasCustomCoords = req.query.lat !== undefined && req.query.lng !== undefined;
+  const targetOrg = hasCustomCoords
+    ? {
+        ...(org.toObject ? org.toObject() : org),
+        _id: org._id,
+        location: {
+          type: 'Point',
+          coordinates: [parseFloat(req.query.lng), parseFloat(req.query.lat)],
+        },
+      }
+    : org;
 
-  const result = await findAvailableMedicinesNear({
-    lat,
-    lng,
+  const result = await findAvailableMedicinesNear(targetOrg, {
     radiusKm: parseFloat(radiusKm) || DEFAULT_RADIUS_KM,
     search,
-    organizationId: org._id,
+    type: type || null,
+    priority: priority || null,
+    matchOnly: matchOnly === true || matchOnly === 'true',
+    sort,
     page: parseInt(page, 10) || 1,
     limit: parseInt(limit, 10) || 10,
   });

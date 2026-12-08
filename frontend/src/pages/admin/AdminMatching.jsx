@@ -269,6 +269,7 @@ export default function AdminMatching() {
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <Filter className="w-3.5 h-3.5 text-slate-400" />
               <select
+                aria-label="Filter claims by status"
                 value={claimStatus}
                 onChange={(e) => {
                   setClaimStatus(e.target.value);

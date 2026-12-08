@@ -38,7 +38,7 @@ export class ErrorBoundary extends React.Component {
               An unexpected error occurred in the application interface. Don't worry, your data is safe.
             </p>
 
-            {process.env.NODE_ENV !== 'production' && this.state.error && (
+            {import.meta.env?.MODE !== 'production' && this.state.error && (
               <div className="bg-slate-100 rounded-lg p-3 text-left mb-6 overflow-x-auto text-xs text-red-600 font-mono">
                 {this.state.error.toString()}
               </div>

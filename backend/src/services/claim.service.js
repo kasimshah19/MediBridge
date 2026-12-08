@@ -289,11 +289,15 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
     }
   }
 
-  // Atomic reservation of all medicines in claim
+  // Atomic reservation of all medicines in claim in deterministic sorted ID order
+  // to prevent AB/BA multi-item race deadlocks across competing claims.
   const reservedMeds = [];
   const now = new Date();
+  const sortedMedIds = [...claim.medicineIds].sort((a, b) =>
+    String(a).localeCompare(String(b))
+  );
 
-  for (const medId of claim.medicineIds) {
+  for (const medId of sortedMedIds) {
     const updated = await Medicine.findOneAndUpdate(
       {
         _id: medId,
@@ -316,10 +320,10 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
     );
 
     if (!updated) {
-      // Roll back previously reserved items in this transaction
+      // Roll back previously reserved items owned by this claim
       if (reservedMeds.length > 0) {
         await Medicine.updateMany(
-          { _id: { $in: reservedMeds } },
+          { _id: { $in: reservedMeds }, 'reservation.claimId': claim._id },
           { $set: { status: MEDICINE_STATUS.APPROVED, reservation: null } }
         );
       }
@@ -332,6 +336,36 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
     reservedMeds.push(medId);
   }
 
+  // Atomically transition claim from PENDING -> ACCEPTED to defeat duplicate concurrent accepts
+  const acceptedClaim = await Claim.findOneAndUpdate(
+    { _id: claim._id, status: CLAIM_STATUS.PENDING },
+    {
+      $set: {
+        status: CLAIM_STATUS.ACCEPTED,
+        respondedAt: now,
+        respondedBy: user._id,
+        responseNote: note,
+      },
+      $push: {
+        statusHistory: {
+          status: CLAIM_STATUS.ACCEPTED,
+          note: note || 'Claim accepted',
+          at: now,
+          by: user._id,
+        },
+      },
+    },
+    { new: true }
+  );
+
+  if (!acceptedClaim) {
+    await Medicine.updateMany(
+      { _id: { $in: reservedMeds }, 'reservation.claimId': claim._id },
+      { $set: { status: MEDICINE_STATUS.APPROVED, reservation: null } }
+    );
+    throw new ApiError(409, 'Claim was already accepted, declined, or cancelled concurrently.');
+  }
+
   // Record MATCH_ACCEPTED custody event for each reserved medicine
   for (const medId of reservedMeds) {
     await recordEvent({
@@ -340,23 +374,10 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
       actorId: user._id,
       actorRole: user.role,
       data: {
-        claimCode: claim.claimCode,
+        claimCode: acceptedClaim.claimCode,
       },
     });
   }
-
-  // Update claim status to accepted
-  claim.status = CLAIM_STATUS.ACCEPTED;
-  claim.respondedAt = now;
-  claim.respondedBy = user._id;
-  claim.responseNote = note;
-  claim.statusHistory.push({
-    status: CLAIM_STATUS.ACCEPTED,
-    note: note || 'Claim accepted',
-    at: now,
-    by: user._id,
-  });
-  await claim.save();
 
   // Update Donation matchedOrganizationIds & derive status
   const donation = await Donation.findById(claim.donationId);
@@ -457,9 +478,9 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
   });
 
   // Automatically schedule handover transfer
-  await createTransferForClaim(claim);
+  await createTransferForClaim(acceptedClaim);
 
-  return claim;
+  return acceptedClaim;
 };
 
 /**
@@ -585,6 +606,13 @@ export const cancelClaim = async ({
   const claim = await Claim.findById(claimId);
   if (!claim) {
     throw new ApiError(404, 'Claim not found.');
+  }
+
+  if (claim.status === CLAIM_STATUS.COMPLETED) {
+    throw new ApiError(
+      409,
+      'Cannot cancel match: handover has already been completed and items received by the organization.'
+    );
   }
 
   if (![CLAIM_STATUS.PENDING, CLAIM_STATUS.ACCEPTED].includes(claim.status)) {

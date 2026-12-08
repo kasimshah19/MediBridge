@@ -6,13 +6,22 @@ import { Calendar, AlertCircle, Clock } from 'lucide-react';
  * Displays server-computed expiryLabel with visual shelf-life indicator.
  */
 export default function ExpiryCountdown({
-  daysLeft = 0,
+  daysLeft: daysLeftProp,
+  expiryDate = null,
   expiryLabel = '',
-  isExpired = false,
+  isExpired: isExpiredProp = false,
   maxReferenceDays = 365,
   compact = false,
   className = '',
 }) {
+  const computedDaysLeft =
+    typeof daysLeftProp === 'number'
+      ? daysLeftProp
+      : expiryDate
+      ? Math.max(0, Math.ceil((new Date(expiryDate).getTime() - Date.now()) / 86400000))
+      : 0;
+  const daysLeft = computedDaysLeft;
+  const isExpired = isExpiredProp || (expiryDate ? new Date(expiryDate).getTime() < Date.now() : false);
   const isExpiresToday = !isExpired && daysLeft === 0;
 
   // Calculate percentage remaining (0% = expired or today, 100% = 365+ days)

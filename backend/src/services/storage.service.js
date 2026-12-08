@@ -2,7 +2,6 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import mongoose from 'mongoose';
-import { GridFSBucket } from 'mongodb';
 import sharp from 'sharp';
 import env from '../config/env.js';
 
@@ -57,7 +56,11 @@ export const getGridFSBucket = () => {
   if (!mongoose.connection?.db) {
     throw new Error('Database not connected; GridFS bucket unavailable');
   }
-  return new GridFSBucket(mongoose.connection.db, { bucketName: 'medibridge_files' });
+  const Bucket = mongoose.mongo?.GridFSBucket;
+  if (!Bucket) {
+    throw new Error('GridFSBucket is unavailable on mongoose.mongo');
+  }
+  return new Bucket(mongoose.connection.db, { bucketName: 'medibridge_files' });
 };
 
 /**

@@ -105,6 +105,7 @@ export default function PharmacistHistory() {
           {/* Decision Select */}
           <div className="sm:col-span-3">
             <select
+              aria-label="Filter verification history by decision"
               value={decisionFilter}
               onChange={(e) => {
                 setDecisionFilter(e.target.value);

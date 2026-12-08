@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import Navbar from '../../components/layout/Navbar';
-import Footer from '../../components/layout/Footer';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
@@ -92,10 +90,7 @@ export const VerifyPage = () => {
   const tokenValid = verificationData?.tokenValid;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      <Navbar />
-
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
         {/* Portal Header */}
         <div className="text-center max-w-xl mx-auto mb-8">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold mb-3">
@@ -325,9 +320,6 @@ export const VerifyPage = () => {
             </Card>
           </div>
         )}
-      </main>
-
-      <Footer />
     </div>
   );
 };

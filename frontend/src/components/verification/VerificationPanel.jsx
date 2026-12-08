@@ -254,6 +254,7 @@ export default function VerificationPanel({
               Rejection Reason Code <span className="text-rose-600">*</span>
             </label>
             <select
+              aria-label="Rejection Reason Code"
               value={reasonCode}
               onChange={(e) => setReasonCode(e.target.value)}
               className="w-full px-3 py-2 text-xs rounded-xl border border-rose-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
