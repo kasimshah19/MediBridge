@@ -1,14 +1,13 @@
 import { cn } from '../../utils/cn';
 
 /**
- * Reusable animated Skeleton placeholder component.
+ * Calm neutral Skeleton placeholder component (no looping pulse animation).
  */
 export default function Skeleton({ className, ...props }) {
   return (
     <div
-      className={cn('animate-pulse bg-slate-200/70 rounded-xl', className)}
+      className={cn('bg-[#EFEFEF] rounded-xl', className)}
       {...props}
     />
   );
 }
-

@@ -1,27 +1,40 @@
 import { cn } from '../../utils/cn';
 
 const colorStyles = {
-  success: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-  warning: 'bg-amber-50 text-amber-700 border-amber-200/80',
-  danger: 'bg-rose-50 text-rose-700 border-rose-200/80',
-  info: 'bg-sky-50 text-sky-700 border-sky-200/80',
-  neutral: 'bg-slate-50 text-slate-600 border-slate-200',
+  success: 'bg-[#F0FDF4] text-[#15803D] border-[#16A34A]/20',
+  warning: 'bg-[#FFFBEB] text-[#B45309] border-[#B45309]/20',
+  danger: 'bg-[#FEF2F2] text-[#B91C1C] border-[#DC2626]/20',
+  info: 'bg-[#F0FDFA] text-[#0F766E] border-[#0F766E]/20',
+  neutral: 'bg-[#F4F4F5] text-[#525252] border-neutral-900/10',
+};
+
+const dotColors = {
+  success: 'bg-[#16A34A]',
+  warning: 'bg-[#D97706]',
+  danger: 'bg-[#DC2626]',
+  info: 'bg-[#0F766E]',
+  neutral: 'bg-[#737373]',
 };
 
 /**
- * Reusable Badge component for statuses, tags, and pills.
+ * Quiet clinical status stamp / tag.
  */
-export default function Badge({ children, color = 'neutral', className }) {
+export default function Badge({ children, color = 'neutral', dot = false, className }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border tracking-wide',
+        'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium border leading-4',
         colorStyles[color] || colorStyles.neutral,
         className
       )}
     >
+      {dot && (
+        <span
+          className={cn('w-1.5 h-1.5 rounded-full shrink-0', dotColors[color] || dotColors.neutral)}
+          aria-hidden="true"
+        />
+      )}
       {children}
     </span>
   );
 }
-

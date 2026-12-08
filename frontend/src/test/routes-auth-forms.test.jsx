@@ -141,7 +141,7 @@ describe('Section C.2 & C.3: Routes, Form Validations & Auth/Axios State', () =>
     );
 
     const emailInput = await screen.findByPlaceholderText(/you@organization\.org/i);
-    const pwdInput = screen.getByPlaceholderText(/••••••••/i);
+    const pwdInput = screen.getByPlaceholderText('Password');
     fireEvent.click(screen.getByRole('button', { name: /Sign In/i }));
     expect(await screen.findByText(/valid email/i)).toBeInTheDocument();
 
@@ -166,16 +166,16 @@ describe('Section C.2 & C.3: Routes, Form Validations & Auth/Axios State', () =>
       </MemoryRouter>
     );
 
-    expect(await screen.findByText(/Join the MediBridge Network/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Create an account/i)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Medicine Donor/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Licensed Pharmacist/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /NGO \/ Charitable Clinic/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /NGO or charitable clinic/i })).toBeInTheDocument();
 
     // Advance to step 2 and verify password strength meter appears
-    fireEvent.click(screen.getByRole('button', { name: /Continue with/i }));
-    const passField = await screen.findByPlaceholderText(/Min 8 characters/i);
+    fireEvent.click(screen.getByRole('button', { name: /Continue as/i }));
+    const passField = await screen.findByPlaceholderText(/Minimum 8 characters/i);
     fireEvent.change(passField, { target: { value: 'StrongPass1!' } });
-    expect(await screen.findByText(/Password Strength:/i)).toBeInTheDocument();
+    expect(await screen.findByText('Strength')).toBeInTheDocument();
   });
 
   it('VerificationPanel disables Approve until all 6 checks are checked and enforces min length on reject/more-info', () => {
@@ -224,7 +224,7 @@ describe('Section C.2 & C.3: Routes, Form Validations & Auth/Axios State', () =>
       })
     );
 
-    expect(await screen.findByText('Session Ended')).toBeInTheDocument();
+    expect(await screen.findByText('Session ended')).toBeInTheDocument();
     const link = screen.getByRole('link', { name: /Sign In Again/i });
     expect(link).toHaveAttribute('href', '/login?expired=1');
 

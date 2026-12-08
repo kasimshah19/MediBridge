@@ -4,21 +4,21 @@ import Spinner from './Spinner';
 
 const variantClasses = {
   primary:
-    'gradient-primary text-white shadow-soft hover:shadow-hover hover:-translate-y-0.5 active:translate-y-0 focus:ring-primary-400',
+    'bg-[#0F766E] text-white hover:bg-[#115E59] border border-transparent',
   secondary:
-    'bg-secondary-50 text-secondary-700 border border-secondary-200 hover:bg-secondary-100 hover:border-secondary-300 focus:ring-secondary-300',
+    'bg-[#F4F4F5] text-[#171717] border border-neutral-900/10 hover:bg-neutral-200/70',
   outline:
-    'bg-white text-primary-700 border border-primary-300 hover:bg-primary-50 hover:border-primary-400 focus:ring-primary-300',
+    'bg-white text-[#171717] border border-neutral-900/12 hover:bg-[#F4F4F5]',
   ghost:
-    'bg-transparent text-text-body hover:bg-primary-50 hover:text-primary-700 focus:ring-primary-200',
+    'bg-transparent text-[#525252] border border-transparent hover:bg-[#F4F4F5] hover:text-[#171717]',
   danger:
-    'bg-rose-600 text-white hover:bg-rose-700 shadow-soft focus:ring-rose-300',
+    'bg-[#DC2626] text-white hover:bg-[#B91C1C] border border-transparent',
 };
 
 const sizeClasses = {
-  sm: 'text-xs px-3 py-1.5 rounded-lg gap-1.5',
-  md: 'text-sm px-4 py-2 rounded-xl gap-2',
-  lg: 'text-base px-6 py-2.5 rounded-xl gap-2.5',
+  sm: 'h-8 text-xs px-3 rounded-lg gap-1.5',
+  md: 'h-9 text-sm px-4 rounded-lg gap-2',
+  lg: 'h-11 text-sm px-5 rounded-[10px] gap-2',
 };
 
 /**
@@ -31,6 +31,7 @@ const Button = forwardRef(
       variant = 'primary',
       size = 'md',
       loading = false,
+      isLoading = false,
       disabled,
       children,
       type = 'button',
@@ -38,7 +39,8 @@ const Button = forwardRef(
     },
     ref
   ) => {
-    const isDisabled = disabled || loading;
+    const busy = loading || isLoading;
+    const isDisabled = disabled || busy;
 
     return (
       <button
@@ -46,15 +48,15 @@ const Button = forwardRef(
         type={type}
         disabled={isDisabled}
         className={cn(
-          'inline-flex items-center justify-center font-medium transition-all duration-200 focus-ring cursor-pointer select-none',
-          'disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none',
+          'inline-flex items-center justify-center font-medium transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-ring cursor-pointer select-none',
+          'disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100',
           variantClasses[variant] || variantClasses.primary,
           sizeClasses[size] || sizeClasses.md,
           className
         )}
         {...props}
       >
-        {loading && <Spinner size="sm" className="border-current border-t-transparent" />}
+        {busy && <Spinner size="sm" className="border-current border-t-transparent" />}
         {children}
       </button>
     );
@@ -64,4 +66,3 @@ const Button = forwardRef(
 Button.displayName = 'Button';
 
 export default Button;
-

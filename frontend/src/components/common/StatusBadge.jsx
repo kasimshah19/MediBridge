@@ -154,8 +154,8 @@ export default function StatusBadge({ status, className, showIcon = true, size =
   const iconSize = size === 'xs' ? 10 : 12;
 
   return (
-    <Badge color={config.color} className={`capitalize gap-1.5 font-medium ${className || ''}`}>
-      {showIcon && IconComponent && <IconComponent size={iconSize} className="flex-shrink-0" />}
+    <Badge color={config.color} className={`gap-1.5 font-medium ${className || ''}`}>
+      {showIcon && IconComponent && <IconComponent size={iconSize} strokeWidth={1.5} className="shrink-0" />}
       <span>{config.label}</span>
     </Badge>
   );

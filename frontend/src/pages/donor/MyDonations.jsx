@@ -97,47 +97,43 @@ export default function MyDonations() {
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-heading font-extrabold text-text-heading">
-            My Medicine Donations
+          <h1 className="text-[28px] font-medium text-[#171717] leading-[1.15] tracking-[-0.01em]">
+            My donations
           </h1>
-          <p className="text-xs text-text-muted mt-0.5">
-            Track verification status, automated screening results, and distribution history.
+          <p className="text-sm text-[#525252] mt-1">
+            Verification status, screening results, and handover history
           </p>
         </div>
 
         <Link to="/donor/donate">
-          <Button variant="primary" size="md" className="text-xs font-bold shadow-sm">
-            <PlusCircle size={15} className="mr-1.5" />
-            <span>New Donation</span>
+          <Button variant="primary" size="md">
+            <PlusCircle size={15} strokeWidth={1.5} />
+            <span>New donation</span>
           </Button>
         </Link>
       </div>
 
-      {/* Action Needed Banner: More Info Requested */}
       {counts.needsResponse > 0 && activeTab !== 'more_info_required' && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border-2 border-amber-500/30 flex items-center justify-between gap-3 text-xs shadow-soft">
+        <div className="p-4 rounded-xl bg-[#FFFBEB] border border-[#B45309]/25 flex items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5">
-            <AlertTriangle size={18} className="text-amber-600 shrink-0" />
-            <span className="text-amber-950 font-medium">
-              You have <strong className="font-bold">{counts.needsResponse} donation(s)</strong> awaiting clarification or photos requested by a pharmacist.
+            <AlertTriangle size={16} strokeWidth={1.5} className="text-[#B45309] shrink-0" />
+            <span className="text-[#92400E]">
+              <strong className="font-medium tabular-nums">{counts.needsResponse} donation(s)</strong> awaiting clarification or photos requested by a pharmacist.
             </span>
           </div>
           <button
             onClick={() => setActiveTab('more_info_required')}
-            className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shrink-0 transition-colors shadow-xs"
+            className="h-8 px-3 rounded-lg bg-white border border-neutral-900/10 hover:bg-[#FAFAFA] text-[#171717] font-medium text-xs shrink-0 transition-colors"
           >
-            Review Needs Response
+            Review
           </button>
         </div>
       )}
 
-      {/* Tabs & Search Filter */}
-      <Card className="p-4 bg-white border border-slate-100 shadow-soft space-y-3">
+      <Card className="p-4 space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          {/* Status Tabs with count badges */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
             {TABS.map((tab) => {
               const count = tab.countKey ? counts[tab.countKey] ?? 0 : counts[tab.id] ?? 0;
@@ -147,22 +143,22 @@ export default function MyDonations() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                  className={`h-8 px-3 rounded-lg text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                     isActive
-                      ? 'bg-teal-700 text-white shadow-sm'
+                      ? 'bg-[#171717] text-white'
                       : isNeedsResponseAlert
-                      ? 'bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200'
-                      : 'bg-slate-50 text-text-body hover:bg-slate-100'
+                      ? 'bg-[#FFFBEB] text-[#92400E] border border-[#B45309]/25 hover:bg-[#FEF3C7]'
+                      : 'bg-[#F4F4F5] text-[#525252] hover:text-[#171717]'
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                    className={`px-1.5 py-0.5 rounded text-xs tabular-nums ${
                       isActive
                         ? 'bg-white/20 text-white'
                         : isNeedsResponseAlert
-                        ? 'bg-amber-500 text-white font-bold animate-pulse'
-                        : 'bg-slate-200/70 text-slate-700'
+                        ? 'bg-[#B45309] text-white'
+                        : 'bg-white text-[#525252]'
                     }`}
                   >
                     {count}
@@ -172,41 +168,39 @@ export default function MyDonations() {
             })}
           </div>
 
-          {/* Search box */}
-          <div className="relative w-full md:w-64 flex-shrink-0">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <div className="relative w-full md:w-64 shrink-0">
+            <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#737373]" />
             <input
               type="text"
-              placeholder="Search by code or medicine name..."
+              placeholder="Search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-teal-600 focus:bg-white"
+              className="w-full h-8 pl-8 pr-3 text-xs rounded-lg bg-white border border-neutral-900/12 outline-none focus:border-[#0F766E]"
             />
           </div>
         </div>
       </Card>
 
-      {/* Donations List / Table */}
       {loading ? (
-        <Card className="p-12 text-center bg-white border border-slate-100 shadow-soft">
+        <Card className="p-12 flex flex-col items-center gap-2">
           <Spinner size="md" />
-          <p className="text-xs text-text-muted mt-2 font-medium">Loading your donations...</p>
+          <p className="text-xs text-[#737373]">Loading donations</p>
         </Card>
       ) : donations.length === 0 ? (
-        <Card className="p-8 text-center bg-white border border-slate-100 shadow-soft">
+        <Card className="p-8">
           <EmptyState
             icon={Package}
-            title={search ? 'No Matching Donations Found' : 'No Donations in this Tab'}
+            title={search ? 'No matching donations' : 'No donations in this tab'}
             description={
               search
-                ? `No donations found matching "${search}". Try searching for another medicine or code.`
-                : 'You have no donations recorded under this status category.'
+                ? `No donations found matching "${search}".`
+                : 'No donations recorded under this status.'
             }
             action={
               <Link to="/donor/donate">
-                <Button variant="outline" size="sm" className="text-xs">
-                  <PlusCircle size={14} className="mr-1.5" />
-                  Donate Medicines
+                <Button variant="outline" size="sm">
+                  <PlusCircle size={14} strokeWidth={1.5} />
+                  Donate medicines
                 </Button>
               </Link>
             }
@@ -214,20 +208,19 @@ export default function MyDonations() {
         </Card>
       ) : (
         <div className="space-y-4">
-          {/* Desktop Table View */}
-          <div className="hidden md:block bg-white rounded-3xl border border-slate-200 shadow-soft overflow-hidden">
+          <div className="hidden md:block bg-white rounded-xl border border-neutral-900/8 shadow-soft overflow-hidden">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/80 border-b border-slate-100 text-text-muted font-bold uppercase tracking-wider text-[10px]">
+              <thead className="bg-[#FAFAFA] border-b border-neutral-900/8 text-[#737373]">
                 <tr>
-                  <th className="py-3 px-5">Donation Code</th>
-                  <th className="py-3 px-5">Medicines Included</th>
-                  <th className="py-3 px-5">Pickup Location</th>
-                  <th className="py-3 px-5">Status</th>
-                  <th className="py-3 px-5">Submitted / Created</th>
-                  <th className="py-3 px-5 text-right">Actions</th>
+                  <th className="py-3 px-5 font-medium">Donation code</th>
+                  <th className="py-3 px-5 font-medium">Medicines</th>
+                  <th className="py-3 px-5 font-medium">Pickup location</th>
+                  <th className="py-3 px-5 font-medium">Status</th>
+                  <th className="py-3 px-5 font-medium">Submitted</th>
+                  <th className="py-3 px-5 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-neutral-900/8">
                 {donations.map((don) => (
                   <tr key={don._id} className="hover:bg-slate-50/60 transition-colors">
                     {/* Code */}

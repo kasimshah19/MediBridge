@@ -131,7 +131,7 @@ export default function DonorNearby() {
         medicineIds: selectedMedicineIds,
         message: offerMessage.trim(),
       });
-      toast.success(`Medicine offer sent to ${targetOrg.name}! 🎉`);
+      toast.success(`Medicine offer sent to ${targetOrg.name}! ðŸŽ‰`);
       setOfferModalOpen(false);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to submit offer.');
@@ -151,7 +151,7 @@ export default function DonorNearby() {
     lat: org.location?.coordinates?.[1],
     lng: org.location?.coordinates?.[0],
     title: org.name,
-    subtitle: `${org.type?.replace('_', ' ')} • ${org.city}`,
+    subtitle: `${org.type?.replace('_', ' ')} â€¢ ${org.city}`,
     distanceKm: org.distanceKm,
     type: 'org',
     actionLabel: 'Offer Donation',
@@ -210,7 +210,7 @@ export default function DonorNearby() {
 
         {/* Organizations List */}
         <div className="lg:col-span-6 xl:col-span-7 order-1 lg:order-2 space-y-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 px-1 font-semibold uppercase tracking-wider">
+          <div className="flex items-center justify-between text-xs text-slate-500 px-1 font-semibold ">
             <span>Verified Organizations ({total})</span>
             <span>Sorted by Distance</span>
           </div>
@@ -247,7 +247,7 @@ export default function DonorNearby() {
                         <DistanceBadge distanceKm={org.distanceKm} />
                       </div>
                       <p className="text-xs text-slate-500 capitalize mt-0.5">
-                        {org.type?.replace('_', ' ')} • {org.city}, {org.state}
+                        {org.type?.replace('_', ' ')} â€¢ {org.city}, {org.state}
                       </p>
                     </div>
 
@@ -284,7 +284,7 @@ export default function DonorNearby() {
                   {/* Open Requirements Highlights */}
                   {org.openRequirements && org.openRequirements.length > 0 && (
                     <div className="mt-3 pt-3 border-t border-slate-100">
-                      <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2">
+                      <span className="text-[11px] font-bold text-slate-500  block mb-2">
                         Active Medicine Requests ({org.openRequirementsCount || org.openRequirements.length})
                       </span>
                       <div className="space-y-1.5">
@@ -331,7 +331,7 @@ export default function DonorNearby() {
           ) : (
             <>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700  mb-1.5">
                   Choose Approved Donation
                 </label>
                 <select
@@ -361,7 +361,7 @@ export default function DonorNearby() {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700  mb-1.5">
                   Optional Note for NGO
                 </label>
                 <textarea

@@ -39,7 +39,7 @@ const SORT_OPTIONS = [
 
 const PRIORITY_OPTIONS = [
   { value: '', label: 'All Priorities' },
-  { value: 'critical', label: 'Critical (≤30d)' },
+  { value: 'critical', label: 'Critical (â‰¤30d)' },
   { value: 'high', label: 'High (31-90d)' },
   { value: 'medium', label: 'Medium (91-180d)' },
   { value: 'normal', label: 'Normal (>180d)' },
@@ -108,7 +108,7 @@ export default function VerificationQueue() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-heading font-medium text-slate-900 tracking-tight">
             Verification Queue
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -161,7 +161,7 @@ export default function VerificationQueue() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by donation code (e.g. DON-202611)..."
-              className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
+              className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors"
             />
           </div>
 
@@ -174,7 +174,7 @@ export default function VerificationQueue() {
                 setSortBy(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
+              className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -193,7 +193,7 @@ export default function VerificationQueue() {
                 setPriorityFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
+              className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors"
             >
               {PRIORITY_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -233,7 +233,7 @@ export default function VerificationQueue() {
             return (
               <Card
                 key={card.donationId}
-                className="p-4 sm:p-5 bg-white border border-slate-200 hover:border-slate-300 transition-all shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="p-4 sm:p-5 bg-white border border-slate-200 hover:border-slate-300 transition-colors shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 {/* Left block: Code, Donor, Waiting time */}
                 <div className="space-y-1.5 flex-1 min-w-0">
@@ -262,7 +262,7 @@ export default function VerificationQueue() {
                     <span>
                       Donor: <strong className="text-slate-700">{card.donor?.firstName}</strong> ({card.donor?.city})
                     </span>
-                    <span>•</span>
+                    <span>â€¢</span>
                     <span>
                       Items: <strong>{card.itemCount}</strong> total ({card.pendingItemCount} pending)
                     </span>

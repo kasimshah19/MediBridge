@@ -492,29 +492,29 @@ export default function NgoOnboarding() {
           )}
 
           {/* Timeline */}
-          <div className="border-t border-slate-100 pt-6 text-left space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading">Application Timeline</h4>
+          <div className="border-t border-neutral-900/8 pt-6 text-left space-y-4">
+            <h4 className="text-xs font-medium text-[#737373]">Application timeline</h4>
             <div className="space-y-3">
               <div className="flex items-start gap-3">
-                <div className="w-2.5 h-2.5 rounded-full bg-teal-600 mt-1" />
+                <div className="w-2 h-2 rounded-full bg-[#0F766E] mt-1.5" />
                 <div className="text-xs">
-                  <p className="font-bold text-text-heading">Application Submitted</p>
-                  <p className="text-text-muted">
+                  <p className="font-medium text-[#171717]">Application submitted</p>
+                  <p className="text-[#737373] custody-stamp">
                     {org.submittedAt ? new Date(org.submittedAt).toLocaleString() : 'Recently'}
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <div
-                  className={`w-2.5 h-2.5 rounded-full mt-1 ${
-                    isPending ? 'bg-amber-500 animate-pulse' : isRejected ? 'bg-rose-500' : 'bg-slate-300'
+                  className={`w-2 h-2 rounded-full mt-1.5 ${
+                    isPending ? 'bg-[#D97706]' : isRejected ? 'bg-[#DC2626]' : 'bg-neutral-300'
                   }`}
                 />
                 <div className="text-xs">
-                  <p className="font-bold text-text-heading">
-                    {isPending ? 'Under Compliance Review' : 'Review Completed'}
+                  <p className="font-medium text-[#171717]">
+                    {isPending ? 'Under compliance review' : 'Review completed'}
                   </p>
-                  <p className="text-text-muted">
+                  <p className="text-[#737373] custody-stamp">
                     {org.reviewHistory && org.reviewHistory.length > 0
                       ? new Date(org.reviewHistory[org.reviewHistory.length - 1].at).toLocaleString()
                       : 'Pending admin review'}
@@ -532,22 +532,20 @@ export default function NgoOnboarding() {
   // 4-STEP WIZARD (DRAFT OR REJECTED IN EDIT MODE)
   // ─────────────────────────────────────────────────────────────
   const wizardSteps = [
-    { id: 1, title: 'Org Details' },
-    { id: 2, title: 'Map Location' },
+    { id: 1, title: 'Org details' },
+    { id: 2, title: 'Map location' },
     { id: 3, title: 'Documents' },
-    { id: 4, title: 'Review & Submit' },
+    { id: 4, title: 'Review & submit' },
   ];
 
   return (
-    <div className="max-w-3xl mx-auto py-6 sm:py-10 space-y-8">
-      {/* Stepper Header */}
-      <div className="text-center space-y-2">
-        <Badge color="info">Partner Onboarding Wizard</Badge>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-text-heading">
-          Register Your Healthcare Organization
+    <div className="max-w-3xl mx-auto py-6 sm:py-8 space-y-8">
+      <div className="space-y-1.5">
+        <h1 className="text-[28px] font-medium text-[#171717] leading-[1.15]">
+          Register healthcare organization
         </h1>
-        <p className="text-xs sm:text-sm text-text-muted">
-          Provide your organization information and official verification documents.
+        <p className="text-sm text-[#525252]">
+          Provide your organization details and verification documents
         </p>
       </div>
 
@@ -557,28 +555,27 @@ export default function NgoOnboarding() {
       {step === 1 && (
         <Card className="p-6 sm:p-8 space-y-6">
           <div>
-            <h3 className="text-lg font-bold text-text-heading">Step 1: Organization Details</h3>
-            <p className="text-xs text-text-muted mt-0.5">Tell us about your healthcare institution and focus.</p>
+            <h3 className="text-lg font-medium text-[#171717]">Organization details</h3>
+            <p className="text-xs text-[#737373] mt-0.5">Select organization type and primary contact.</p>
           </div>
 
           <form className="space-y-5">
-            {/* Type selector cards */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-2">
-                Organization Category *
+              <label className="block text-[13px] font-medium text-[#171717] mb-2">
+                Organization category *
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <button
                   type="button"
                   onClick={() => setValue('type', 'ngo')}
-                  className={`p-4 rounded-2xl border text-left transition-all ${
+                  className={`p-4 rounded-xl border text-left transition-colors ${
                     selectedType === 'ngo'
-                      ? 'border-teal-600 bg-teal-50/50 shadow-soft ring-2 ring-teal-200'
-                      : 'border-slate-200 hover:border-slate-300'
+                      ? 'border-[#0F766E] bg-[#F0FDFA]/50'
+                      : 'border-neutral-900/12 hover:border-neutral-900/25'
                   }`}
                 >
-                  <p className="text-sm font-bold text-teal-900">Registered NGO</p>
-                  <p className="text-xs text-text-muted mt-1">
+                  <p className="text-sm font-medium text-[#171717]">Registered NGO</p>
+                  <p className="text-xs text-[#525252] mt-1">
                     Charitable trust or society distributing medicines to community patients.
                   </p>
                 </button>
@@ -586,14 +583,14 @@ export default function NgoOnboarding() {
                 <button
                   type="button"
                   onClick={() => setValue('type', 'charitable_clinic')}
-                  className={`p-4 rounded-2xl border text-left transition-all ${
+                  className={`p-4 rounded-xl border text-left transition-colors ${
                     selectedType === 'charitable_clinic'
-                      ? 'border-teal-600 bg-teal-50/50 shadow-soft ring-2 ring-teal-200'
-                      : 'border-slate-200 hover:border-slate-300'
+                      ? 'border-[#0F766E] bg-[#F0FDFA]/50'
+                      : 'border-neutral-900/12 hover:border-neutral-900/25'
                   }`}
                 >
-                  <p className="text-sm font-bold text-teal-900">Charitable Clinic / Dispensary</p>
-                  <p className="text-xs text-text-muted mt-1">
+                  <p className="text-sm font-medium text-[#171717]">Charitable clinic or dispensary</p>
+                  <p className="text-xs text-[#525252] mt-1">
                     Registered non-profit medical clinic with licensed practitioner supervision.
                   </p>
                 </button>
@@ -637,27 +634,25 @@ export default function NgoOnboarding() {
               />
             </div>
 
-            {/* Description with character counter */}
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="block text-xs font-bold uppercase tracking-wider text-text-heading">
-                  About Organization & Mission
+                <label className="block text-[13px] font-medium text-[#171717]">
+                  About organization and mission
                 </label>
-                <span className="text-[10px] text-text-muted">{descriptionValue.length} / 500</span>
+                <span className="text-xs text-[#737373] custody-stamp">{descriptionValue.length} / 500</span>
               </div>
               <textarea
                 rows={3}
                 maxLength={500}
                 {...register('description')}
-                placeholder="Briefly describe your patient community and healthcare programs..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-text-heading placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-teal-400/50 focus:border-teal-500"
+                placeholder="Briefly describe your patient community and healthcare programs"
+                className="w-full px-3 py-2 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
               />
             </div>
 
-            {/* Services Offered Multi-Select */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-2">
-                Services Offered (Select all applicable)
+              <label className="block text-[13px] font-medium text-[#171717] mb-2">
+                Services offered
               </label>
               <div className="flex flex-wrap gap-2">
                 {SERVICES_OPTIONS.map((srv) => {
@@ -667,10 +662,10 @@ export default function NgoOnboarding() {
                       key={srv.id}
                       type="button"
                       onClick={() => toggleService(srv.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                      className={`h-8 px-3 rounded-lg text-xs font-medium transition-colors ${
                         selected
-                          ? 'bg-teal-600 text-white shadow-soft'
-                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                          ? 'bg-[#0F766E] text-white'
+                          : 'bg-[#F4F4F5] text-[#525252] hover:text-[#171717]'
                       }`}
                     >
                       {srv.label}
@@ -830,17 +825,16 @@ export default function NgoOnboarding() {
             </p>
           </div>
 
-          {/* Document Type Selector & Dropzone */}
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
-                Select Document Type Before Uploading
+              <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                Document type
               </label>
               <select
                 aria-label="Select document type"
                 value={selectedDocType}
                 onChange={(e) => setSelectedDocType(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white text-text-heading focus:outline-none focus:ring-2 focus:ring-teal-400"
+                className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 text-sm bg-white text-[#171717] focus:outline-none focus:border-[#0F766E]"
               >
                 {DOC_TYPES.filter(
                   (d) => d.id !== 'clinic_license' || selectedType === 'charitable_clinic'
@@ -852,32 +846,31 @@ export default function NgoOnboarding() {
               </select>
             </div>
 
-            {/* Dropzone Box */}
             <div
               {...getRootProps()}
-              className={`p-8 rounded-2xl border-2 border-dashed text-center transition-all cursor-pointer ${
+              className={`p-8 rounded-xl border border-dashed text-center transition-colors cursor-pointer ${
                 isDragActive
-                  ? 'border-teal-500 bg-teal-50/60'
-                  : 'border-slate-200 hover:border-teal-400 bg-slate-50/50'
+                  ? 'border-[#0F766E] bg-[#F0FDFA]'
+                  : 'border-neutral-900/15 hover:border-neutral-900/30 bg-[#FAFAFA]'
               }`}
             >
               <input {...getInputProps()} />
-              <UploadCloud className="w-10 h-10 text-teal-600 mx-auto mb-2" />
-              <p className="text-sm font-bold text-text-heading">
+              <UploadCloud className="w-8 h-8 text-[#0F766E] mx-auto mb-2" strokeWidth={1.5} />
+              <p className="text-sm font-medium text-[#171717]">
                 {isDragActive ? 'Drop file here' : 'Click to select or drag and drop document'}
               </p>
-              <p className="text-xs text-text-muted mt-1">Accepted: PDF, JPG, PNG (Max 5MB)</p>
+              <p className="text-xs text-[#737373] mt-1">PDF, JPG, or PNG (max 5 MB)</p>
             </div>
 
             {uploadingDoc && (
               <div className="space-y-1">
-                <div className="flex justify-between text-xs text-text-muted">
-                  <span>Uploading document...</span>
-                  <span>{uploadProgress}%</span>
+                <div className="flex justify-between text-xs text-[#737373]">
+                  <span>Uploading document</span>
+                  <span className="custody-stamp">{uploadProgress}%</span>
                 </div>
-                <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-1 bg-[#F4F4F5] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-teal-600 transition-all duration-200"
+                    className="h-full bg-[#0F766E] transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                     style={{ width: `${uploadProgress}%` }}
                   />
                 </div>
@@ -885,10 +878,9 @@ export default function NgoOnboarding() {
             )}
           </div>
 
-          {/* Uploaded Documents List */}
           <div className="space-y-3 pt-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-text-heading">
-              Uploaded Documents ({org?.documents?.length || 0} / 6)
+            <h4 className="text-[13px] font-medium text-[#171717]">
+              Uploaded documents ({org?.documents?.length || 0} / 6)
             </h4>
 
             {(!org?.documents || org.documents.length === 0) ? (
@@ -963,69 +955,66 @@ export default function NgoOnboarding() {
 
           {/* Review Sections */}
           <div className="space-y-4">
-            {/* 1. Details summary */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div className="p-4 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-xs font-bold uppercase tracking-wider text-text-heading">
-                  1. Organization Profile
+                <span className="text-[13px] font-medium text-[#171717]">
+                  1. Organization profile
                 </span>
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="text-xs text-teal-700 font-semibold hover:underline"
+                  className="text-xs text-[#0F766E] font-medium hover:underline"
                 >
                   Edit
                 </button>
               </div>
-              <div className="text-xs text-text-body space-y-1">
-                <p><strong>Name:</strong> {org?.name}</p>
-                <p><strong>Category:</strong> {org?.type?.replace('_', ' ').toUpperCase()}</p>
-                <p><strong>Reg No:</strong> {org?.registrationNumber}</p>
-                <p><strong>Contact:</strong> {org?.contactPerson} ({org?.email}, {org?.phone})</p>
-                <p><strong>Services:</strong> {org?.servicesOffered?.join(', ')}</p>
+              <div className="text-xs text-[#525252] space-y-1">
+                <p><strong className="font-medium text-[#171717]">Name:</strong> {org?.name}</p>
+                <p><strong className="font-medium text-[#171717]">Category:</strong> {org?.type?.replace('_', ' ')}</p>
+                <p><strong className="font-medium text-[#171717]">Reg no:</strong> <span className="custody-stamp">{org?.registrationNumber}</span></p>
+                <p><strong className="font-medium text-[#171717]">Contact:</strong> {org?.contactPerson} ({org?.email}, {org?.phone})</p>
+                <p><strong className="font-medium text-[#171717]">Services:</strong> {org?.servicesOffered?.join(', ')}</p>
               </div>
             </div>
 
-            {/* 2. Location summary */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div className="p-4 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-xs font-bold uppercase tracking-wider text-text-heading">
-                  2. Facility Location
+                <span className="text-[13px] font-medium text-[#171717]">
+                  2. Facility location
                 </span>
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="text-xs text-teal-700 font-semibold hover:underline"
+                  className="text-xs text-[#0F766E] font-medium hover:underline"
                 >
                   Edit
                 </button>
               </div>
-              <div className="text-xs text-text-body space-y-1">
-                <p><strong>Address:</strong> {org?.address}, {org?.city}, {org?.state} - {org?.pincode}</p>
-                <p className="text-[10px] text-text-muted">
-                  Coordinates: {coords[0].toFixed(4)}°N, {coords[1].toFixed(4)}°E
+              <div className="text-xs text-[#525252] space-y-1">
+                <p><strong className="font-medium text-[#171717]">Address:</strong> {org?.address}, {org?.city}, {org?.state} - {org?.pincode}</p>
+                <p className="text-xs text-[#737373] custody-stamp">
+                  {coords[0].toFixed(4)}°N, {coords[1].toFixed(4)}°E
                 </p>
               </div>
             </div>
 
-            {/* 3. Documents summary */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div className="p-4 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-xs font-bold uppercase tracking-wider text-text-heading">
-                  3. Uploaded Documents ({org?.documents?.length || 0})
+                <span className="text-[13px] font-medium text-[#171717]">
+                  3. Uploaded documents ({org?.documents?.length || 0})
                 </span>
                 <button
                   type="button"
                   onClick={() => setStep(3)}
-                  className="text-xs text-teal-700 font-semibold hover:underline"
+                  className="text-xs text-[#0F766E] font-medium hover:underline"
                 >
                   Edit
                 </button>
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
                 {org?.documents?.map((doc) => (
-                  <Badge key={doc._id} color="success" className="capitalize text-[10px]">
-                    ✓ {doc.type.replace(/_/g, ' ')}
+                  <Badge key={doc._id} color="success" dot className="capitalize">
+                    {doc.type.replace(/_/g, ' ')}
                   </Badge>
                 ))}
               </div>

@@ -107,7 +107,7 @@ export default function VerificationDetail() {
 
   if (loading) {
     return (
-      <div className="space-y-6 animate-pulse">
+      <div className="space-y-6 ">
         <Skeleton className="h-6 w-48 rounded-lg" />
         <Skeleton className="h-20 w-full rounded-2xl" />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -177,7 +177,7 @@ export default function VerificationDetail() {
       <div className="p-5 sm:p-6 bg-white rounded-3xl border border-slate-200 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-mono font-extrabold text-slate-900 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-mono font-medium text-slate-900 tracking-tight">
               {donation.donationCode}
             </h1>
             <StatusBadge status={donation.status} size="sm" />
@@ -188,7 +188,7 @@ export default function VerificationDetail() {
           </div>
           <p className="text-xs text-slate-500 mt-1">
             Submitted by <strong className="text-slate-700">{donation.donor?.firstName}</strong> in{' '}
-            <strong className="text-slate-700">{donation.donor?.city}</strong> • {items.length} declared medicine{items.length === 1 ? '' : 's'}
+            <strong className="text-slate-700">{donation.donor?.city}</strong> â€¢ {items.length} declared medicine{items.length === 1 ? '' : 's'}
           </p>
         </div>
 
@@ -239,7 +239,7 @@ export default function VerificationDetail() {
         <div className="lg:col-span-5 lg:sticky lg:top-6 space-y-4">
           {isReviewComplete ? (
             /* Review Complete Celebratory Box */
-            <div className="p-6 rounded-3xl bg-gradient-to-b from-teal-50 to-emerald-50 border border-teal-200 shadow-sm text-center space-y-4 animate-fade-in">
+            <div className="p-6 rounded-2xl bg-[#F0FDF4] border border-[#16A34A]/20 text-center space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center mx-auto shadow-sm">
                 <Check size={26} strokeWidth={3} />
               </div>
@@ -257,15 +257,15 @@ export default function VerificationDetail() {
               <div className="grid grid-cols-3 gap-2 py-2">
                 <div className="p-2.5 rounded-xl bg-white border border-emerald-200">
                   <span className="text-[11px] text-emerald-700 font-bold block">Approved</span>
-                  <span className="text-lg font-extrabold text-emerald-800">{approvedCount}</span>
+                  <span className="text-lg font-medium text-emerald-800">{approvedCount}</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white border border-rose-200">
                   <span className="text-[11px] text-rose-700 font-bold block">Rejected</span>
-                  <span className="text-lg font-extrabold text-rose-800">{rejectedCount}</span>
+                  <span className="text-lg font-medium text-rose-800">{rejectedCount}</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white border border-amber-200">
                   <span className="text-[11px] text-amber-700 font-bold block">Needs Info</span>
-                  <span className="text-lg font-extrabold text-amber-800">{moreInfoCount}</span>
+                  <span className="text-lg font-medium text-amber-800">{moreInfoCount}</span>
                 </div>
               </div>
 

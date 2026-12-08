@@ -173,7 +173,7 @@ export default function AdminMatching() {
     lat: org.location?.coordinates?.[1],
     lng: org.location?.coordinates?.[0],
     title: org.name,
-    subtitle: `${org.type?.replace('_', ' ')} • ${org.city}, ${org.state}`,
+    subtitle: `${org.type?.replace('_', ' ')} â€¢ ${org.city}, ${org.state}`,
     type: 'org',
   }));
 
@@ -190,55 +190,55 @@ export default function AdminMatching() {
       {/* Summary StatCards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <span className="text-[11px] font-bold text-slate-400  block">
             Total Claims
           </span>
-          <p className="text-xl font-extrabold text-slate-900 font-mono mt-1">
+          <p className="text-xl font-medium text-slate-900 font-mono mt-1">
             {summaryLoading ? '...' : summary?.totalClaims || 0}
           </p>
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <span className="text-[11px] font-bold text-slate-400  block">
             Pending Claims
           </span>
-          <p className="text-xl font-extrabold text-amber-600 font-mono mt-1">
+          <p className="text-xl font-medium text-amber-600 font-mono mt-1">
             {summaryLoading ? '...' : summary?.pendingClaims || 0}
           </p>
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <span className="text-[11px] font-bold text-slate-400  block">
             Accepted Matches
           </span>
-          <p className="text-xl font-extrabold text-emerald-600 font-mono mt-1">
+          <p className="text-xl font-medium text-emerald-600 font-mono mt-1">
             {summaryLoading ? '...' : summary?.acceptedClaims || 0}
           </p>
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <span className="text-[11px] font-bold text-slate-400  block">
             Awaiting Match
           </span>
-          <p className="text-xl font-extrabold text-teal-600 font-mono mt-1">
+          <p className="text-xl font-medium text-teal-600 font-mono mt-1">
             {summaryLoading ? '...' : summary?.donationsAwaitingMatch || 0}
           </p>
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <span className="text-[11px] font-bold text-slate-400  block">
             Open Demands
           </span>
-          <p className="text-xl font-extrabold text-blue-600 font-mono mt-1">
+          <p className="text-xl font-medium text-blue-600 font-mono mt-1">
             {summaryLoading ? '...' : summary?.openRequirements || 0}
           </p>
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <span className="text-[11px] font-bold text-slate-400  block">
             Avg Distance
           </span>
-          <p className="text-xl font-extrabold text-slate-800 font-mono mt-1">
+          <p className="text-xl font-medium text-slate-800 font-mono mt-1">
             {summaryLoading ? '...' : `${summary?.avgDistanceKm || 0} km`}
           </p>
         </Card>
@@ -469,7 +469,7 @@ export default function AdminMatching() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700  mb-1.5">
               Reason for Force Cancellation *
             </label>
             <textarea

@@ -4,7 +4,7 @@ import Footer from '../components/layout/Footer';
 
 export default function PublicLayout() {
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#F0FDFA] to-[#F0F9FF]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2] text-[#171717]">
       <Navbar />
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <Outlet />
@@ -13,4 +13,3 @@ export default function PublicLayout() {
     </div>
   );
 }
-

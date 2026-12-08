@@ -12,9 +12,9 @@ export default function ProtectedRoute({ allowedRoles = [] }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-[#F0FDFA] to-[#F0F9FF]">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAFAFA]">
         <Spinner size="lg" />
-        <p className="text-xs text-text-muted mt-3 font-medium">Verifying authorization...</p>
+        <p className="text-xs text-[#737373] mt-3">Verifying authorization</p>
       </div>
     );
   }

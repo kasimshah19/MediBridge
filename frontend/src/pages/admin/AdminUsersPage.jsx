@@ -207,7 +207,7 @@ export default function AdminUsersPage() {
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100 text-xs uppercase tracking-wider">
+            <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100 text-xs ">
               <tr>
                 <th className="py-3.5 px-4">User</th>
                 <th className="py-3.5 px-4">Role</th>
@@ -420,7 +420,7 @@ export default function AdminUsersPage() {
             </div>
 
             <div className="border-t border-slate-100 pt-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              <h4 className="text-xs font-bold  text-slate-500 mb-2">
                 Recent Audit Activity
               </h4>
               {loadingAudit ? (
@@ -447,7 +447,7 @@ export default function AdminUsersPage() {
 
       {/* Status Confirmation Modal */}
       {statusDialog.isOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/40  flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100">
             <h3 className="text-lg font-bold text-slate-900 mb-2 capitalize">
               {statusDialog.action} Account Access

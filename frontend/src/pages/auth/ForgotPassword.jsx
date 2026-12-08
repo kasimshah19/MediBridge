@@ -52,30 +52,30 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout
-      heading="Forgot your password?"
+      heading="Reset your password"
       subheading="Enter the email associated with your MediBridge account"
     >
       {!isSent ? (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
-              Registered Email Address
+            <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+              Registered email address
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-muted">
-                <Mail size={16} />
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                <Mail size={16} strokeWidth={1.5} />
               </div>
               <input
                 type="email"
                 {...register('email')}
                 placeholder="you@organization.org"
-                className={`w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white text-sm text-text-heading placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-400/50 ${
-                  errors.email ? 'border-rose-400' : 'border-slate-200 hover:border-primary-300'
+                className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                  errors.email ? 'border-[#DC2626]' : 'border-neutral-900/12 hover:border-neutral-900/25'
                 }`}
               />
             </div>
             {errors.email && (
-              <p className="mt-1 text-xs text-rose-600 font-medium">{errors.email.message}</p>
+              <p className="mt-1 text-xs text-[#DC2626]">{errors.email.message}</p>
             )}
           </div>
 
@@ -85,40 +85,40 @@ export default function ForgotPassword() {
               variant="primary"
               size="lg"
               loading={isSubmitting}
-              className="w-full shadow-hover"
+              className="w-full"
             >
-              <span>Send Recovery Link</span>
-              <ArrowRight size={16} className="ml-1" />
+              <span>Send recovery link</span>
+              <ArrowRight size={16} strokeWidth={1.5} />
             </Button>
           </div>
 
           <div className="pt-4 text-center">
             <Link
               to="/login"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-700 hover:text-primary-800 hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F766E] hover:text-[#115E59] hover:underline"
             >
-              <ArrowLeft size={14} />
-              <span>Back to Sign In</span>
+              <ArrowLeft size={14} strokeWidth={1.5} />
+              <span>Back to sign in</span>
             </Link>
           </div>
         </form>
       ) : (
         <div className="text-center py-4 space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200/80 flex items-center justify-center mx-auto shadow-soft">
-            <CheckCircle2 size={32} />
+          <div className="w-12 h-12 rounded-xl bg-[#F0FDF4] text-[#16A34A] border border-[#16A34A]/20 flex items-center justify-center mx-auto">
+            <CheckCircle2 size={22} strokeWidth={1.5} />
           </div>
 
           <div>
-            <h4 className="text-base font-heading font-bold text-text-heading">
-              Check Your Inbox
+            <h4 className="text-base font-medium text-[#171717]">
+              Check your inbox
             </h4>
-            <p className="text-xs text-text-body mt-1.5 leading-relaxed max-w-sm mx-auto">
-              If an account exists with <strong className="text-teal-800">{submittedEmail}</strong>, a secure password reset link has been dispatched.
+            <p className="text-xs text-[#525252] mt-1.5 leading-relaxed max-w-sm mx-auto">
+              If an account exists with <strong className="font-medium text-[#171717]">{submittedEmail}</strong>, a password reset link has been sent.
             </p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-text-muted">
-            The link is valid for <strong>15 minutes</strong>. Remember to check your spam/junk folder.
+          <div className="p-3 rounded-lg bg-[#FAFAFA] border border-neutral-900/8 text-xs text-[#737373]">
+            The link expires in <strong className="font-medium text-[#171717]">15 minutes</strong>.
           </div>
 
           <div className="pt-2 flex flex-col gap-2">
@@ -133,8 +133,8 @@ export default function ForgotPassword() {
             </Button>
 
             <Link to="/login">
-              <Button variant="ghost" size="sm" className="w-full text-xs">
-                Back to Sign In
+              <Button variant="ghost" size="sm" className="w-full">
+                Back to sign in
               </Button>
             </Link>
           </div>

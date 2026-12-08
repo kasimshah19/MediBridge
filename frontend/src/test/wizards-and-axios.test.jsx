@@ -119,7 +119,7 @@ describe('Section C.2 & C.3: Wizard/Form Validations & Axios Interceptors', () =
       </MemoryRouter>
     );
 
-    expect(await screen.findByText(/Register Your Healthcare Organization/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Register healthcare organization/i)).toBeInTheDocument();
     const nextBtn = await screen.findByRole('button', { name: /Next: Map Location/i });
     fireEvent.click(nextBtn);
     await waitFor(() => {

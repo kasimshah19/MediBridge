@@ -1,17 +1,7 @@
 import { Link } from 'react-router-dom';
-import {
-  Building2,
-  CheckCircle2,
-  FileText,
-  ShieldCheck,
-  ArrowRight,
-  HelpCircle,
-  Clock,
-  Sparkles,
-} from 'lucide-react';
+import { Building2, CheckCircle2, ShieldCheck, ArrowRight } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
-import Badge from '../../components/ui/Badge';
 import usePageMeta from '../../hooks/usePageMeta';
 
 export default function ForNgos() {
@@ -19,169 +9,156 @@ export default function ForNgos() {
     title: 'For NGOs & Clinics',
     description: 'Partner with MediBridge to receive pharmacist-verified surplus medicines for your community clinics.',
   });
+
   const steps = [
     {
       number: '01',
-      title: 'Register Account',
-      description: 'Create an NGO account with your organization name and authorized contact details.',
+      title: 'Register account',
+      description: 'Create an NGO account with your organization name and authorized representative.',
     },
     {
       number: '02',
-      title: 'Complete Profile & Map Pin',
-      description: 'Fill organization address, services offered, and pinpoint your clinic on the interactive map.',
+      title: 'Complete profile and map pin',
+      description: 'Enter clinic address, services offered, and set your pickup location on the map.',
     },
     {
       number: '03',
-      title: 'Upload Official Documents',
-      description: 'Submit your 80G/12A registration certificate, ID proof, and clinic licenses securely.',
+      title: 'Upload official documents',
+      description: 'Submit registration certificates, signatory ID proof, and clinic licenses.',
     },
     {
       number: '04',
-      title: 'Admin Verification & Go Live',
-      description: 'Our compliance officers verify records within 24-48 hours, unlocking free medicine allocation.',
+      title: 'Verification and matching',
+      description: 'Compliance review completes within 24 to 48 hours, unlocking medicine discovery.',
     },
   ];
 
   const requiredDocs = [
     {
-      title: 'Registration Certificate',
-      appliesTo: 'All Organizations',
+      title: 'Registration certificate',
+      appliesTo: 'All organizations',
       description: 'Trust deed, Society registration, or Section 8 incorporation certificate.',
     },
     {
-      title: 'Authorized Signatory ID Proof',
-      appliesTo: 'All Organizations',
-      description: 'Government photo identification (Aadhaar / Voter ID / Passport) of designated contact.',
+      title: 'Authorized signatory ID proof',
+      appliesTo: 'All organizations',
+      description: 'Government photo identification (Aadhaar, Voter ID, or Passport) of the designated contact.',
     },
     {
-      title: 'Clinic / Facility License',
-      appliesTo: 'Charitable Clinics Only',
-      description: 'Clinical Establishments registration certificate or municipal healthcare operational license.',
+      title: 'Clinic or facility license',
+      appliesTo: 'Charitable clinics',
+      description: 'Clinical Establishments registration certificate or municipal healthcare license.',
     },
     {
-      title: '12A & 80G Tax Exemption (Optional)',
+      title: '12A & 80G tax exemption (optional)',
       appliesTo: 'NGOs',
-      description: 'Tax exemption certificates issued by Income Tax Department.',
+      description: 'Tax exemption certificates issued by the Income Tax Department.',
     },
   ];
 
   return (
-    <div className="space-y-16 py-8">
-      {/* Header */}
-      <section className="text-center max-w-3xl mx-auto space-y-4">
-        <Badge color="info">Partner Onboarding</Badge>
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-text-heading tracking-tight">
-          Empowering Charitable Clinics & NGOs with{' '}
-          <span className="text-teal-700">Verified Medicines</span>
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
+      <section className="max-w-3xl space-y-4">
+        <h1 className="text-[36px] sm:text-[44px] font-medium text-[#171717] leading-[1.1] tracking-[-0.02em]">
+          Verified surplus medicines for charitable clinics and NGOs
         </h1>
-        <p className="text-base sm:text-lg text-text-body leading-relaxed">
-          MediBridge supplies verified, sealed, and safe medicines directly to non-profit healthcare institutions serving underprivileged communities.
+        <p className="text-base sm:text-lg text-[#525252] leading-relaxed">
+          Receive pharmacist-inspected, factory-sealed medicines matched within your local service radius at zero cost.
         </p>
-        <div className="pt-2 flex justify-center gap-4">
+        <div className="pt-2">
           <Link to="/register">
             <Button variant="primary" size="lg">
-              Register Your Organization
-              <ArrowRight className="w-4 h-4 ml-2" />
+              Register your organization
+              <ArrowRight size={16} strokeWidth={1.5} />
             </Button>
           </Link>
         </div>
       </section>
 
-      {/* Benefits Bento */}
       <section className="space-y-6">
-        <h2 className="text-2xl font-bold text-text-heading text-center">Benefits of Partnering with MediBridge</h2>
+        <h2 className="text-2xl font-medium text-[#171717]">Why clinics use MediBridge</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="p-6 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold">
-              <CheckCircle2 size={20} />
-            </div>
-            <h3 className="text-base font-bold text-text-heading">100% Free Verified Stocks</h3>
-            <p className="text-xs text-text-muted leading-relaxed">
-              Every single batch of medicine is inspected by certified pharmacists before allocation. Zero cost for NGOs and charitable clinics.
+            <CheckCircle2 size={18} strokeWidth={1.5} className="text-[#0F766E]" />
+            <h3 className="text-base font-medium text-[#171717]">Verified stocks at zero cost</h3>
+            <p className="text-sm text-[#525252] leading-relaxed">
+              Every batch is inspected by licensed pharmacists before allocation. No platform fees are charged.
             </p>
           </Card>
 
           <Card className="p-6 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center font-bold">
-              <Building2 size={20} />
-            </div>
-            <h3 className="text-base font-bold text-text-heading">Proximity-Based Allocation</h3>
-            <p className="text-xs text-text-muted leading-relaxed">
-              Our intelligent geo-radius algorithm prioritizes medicines within your locality, simplifying handover logistics and minimizing transit delays.
+            <Building2 size={18} strokeWidth={1.5} className="text-[#0F766E]" />
+            <h3 className="text-base font-medium text-[#171717]">Proximity-based matching</h3>
+            <p className="text-sm text-[#525252] leading-relaxed">
+              Geo-radius routing prioritizes donors near your dispensary to keep handovers practical.
             </p>
           </Card>
 
           <Card className="p-6 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold">
-              <ShieldCheck size={20} />
-            </div>
-            <h3 className="text-base font-bold text-text-heading">Audit-Ready Chain of Custody</h3>
-            <p className="text-xs text-text-muted leading-relaxed">
-              Digital QR handovers record timestamps, batch serials, and donor verification data, keeping your compliance audits clean and transparent.
+            <ShieldCheck size={18} strokeWidth={1.5} className="text-[#0F766E]" />
+            <h3 className="text-base font-medium text-[#171717]">Audit-ready custody</h3>
+            <p className="text-sm text-[#525252] leading-relaxed">
+              QR handovers record timestamps, batch serials, and verification hashes for clinic compliance.
             </p>
           </Card>
         </div>
       </section>
 
-      {/* 4-Step Onboarding Workflow */}
-      <section className="space-y-8 bg-slate-50/70 p-8 sm:p-12 rounded-3xl border border-teal-900/10">
-        <div className="text-center max-w-xl mx-auto space-y-2">
-          <Badge color="success">4 Simple Steps</Badge>
-          <h2 className="text-2xl sm:text-3xl font-bold text-text-heading">The Onboarding Process</h2>
-          <p className="text-xs sm:text-sm text-text-muted">
-            From registration to verified status in a seamless, paperless workflow.
+      <section className="space-y-6 bg-white p-6 sm:p-10 rounded-2xl border border-neutral-900/8">
+        <div>
+          <h2 className="text-2xl font-medium text-[#171717]">Onboarding process</h2>
+          <p className="text-sm text-[#525252] mt-1">
+            From account registration to verified clinic status
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {steps.map((st) => (
-            <div key={st.number} className="bg-white p-6 rounded-2xl border border-teal-900/10 shadow-soft space-y-2">
-              <div className="text-2xl font-black text-teal-600">{st.number}</div>
-              <h3 className="text-sm font-bold text-text-heading">{st.title}</h3>
-              <p className="text-xs text-text-muted leading-relaxed">{st.description}</p>
+            <div key={st.number} className="bg-[#FAFAFA] p-5 rounded-xl border border-neutral-900/8 space-y-2">
+              <div className="custody-stamp text-sm font-medium text-[#0F766E]">{st.number}</div>
+              <h3 className="text-sm font-medium text-[#171717]">{st.title}</h3>
+              <p className="text-[13px] text-[#525252] leading-relaxed">{st.description}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Required Documents Checklist */}
-      <section className="space-y-6 max-w-4xl mx-auto">
-        <div className="text-center space-y-2">
-          <Badge color="warning">Document Checklist</Badge>
-          <h2 className="text-2xl font-bold text-text-heading">What You Need to Get Verified</h2>
-          <p className="text-xs sm:text-sm text-text-muted">
-            Prepare these documents in PDF, JPG, or PNG format (max 5MB each) before starting.
+      <section className="space-y-6 max-w-4xl">
+        <div>
+          <h2 className="text-2xl font-medium text-[#171717]">Required documents</h2>
+          <p className="text-sm text-[#525252] mt-1">
+            Prepare files in PDF, JPG, or PNG format (max 5 MB each)
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {requiredDocs.map((doc, idx) => (
-            <div key={idx} className="p-5 rounded-2xl border border-slate-200 bg-white shadow-soft space-y-2">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-text-heading">{doc.title}</h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+            <Card key={idx} className="p-5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-medium text-[#171717]">{doc.title}</h3>
+                <span className="text-xs px-2 py-0.5 rounded-md bg-[#F4F4F5] text-[#525252] border border-neutral-900/8 shrink-0">
                   {doc.appliesTo}
                 </span>
               </div>
-              <p className="text-xs text-text-muted leading-relaxed">{doc.description}</p>
-            </div>
+              <p className="text-[13px] text-[#525252] leading-relaxed">{doc.description}</p>
+            </Card>
           ))}
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="p-8 rounded-3xl bg-teal-700 text-white text-center space-y-4">
-        <h2 className="text-2xl font-bold">Ready to start receiving verified medicines?</h2>
-        <p className="text-xs sm:text-sm text-teal-100 max-w-xl mx-auto">
-          Sign up your organization in less than 5 minutes.
-        </p>
-        <Link to="/register">
-          <Button variant="secondary" size="md" className="bg-white text-teal-900 hover:bg-teal-50">
-            Register Organization Now
+      <section className="p-8 sm:p-10 rounded-2xl bg-[#14201E] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="space-y-1.5">
+          <h2 className="text-2xl font-medium text-white">Ready to receive verified medicines?</h2>
+          <p className="text-sm text-[#A3B1AE]">
+            Register your organization and submit verification documents online.
+          </p>
+        </div>
+        <Link to="/register" className="shrink-0">
+          <Button variant="secondary" size="md" className="bg-white text-[#171717] hover:bg-neutral-100 border-transparent">
+            Register organization
           </Button>
         </Link>
       </section>
     </div>
   );
 }
-

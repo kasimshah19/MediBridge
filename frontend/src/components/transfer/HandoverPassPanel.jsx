@@ -129,7 +129,7 @@ export const HandoverPassPanel = ({
                 <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
                   Verification Code
                 </span>
-                <span className="font-mono text-2xl font-black text-slate-800 tracking-widest">
+                <span className="font-mono text-2xl font-medium text-slate-800 tracking-widest">
                   {token || '-----'}
                 </span>
               </div>

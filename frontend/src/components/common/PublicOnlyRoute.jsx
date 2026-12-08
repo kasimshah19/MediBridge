@@ -11,7 +11,7 @@ export default function PublicOnlyRoute() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-[#F0FDFA] to-[#F0F9FF]">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAFAFA]">
         <Spinner size="lg" />
       </div>
     );

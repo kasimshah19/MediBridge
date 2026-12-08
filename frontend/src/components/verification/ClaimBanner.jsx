@@ -120,7 +120,7 @@ export default function ClaimBanner({
 
   // Case 3: Unclaimed -> Can be claimed
   return (
-    <div className="p-4 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50/90 to-sky-50/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="p-4 rounded-xl border border-[#0F766E]/25 bg-[#F0FDFA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center flex-shrink-0">
           <UserCheck size={18} />

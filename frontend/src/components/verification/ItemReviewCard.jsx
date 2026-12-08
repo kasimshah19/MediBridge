@@ -79,7 +79,7 @@ export default function ItemReviewCard({
   return (
     <>
       <div
-        className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
+        className={`rounded-2xl border transition-colors duration-200 overflow-hidden ${
           isSelected
             ? 'border-teal-500 ring-2 ring-teal-200/80 shadow-md bg-white'
             : isPending
@@ -115,7 +115,7 @@ export default function ItemReviewCard({
                   {item.name}
                 </h4>
                 {item.isPrescriptionOnly && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 uppercase tracking-wider">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 ">
                     Rx Only
                   </span>
                 )}
@@ -134,13 +134,13 @@ export default function ItemReviewCard({
 
               <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-600 flex-wrap">
                 <span className="font-mono font-medium text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">
-                  Batch: {item.batchNumber || '—'}
+                  Batch: {item.batchNumber || 'â€”'}
                 </span>
-                <span>•</span>
+                <span>â€¢</span>
                 <span>
                   Qty: <strong>{item.quantity}</strong> {item.unit}
                 </span>
-                <span>•</span>
+                <span>â€¢</span>
                 <span className="capitalize">{item.packagingCondition}</span>
               </div>
             </div>
@@ -312,17 +312,17 @@ export default function ItemReviewCard({
                       <div
                         key={photo._id}
                         onClick={() => blobUrl && setActiveLightboxSrc(blobUrl)}
-                        className="relative group w-24 h-24 rounded-xl border border-slate-200 overflow-hidden bg-slate-100 flex-shrink-0 cursor-pointer shadow-sm hover:border-teal-500 transition-all"
+                        className="relative group w-24 h-24 rounded-xl border border-slate-200 overflow-hidden bg-slate-100 flex-shrink-0 cursor-pointer shadow-sm hover:border-teal-500 transition-colors"
                       >
                         {blobUrl ? (
                           <img
                             src={blobUrl}
                             alt={photo.originalName || 'Medicine photo'}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                            className="w-full h-full object-cover"
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-slate-400">
-                            <Camera size={20} className="animate-pulse" />
+                            <Camera size={20} className="" />
                           </div>
                         )}
                         <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-[11px] font-semibold">

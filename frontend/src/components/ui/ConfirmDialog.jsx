@@ -1,4 +1,3 @@
-import React from 'react';
 import Modal from './Modal';
 import Button from './Button';
 import { AlertTriangle, CheckCircle2, HelpCircle, XCircle } from 'lucide-react';
@@ -7,23 +6,23 @@ export default function ConfirmDialog({
   isOpen,
   onClose,
   onConfirm,
-  title = 'Confirm Action',
+  title = 'Confirm action',
   description = 'Are you sure you want to proceed?',
   confirmText = 'Confirm',
   cancelText = 'Cancel',
-  variant = 'primary', // 'primary' | 'danger' | 'warning' | 'success'
+  variant = 'primary',
   isLoading = false,
 }) {
   const getIcon = () => {
     switch (variant) {
       case 'danger':
-        return <XCircle size={24} className="text-rose-600" />;
+        return <XCircle size={18} strokeWidth={1.5} className="text-[#DC2626]" />;
       case 'warning':
-        return <AlertTriangle size={24} className="text-amber-600" />;
+        return <AlertTriangle size={18} strokeWidth={1.5} className="text-[#B45309]" />;
       case 'success':
-        return <CheckCircle2 size={24} className="text-emerald-600" />;
+        return <CheckCircle2 size={18} strokeWidth={1.5} className="text-[#16A34A]" />;
       default:
-        return <HelpCircle size={24} className="text-teal-600" />;
+        return <HelpCircle size={18} strokeWidth={1.5} className="text-[#525252]" />;
     }
   };
 
@@ -33,8 +32,6 @@ export default function ConfirmDialog({
         return 'danger';
       case 'warning':
         return 'secondary';
-      case 'success':
-        return 'primary';
       default:
         return 'primary';
     }
@@ -44,15 +41,13 @@ export default function ConfirmDialog({
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md">
       <div className="space-y-4">
         <div className="flex items-start gap-3">
-          <div className="p-2 rounded-xl bg-slate-100 flex-shrink-0 mt-0.5">
+          <div className="p-2 rounded-lg bg-[#F4F4F5] border border-neutral-900/8 shrink-0 mt-0.5">
             {getIcon()}
           </div>
-          <div className="text-sm text-slate-600 leading-relaxed">
-            {description}
-          </div>
+          <div className="text-sm text-[#525252] leading-relaxed">{description}</div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-900/8">
           <Button
             type="button"
             variant="ghost"

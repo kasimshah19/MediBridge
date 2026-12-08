@@ -184,7 +184,7 @@ export default function AdminReportsPage() {
                   <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
                     <IconComponent className="w-5 h-5 text-teal-600" />
                   </div>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${rep.badgeColor}`}>
+                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold  ${rep.badgeColor}`}>
                     {rep.badge}
                   </span>
                 </div>
@@ -237,9 +237,9 @@ export default function AdminReportsPage() {
       {/* Policy and Safety Notice */}
       <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-500 space-y-1">
         <div className="font-semibold text-slate-700">Report Generation Limits & Privacy:</div>
-        <div>• PDF reports render up to 500 records. For comprehensive exports, use the streaming CSV option.</div>
-        <div>• CSV exports stream directly up to 5,000 records with UTF-8 BOM encoding and injection neutralization.</div>
-        <div>• Under privacy rules, phone numbers, emails, and exact street coordinates are permanently excluded from export datasets.</div>
+        <div>â€¢ PDF reports render up to 500 records. For comprehensive exports, use the streaming CSV option.</div>
+        <div>â€¢ CSV exports stream directly up to 5,000 records with UTF-8 BOM encoding and injection neutralization.</div>
+        <div>â€¢ Under privacy rules, phone numbers, emails, and exact street coordinates are permanently excluded from export datasets.</div>
       </div>
     </div>
   );

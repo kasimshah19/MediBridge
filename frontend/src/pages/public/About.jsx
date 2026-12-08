@@ -1,82 +1,68 @@
-import { Link } from 'react-router-dom';
-import { ShieldCheck, Heart, Users, CheckCircle2, Lock, Sparkles, Building2 } from 'lucide-react';
-import Badge from '../../components/ui/Badge';
+import { ShieldCheck, Lock, Heart } from 'lucide-react';
 import Card from '../../components/ui/Card';
-import Button from '../../components/ui/Button';
 import usePageMeta from '../../hooks/usePageMeta';
 
 export default function About() {
   usePageMeta({
-    title: 'About Our Mission',
+    title: 'About MediBridge',
     description: 'Learn how MediBridge prevents medicine wastage while safeguarding patient safety through pharmacist verification.',
   });
+
   return (
-    <div className="space-y-16 py-8">
-      {/* Hero */}
-      <section className="text-center max-w-3xl mx-auto space-y-4">
-        <Badge color="info">Our Mission</Badge>
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-text-heading tracking-tight">
-          Bridging the Medicine Divide with <span className="text-teal-700">Safety & Trust</span>
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
+      <section className="max-w-3xl space-y-4">
+        <h1 className="text-[36px] sm:text-[44px] font-medium text-[#171717] leading-[1.1] tracking-[-0.02em]">
+          Bridging unused medicines to verified clinics
         </h1>
-        <p className="text-base sm:text-lg text-text-body leading-relaxed">
-          Every year, thousands of tons of perfectly usable, sealed medicines are discarded, while millions of vulnerable individuals go without essential therapies. MediBridge exists to replace this paradox with a secure, verified redistribution pipeline.
+        <p className="text-base sm:text-lg text-[#525252] leading-relaxed">
+          Sealed, unexpired medicines are often discarded while community clinics face shortages. MediBridge replaces informal handoffs with licensed pharmacist screening and documented QR custody.
         </p>
       </section>
 
-      {/* Core Values */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="p-8 space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
-            <ShieldCheck size={24} />
-          </div>
-          <h3 className="text-lg font-bold text-text-heading">Zero Safety Compromise</h3>
-          <p className="text-xs text-text-muted leading-relaxed">
-            We operate on a strict rule: no medicine is ever approved without physical or digital inspection by registered, licensed pharmacists.
+        <Card className="p-6 space-y-3">
+          <ShieldCheck size={18} strokeWidth={1.5} className="text-[#0F766E]" />
+          <h3 className="text-base font-medium text-[#171717]">Pharmacist verification</h3>
+          <p className="text-sm text-[#525252] leading-relaxed">
+            No medicine batch is listed or matched without review by a registered, licensed pharmacist.
           </p>
         </Card>
 
-        <Card className="p-8 space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center">
-            <Lock size={24} />
-          </div>
-          <h3 className="text-lg font-bold text-text-heading">Tamper-Proof Audits</h3>
-          <p className="text-xs text-text-muted leading-relaxed">
-            Every step—from donor submission to pharmacist approval and NGO handover—is captured with encrypted audit logs and unique QR codes.
+        <Card className="p-6 space-y-3">
+          <Lock size={18} strokeWidth={1.5} className="text-[#0F766E]" />
+          <h3 className="text-base font-medium text-[#171717]">Tamper-evident audits</h3>
+          <p className="text-sm text-[#525252] leading-relaxed">
+            Submission, verification, matching, and physical receipt are recorded in a SHA-256 hash-chained log.
           </p>
         </Card>
 
-        <Card className="p-8 space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
-            <Heart size={24} />
-          </div>
-          <h3 className="text-lg font-bold text-text-heading">Pure Social Impact</h3>
-          <p className="text-xs text-text-muted leading-relaxed">
-            MediBridge is non-commercial and 100% free. Our singular metric of success is the number of legitimate medical treatments saved and delivered.
+        <Card className="p-6 space-y-3">
+          <Heart size={18} strokeWidth={1.5} className="text-[#0F766E]" />
+          <h3 className="text-base font-medium text-[#171717]">Non-commercial access</h3>
+          <p className="text-sm text-[#525252] leading-relaxed">
+            MediBridge charges no fees to donors or verified charitable clinics.
           </p>
         </Card>
       </section>
 
-      {/* Chain of Custody Narrative */}
-      <section className="bg-white p-8 sm:p-12 rounded-3xl border border-teal-900/10 shadow-soft space-y-6 max-w-4xl mx-auto">
-        <h2 className="text-2xl font-bold text-text-heading">How Our Chain of Custody Works</h2>
-        <div className="space-y-4 text-xs sm:text-sm text-text-body leading-relaxed">
+      <section className="bg-white p-6 sm:p-10 rounded-2xl border border-neutral-900/8 space-y-6 max-w-4xl">
+        <h2 className="text-2xl font-medium text-[#171717]">How our chain of custody works</h2>
+        <div className="space-y-4 text-sm text-[#525252] leading-relaxed">
           <p>
-            Traditional medicine donation often suffers from safety concerns, unaccounted storage conditions, and lack of transparency. MediBridge resolves this by implementing a closed, role-based network:
+            Traditional medicine donation suffers from unverified packaging and opaque handling. MediBridge enforces four controlled stages:
           </p>
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <p><strong>1. Strict Donor Screening:</strong> Donors submit high-resolution packaging photos, clear batch details, and manufacturing origins. Open strips and loose tablets are filtered out before reaching any clinic.</p>
-            <p><strong>2. Pharmacist Certification:</strong> Qualified pharmacists review submissions against safety databases and packaging authenticity standards.</p>
-            <p><strong>3. Geo-Radius Matching:</strong> Verified charitable institutions receive medicines within their service radius, ensuring direct and accountable distribution.</p>
-            <p><strong>4. Dual-Party QR Handover:</strong> The transfer is completed when both the donor and the receiving representative scan matching digital cryptographic tokens.</p>
+          <div className="p-5 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-3">
+            <p><strong className="font-medium text-[#171717]">1. Donor screening:</strong> Donors submit packaging photos, batch numbers, and expiry dates. Open strips and loose tablets are blocked.</p>
+            <p><strong className="font-medium text-[#171717]">2. Pharmacist certification:</strong> Licensed pharmacists verify seal integrity and remaining shelf life.</p>
+            <p><strong className="font-medium text-[#171717]">3. Geo-radius matching:</strong> Approved stock is matched to verified clinics within their service radius.</p>
+            <p><strong className="font-medium text-[#171717]">4. Dual-party QR handover:</strong> Transfer completes when donor and receiving clinic verify matching QR tokens.</p>
           </div>
         </div>
       </section>
 
-      {/* Compliance Note */}
-      <section className="p-6 rounded-2xl bg-amber-50/70 border border-amber-200/60 max-w-4xl mx-auto text-xs text-slate-700 leading-relaxed">
-        <strong>Academic & Regulatory Note:</strong> MediBridge is an academic project and healthcare exchange architecture created to demonstrate secure, verifiable medicine redistribution workflows. All operations follow statutory standards prohibiting controlled substances, unsealed units, and unverified handlers.
+      <section className="p-5 rounded-xl bg-white border border-neutral-900/8 max-w-4xl text-xs text-[#525252] leading-relaxed">
+        <strong className="font-medium text-[#171717]">Academic and regulatory note:</strong> MediBridge is an academic healthcare exchange architecture demonstrating verifiable medicine redistribution workflows. Controlled substances, unsealed units, and cold-chain items are prohibited.
       </section>
     </div>
   );
 }
-

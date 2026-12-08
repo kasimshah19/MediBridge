@@ -112,29 +112,26 @@ export default function NotificationsBell() {
 
   return (
     <div className="relative" ref={dropdownRef}>
-      {/* Bell Button */}
       <button
         onClick={() => setOpen(!open)}
-        className="relative p-2 rounded-full hover:bg-slate-100/80 text-text-body hover:text-teal-800 transition-colors border border-transparent hover:border-slate-200"
+        className="relative p-2 rounded-lg hover:bg-[#F4F4F5] text-[#525252] hover:text-[#171717] transition-colors border border-transparent hover:border-neutral-900/8"
         aria-label="View notifications"
       >
-        <Bell size={18} />
+        <Bell size={18} strokeWidth={1.5} />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold text-white bg-rose-500 rounded-full shadow-sm animate-pulse">
+          <span className="absolute top-1 right-1 flex items-center justify-center min-w-[16px] h-4 px-1 text-[11px] font-medium tabular-nums text-white bg-[#DC2626] rounded-full">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
       </button>
 
-      {/* Notifications Dropdown */}
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-hover border border-teal-900/10 z-40 overflow-hidden flex flex-col max-h-[480px]">
-          {/* Header */}
-          <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-hover border border-neutral-900/10 z-40 overflow-hidden flex flex-col max-h-[480px]">
+          <div className="px-4 py-3 border-b border-neutral-900/8 flex items-center justify-between bg-[#FAFAFA]">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-text-heading">Notifications</span>
+              <span className="text-[13px] font-medium text-[#171717]">Notifications</span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 text-[10px] font-bold bg-teal-100 text-teal-800 rounded-full">
+                <span className="px-1.5 py-0.5 text-xs font-mono tabular-nums bg-[#F4F4F5] text-[#171717] border border-neutral-900/8 rounded">
                   {unreadCount} new
                 </span>
               )}
@@ -143,22 +140,21 @@ export default function NotificationsBell() {
               <button
                 onClick={handleMarkAllRead}
                 disabled={loading}
-                className="text-[11px] font-semibold text-teal-700 hover:text-teal-900 flex items-center gap-1 hover:underline"
+                className="text-xs font-medium text-[#0F766E] hover:text-[#115E59] flex items-center gap-1 hover:underline"
               >
-                <CheckCheck size={13} />
-                Mark all as read
+                <CheckCheck size={14} strokeWidth={1.5} />
+                Mark all read
               </button>
             )}
           </div>
 
-          {/* List */}
-          <div className="overflow-y-auto divide-y divide-slate-100 flex-1">
+          <div className="overflow-y-auto divide-y divide-neutral-900/8 flex-1">
             {notifications.length === 0 ? (
-              <div className="p-8 text-center text-text-muted">
-                <Bell size={28} className="mx-auto mb-2 opacity-30 text-teal-600" />
-                <p className="text-xs font-semibold text-text-heading">No notifications yet</p>
-                <p className="text-[11px] text-text-muted mt-0.5">
-                  You're all caught up on system updates.
+              <div className="p-8 text-center text-[#737373]">
+                <Bell size={24} strokeWidth={1.5} className="mx-auto mb-2 text-[#737373]" />
+                <p className="text-[13px] font-medium text-[#171717]">No notifications</p>
+                <p className="text-xs text-[#737373] mt-0.5">
+                  Updates from reviews and handovers appear here
                 </p>
               </div>
             ) : (
@@ -166,54 +162,54 @@ export default function NotificationsBell() {
                 <div
                   key={notif._id}
                   onClick={() => handleNotificationClick(notif)}
-                  className={`p-3.5 hover:bg-teal-50/40 transition-colors cursor-pointer flex items-start gap-3 ${
-                    !notif.isRead ? 'bg-teal-50/20' : ''
+                  className={`p-3.5 hover:bg-[#FAFAFA] transition-colors cursor-pointer flex items-start gap-3 ${
+                    !notif.isRead ? 'bg-[#F0FDFA]/50' : ''
                   }`}
                 >
-                  <div className="mt-0.5 flex-shrink-0">
+                  <div className="mt-0.5 shrink-0">
                     {notif.type === 'expiry_expired' || notif.type === 'verification_rejected' ? (
-                      <span className="p-1 rounded-md bg-rose-100 text-rose-700 block">
-                        <XCircle size={13} />
+                      <span className="p-1 rounded-md bg-[#FEF2F2] text-[#DC2626] block">
+                        <XCircle size={14} strokeWidth={1.5} />
                       </span>
                     ) : notif.type === 'verification_approved' ? (
-                      <span className="p-1 rounded-md bg-emerald-100 text-emerald-700 block">
-                        <CheckCircle2 size={13} />
+                      <span className="p-1 rounded-md bg-[#F0FDF4] text-[#16A34A] block">
+                        <CheckCircle2 size={14} strokeWidth={1.5} />
                       </span>
                     ) : notif.type === 'verification_more_info' ? (
-                      <span className="p-1 rounded-md bg-amber-100 text-amber-700 block">
-                        <HelpCircle size={13} />
+                      <span className="p-1 rounded-md bg-[#FFFBEB] text-[#B45309] block">
+                        <HelpCircle size={14} strokeWidth={1.5} />
                       </span>
                     ) : notif.type === 'verification_claim_expired' || notif.type === 'verification_reassigned' ? (
-                      <span className="p-1 rounded-md bg-sky-100 text-sky-700 block">
-                        <RotateCcw size={13} />
+                      <span className="p-1 rounded-md bg-[#F4F4F5] text-[#525252] block">
+                        <RotateCcw size={14} strokeWidth={1.5} />
                       </span>
                     ) : notif.type === 'expiry_critical' ? (
-                      <span className="p-1 rounded-md bg-rose-100 text-rose-600 block">
-                        <AlertTriangle size={13} />
+                      <span className="p-1 rounded-md bg-[#FEF2F2] text-[#DC2626] block">
+                        <AlertTriangle size={14} strokeWidth={1.5} />
                       </span>
                     ) : notif.type === 'expiry_warning' ? (
-                      <span className="p-1 rounded-md bg-amber-100 text-amber-600 block">
-                        <AlertCircle size={13} />
+                      <span className="p-1 rounded-md bg-[#FFFBEB] text-[#B45309] block">
+                        <AlertCircle size={14} strokeWidth={1.5} />
                       </span>
                     ) : !notif.isRead ? (
-                      <span className="w-2 h-2 rounded-full bg-teal-600 block shadow-sm mt-1" />
+                      <span className="w-2 h-2 rounded-full bg-[#0F766E] block mt-1.5" />
                     ) : (
-                      <span className="w-2 h-2 rounded-full bg-slate-200 block mt-1" />
+                      <span className="w-2 h-2 rounded-full bg-neutral-300 block mt-1.5" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className={`text-xs font-semibold text-text-heading ${!notif.isRead ? 'font-bold text-teal-950' : ''}`}>
+                    <p className={`text-[13px] text-[#171717] ${!notif.isRead ? 'font-medium' : 'font-normal'}`}>
                       {notif.title}
                     </p>
-                    <p className="text-[11px] text-text-body mt-0.5 leading-relaxed line-clamp-2">
+                    <p className="text-xs text-[#525252] mt-0.5 leading-relaxed line-clamp-2">
                       {notif.message}
                     </p>
-                    <div className="flex items-center gap-2 mt-1.5 text-[10px] text-text-muted">
-                      <Clock size={11} />
+                    <div className="flex items-center gap-2 mt-1.5 text-xs text-[#737373]">
+                      <Clock size={12} strokeWidth={1.5} />
                       <span>{formatRelativeTime(notif.createdAt)}</span>
                       {notif.link && (
-                        <span className="flex items-center gap-0.5 text-teal-700 font-medium ml-auto">
-                          View details <ExternalLink size={9} />
+                        <span className="flex items-center gap-1 text-[#0F766E] font-medium ml-auto">
+                          Details <ExternalLink size={11} strokeWidth={1.5} />
                         </span>
                       )}
                     </div>
@@ -223,15 +219,14 @@ export default function NotificationsBell() {
             )}
           </div>
 
-          {/* Footer: View all */}
-          <div className="px-4 py-2.5 border-t border-slate-100 bg-slate-50/70 text-center">
+          <div className="px-4 py-2.5 border-t border-neutral-900/8 bg-[#FAFAFA] text-center">
             <Link
               to="/notifications"
               onClick={() => setOpen(false)}
-              className="text-xs font-semibold text-teal-700 hover:text-teal-900 hover:underline inline-flex items-center gap-1"
+              className="text-xs font-medium text-[#0F766E] hover:text-[#115E59] hover:underline inline-flex items-center gap-1"
             >
               <span>View all notifications</span>
-              <ExternalLink size={11} />
+              <ExternalLink size={12} strokeWidth={1.5} />
             </Link>
           </div>
         </div>

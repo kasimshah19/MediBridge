@@ -14,7 +14,7 @@ export default function UrgencyChip({ urgency = 'routine', className = '', size 
     config = {
       label: 'Urgent',
       icon: AlertCircle,
-      classes: 'bg-rose-50 text-rose-700 border-rose-200/80 font-semibold animate-pulse',
+      classes: 'bg-rose-50 text-rose-700 border-rose-200/80 font-semibold ',
     };
   } else if (norm === 'soon') {
     config = {

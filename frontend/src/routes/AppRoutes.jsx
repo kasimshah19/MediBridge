@@ -98,15 +98,15 @@ const AdminAuditPage = lazyWithRetry(() => import('../pages/admin/AdminAuditPage
 
 function RouteSkeleton() {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-pulse" aria-busy="true" aria-label="Loading page">
-      <div className="h-8 w-56 bg-teal-900/10 rounded-xl" />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6" aria-busy="true" aria-label="Loading page">
+      <div className="h-8 w-56 bg-[#EFEFEF] rounded-xl" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="h-28 bg-white/80 rounded-2xl border border-teal-900/10" />
-        <div className="h-28 bg-white/80 rounded-2xl border border-teal-900/10" />
-        <div className="h-28 bg-white/80 rounded-2xl border border-teal-900/10" />
-        <div className="h-28 bg-white/80 rounded-2xl border border-teal-900/10" />
+        <div className="h-28 bg-white rounded-xl border border-neutral-900/8" />
+        <div className="h-28 bg-white rounded-xl border border-neutral-900/8" />
+        <div className="h-28 bg-white rounded-xl border border-neutral-900/8" />
+        <div className="h-28 bg-white rounded-xl border border-neutral-900/8" />
       </div>
-      <div className="h-72 bg-white/80 rounded-2xl border border-teal-900/10" />
+      <div className="h-72 bg-white rounded-xl border border-neutral-900/8" />
     </div>
   );
 }

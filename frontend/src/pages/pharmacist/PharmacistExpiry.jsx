@@ -122,7 +122,7 @@ export default function PharmacistExpiry() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-slate-900 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-heading font-medium text-slate-900 tracking-tight">
               Network Expiry Oversight
             </h1>
             <PriorityLegendPopover />
@@ -148,7 +148,7 @@ export default function PharmacistExpiry() {
 
       {/* Summary KPI Cards */}
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 animate-pulse">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 ">
           {[1, 2, 3, 4].map((i) => (
             <Skeleton key={i} className="h-24 rounded-2xl w-full" />
           ))}
@@ -158,7 +158,7 @@ export default function PharmacistExpiry() {
           <StatCard
             title="Critical Shelf-Life"
             value={summary?.counts?.critical ?? 0}
-            description="≤ 30 days remaining"
+            description="â‰¤ 30 days remaining"
             color="danger"
           />
           <StatCard
@@ -209,7 +209,7 @@ export default function PharmacistExpiry() {
                     boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
                   }}
                 />
-                <Bar dataKey="critical" stackId="a" fill="#f43f5e" name="Critical (≤30d)" />
+                <Bar dataKey="critical" stackId="a" fill="#f43f5e" name="Critical (â‰¤30d)" />
                 <Bar dataKey="high" stackId="a" fill="#f59e0b" name="High (31-90d)" />
                 <Bar dataKey="medium" stackId="a" fill="#0ea5e9" name="Medium (91-180d)" />
                 <Bar dataKey="normal" stackId="a" fill="#10b981" name="Normal (>180d)" />
@@ -264,7 +264,7 @@ export default function PharmacistExpiry() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500  text-[11px] font-bold">
                   <th className="py-3 px-4">Medicine Item</th>
                   <th className="py-3 px-4">Batch Number</th>
                   <th className="py-3 px-4">Expiry Date</th>
@@ -286,7 +286,7 @@ export default function PharmacistExpiry() {
                     </td>
 
                     <td className="py-3 px-4 font-mono font-medium text-slate-700">
-                      {item.batchNumber || '—'}
+                      {item.batchNumber || 'â€”'}
                     </td>
 
                     <td className="py-3 px-4 whitespace-nowrap">

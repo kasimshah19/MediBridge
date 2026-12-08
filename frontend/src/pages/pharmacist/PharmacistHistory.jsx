@@ -79,7 +79,7 @@ export default function PharmacistHistory() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-heading font-medium text-slate-900 tracking-tight">
           Inspection History & Audit
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -98,7 +98,7 @@ export default function PharmacistHistory() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by medicine name or batch..."
-              className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
+              className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors"
             />
           </div>
 
@@ -111,7 +111,7 @@ export default function PharmacistHistory() {
                 setDecisionFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
+              className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors"
             >
               {DECISION_FILTER_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -175,7 +175,7 @@ export default function PharmacistHistory() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500  text-[11px] font-bold">
                   <th className="py-3 px-4">Medicine & Batch</th>
                   <th className="py-3 px-4">Donation</th>
                   <th className="py-3 px-4">Decision</th>
@@ -209,7 +209,7 @@ export default function PharmacistHistory() {
                           {record.reason}
                         </p>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        <span className="text-slate-400">â€”</span>
                       )}
                     </td>
 

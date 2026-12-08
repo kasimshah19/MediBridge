@@ -69,26 +69,26 @@ function GlobalSecurityToasts() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="session-expired-title"
-      className="fixed inset-0 z-[90] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-[90] bg-neutral-900/40 flex items-center justify-center p-4"
     >
-      <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 space-y-4">
-        <h2 id="session-expired-title" className="text-lg font-bold text-slate-900">
-          Session Ended
+      <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-hover border border-neutral-900/10 space-y-4">
+        <h2 id="session-expired-title" className="text-lg font-medium text-neutral-900">
+          Session ended
         </h2>
-        <p className="text-sm text-slate-600 leading-relaxed">{sessionModal.reason}</p>
+        <p className="text-sm text-neutral-600 leading-relaxed">{sessionModal.reason}</p>
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
             onClick={() => setSessionModal(null)}
-            className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+            className="px-4 py-2 rounded-lg border border-neutral-900/10 text-xs font-medium text-neutral-700 hover:bg-neutral-100 transition-colors"
           >
             Dismiss
           </button>
           <a
             href={`/login?expired=1${nextParam}`}
-            className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold"
+            className="px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-medium transition-colors"
           >
-            Sign In Again
+            Sign in again
           </a>
         </div>
       </div>
@@ -104,7 +104,7 @@ export default function App() {
           <AuthProvider>
             <a
               href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[120] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-teal-700 focus:text-white focus:text-xs focus:font-bold focus:shadow-lg"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[120] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#0F766E] focus:text-white focus:text-xs focus:font-medium focus:shadow-soft"
             >
               Skip to main content
             </a>
@@ -117,11 +117,11 @@ export default function App() {
               <Toaster
                 position="top-right"
                 toastOptions={{
-                  className: 'text-sm font-medium rounded-xl shadow-hover border border-teal-900/10',
+                  className: 'text-sm font-normal rounded-xl shadow-hover border border-neutral-900/10',
                   duration: 4000,
                   style: {
                     background: '#FFFFFF',
-                    color: '#1E293B',
+                    color: '#171717',
                   },
                 }}
               />

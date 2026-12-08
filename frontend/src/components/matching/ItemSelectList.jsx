@@ -32,7 +32,7 @@ export default function ItemSelectList({
   return (
     <div className={`space-y-3 ${className}`}>
       <div className="flex items-center justify-between px-1">
-        <span className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
+        <span className="text-xs font-semibold text-slate-700 ">
           Available Items ({selectedIds.length}/{items.length} selected)
         </span>
         {items.length > 1 && !disabled && (

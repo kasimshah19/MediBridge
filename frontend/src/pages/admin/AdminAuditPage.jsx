@@ -141,7 +141,7 @@ export default function AdminAuditPage() {
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100 uppercase tracking-wider text-[11px]">
+            <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100  text-[11px]">
               <tr>
                 <th className="py-3 px-4">Action</th>
                 <th className="py-3 px-4">Actor</th>

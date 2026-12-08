@@ -168,7 +168,7 @@ export default function AdminOrganizations() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-heading">
+          <h1 className="text-2xl sm:text-3xl font-medium text-text-heading">
             Organization Verification Management
           </h1>
           <p className="text-xs sm:text-sm text-text-muted mt-0.5">
@@ -190,7 +190,7 @@ export default function AdminOrganizations() {
                 setPage(1);
                 setSearchParams({ status: tab.id });
               }}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center gap-2 ${
                 isActive
                   ? 'bg-teal-700 text-white shadow-soft'
                   : 'bg-white text-text-body hover:bg-slate-100 border border-slate-200'
@@ -198,7 +198,7 @@ export default function AdminOrganizations() {
             >
               <span>{tab.label}</span>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
                   isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
                 }`}
               >
@@ -257,7 +257,7 @@ export default function AdminOrganizations() {
           {/* Desktop Table View */}
           <div className="hidden lg:block overflow-hidden rounded-2xl border border-teal-900/10 bg-white shadow-soft">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-100 uppercase tracking-wider text-text-muted font-bold text-[10px]">
+              <thead className="bg-slate-50 border-b border-slate-100  text-text-muted font-bold text-[10px]">
                 <tr>
                   <th className="px-5 py-3.5">Organization</th>
                   <th className="px-5 py-3.5">Category</th>
@@ -335,7 +335,7 @@ export default function AdminOrganizations() {
               <Card
                 key={item._id}
                 onClick={() => handleOpenDetail(item._id)}
-                className="p-5 space-y-3 hover:border-teal-300 transition-all cursor-pointer"
+                className="p-5 space-y-3 hover:border-teal-300 transition-colors cursor-pointer"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -402,7 +402,7 @@ export default function AdminOrganizations() {
           setDetailOrg(null);
         }}
         title={detailOrg?.name || 'Organization Inspection'}
-        subtitle={detailOrg ? `Category: ${detailOrg.type?.replace('_', ' ').toUpperCase()} • Reg No: ${detailOrg.registrationNumber}` : ''}
+        subtitle={detailOrg ? `Category: ${detailOrg.type?.replace('_', ' ').toUpperCase()} â€¢ Reg No: ${detailOrg.registrationNumber}` : ''}
         width="max-w-2xl"
       >
         {loadingDetail || !detailOrg ? (
@@ -459,7 +459,7 @@ export default function AdminOrganizations() {
 
             {/* Map Preview */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading">
+              <label className="block text-xs font-bold  text-text-heading">
                 Facility Map Coordinates
               </label>
               <div className="h-56 rounded-2xl overflow-hidden border border-slate-200 relative z-10 shadow-inner">
@@ -486,7 +486,7 @@ export default function AdminOrganizations() {
 
             {/* Organization Info Grid */}
             <div className="space-y-3">
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading">
+              <label className="block text-xs font-bold  text-text-heading">
                 Profile Information
               </label>
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs text-text-body">
@@ -519,7 +519,7 @@ export default function AdminOrganizations() {
 
             {/* Uploaded Documents List with in-app viewer */}
             <div className="space-y-3">
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading">
+              <label className="block text-xs font-bold  text-text-heading">
                 Uploaded Verification Documents ({detailOrg.documents?.length || 0})
               </label>
 
@@ -539,7 +539,7 @@ export default function AdminOrganizations() {
                         <div>
                           <p className="text-xs font-bold text-text-heading">{doc.originalName}</p>
                           <p className="text-[10px] text-text-muted capitalize">
-                            {doc.type.replace(/_/g, ' ')} • {(doc.size / 1024).toFixed(1)} KB
+                            {doc.type.replace(/_/g, ' ')} â€¢ {(doc.size / 1024).toFixed(1)} KB
                           </p>
                         </div>
                       </div>
@@ -559,7 +559,7 @@ export default function AdminOrganizations() {
 
             {/* Review History Timeline */}
             <div className="space-y-3 pt-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading">
+              <label className="block text-xs font-bold  text-text-heading">
                 Audit & Review History
               </label>
 
@@ -627,7 +627,7 @@ export default function AdminOrganizations() {
           </p>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1.5">
+            <label className="block text-xs font-bold  text-text-heading mb-1.5">
               Rejection Reason Note * (Minimum 10 characters)
             </label>
             <textarea

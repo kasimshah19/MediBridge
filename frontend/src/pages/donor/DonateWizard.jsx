@@ -90,8 +90,8 @@ const PACKAGING_CONDITIONS = [
 ];
 
 const STORAGE_CONDITIONS = [
-  { id: 'room_temperature', label: 'Room Temperature (Clean & Dry, <25°C)' },
-  { id: 'refrigerated', label: 'Refrigerated (2°C - 8°C, Cold Chain)' },
+  { id: 'room_temperature', label: 'Room Temperature (Clean & Dry, <25Â°C)' },
+  { id: 'refrigerated', label: 'Refrigerated (2Â°C - 8Â°C, Cold Chain)' },
   { id: 'unknown', label: 'Unknown or Unmonitored Storage' },
   { id: 'exposed_heat_or_moisture', label: 'Exposed to Heat, Direct Sun, or Dampness' },
 ];
@@ -668,36 +668,36 @@ export default function DonateWizard() {
                 <AlertOctagon size={42} />
               </div>
             ) : (
-              <div className="w-20 h-20 rounded-3xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shadow-soft animate-bounce">
-                <CheckCircle2 size={42} />
+              <div className="w-14 h-14 rounded-xl bg-[#F0FDF4] border border-[#16A34A]/20 text-[#16A34A] flex items-center justify-center">
+                <CheckCircle2 size={26} strokeWidth={1.5} />
               </div>
             )}
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-text-heading">
-            {isScreeningRejected ? 'Donation Safety Notice' : 'Donation Submitted Successfully!'}
+          <h2 className="text-2xl font-medium text-[#171717]">
+            {isScreeningRejected ? 'Donation safety notice' : 'Donation submitted'}
           </h2>
 
-          <p className="text-xs sm:text-sm text-text-body max-w-lg mx-auto mt-2 leading-relaxed">
+          <p className="text-sm text-[#525252] max-w-lg mx-auto mt-2 leading-relaxed">
             {isScreeningRejected ? (
               <>
-                Donation <strong className="font-mono text-rose-800">{submitResult.donationCode}</strong> could not be approved for redistribution. In accordance with safety policies, pharmaceuticals failing automated compliance checks cannot be transferred.
+                Donation <strong className="custody-stamp font-medium text-[#991B1B]">{submitResult.donationCode}</strong> could not be approved for redistribution because it failed automated safety screening.
               </>
             ) : (
               <>
-                Thank you for your generous contribution! Donation <strong className="font-mono text-teal-800">{submitResult.donationCode}</strong> has passed automated compliance checks and has been queued for physical inspection by a licensed pharmacist.
+                Donation <strong className="custody-stamp font-medium text-[#0F766E]">{submitResult.donationCode}</strong> passed automated screening and is queued for inspection by a licensed pharmacist.
               </>
             )}
           </p>
 
-          <div className="inline-flex items-center gap-2 mt-4 px-3 py-1.5 rounded-full bg-slate-100 text-xs font-mono font-bold text-slate-800">
-            <span>Reference Code: {submitResult.donationCode}</span>
+          <div className="inline-flex items-center gap-2 mt-4 px-3 py-1 rounded-md bg-[#F4F4F5] border border-neutral-900/8 text-xs custody-stamp font-medium text-[#171717]">
+            <span>Reference {submitResult.donationCode}</span>
           </div>
 
           {/* Breakdown of items */}
           <div className="mt-8 text-left space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted">
-              Automated Screening Breakdown ({submitResult.items?.length} items)
+            <h4 className="text-xs font-medium text-[#737373]">
+              Screening breakdown ({submitResult.items?.length} items)
             </h4>
 
             <div className="space-y-3">
@@ -706,7 +706,7 @@ export default function DonateWizard() {
                 return (
                   <div
                     key={item._id || idx}
-                    className={`p-4 rounded-2xl border transition-all ${
+                    className={`p-4 rounded-2xl border transition-colors ${
                       passed
                         ? 'bg-emerald-50/50 border-emerald-200/80'
                         : 'bg-rose-50/50 border-rose-200/80'
@@ -721,7 +721,7 @@ export default function DonateWizard() {
                           </span>
                         </div>
                         <p className="text-[11px] text-text-muted">
-                          Batch: {item.batchNumber} • Expiry: {new Date(item.expiryDate).toLocaleDateString()} • Qty: {item.quantity} {item.unit}
+                          Batch: {item.batchNumber} â€¢ Expiry: {new Date(item.expiryDate).toLocaleDateString()} â€¢ Qty: {item.quantity} {item.unit}
                         </p>
                       </div>
 
@@ -794,7 +794,7 @@ export default function DonateWizard() {
           </Link>
           <span className="text-xs font-semibold text-text-heading">Donate Medicines</span>
         </div>
-        <h1 className="text-2xl font-heading font-extrabold text-text-heading">
+        <h1 className="text-2xl font-heading font-medium text-text-heading">
           {draftId ? 'Resume Medicine Donation' : 'New Medicine Donation'}
         </h1>
         <p className="text-xs text-text-muted mt-0.5">
@@ -841,7 +841,7 @@ export default function DonateWizard() {
               return (
                 <Card
                   key={item._id || item._tempId}
-                  className={`overflow-hidden transition-all duration-200 border ${
+                  className={`overflow-hidden transition-colors duration-200 border ${
                     warnings.length > 0 ? 'border-amber-200' : 'border-slate-200'
                   }`}
                 >
@@ -859,7 +859,7 @@ export default function DonateWizard() {
                           {item.name || 'Untitled Medicine Item'}
                         </p>
                         <p className="text-[11px] text-text-muted">
-                          Batch: {item.batchNumber || '—'} • Qty: {item.quantity} {item.unit}
+                          Batch: {item.batchNumber || 'â€”'} â€¢ Qty: {item.quantity} {item.unit}
                         </p>
                       </div>
                     </div>
@@ -1008,7 +1008,7 @@ export default function DonateWizard() {
                               key={t.id}
                               type="button"
                               onClick={() => handleItemFieldChange(index, 'medicineType', t.id)}
-                              className={`px-3 py-1.5 text-xs rounded-xl font-medium border transition-all ${
+                              className={`px-3 py-1.5 text-xs rounded-xl font-medium border transition-colors ${
                                 item.medicineType === t.id
                                   ? 'bg-teal-700 text-white border-teal-700 shadow-sm'
                                   : 'bg-white text-text-body border-slate-200 hover:border-teal-300'
@@ -1032,7 +1032,7 @@ export default function DonateWizard() {
                               <div
                                 key={cond.id}
                                 onClick={() => handleItemFieldChange(index, 'packagingCondition', cond.id)}
-                                className={`p-3 rounded-2xl border cursor-pointer transition-all ${
+                                className={`p-3 rounded-2xl border cursor-pointer transition-colors ${
                                   isSelected
                                     ? cond.accepted
                                       ? 'bg-teal-50/70 border-teal-600 ring-1 ring-teal-600'
@@ -1136,7 +1136,7 @@ export default function DonateWizard() {
                       #{itemIdx + 1} {item.name}
                     </span>
                     <p className="text-[11px] text-text-muted">
-                      Batch: {item.batchNumber} • Photos: {item.photos?.length || 0} of {config.maxPhotos}
+                      Batch: {item.batchNumber} â€¢ Photos: {item.photos?.length || 0} of {config.maxPhotos}
                     </p>
                   </div>
                   {(item.photos?.length || 0) >= 1 ? (
@@ -1305,7 +1305,7 @@ export default function DonateWizard() {
               <span>Pinpoint Exact Pickup Location <span className="text-rose-500">*</span></span>
               {location && (
                 <span className="text-[11px] font-mono text-teal-800">
-                  {location.lat.toFixed(4)}° N, {location.lng.toFixed(4)}° E
+                  {location.lat.toFixed(4)}Â° N, {location.lng.toFixed(4)}Â° E
                 </span>
               )}
             </label>
@@ -1371,7 +1371,7 @@ export default function DonateWizard() {
                       </p>
                       {warnings.length > 0 && (
                         <p className="text-[11px] text-rose-600 font-semibold mt-1">
-                          ⚠️ {warnings[0].text}
+                          Warning: {warnings[0].text}
                         </p>
                       )}
                     </div>
@@ -1391,7 +1391,7 @@ export default function DonateWizard() {
                 {pickupAddress.line1}, {pickupAddress.city}, {pickupAddress.state} - {pickupAddress.pincode}
               </p>
               <p className="text-[11px] text-text-muted mt-1">
-                Phone: {contactPhone} • Window: {preferredTimeSlot}
+                Phone: {contactPhone} â€¢ Window: {preferredTimeSlot}
               </p>
             </div>
           </Card>

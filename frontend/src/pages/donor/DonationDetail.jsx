@@ -347,7 +347,7 @@ export default function DonationDetail() {
             <span>Back to My Donations</span>
           </Link>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-heading font-extrabold text-text-heading font-mono">
+            <h1 className="text-2xl font-heading font-medium text-text-heading font-mono">
               {donation.donationCode || 'DRAFT DONATION'}
             </h1>
             <StatusBadge status={donation.status} />
@@ -631,7 +631,7 @@ export default function DonationDetail() {
 
                           <span className="text-[10px] font-semibold opacity-75">
                             {item.verification.pharmacist?.firstName && (
-                              <span>By Pharm. {item.verification.pharmacist.firstName} • </span>
+                              <span>By Pharm. {item.verification.pharmacist.firstName} â€¢ </span>
                             )}
                             {new Date(item.verification.decidedAt).toLocaleDateString('en-IN', {
                               month: 'short',
@@ -710,7 +710,7 @@ export default function DonationDetail() {
                     {/* Photos Gallery */}
                     {item.photos && item.photos.length > 0 && (
                       <div className="pt-2">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1">
+                        <p className="text-[10px] font-bold  text-slate-400 mb-1.5 flex items-center gap-1">
                           <Camera size={11} />
                           <span>Verification Photographs ({item.photos.length})</span>
                         </p>
@@ -854,7 +854,7 @@ export default function DonationDetail() {
               <p className="text-text-muted pt-1">
                 Contact: <strong className="text-text-heading">{donation.contactPhone}</strong>
                 {donation.preferredTimeSlot && (
-                  <span> • Preferred Time: {donation.preferredTimeSlot}</span>
+                  <span> â€¢ Preferred Time: {donation.preferredTimeSlot}</span>
                 )}
               </p>
               {donation.notes && (

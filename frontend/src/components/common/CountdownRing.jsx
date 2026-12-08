@@ -49,13 +49,13 @@ export const CountdownRing = ({
           strokeDashoffset={strokeDashoffset}
           strokeLinecap="round"
           fill="none"
-          className="transition-all duration-500 ease-linear"
+          className="transition-colors duration-500 ease-linear"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span
           className={`font-mono text-xs font-bold ${
-            isLow ? 'text-rose-600 animate-pulse' : 'text-slate-800'
+            isLow ? 'text-rose-600 ' : 'text-slate-800'
           }`}
         >
           {formattedTime}

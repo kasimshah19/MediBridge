@@ -52,7 +52,7 @@ export default function ClaimCard({
     : claim.donorId?.name || 'Donor';
 
   const counterpartySub = isDonor
-    ? `${claim.organizationId?.type?.replace('_', ' ') || 'NGO'} • ${claim.organizationId?.city || ''}`
+    ? `${claim.organizationId?.type?.replace('_', ' ') || 'NGO'} â€¢ ${claim.organizationId?.city || ''}`
     : `${claim.donorId?.city || 'Local area'}`;
 
   return (
@@ -98,7 +98,7 @@ export default function ClaimCard({
 
       {/* Items Snapshot Preview */}
       <div className="bg-slate-50/70 border border-slate-100 rounded-lg p-3 my-2 space-y-1.5">
-        <div className="flex items-center justify-between text-[11px] text-slate-500 font-semibold uppercase tracking-wider mb-1">
+        <div className="flex items-center justify-between text-[11px] text-slate-500 font-semibold  mb-1">
           <span>Requested Medicines</span>
           <span>{claim.itemsSnapshot?.length || 0} item(s)</span>
         </div>

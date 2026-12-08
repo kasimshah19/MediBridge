@@ -69,7 +69,7 @@ export default function ChecklistToggle({ values = {}, onChange, disabled = fals
       {/* Progress bar */}
       <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
         <div
-          className={`h-full transition-all duration-300 ${
+          className={`h-full transition-colors duration-300 ${
             allChecked ? 'bg-emerald-500' : 'bg-teal-500'
           }`}
           style={{ width: `${(checkedCount / CHECKLIST_ITEMS.length) * 100}%` }}
@@ -84,7 +84,7 @@ export default function ChecklistToggle({ values = {}, onChange, disabled = fals
             <label
               key={item.key}
               onClick={() => handleToggle(item.key)}
-              className={`flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
+              className={`flex items-start gap-3 p-3 rounded-xl border transition-colors cursor-pointer ${
                 disabled ? 'opacity-60 cursor-not-allowed' : ''
               } ${
                 isChecked

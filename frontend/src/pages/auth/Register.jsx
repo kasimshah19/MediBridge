@@ -145,27 +145,24 @@ export default function Register() {
   const roleCards = [
     {
       id: 'donor',
-      title: 'Medicine Donor',
-      tagline: 'I have unused, sealed medicines to donate',
-      desc: 'Donate unopened, valid medications from home and track their verified redistribution.',
+      title: 'Medicine donor',
+      tagline: 'Donate unused, sealed medicines from home',
+      desc: 'Submit unopened blister strips or bottles and track redistribution.',
       icon: Heart,
-      color: 'text-teal-600 bg-teal-50 border-teal-200',
     },
     {
       id: 'pharmacist',
-      title: 'Licensed Pharmacist',
-      tagline: 'I inspect and verify donated medicine packs',
-      desc: 'Verify batch numbers, packaging integrity, and expiry safety as a certified pharmacist.',
+      title: 'Licensed pharmacist',
+      tagline: 'Inspect and verify donated medicine packs',
+      desc: 'Review batch numbers, seal integrity, and expiry dates before approval.',
       icon: ShieldCheck,
-      color: 'text-sky-600 bg-sky-50 border-sky-200',
     },
     {
       id: 'ngo',
-      title: 'NGO / Charitable Clinic',
-      tagline: 'We dispense medicines to patients in need',
-      desc: 'Request and receive verified medications matched by proximity for charitable distribution.',
+      title: 'NGO or charitable clinic',
+      tagline: 'Receive verified stock for patients',
+      desc: 'Request and claim pharmacist-cleared medicines matched nearby.',
       icon: Building2,
-      color: 'text-indigo-600 bg-indigo-50 border-indigo-200',
     },
   ];
 
@@ -178,7 +175,7 @@ export default function Register() {
     setRegError('');
     try {
       const user = await authRegister(values);
-      toast.success('Registration completed!');
+      toast.success('Registration completed');
       const targetPath = getDashboardPathForUser(user);
       navigate(targetPath, { replace: true });
     } catch (err) {
@@ -190,53 +187,51 @@ export default function Register() {
 
   return (
     <AuthLayout
-      heading={step === 1 ? 'Join the MediBridge Network' : 'Complete Your Registration'}
+      heading={step === 1 ? 'Create an account' : 'Account details'}
       subheading={
         step === 1
-          ? 'Select how you want to contribute to the community medicine exchange'
-          : `Providing details for your ${selectedRole.toUpperCase()} account`
+          ? 'Choose your role in the MediBridge exchange'
+          : `Completing registration for your ${selectedRole} account`
       }
     >
       {/* Progress Step Indicator */}
-      <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100 text-xs">
+      <div className="flex items-center justify-between mb-6 pb-4 border-b border-neutral-900/8 text-xs">
         <div className="flex items-center gap-2">
           <span
-            className={`w-6 h-6 rounded-full flex items-center justify-center font-bold ${
-              step === 1 ? 'bg-primary-600 text-white' : 'bg-emerald-100 text-emerald-800'
+            className={`w-6 h-6 rounded-full flex items-center justify-center font-medium tabular-nums ${
+              step === 1 ? 'bg-[#0F766E] text-white' : 'bg-[#F0FDF4] text-[#15803D] border border-[#16A34A]/20'
             }`}
           >
-            {step === 2 ? '✓' : '1'}
+            {step === 2 ? <Check size={12} strokeWidth={2} /> : '1'}
           </span>
-          <span className={`font-semibold ${step === 1 ? 'text-primary-700' : 'text-text-muted'}`}>
-            Select Role
+          <span className={step === 1 ? 'font-medium text-[#171717]' : 'text-[#737373]'}>
+            Select role
           </span>
         </div>
-        <div className="h-0.5 w-12 bg-slate-200 mx-2" />
+        <div className="h-px flex-1 bg-neutral-900/8 mx-3" />
         <div className="flex items-center gap-2">
           <span
-            className={`w-6 h-6 rounded-full flex items-center justify-center font-bold ${
-              step === 2 ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-500'
+            className={`w-6 h-6 rounded-full flex items-center justify-center font-medium tabular-nums ${
+              step === 2 ? 'bg-[#0F766E] text-white' : 'bg-[#F4F4F5] text-[#737373]'
             }`}
           >
             2
           </span>
-          <span className={`font-semibold ${step === 2 ? 'text-primary-700' : 'text-text-muted'}`}>
-            Account Details
+          <span className={step === 2 ? 'font-medium text-[#171717]' : 'text-[#737373]'}>
+            Account details
           </span>
         </div>
       </div>
 
       {/* Inline Registration Error Banner */}
       {regError && (
-        <div className="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200/90 text-xs text-rose-800 flex items-start gap-2.5">
-          <AlertCircle size={16} className="text-rose-600 flex-shrink-0 mt-0.5" />
+        <div className="mb-5 p-3.5 rounded-lg bg-[#FEF2F2] border border-[#DC2626]/20 text-xs text-[#991B1B] flex items-start gap-2.5">
+          <AlertCircle size={16} strokeWidth={1.5} className="text-[#DC2626] shrink-0 mt-0.5" />
           <div className="flex-1 leading-relaxed">{regError}</div>
         </div>
       )}
 
-      {/* ============================================================== */}
-      {/* STEP 1: ROLE SELECTION CARDS                                   */}
-      {/* ============================================================== */}
+      {/* STEP 1: ROLE SELECTION CARDS */}
       {step === 1 && (
         <div className="space-y-3">
           {roleCards.map((card) => {
@@ -247,367 +242,353 @@ export default function Register() {
               <div
                 key={card.id}
                 onClick={() => handleRoleSelect(card.id)}
-                className={`p-4 rounded-2xl border transition-all duration-200 cursor-pointer text-left flex items-start gap-3.5 relative ${
+                className={`p-4 rounded-xl border transition-[border-color,background-color] duration-150 cursor-pointer text-left flex items-start gap-3.5 relative ${
                   isSelected
-                    ? 'border-primary-500 bg-primary-50/60 shadow-soft ring-2 ring-primary-400/40'
-                    : 'border-slate-200 hover:border-primary-300 hover:bg-slate-50/50'
+                    ? 'border-[#0F766E] bg-[#F0FDFA]/50'
+                    : 'border-neutral-900/10 hover:border-neutral-900/20 hover:bg-[#FAFAFA]'
                 }`}
               >
-                <div className={`p-2.5 rounded-xl border ${card.color} flex-shrink-0 mt-0.5`}>
-                  <Icon size={20} />
+                <div className="p-2 rounded-lg bg-[#F4F4F5] border border-neutral-900/8 text-[#525252] shrink-0 mt-0.5">
+                  <Icon size={16} strokeWidth={1.5} className={isSelected ? 'text-[#0F766E]' : 'text-[#737373]'} />
                 </div>
                 <div className="flex-1 min-w-0 pr-6">
-                  <h4 className="text-sm font-heading font-bold text-text-heading flex items-center gap-2">
+                  <h4 className="text-sm font-medium text-[#171717]">
                     {card.title}
                   </h4>
-                  <p className="text-xs font-semibold text-primary-700 mt-0.5">{card.tagline}</p>
-                  <p className="text-xs text-text-muted mt-1 leading-relaxed">{card.desc}</p>
+                  <p className="text-xs font-medium text-[#0F766E] mt-0.5">{card.tagline}</p>
+                  <p className="text-xs text-[#525252] mt-1 leading-relaxed">{card.desc}</p>
                 </div>
 
-                {/* Selected Checkmark Ring */}
                 <div className="absolute top-4 right-4">
                   <div
-                    className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
+                    className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${
                       isSelected
-                        ? 'bg-primary-600 border-primary-600 text-white'
-                        : 'border-slate-300 bg-white'
+                        ? 'bg-[#0F766E] border-[#0F766E] text-white'
+                        : 'border-neutral-300 bg-white'
                     }`}
                   >
-                    {isSelected && <Check size={12} strokeWidth={3} />}
+                    {isSelected && <Check size={10} strokeWidth={2.5} />}
                   </div>
                 </div>
               </div>
             );
           })}
 
-          <div className="pt-4">
+          <div className="pt-3">
             <Button
               type="button"
               variant="primary"
               size="lg"
               onClick={() => setStep(2)}
-              className="w-full shadow-hover"
+              className="w-full"
             >
-              <span>Continue with {selectedRole.toUpperCase()}</span>
-              <ArrowRight size={16} className="ml-1" />
+              <span>Continue as {selectedRole}</span>
+              <ArrowRight size={16} strokeWidth={1.5} />
             </Button>
           </div>
 
           <div className="pt-3 text-center">
-            <p className="text-xs text-text-body">
+            <p className="text-xs text-[#525252]">
               Already have an account?{' '}
               <Link
                 to="/login"
-                className="font-bold text-primary-700 hover:text-primary-800 hover:underline"
+                className="font-medium text-[#0F766E] hover:text-[#115E59] hover:underline"
               >
-                Sign In
+                Sign in
               </Link>
             </p>
           </div>
         </div>
       )}
 
-      {/* ============================================================== */}
-      {/* STEP 2: PROFILE & ADAPTIVE ROLE FORM                           */}
-      {/* ============================================================== */}
+      {/* STEP 2: PROFILE & ADAPTIVE ROLE FORM */}
       {step === 2 && (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <button
             type="button"
             onClick={() => setStep(1)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-primary-700 transition-colors mb-1"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#525252] hover:text-[#171717] transition-colors mb-1"
           >
-            <ArrowLeft size={14} />
-            <span>Change role (Selected: {selectedRole})</span>
+            <ArrowLeft size={14} strokeWidth={1.5} />
+            <span>Change role ({selectedRole})</span>
           </button>
 
-          {/* Common Fields */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Full Name */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1">
-                Full Name
+              <label className="block text-[13px] font-medium text-[#171717] mb-1">
+                Full name
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
-                  <User size={15} />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                  <User size={15} strokeWidth={1.5} />
                 </div>
                 <input
                   type="text"
                   {...register('name')}
                   placeholder="Dr. Sunita Rao"
-                  className={`w-full pl-9 pr-3 py-2 rounded-xl border bg-white text-xs sm:text-sm text-text-heading placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-400/50 ${
-                    errors.name ? 'border-rose-400' : 'border-slate-200'
+                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                    errors.name ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
                 />
               </div>
-              {errors.name && <p className="text-[11px] text-rose-600 mt-1">{errors.name.message}</p>}
+              {errors.name && <p className="text-xs text-[#DC2626] mt-1">{errors.name.message}</p>}
             </div>
 
-            {/* Email */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1">
-                Email Address
+              <label className="block text-[13px] font-medium text-[#171717] mb-1">
+                Email address
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
-                  <Mail size={15} />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                  <Mail size={15} strokeWidth={1.5} />
                 </div>
                 <input
                   type="email"
                   {...register('email')}
                   placeholder="user@example.com"
-                  className={`w-full pl-9 pr-3 py-2 rounded-xl border bg-white text-xs sm:text-sm text-text-heading placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-400/50 ${
-                    errors.email ? 'border-rose-400' : 'border-slate-200'
+                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                    errors.email ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
                 />
               </div>
-              {errors.email && <p className="text-[11px] text-rose-600 mt-1">{errors.email.message}</p>}
+              {errors.email && <p className="text-xs text-[#DC2626] mt-1">{errors.email.message}</p>}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Phone */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1">
-                Mobile Number
+              <label className="block text-[13px] font-medium text-[#171717] mb-1">
+                Mobile number
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
-                  <Phone size={15} />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                  <Phone size={15} strokeWidth={1.5} />
                 </div>
                 <input
                   type="tel"
                   {...register('phone')}
                   placeholder="9876543210"
-                  className={`w-full pl-9 pr-3 py-2 rounded-xl border bg-white text-xs sm:text-sm text-text-heading placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-400/50 ${
-                    errors.phone ? 'border-rose-400' : 'border-slate-200'
+                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                    errors.phone ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
                 />
               </div>
-              {errors.phone && <p className="text-[11px] text-rose-600 mt-1">{errors.phone.message}</p>}
+              {errors.phone && <p className="text-xs text-[#DC2626] mt-1">{errors.phone.message}</p>}
             </div>
 
-            {/* City */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1">
-                City / Location
+              <label className="block text-[13px] font-medium text-[#171717] mb-1">
+                City
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
-                  <MapPin size={15} />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                  <MapPin size={15} strokeWidth={1.5} />
                 </div>
                 <input
                   type="text"
                   {...register('city')}
-                  placeholder="Pune / Mumbai"
-                  className={`w-full pl-9 pr-3 py-2 rounded-xl border bg-white text-xs sm:text-sm text-text-heading placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-400/50 ${
-                    errors.city ? 'border-rose-400' : 'border-slate-200'
+                  placeholder="Pune"
+                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                    errors.city ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
                 />
               </div>
-              {errors.city && <p className="text-[11px] text-rose-600 mt-1">{errors.city.message}</p>}
+              {errors.city && <p className="text-xs text-[#DC2626] mt-1">{errors.city.message}</p>}
             </div>
           </div>
 
-          {/* Pharmacist Specific Adaptive Fields */}
           {selectedRole === 'pharmacist' && (
-            <div className="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200/70 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-sky-900">
-                <FileBadge size={16} className="text-sky-600" />
-                <span>Pharmacist Licensing Credentials</span>
+            <div className="p-4 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#171717]">
+                <FileBadge size={15} strokeWidth={1.5} className="text-[#0F766E]" />
+                <span>Pharmacist licensing credentials</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Pharmacy Reg. License Number *
+                  <label className="block text-xs font-medium text-[#525252] mb-1">
+                    Pharmacy license number *
                   </label>
                   <input
                     type="text"
                     {...register('licenseNumber')}
                     placeholder="MH-PHARM-2024-XXXX"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-text-heading"
+                    className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717] custody-stamp"
                   />
                   {errors.licenseNumber && (
-                    <p className="text-[10px] text-rose-600 mt-0.5">{errors.licenseNumber.message}</p>
+                    <p className="text-xs text-[#DC2626] mt-1">{errors.licenseNumber.message}</p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    State Council Registered *
+                  <label className="block text-xs font-medium text-[#525252] mb-1">
+                    State council *
                   </label>
                   <input
                     type="text"
                     {...register('registrationState')}
-                    placeholder="Maharashtra / Delhi"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-text-heading"
+                    placeholder="Maharashtra"
+                    className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717]"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                  Affiliated Pharmacy / Hospital Name *
+                <label className="block text-xs font-medium text-[#525252] mb-1">
+                  Affiliated pharmacy or hospital *
                 </label>
                 <input
                   type="text"
                   {...register('pharmacyName')}
-                  placeholder="Apex Community Chemist & Druggist"
-                  className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-text-heading"
+                  placeholder="Apex Community Chemist"
+                  className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717]"
                 />
               </div>
             </div>
           )}
 
-          {/* NGO Specific Adaptive Fields */}
           {selectedRole === 'ngo' && (
-            <div className="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200/70 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-indigo-900">
-                <Briefcase size={16} className="text-indigo-600" />
-                <span>NGO / Charitable Entity Representation</span>
+            <div className="p-4 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#171717]">
+                <Briefcase size={15} strokeWidth={1.5} className="text-[#0F766E]" />
+                <span>Organization representation</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Organization / Clinic Name *
+                  <label className="block text-xs font-medium text-[#525252] mb-1">
+                    Organization or clinic name *
                   </label>
                   <input
                     type="text"
                     {...register('organizationName')}
                     placeholder="Seva Health Trust"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-text-heading"
+                    className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717]"
                   />
                   {errors.organizationName && (
-                    <p className="text-[10px] text-rose-600 mt-0.5">
+                    <p className="text-xs text-[#DC2626] mt-1">
                       {errors.organizationName.message}
                     </p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Your Official Designation *
+                  <label className="block text-xs font-medium text-[#525252] mb-1">
+                    Designation *
                   </label>
                   <input
                     type="text"
                     {...register('designation')}
-                    placeholder="Medical Officer / Coordinator"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-text-heading"
+                    placeholder="Medical Coordinator"
+                    className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717]"
                   />
                 </div>
               </div>
             </div>
           )}
 
-          {/* Password & Confirm Password */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1">
+              <label className="block text-[13px] font-medium text-[#171717] mb-1">
                 Password
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
-                  <Lock size={15} />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                  <Lock size={15} strokeWidth={1.5} />
                 </div>
                 <input
                   type={showPassword ? 'text' : 'password'}
                   {...register('password')}
-                  placeholder="Min 8 characters"
-                  className={`w-full pl-9 pr-9 py-2 rounded-xl border bg-white text-xs sm:text-sm text-text-heading placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-400/50 ${
-                    errors.password ? 'border-rose-400' : 'border-slate-200'
+                  placeholder="Minimum 8 characters"
+                  className={`w-full h-10 pl-9 pr-9 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                    errors.password ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-muted hover:text-text-heading"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#737373] hover:text-[#171717]"
                 >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  {showPassword ? <EyeOff size={15} strokeWidth={1.5} /> : <Eye size={15} strokeWidth={1.5} />}
                 </button>
               </div>
               {errors.password && (
-                <p className="text-[11px] text-rose-600 mt-1">{errors.password.message}</p>
+                <p className="text-xs text-[#DC2626] mt-1">{errors.password.message}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-heading mb-1">
-                Confirm Password
+              <label className="block text-[13px] font-medium text-[#171717] mb-1">
+                Confirm password
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
-                  <Lock size={15} />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                  <Lock size={15} strokeWidth={1.5} />
                 </div>
                 <input
                   type={showPassword ? 'text' : 'password'}
                   {...register('confirmPassword')}
                   placeholder="Re-enter password"
-                  className={`w-full pl-9 pr-3 py-2 rounded-xl border bg-white text-xs sm:text-sm text-text-heading placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-400/50 ${
-                    errors.confirmPassword ? 'border-rose-400' : 'border-slate-200'
+                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                    errors.confirmPassword ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
                 />
               </div>
               {errors.confirmPassword && (
-                <p className="text-[11px] text-rose-600 mt-1">
+                <p className="text-xs text-[#DC2626] mt-1">
                   {errors.confirmPassword.message}
                 </p>
               )}
             </div>
           </div>
 
-          {/* Password Strength Meter */}
           {watchedPassword && (
-            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-              <div className="flex justify-between text-[11px]">
-                <span className="text-text-muted">Password Strength:</span>
-                <span className="font-bold text-text-heading">{strength.label}</span>
+            <div className="p-2.5 rounded-lg bg-[#FAFAFA] border border-neutral-900/8 space-y-1.5">
+              <div className="flex justify-between text-xs">
+                <span className="text-[#737373]">Strength</span>
+                <span className="font-medium text-[#171717]">{strength.label}</span>
               </div>
-              <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+              <div className="h-1 w-full bg-neutral-200 rounded-full overflow-hidden">
                 <div
-                  className={`h-full transition-all duration-300 ${strength.color}`}
+                  className={`h-full transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${strength.color}`}
                   style={{ width: `${strength.percent}%` }}
                 />
               </div>
-              <div className="grid grid-cols-3 gap-1 text-[10px] text-text-muted pt-1">
-                <span className={watchedPassword.length >= 8 ? 'text-emerald-600' : ''}>
-                  • 8+ Chars
+              <div className="grid grid-cols-3 gap-1 text-xs text-[#737373] pt-0.5">
+                <span className={watchedPassword.length >= 8 ? 'text-[#16A34A]' : ''}>
+                  8+ chars
                 </span>
-                <span className={/[A-Z]/.test(watchedPassword) ? 'text-emerald-600' : ''}>
-                  • 1 Uppercase
+                <span className={/[A-Z]/.test(watchedPassword) ? 'text-[#16A34A]' : ''}>
+                  1 uppercase
                 </span>
-                <span className={/[0-9]/.test(watchedPassword) ? 'text-emerald-600' : ''}>
-                  • 1 Number
+                <span className={/[0-9]/.test(watchedPassword) ? 'text-[#16A34A]' : ''}>
+                  1 number
                 </span>
               </div>
             </div>
           )}
 
-          {/* Terms Agreement Checkbox */}
           <div className="pt-1">
             <label className="inline-flex items-start gap-2 cursor-pointer select-none">
               <input
                 type="checkbox"
                 {...register('terms')}
-                className="w-4 h-4 rounded text-primary-600 border-slate-300 focus:ring-primary-400/40 mt-0.5"
+                className="w-4 h-4 rounded text-[#0F766E] border-neutral-300 focus:ring-[#0F766E]/30 mt-0.5"
               />
-              <span className="text-xs text-text-body leading-tight">
-                I certify that all registered medicines donated or verified comply with pharmaceutical integrity standards (sealed, unexpired).
+              <span className="text-xs text-[#525252] leading-snug">
+                I certify that registered medicines donated or verified are sealed and unexpired.
               </span>
             </label>
             {errors.terms && (
-              <p className="text-[11px] text-rose-600 mt-1">{errors.terms.message}</p>
+              <p className="text-xs text-[#DC2626] mt-1">{errors.terms.message}</p>
             )}
           </div>
 
-          {/* Submit Registration Button */}
           <div className="pt-2">
             <Button
               type="submit"
               variant="primary"
               size="lg"
               loading={isSubmitting}
-              className="w-full shadow-hover"
+              className="w-full"
             >
-              <span>Create {selectedRole.toUpperCase()} Account</span>
-              <ArrowRight size={16} className="ml-1" />
+              <span>Create {selectedRole} account</span>
+              <ArrowRight size={16} strokeWidth={1.5} />
             </Button>
           </div>
         </form>

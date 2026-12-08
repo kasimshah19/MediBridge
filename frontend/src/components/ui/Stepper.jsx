@@ -2,7 +2,7 @@ import { Check } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 /**
- * Accessible multi-step wizard stepper with visual progress indicators.
+ * Accessible multi-step wizard stepper with progress indicators.
  */
 export default function Stepper({ steps = [], currentStep = 1, onStepClick }) {
   const progressPercent =
@@ -10,11 +10,10 @@ export default function Stepper({ steps = [], currentStep = 1, onStepClick }) {
 
   return (
     <div className="w-full">
-      {/* Progress Bar Track */}
       <div className="relative mb-6">
-        <div className="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-1 bg-slate-200 rounded-full z-0" />
+        <div className="absolute top-4 left-0 right-0 h-0.5 bg-neutral-200 z-0" />
         <div
-          className="absolute top-1/2 left-0 -translate-y-1/2 h-1 bg-teal-600 rounded-full z-0 transition-all duration-300"
+          className="absolute top-4 left-0 h-0.5 bg-[#0F766E] z-0 transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{ width: `${progressPercent}%` }}
         />
 
@@ -31,28 +30,24 @@ export default function Stepper({ steps = [], currentStep = 1, onStepClick }) {
                 disabled={!isCompleted && !isCurrent}
                 onClick={() => onStepClick && isCompleted && onStepClick(stepNumber)}
                 className={cn(
-                  'flex flex-col items-center group focus:outline-none',
+                  'flex flex-col items-center focus-ring rounded-lg',
                   isCompleted ? 'cursor-pointer' : 'cursor-default'
                 )}
               >
                 <div
                   className={cn(
-                    'w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-200 border-2 shadow-sm',
-                    isCompleted &&
-                      'bg-teal-600 border-teal-600 text-white',
-                    isCurrent &&
-                      'bg-white border-teal-600 text-teal-700 ring-4 ring-teal-100',
-                    !isCompleted &&
-                      !isCurrent &&
-                      'bg-white border-slate-300 text-slate-400'
+                    'w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium tabular-nums transition-colors duration-150 border',
+                    isCompleted && 'bg-[#0F766E] border-[#0F766E] text-white',
+                    isCurrent && 'bg-white border-[#0F766E] text-[#0F766E]',
+                    !isCompleted && !isCurrent && 'bg-white border-neutral-300 text-[#737373]'
                   )}
                 >
-                  {isCompleted ? <Check size={16} strokeWidth={2.5} /> : stepNumber}
+                  {isCompleted ? <Check size={14} strokeWidth={2} /> : stepNumber}
                 </div>
                 <span
                   className={cn(
-                    'mt-2 text-xs font-medium hidden sm:block transition-colors',
-                    isCurrent ? 'text-teal-900 font-bold' : 'text-slate-500'
+                    'mt-2 text-xs hidden sm:block transition-colors',
+                    isCurrent ? 'text-[#171717] font-medium' : 'text-[#737373]'
                   )}
                 >
                   {step.title}
@@ -65,4 +60,3 @@ export default function Stepper({ steps = [], currentStep = 1, onStepClick }) {
     </div>
   );
 }
-

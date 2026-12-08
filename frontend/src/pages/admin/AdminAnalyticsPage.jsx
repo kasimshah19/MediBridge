@@ -54,12 +54,12 @@ const PRESETS = [
   { id: 'year', label: 'This Year', days: 'ytd' },
 ];
 
-const COLORS = ['#0284c7', '#0d9488', '#eab308', '#ef4444', '#8b5cf6', '#ec4899'];
+const COLORS = ['#0F766E', '#525252', '#D97706', '#DC2626', '#737373', '#16A34A'];
 const PRIORITY_COLORS = {
-  critical: '#ef4444',
-  high: '#f97316',
-  medium: '#eab308',
-  normal: '#0284c7',
+  critical: '#DC2626',
+  high: '#D97706',
+  medium: '#0F766E',
+  normal: '#16A34A',
 };
 
 export default function AdminAnalyticsPage() {
@@ -501,32 +501,31 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Wastage Prevented Units */}
-        <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm col-span-2 sm:col-span-1 xl:col-span-3 bg-gradient-to-br from-emerald-50/50 to-white">
-          <div className="flex items-center justify-between text-emerald-800 mb-2">
-            <span className="text-xs font-semibold">Wastage Prevented (Units declared by donors)</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+        <div className="bg-white p-4 rounded-xl border border-neutral-900/8 shadow-soft col-span-2 sm:col-span-1 xl:col-span-3">
+          <div className="flex items-center justify-between text-[#525252] mb-2">
+            <span className="text-xs font-medium">Wastage prevented (units declared)</span>
+            <CheckCircle2 className="w-4 h-4 text-[#0F766E]" strokeWidth={1.5} />
           </div>
-          <div className="text-2xl font-black text-emerald-700">
+          <div className="text-2xl font-medium text-[#0F766E] tabular-nums">
             {formatNumberIndian(curr.wastagePreventedUnits)}{' '}
-            <span className="text-xs font-normal text-emerald-600">units</span>
+            <span className="text-xs font-normal text-[#525252]">units</span>
           </div>
-          <p className="text-[11px] text-emerald-800/80 mt-1">
-            Confirmed physical receipt by verified charitable clinics & NGOs
+          <p className="text-xs text-[#737373] mt-1">
+            Confirmed physical receipt by verified clinics and NGOs
           </p>
         </div>
       </div>
 
       {/* Row: Interactive Time Series */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+      <div className="bg-white p-5 rounded-xl border border-neutral-900/8 shadow-soft">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Platform Activity Trends</h2>
-            <p className="text-xs text-slate-500">Zero-filled timeline grouped in Asia/Kolkata timezone</p>
+            <h2 className="text-base font-medium text-[#171717]">Platform activity trends</h2>
+            <p className="text-xs text-[#737373]">Timeline grouped in Asia/Kolkata timezone</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Metric Selector */}
-            <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-medium">
+            <div className="flex bg-[#F4F4F5] p-1 rounded-lg text-xs font-medium">
               {[
                 { id: 'donations', label: 'Donations' },
                 { id: 'medicines', label: 'Medicines' },
@@ -538,8 +537,8 @@ export default function AdminAnalyticsPage() {
                 <button
                   key={m.id}
                   onClick={() => handleMetricOrIntervalChange(m.id, tsInterval)}
-                  className={`px-2.5 py-1 rounded-lg transition ${
-                    tsMetric === m.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  className={`px-2.5 py-1 rounded-md transition-colors ${
+                    tsMetric === m.id ? 'bg-white text-[#171717] shadow-soft' : 'text-[#525252] hover:text-[#171717]'
                   }`}
                 >
                   {m.label}
@@ -547,14 +546,13 @@ export default function AdminAnalyticsPage() {
               ))}
             </div>
 
-            {/* Interval Selector */}
-            <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-medium">
+            <div className="flex bg-[#F4F4F5] p-1 rounded-lg text-xs font-medium">
               {['day', 'week', 'month'].map((inv) => (
                 <button
                   key={inv}
                   onClick={() => handleMetricOrIntervalChange(tsMetric, inv)}
-                  className={`px-2 py-1 rounded-lg capitalize transition ${
-                    tsInterval === inv ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  className={`px-2 py-1 rounded-md capitalize transition-colors ${
+                    tsInterval === inv ? 'bg-white text-[#171717] shadow-soft' : 'text-[#525252] hover:text-[#171717]'
                   }`}
                 >
                   {inv}
@@ -568,32 +566,32 @@ export default function AdminAnalyticsPage() {
           <ResponsiveContainer width="100%" height="100%">
             {tsMetric === 'verifications' ? (
               <BarChart data={timeSeries} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                <XAxis dataKey="label" stroke="#94a3b8" fontSize={11} />
-                <YAxis stroke="#94a3b8" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#EFEFEF" vertical={false} />
+                <XAxis dataKey="label" stroke="#737373" fontSize={11} />
+                <YAxis stroke="#737373" fontSize={11} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#ffffff', borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }}
+                  contentStyle={{ backgroundColor: '#ffffff', borderRadius: 10, border: '1px solid rgba(23,23,23,0.1)', fontSize: 12 }}
                 />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="approved" name="Approved" fill="#10b981" stackId="a" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="more_info_required" name="More Info" fill="#f59e0b" stackId="a" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="rejected" name="Rejected" fill="#ef4444" stackId="a" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="approved" name="Approved" fill="#16A34A" stackId="a" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="more_info_required" name="More info" fill="#D97706" stackId="a" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="rejected" name="Rejected" fill="#DC2626" stackId="a" radius={[4, 4, 0, 0]} />
               </BarChart>
             ) : (
               <AreaChart data={timeSeries} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorMetric" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0284c7" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#0284c7" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#0F766E" stopOpacity={0.2} />
+                    <stop offset="95%" stopColor="#0F766E" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                <XAxis dataKey="label" stroke="#94a3b8" fontSize={11} />
-                <YAxis stroke="#94a3b8" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#EFEFEF" vertical={false} />
+                <XAxis dataKey="label" stroke="#737373" fontSize={11} />
+                <YAxis stroke="#737373" fontSize={11} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#ffffff', borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }}
+                  contentStyle={{ backgroundColor: '#ffffff', borderRadius: 10, border: '1px solid rgba(23,23,23,0.1)', fontSize: 12 }}
                 />
-                <Area type="monotone" dataKey="value" stroke="#0284c7" strokeWidth={2.5} fillOpacity={1} fill="url(#colorMetric)" />
+                <Area type="monotone" dataKey="value" stroke="#0F766E" strokeWidth={2} fillOpacity={1} fill="url(#colorMetric)" />
               </AreaChart>
             )}
           </ResponsiveContainer>
@@ -602,30 +600,29 @@ export default function AdminAnalyticsPage() {
 
       {/* Row: Funnel & Rejections Side-by-Side */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Medicine Lifecycle Funnel */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        <div className="bg-white p-5 rounded-xl border border-neutral-900/8 shadow-soft flex flex-col justify-between">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Medicine Lifecycle Funnel</h2>
-            <p className="text-xs text-slate-500 mb-5">Step-by-step conversion from donation to verified physical handover</p>
+            <h2 className="text-base font-medium text-[#171717]">Medicine lifecycle funnel</h2>
+            <p className="text-xs text-[#737373] mb-5">Conversion from donation to physical handover</p>
 
             <div className="space-y-3">
               {funnel.map((step, idx) => (
                 <div key={step.step} className="space-y-1">
-                  <div className="flex justify-between text-xs font-medium text-slate-700">
+                  <div className="flex justify-between text-xs font-medium text-[#525252]">
                     <span>{step.label}</span>
-                    <span className="text-slate-900 font-bold">
+                    <span className="text-[#171717] tabular-nums">
                       {formatNumberIndian(step.count)} items ({step.overallConversion}%)
                     </span>
                   </div>
-                  <div className="h-3 w-full bg-slate-100 rounded-full overflow-hidden flex">
+                  <div className="h-2 w-full bg-[#F4F4F5] rounded-full overflow-hidden flex">
                     <div
-                      className="h-full bg-gradient-to-r from-teal-500 to-sky-600 rounded-full transition-all duration-500"
+                      className="h-full bg-[#0F766E] rounded-full transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                       style={{ width: `${Math.max(step.overallConversion, 2)}%` }}
                     />
                   </div>
                   {idx > 0 && (
-                    <div className="text-[10px] text-slate-400 text-right">
-                      {step.stepConversion}% conversion from previous stage
+                    <div className="text-xs text-[#737373] text-right tabular-nums">
+                      {step.stepConversion}% from previous stage
                     </div>
                   )}
                 </div>
@@ -633,8 +630,8 @@ export default function AdminAnalyticsPage() {
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
-            • Safe drop-offs ensure zero unusable items reach verified recipients.
+          <div className="mt-4 pt-3 border-t border-neutral-900/8 text-xs text-[#737373]">
+            Drop-offs block non-compliant items from reaching clinics.
           </div>
         </div>
 
@@ -731,7 +728,7 @@ export default function AdminAnalyticsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <h3 className="text-xs font-bold text-teal-700 uppercase tracking-wider mb-2">Top Donated</h3>
+              <h3 className="text-xs font-bold text-teal-700  mb-2">Top Donated</h3>
               <div className="space-y-2">
                 {topMedicines.mostDonated.slice(0, 5).map((m, i) => (
                   <div key={i} className="flex justify-between items-center text-xs p-2 bg-slate-50 rounded-lg">
@@ -743,7 +740,7 @@ export default function AdminAnalyticsPage() {
             </div>
 
             <div>
-              <h3 className="text-xs font-bold text-sky-700 uppercase tracking-wider mb-2">Top NGO Requirements</h3>
+              <h3 className="text-xs font-bold text-sky-700  mb-2">Top NGO Requirements</h3>
               <div className="space-y-2">
                 {topMedicines.mostRequested.slice(0, 5).map((r, i) => (
                   <div key={i} className="flex justify-between items-center text-xs p-2 bg-slate-50 rounded-lg">

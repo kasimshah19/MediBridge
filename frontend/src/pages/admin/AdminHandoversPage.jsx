@@ -147,37 +147,37 @@ export const AdminHandoversPage = () => {
         {/* Summary Stat Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <Card className="p-4 border border-slate-200 bg-white">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+            <span className="text-[11px] font-bold  text-slate-400 block">
               Total Transfers
             </span>
-            <div className="text-2xl font-black text-slate-800 mt-1">
+            <div className="text-2xl font-medium text-slate-800 mt-1">
               {summary?.total ?? '-'}
             </div>
           </Card>
 
           <Card className="p-4 border border-slate-200 bg-white">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-teal-600 block">
+            <span className="text-[11px] font-bold  text-teal-600 block">
               Scheduled
             </span>
-            <div className="text-2xl font-black text-teal-700 mt-1">
+            <div className="text-2xl font-medium text-teal-700 mt-1">
               {summary?.scheduled ?? '-'}
             </div>
           </Card>
 
           <Card className="p-4 border border-slate-200 bg-white">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 block">
+            <span className="text-[11px] font-bold  text-emerald-600 block">
               Completed
             </span>
-            <div className="text-2xl font-black text-emerald-700 mt-1">
+            <div className="text-2xl font-medium text-emerald-700 mt-1">
               {summary?.completed ?? '-'}
             </div>
           </Card>
 
           <Card className="p-4 border border-slate-200 bg-white">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-purple-600 block">
+            <span className="text-[11px] font-bold  text-purple-600 block">
               Meds Transferred
             </span>
-            <div className="text-2xl font-black text-purple-700 mt-1">
+            <div className="text-2xl font-medium text-purple-700 mt-1">
               {summary?.medicinesTransferred ?? '-'}
             </div>
           </Card>
@@ -239,7 +239,7 @@ export const AdminHandoversPage = () => {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider border-b border-slate-200">
+                    <thead className="bg-slate-50 text-slate-500 font-semibold  border-b border-slate-200">
                       <tr>
                         <th className="py-3 px-4">Transfer Code</th>
                         <th className="py-3 px-4">Receiving NGO</th>
@@ -359,7 +359,7 @@ export const AdminHandoversPage = () => {
 
             {/* Quick Medicine Trace Lookup */}
             <Card className="p-5 border border-slate-200 bg-white">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
+              <h3 className="text-xs font-bold text-slate-400  mb-3">
                 Inspect Specific Medicine Chain
               </h3>
               <form
@@ -416,7 +416,7 @@ export const AdminHandoversPage = () => {
                       <div>
                         <div className="font-bold text-slate-900">{it.snapshot?.name}</div>
                         <div className="text-[11px] text-slate-500 font-mono">
-                          {it.medicineCode} • Batch: {it.snapshot?.batchNumber}
+                          {it.medicineCode} â€¢ Batch: {it.snapshot?.batchNumber}
                         </div>
                         <div className="text-[11px] text-slate-600 mt-1">
                           Offered: {it.snapshot?.quantity} {it.snapshot?.unit} | Received: {it.receivedQuantity ? `${it.receivedQuantity} ${it.snapshot?.unit}` : '-'}

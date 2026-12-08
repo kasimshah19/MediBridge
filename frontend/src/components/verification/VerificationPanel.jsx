@@ -147,14 +147,14 @@ export default function VerificationPanel({
     >
       {/* Header */}
       <div className="border-b border-slate-100 pb-4">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-teal-600 block mb-0.5">
+        <span className="text-[11px] font-bold  text-teal-600 block mb-0.5">
           Active Clinical Review
         </span>
         <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
           {item.name}
         </h3>
         <p className="text-xs text-slate-500 font-mono mt-0.5">
-          Batch: {item.batchNumber || '—'} • Qty: {item.quantity} {item.unit}
+          Batch: {item.batchNumber || 'â€”'} â€¢ Qty: {item.quantity} {item.unit}
         </p>
       </div>
 
@@ -184,7 +184,7 @@ export default function VerificationPanel({
             type="button"
             disabled={!isClaimedByMe}
             onClick={() => setDecision('approved')}
-            className={`p-3 rounded-xl border text-left transition-all relative ${
+            className={`p-3 rounded-xl border text-left transition-colors relative ${
               decision === 'approved'
                 ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-200'
                 : 'bg-white border-slate-200 hover:border-slate-300'
@@ -209,7 +209,7 @@ export default function VerificationPanel({
             type="button"
             disabled={!isClaimedByMe}
             onClick={() => setDecision('rejected')}
-            className={`p-3 rounded-xl border text-left transition-all ${
+            className={`p-3 rounded-xl border text-left transition-colors ${
               decision === 'rejected'
                 ? 'bg-rose-50 border-rose-500 ring-2 ring-rose-200'
                 : 'bg-white border-slate-200 hover:border-slate-300'
@@ -229,7 +229,7 @@ export default function VerificationPanel({
             type="button"
             disabled={!isClaimedByMe}
             onClick={() => setDecision('more_info_requested')}
-            className={`p-3 rounded-xl border text-left transition-all ${
+            className={`p-3 rounded-xl border text-left transition-colors ${
               decision === 'more_info_requested'
                 ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-200'
                 : 'bg-white border-slate-200 hover:border-slate-300'
@@ -302,7 +302,7 @@ export default function VerificationPanel({
                     key={t.value}
                     type="button"
                     onClick={() => handleToggleRequestType(t.value)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
                       isSelectedType
                         ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
                         : 'bg-white text-slate-700 border-amber-200 hover:border-amber-300'
@@ -341,7 +341,7 @@ export default function VerificationPanel({
           type="button"
           disabled={!isFormValid || !isClaimedByMe || isSubmitting}
           onClick={() => setShowConfirmModal(true)}
-          className={`w-full py-3 text-sm font-semibold rounded-xl text-white transition-all shadow-sm ${
+          className={`w-full py-3 text-sm font-semibold rounded-xl text-white transition-colors shadow-sm ${
             decision === 'approved'
               ? 'bg-emerald-600 hover:bg-emerald-700'
               : decision === 'rejected'
