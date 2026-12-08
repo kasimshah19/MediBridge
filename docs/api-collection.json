@@ -1,0 +1,254 @@
+{
+  "info": {
+    "name": "MediBridge API Collection",
+    "description": "Complete API collection generated from MediBridge backend route inventory covering Phases 0-8.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "cronSecret", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "01. Health & Public",
+      "item": [
+        { "name": "API Root", "request": { "method": "GET", "url": "{{baseUrl}}/../" } },
+        { "name": "Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        { "name": "Readiness Probe", "request": { "method": "GET", "url": "{{baseUrl}}/health/ready" } },
+        { "name": "Public Stats", "request": { "method": "GET", "url": "{{baseUrl}}/public/stats" } },
+        { "name": "Public Organizations", "request": { "method": "GET", "url": "{{baseUrl}}/public/organizations?limit=6" } },
+        { "name": "Public Policy Config", "request": { "method": "GET", "url": "{{baseUrl}}/public/config" } },
+        { "name": "Public Verify Medicine", "request": { "method": "GET", "url": "{{baseUrl}}/public/verify/{{medicineId}}?token={{qrToken}}" } }
+      ]
+    },
+    {
+      "name": "02. Auth & Users",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"QA Donor\",\"email\":\"qa.donor@example.com\",\"phone\":\"9876543210\",\"password\":\"Password123\",\"confirmPassword\":\"Password123\",\"role\":\"donor\",\"city\":\"Mumbai\"}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"qa.donor@example.com\",\"password\":\"Password123\",\"rememberMe\":false}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        { "name": "Logout", "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" } },
+        { "name": "Current User", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" } },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"qa.donor@example.com\"}" },
+            "url": "{{baseUrl}}/auth/forgot-password"
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"password\":\"NewPassword123\",\"confirmPassword\":\"NewPassword123\"}" },
+            "url": "{{baseUrl}}/auth/reset-password/{{resetToken}}"
+          }
+        },
+        { "name": "RBAC Test Donor", "request": { "method": "GET", "url": "{{baseUrl}}/auth/test/donor" } },
+        { "name": "RBAC Test Pharmacist", "request": { "method": "GET", "url": "{{baseUrl}}/auth/test/pharmacist" } },
+        { "name": "RBAC Test NGO", "request": { "method": "GET", "url": "{{baseUrl}}/auth/test/ngo" } },
+        { "name": "RBAC Test Admin", "request": { "method": "GET", "url": "{{baseUrl}}/auth/test/admin" } },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"city\":\"Pune\"}" },
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"currentPassword\":\"Password123\",\"newPassword\":\"Password456\",\"confirmPassword\":\"Password456\"}" },
+            "url": "{{baseUrl}}/users/me/password"
+          }
+        },
+        { "name": "My Audit Logs", "request": { "method": "GET", "url": "{{baseUrl}}/users/me/audit" } }
+      ]
+    },
+    {
+      "name": "03. Organizations (NGO)",
+      "item": [
+        {
+          "name": "Create Organization Draft",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Care Trust NGO\",\"type\":\"ngo\",\"registrationNumber\":\"NGO-MH-2026-001\",\"city\":\"Mumbai\",\"state\":\"Maharashtra\",\"address\":\"Andheri West\",\"lat\":19.136,\"lng\":72.829,\"description\":\"Community health clinic\"}" },
+            "url": "{{baseUrl}}/organizations"
+          }
+        },
+        { "name": "Get My Organization", "request": { "method": "GET", "url": "{{baseUrl}}/organizations/me" } },
+        { "name": "Update My Organization", "request": { "method": "PATCH", "url": "{{baseUrl}}/organizations/me" } },
+        { "name": "Upload Organization Document", "request": { "method": "POST", "url": "{{baseUrl}}/organizations/me/documents" } },
+        { "name": "Stream Organization Document", "request": { "method": "GET", "url": "{{baseUrl}}/organizations/{{orgId}}/documents/{{docId}}/file" } },
+        { "name": "Delete Organization Document", "request": { "method": "DELETE", "url": "{{baseUrl}}/organizations/me/documents/{{docId}}" } },
+        { "name": "Submit Organization for Review", "request": { "method": "POST", "url": "{{baseUrl}}/organizations/me/submit" } }
+      ]
+    },
+    {
+      "name": "04. Donations & Medicines",
+      "item": [
+        { "name": "Create Draft Donation", "request": { "method": "POST", "url": "{{baseUrl}}/donations" } },
+        { "name": "My Donations Summary", "request": { "method": "GET", "url": "{{baseUrl}}/donations/my/summary" } },
+        { "name": "My Donations List", "request": { "method": "GET", "url": "{{baseUrl}}/donations/my" } },
+        { "name": "Get Donation By Id", "request": { "method": "GET", "url": "{{baseUrl}}/donations/{{donationId}}" } },
+        { "name": "Update Draft Donation", "request": { "method": "PATCH", "url": "{{baseUrl}}/donations/{{donationId}}" } },
+        { "name": "Delete Draft Donation", "request": { "method": "DELETE", "url": "{{baseUrl}}/donations/{{donationId}}" } },
+        { "name": "Upload Item Photo", "request": { "method": "POST", "url": "{{baseUrl}}/donations/{{donationId}}/items/{{itemId}}/photos" } },
+        { "name": "Stream Item Photo", "request": { "method": "GET", "url": "{{baseUrl}}/donations/{{donationId}}/items/{{itemId}}/photos/{{photoId}}/file" } },
+        { "name": "Delete Item Photo", "request": { "method": "DELETE", "url": "{{baseUrl}}/donations/{{donationId}}/items/{{itemId}}/photos/{{photoId}}" } },
+        { "name": "Submit Donation", "request": { "method": "POST", "url": "{{baseUrl}}/donations/{{donationId}}/submit" } },
+        { "name": "Cancel Donation", "request": { "method": "POST", "url": "{{baseUrl}}/donations/{{donationId}}/cancel" } },
+        { "name": "Respond to More Info", "request": { "method": "POST", "url": "{{baseUrl}}/donations/{{donationId}}/items/{{itemId}}/respond" } },
+        { "name": "Download Labels PDF", "request": { "method": "GET", "url": "{{baseUrl}}/donations/{{donationId}}/labels.pdf" } },
+        { "name": "Nearby Orgs for Donation", "request": { "method": "GET", "url": "{{baseUrl}}/donations/{{donationId}}/nearby-organizations?radiusKm=10" } },
+        { "name": "Get Medicine Details", "request": { "method": "GET", "url": "{{baseUrl}}/medicines/{{medicineId}}" } },
+        { "name": "Get Medicine QR", "request": { "method": "GET", "url": "{{baseUrl}}/medicines/{{medicineId}}/qr" } }
+      ]
+    },
+    {
+      "name": "05. Pharmacist Verification",
+      "item": [
+        { "name": "Verification Summary", "request": { "method": "GET", "url": "{{baseUrl}}/verification/summary" } },
+        { "name": "Verification Queue", "request": { "method": "GET", "url": "{{baseUrl}}/verification/queue" } },
+        { "name": "Verification Donation Detail", "request": { "method": "GET", "url": "{{baseUrl}}/verification/donations/{{donationId}}" } },
+        { "name": "Claim Donation for Review", "request": { "method": "POST", "url": "{{baseUrl}}/verification/donations/{{donationId}}/claim" } },
+        { "name": "Release Donation Claim", "request": { "method": "POST", "url": "{{baseUrl}}/verification/donations/{{donationId}}/release" } },
+        { "name": "Decide Medicine Item", "request": { "method": "POST", "url": "{{baseUrl}}/verification/items/{{medicineId}}/decision" } },
+        { "name": "Verification History", "request": { "method": "GET", "url": "{{baseUrl}}/verification/history" } }
+      ]
+    },
+    {
+      "name": "06. Geo, NGO & Claims",
+      "item": [
+        { "name": "Nearby Verified Orgs", "request": { "method": "GET", "url": "{{baseUrl}}/geo/organizations/nearby?lat=19.076&lng=72.877&radiusKm=10" } },
+        { "name": "NGO Summary", "request": { "method": "GET", "url": "{{baseUrl}}/ngo/summary" } },
+        { "name": "NGO Available Medicines", "request": { "method": "GET", "url": "{{baseUrl}}/ngo/available?radiusKm=10" } },
+        { "name": "Create Requirement", "request": { "method": "POST", "url": "{{baseUrl}}/requirements" } },
+        { "name": "My Requirements", "request": { "method": "GET", "url": "{{baseUrl}}/requirements/my" } },
+        { "name": "Get Requirement By Id", "request": { "method": "GET", "url": "{{baseUrl}}/requirements/{{requirementId}}" } },
+        { "name": "Update Requirement", "request": { "method": "PATCH", "url": "{{baseUrl}}/requirements/{{requirementId}}" } },
+        { "name": "Close Requirement", "request": { "method": "POST", "url": "{{baseUrl}}/requirements/{{requirementId}}/close" } },
+        { "name": "Create Claim", "request": { "method": "POST", "url": "{{baseUrl}}/claims" } },
+        { "name": "My Claims", "request": { "method": "GET", "url": "{{baseUrl}}/claims/my" } },
+        { "name": "Get Claim By Id", "request": { "method": "GET", "url": "{{baseUrl}}/claims/{{claimId}}" } },
+        { "name": "Get Handover Details", "request": { "method": "GET", "url": "{{baseUrl}}/claims/{{claimId}}/handover-details" } },
+        { "name": "Accept Claim", "request": { "method": "POST", "url": "{{baseUrl}}/claims/{{claimId}}/accept" } },
+        { "name": "Decline Claim", "request": { "method": "POST", "url": "{{baseUrl}}/claims/{{claimId}}/decline" } },
+        { "name": "Withdraw Claim", "request": { "method": "POST", "url": "{{baseUrl}}/claims/{{claimId}}/withdraw" } },
+        { "name": "Cancel Claim", "request": { "method": "POST", "url": "{{baseUrl}}/claims/{{claimId}}/cancel" } }
+      ]
+    },
+    {
+      "name": "07. Transfers & Custody",
+      "item": [
+        { "name": "My Transfers", "request": { "method": "GET", "url": "{{baseUrl}}/transfers/my" } },
+        { "name": "Get Transfer By Id", "request": { "method": "GET", "url": "{{baseUrl}}/transfers/{{transferId}}" } },
+        { "name": "Generate Handover Token", "request": { "method": "POST", "url": "{{baseUrl}}/transfers/{{transferId}}/handover-token" } },
+        { "name": "Lookup Handover Token", "request": { "method": "POST", "url": "{{baseUrl}}/transfers/handover/lookup" } },
+        { "name": "Receive Transfer Items", "request": { "method": "POST", "url": "{{baseUrl}}/transfers/{{transferId}}/receive" } },
+        { "name": "Download Transfer Receipt PDF", "request": { "method": "GET", "url": "{{baseUrl}}/transfers/{{transferId}}/receipt.pdf" } },
+        { "name": "Medicine Custody Trace", "request": { "method": "GET", "url": "{{baseUrl}}/custody/medicines/{{medicineId}}" } },
+        { "name": "Donation Custody Trace", "request": { "method": "GET", "url": "{{baseUrl}}/custody/donations/{{donationId}}" } }
+      ]
+    },
+    {
+      "name": "08. Expiry, Notifications, Geocode, Internal",
+      "item": [
+        { "name": "Expiry Summary", "request": { "method": "GET", "url": "{{baseUrl}}/expiry/summary" } },
+        { "name": "Expiry Items", "request": { "method": "GET", "url": "{{baseUrl}}/expiry/items" } },
+        { "name": "Expiry Timeline", "request": { "method": "GET", "url": "{{baseUrl}}/expiry/timeline" } },
+        { "name": "Notifications List", "request": { "method": "GET", "url": "{{baseUrl}}/notifications" } },
+        { "name": "Mark All Notifications Read", "request": { "method": "PATCH", "url": "{{baseUrl}}/notifications/read-all" } },
+        { "name": "Clear Read Notifications", "request": { "method": "DELETE", "url": "{{baseUrl}}/notifications" } },
+        { "name": "Mark Notification Read", "request": { "method": "PATCH", "url": "{{baseUrl}}/notifications/{{notifId}}/read" } },
+        { "name": "Delete Notification", "request": { "method": "DELETE", "url": "{{baseUrl}}/notifications/{{notifId}}" } },
+        { "name": "Geocode Search", "request": { "method": "GET", "url": "{{baseUrl}}/geocode/search?q=Mumbai" } },
+        { "name": "Reverse Geocode", "request": { "method": "GET", "url": "{{baseUrl}}/geocode/reverse?lat=19.076&lng=72.877" } },
+        {
+          "name": "Internal Cron Expiry Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "x-cron-secret", "value": "{{cronSecret}}" }],
+            "url": "{{baseUrl}}/internal/jobs/expiry"
+          }
+        }
+      ]
+    },
+    {
+      "name": "09. Admin, Analytics & Reports",
+      "item": [
+        { "name": "Admin Overview", "request": { "method": "GET", "url": "{{baseUrl}}/admin/overview" } },
+        { "name": "Admin Organizations Map", "request": { "method": "GET", "url": "{{baseUrl}}/admin/organizations/map" } },
+        { "name": "Admin Organizations", "request": { "method": "GET", "url": "{{baseUrl}}/admin/organizations" } },
+        { "name": "Admin Organization Detail", "request": { "method": "GET", "url": "{{baseUrl}}/admin/organizations/{{orgId}}" } },
+        { "name": "Admin Review Organization", "request": { "method": "PATCH", "url": "{{baseUrl}}/admin/organizations/{{orgId}}/review" } },
+        { "name": "Admin All Users", "request": { "method": "GET", "url": "{{baseUrl}}/admin/users/all" } },
+        { "name": "Admin Update User Status", "request": { "method": "PATCH", "url": "{{baseUrl}}/admin/users/{{userId}}/status" } },
+        { "name": "Admin Pharmacists / Users Queue", "request": { "method": "GET", "url": "{{baseUrl}}/admin/users" } },
+        { "name": "Admin Review Pharmacist", "request": { "method": "PATCH", "url": "{{baseUrl}}/admin/users/{{userId}}/review" } },
+        { "name": "Admin Audit Logs", "request": { "method": "GET", "url": "{{baseUrl}}/admin/audit" } },
+        { "name": "Admin Export Audit CSV", "request": { "method": "GET", "url": "{{baseUrl}}/admin/audit/export.csv" } },
+        { "name": "Admin Expiry Jobs History", "request": { "method": "GET", "url": "{{baseUrl}}/admin/jobs/expiry" } },
+        { "name": "Admin Trigger Expiry Job", "request": { "method": "POST", "url": "{{baseUrl}}/admin/jobs/expiry/run" } },
+        { "name": "Admin Verification Summary", "request": { "method": "GET", "url": "{{baseUrl}}/admin/verification/summary" } },
+        { "name": "Admin Verification Log", "request": { "method": "GET", "url": "{{baseUrl}}/admin/verification/log" } },
+        { "name": "Admin Force Release Claim", "request": { "method": "POST", "url": "{{baseUrl}}/admin/verification/donations/{{donationId}}/force-release" } },
+        { "name": "Admin Matching Summary", "request": { "method": "GET", "url": "{{baseUrl}}/admin/matching/summary" } },
+        { "name": "Admin Claims", "request": { "method": "GET", "url": "{{baseUrl}}/admin/claims" } },
+        { "name": "Admin Force Cancel Claim", "request": { "method": "POST", "url": "{{baseUrl}}/admin/claims/{{claimId}}/cancel" } },
+        { "name": "Admin Requirements", "request": { "method": "GET", "url": "{{baseUrl}}/admin/requirements" } },
+        { "name": "Admin Transfers Summary", "request": { "method": "GET", "url": "{{baseUrl}}/admin/transfers/summary" } },
+        { "name": "Admin Transfers", "request": { "method": "GET", "url": "{{baseUrl}}/admin/transfers" } },
+        { "name": "Admin Custody Trace", "request": { "method": "GET", "url": "{{baseUrl}}/admin/custody/{{medicineId}}" } },
+        { "name": "Admin Verify All Custody Chains", "request": { "method": "POST", "url": "{{baseUrl}}/admin/custody/verify" } },
+        { "name": "Analytics Overview", "request": { "method": "GET", "url": "{{baseUrl}}/admin/analytics/overview" } },
+        { "name": "Analytics Timeseries", "request": { "method": "GET", "url": "{{baseUrl}}/admin/analytics/timeseries?metric=donations&interval=day" } },
+        { "name": "Analytics Funnel", "request": { "method": "GET", "url": "{{baseUrl}}/admin/analytics/funnel" } },
+        { "name": "Analytics Rejections", "request": { "method": "GET", "url": "{{baseUrl}}/admin/analytics/rejections" } },
+        { "name": "Analytics Expiry", "request": { "method": "GET", "url": "{{baseUrl}}/admin/analytics/expiry" } },
+        { "name": "Analytics Top Medicines", "request": { "method": "GET", "url": "{{baseUrl}}/admin/analytics/top-medicines?limit=10" } },
+        { "name": "Analytics Organizations", "request": { "method": "GET", "url": "{{baseUrl}}/admin/analytics/organizations" } },
+        { "name": "Analytics Pharmacists", "request": { "method": "GET", "url": "{{baseUrl}}/admin/analytics/pharmacists" } },
+        { "name": "Analytics Geo", "request": { "method": "GET", "url": "{{baseUrl}}/admin/analytics/geo" } },
+        { "name": "Analytics System", "request": { "method": "GET", "url": "{{baseUrl}}/admin/analytics/system" } },
+        { "name": "Report Platform Summary PDF", "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/platform-summary?format=pdf" } },
+        { "name": "Report Donations CSV", "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/donations?format=csv" } },
+        { "name": "Report Verifications PDF", "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/verifications?format=pdf" } },
+        { "name": "Report Handovers CSV", "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/handovers?format=csv" } },
+        { "name": "Report Expiry CSV", "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/expiry?format=csv" } },
+        { "name": "Report Audit CSV", "request": { "method": "GET", "url": "{{baseUrl}}/admin/reports/audit?format=csv" } }
+      ]
+    }
+  ]
+}
