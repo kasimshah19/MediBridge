@@ -166,13 +166,17 @@ vi.mock('react-leaflet', () => {
     MapContainer: MockLeafletMapContainer,
     TileLayer: () => null,
     Marker: MockLeafletMarker,
+    Circle: () => null,
     useMapEvents: () => null,
-    useMap: () => ({ setView: vi.fn(), getZoom: () => 14, fitBounds: vi.fn() }),
+    useMap: () => ({ setView: vi.fn(), getZoom: () => 14, fitBounds: vi.fn(), dragging: { enable: vi.fn(), disable: vi.fn() } }),
   };
 });
 
-vi.mock('../components/maps/fallback/leafletSetup', () => ({
+vi.mock('../components/maps/leaflet/leafletSetup', () => ({
   OSM_ATTRIBUTION: 'OpenStreetMap',
+  OSM_TILE_URL: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  INDIA_MAX_BOUNDS: [[6, 68], [38, 98]],
+  createTealTeardropIcon: () => ({}),
 }));
 
 vi.mock('../api/auth.api', () => ({
@@ -275,13 +279,13 @@ describe('Google Maps Donor Donation Flow', () => {
     expect(screen.queryByTestId('backup-map-notice')).not.toBeInTheDocument();
     view1.unmount();
 
-    // 2. Missing key -> renders Leaflet backup map with notice
+    // 2. Missing key -> renders Leaflet silently without backup notice
     vi.stubEnv('VITE_GOOGLE_MAPS_API_KEY', '');
     const view2 = render(
       <LocationPickerSwitch value={null} onChange={vi.fn()} onAddressResolved={vi.fn()} />
     );
     expect(await screen.findByTestId('leaflet-map-fallback')).toBeInTheDocument();
-    expect(screen.getByText('Showing the backup map')).toBeInTheDocument();
+    expect(screen.queryByTestId('backup-map-notice')).not.toBeInTheDocument();
     view2.unmount();
 
     // 3. Script load failure -> falls back to Leaflet
@@ -351,8 +355,10 @@ describe('Google Maps Donor Donation Flow', () => {
     await waitFor(() => {
       expect(onChange).toHaveBeenCalledWith({ lat: 19.1363, lng: 72.8296 });
       expect(onAddressResolved).toHaveBeenCalledWith({
-        line1: 'Link Road, Andheri West',
+        line1: 'Link Road',
+        area: 'Andheri West',
         city: 'Mumbai',
+        district: '',
         state: 'Maharashtra',
         pincode: '400053',
         formattedAddress: 'Link Road, Andheri West, Mumbai, Maharashtra 400053, India',
@@ -475,8 +481,8 @@ describe('Google Maps Donor Donation Flow', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Next Step/i }));
     expect(await screen.findByText(/Please set a pickup location pin on the map/i)).toBeInTheDocument();
 
-    // Manually edit Street Address so auto-resolved pin won't overwrite it
-    const line1Input = screen.getByPlaceholderText(/Flat 302, Palm Heights/i);
+    // Manually edit Address Line so auto-resolved pin won't overwrite it
+    const line1Input = screen.getByPlaceholderText(/Plot 12, Near Civil Hospital Road/i);
     fireEvent.change(line1Input, { target: { value: 'Manual Flat 14B' } });
 
     // Select a suggestion -> moves pin and populates city/pincode while keeping manual line1
@@ -488,11 +494,11 @@ describe('Google Maps Donor Donation Flow', () => {
       expect(screen.getByText(/19\.1363° N, 72\.8296° E/i)).toBeInTheDocument();
     });
     expect(line1Input).toHaveValue('Manual Flat 14B');
-    expect(screen.getByPlaceholderText(/400001/i)).toHaveValue('400053');
+    expect(screen.getByLabelText(/PIN Code \(6 Digits\)/i)).toHaveValue('400053');
 
     // Clicking "Update address from pin" updates manually edited line1
     fireEvent.click(screen.getByRole('button', { name: /Update address from pin/i }));
-    expect(line1Input).toHaveValue('Link Road, Andheri West');
+    expect(line1Input).toHaveValue('Link Road');
 
     // Advance to Step 4 -> verify payload has exact { location: { lat, lng } } and read-only PreviewSwitch renders
     fireEvent.click(screen.getByRole('button', { name: /Next Step/i }));
@@ -509,13 +515,13 @@ describe('Google Maps Donor Donation Flow', () => {
     );
   });
 
-  it('PreviewSwitch renders Open in Google Maps link with rel=noopener noreferrer and Leaflet backup preview when unconfigured', async () => {
+  it('PreviewSwitch renders Open in Google Maps link with rel=noopener noreferrer and Leaflet preview silently when unconfigured', async () => {
     vi.stubEnv('VITE_GOOGLE_MAPS_API_KEY', '');
     vi.stubEnv('VITE_GOOGLE_MAPS_MAP_ID', '');
 
     render(<PreviewSwitch value={{ lat: 19.076, lng: 72.8777 }} />);
     expect(await screen.findByTestId('leaflet-map-fallback')).toBeInTheDocument();
-    expect(screen.getByText('Showing the backup map')).toBeInTheDocument();
+    expect(screen.queryByTestId('backup-map-notice')).not.toBeInTheDocument();
 
     const extLink = screen.getByRole('link', { name: /Open in Google Maps/i });
     expect(extLink).toHaveAttribute('target', '_blank');

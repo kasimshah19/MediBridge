@@ -22,6 +22,7 @@ import {
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { updateMe, changePassword, getMyAuditLogs } from '../../api/user.api';
+import { INDIAN_STATES, CITY_SUGGESTIONS, normalizeIndianStateName } from '../../components/maps/indiaGeo';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
@@ -31,8 +32,16 @@ import EmptyState from '../../components/ui/EmptyState';
 const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters'),
   phone: z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian phone number'),
+  area: z.string().trim().max(80, 'Area cannot exceed 80 characters').optional(),
   city: z.string().trim().min(2, 'City is required'),
+  district: z.string().trim().max(80, 'District cannot exceed 80 characters').optional(),
   state: z.string().trim().optional(),
+  pincode: z
+    .string()
+    .trim()
+    .regex(/^[1-9]\d{5}$/, 'Enter a valid 6-digit Indian PIN code')
+    .optional()
+    .or(z.literal('')),
   address: z.string().trim().optional(),
   licenseNumber: z.string().trim().optional(),
   pharmacyName: z.string().trim().optional(),
@@ -76,8 +85,11 @@ export default function Profile() {
     defaultValues: {
       name: user?.name || '',
       phone: user?.phone || '',
+      area: user?.area || '',
       city: user?.city || '',
-      state: user?.state || '',
+      district: user?.district || '',
+      state: normalizeIndianStateName(user?.state) || user?.state || '',
+      pincode: user?.pincode || '',
       address: user?.address || '',
       licenseNumber: user?.pharmacistProfile?.licenseNumber || '',
       pharmacyName: user?.pharmacistProfile?.pharmacyName || '',
@@ -93,8 +105,11 @@ export default function Profile() {
       resetProfile({
         name: user.name || '',
         phone: user.phone || '',
+        area: user.area || '',
         city: user.city || '',
-        state: user.state || '',
+        district: user.district || '',
+        state: normalizeIndianStateName(user.state) || user.state || '',
+        pincode: user.pincode || '',
         address: user.address || '',
         licenseNumber: user.pharmacistProfile?.licenseNumber || '',
         pharmacyName: user.pharmacistProfile?.pharmacyName || '',
@@ -143,8 +158,11 @@ export default function Profile() {
       const payload = {
         name: values.name,
         phone: values.phone,
+        area: values.area || '',
         city: values.city,
-        state: values.state,
+        district: values.district || '',
+        state: normalizeIndianStateName(values.state) || values.state || '',
+        pincode: values.pincode || '',
         address: values.address,
       };
 
@@ -333,7 +351,7 @@ export default function Profile() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
                 <label htmlFor="profile-phone" className="block text-[13px] font-medium text-[#171717] mb-1.5">
                   Mobile number
@@ -350,30 +368,88 @@ export default function Profile() {
               </div>
 
               <div>
+                <label htmlFor="profile-area" className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                  Area / Village
+                </label>
+                <input
+                  id="profile-area"
+                  type="text"
+                  maxLength={80}
+                  {...registerProfile('area')}
+                  placeholder="e.g. Dondaicha"
+                  className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
+                />
+              </div>
+
+              <div>
                 <label htmlFor="profile-city" className="block text-[13px] font-medium text-[#171717] mb-1.5">
-                  City
+                  City / Town
                 </label>
                 <input
                   id="profile-city"
                   type="text"
+                  list="profile-city-suggestions"
                   {...registerProfile('city')}
                   className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
+                <datalist id="profile-city-suggestions">
+                  {CITY_SUGGESTIONS.map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
                 {profileErrors.city && (
                   <p className="text-xs text-[#DC2626] mt-1">{profileErrors.city.message}</p>
                 )}
               </div>
 
               <div>
+                <label htmlFor="profile-district" className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                  District
+                </label>
+                <input
+                  id="profile-district"
+                  type="text"
+                  maxLength={80}
+                  {...registerProfile('district')}
+                  placeholder="e.g. Dhule"
+                  className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
+                />
+              </div>
+
+              <div>
                 <label htmlFor="profile-state" className="block text-[13px] font-medium text-[#171717] mb-1.5">
                   State
                 </label>
-                <input
+                <select
                   id="profile-state"
-                  type="text"
                   {...registerProfile('state')}
                   className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
+                >
+                  <option value="">Select state or UT...</option>
+                  {INDIAN_STATES.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="profile-pincode" className="block text-[13px] font-medium text-[#171717] mb-1.5">
+                  Pincode
+                </label>
+                <input
+                  id="profile-pincode"
+                  type="text"
+                  maxLength={6}
+                  inputMode="numeric"
+                  {...registerProfile('pincode')}
+                  placeholder="e.g. 425408"
+                  className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
+                {profileErrors.pincode && (
+                  <p className="text-xs text-[#DC2626] mt-1">{profileErrors.pincode.message}</p>
+                )}
               </div>
             </div>
 

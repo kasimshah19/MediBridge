@@ -18,6 +18,7 @@ import {
   ArrowLeft,
   ExternalLink,
   Sparkles,
+  AlertTriangle,
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
@@ -28,7 +29,14 @@ import Stepper from '../../components/ui/Stepper';
 import Modal from '../../components/ui/Modal';
 import LocationPickerSwitch from '../../components/maps/LocationPickerSwitch';
 import PreviewSwitch from '../../components/maps/PreviewSwitch';
-import { isValidCoord, isWithinIndiaBounds } from '../../components/maps/indiaGeo';
+import {
+  isValidCoord,
+  isWithinIndiaBounds,
+  INDIAN_STATES,
+  CITY_SUGGESTIONS,
+  normalizeIndianStateName,
+  hasPinAddressMismatch,
+} from '../../components/maps/indiaGeo';
 import { useAuth } from '../../context/AuthContext';
 import {
   getMyOrganization,
@@ -97,9 +105,11 @@ export default function NgoOnboarding() {
       email: user?.email || '',
       phone: user?.phone || '',
       address: '',
+      area: '',
       city: user?.city || '',
-      state: user?.state || '',
-      pincode: '',
+      district: user?.district || '',
+      state: normalizeIndianStateName(user?.state) || user?.state || '',
+      pincode: user?.pincode || '',
       description: '',
       website: '',
       servicesOffered: ['general_medicine'],
@@ -128,10 +138,16 @@ export default function NgoOnboarding() {
         setValue('contactPerson', o.contactPerson);
         setValue('email', o.email);
         setValue('phone', o.phone);
-        setValue('address', o.address);
-        setValue('city', o.city);
-        setValue('state', o.state);
-        setValue('pincode', o.pincode);
+        const isPlaceholder = !o.address || o.address === 'Address Pending' || o.city === 'City Pending';
+        setValue('address', isPlaceholder ? '' : o.address);
+        setValue('area', isPlaceholder ? '' : o.area || '');
+        setValue('city', isPlaceholder ? '' : o.city || '');
+        setValue('district', isPlaceholder ? '' : o.district || '');
+        setValue(
+          'state',
+          isPlaceholder ? '' : normalizeIndianStateName(o.state) || o.state || ''
+        );
+        setValue('pincode', isPlaceholder ? '' : o.pincode || '');
         setValue('description', o.description || '');
         setValue('website', o.website || '');
         setValue('servicesOffered', o.servicesOffered || []);
@@ -162,6 +178,24 @@ export default function NgoOnboarding() {
     loadOrganization();
   }, []);
 
+  const [manualFields, setManualFields] = useState({
+    address: false,
+    area: false,
+    city: false,
+    district: false,
+    state: false,
+    pincode: false,
+  });
+
+  const watchedAddressFields = {
+    address: watch('address') || '',
+    area: watch('area') || '',
+    city: watch('city') || '',
+    district: watch('district') || '',
+    state: watch('state') || '',
+    pincode: watch('pincode') || '',
+  };
+
   const applyResolvedAddress = (parts) => {
     if (!parts) return;
     if (parts.line1 || parts.formattedAddress) {
@@ -169,9 +203,17 @@ export default function NgoOnboarding() {
         shouldValidate: true,
       });
     }
+    if (parts.area !== undefined) setValue('area', parts.area || '', { shouldValidate: true });
     if (parts.city) setValue('city', parts.city, { shouldValidate: true });
-    if (parts.state) setValue('state', parts.state, { shouldValidate: true });
-    if (parts.pincode) setValue('pincode', parts.pincode, { shouldValidate: true });
+    if (parts.district !== undefined) {
+      setValue('district', parts.district || '', { shouldValidate: true });
+    }
+    if (parts.state) {
+      setValue('state', normalizeIndianStateName(parts.state) || parts.state, {
+        shouldValidate: true,
+      });
+    }
+    if (parts.pincode !== undefined) setValue('pincode', parts.pincode || '', { shouldValidate: true });
   };
 
   const handleLocationChange = (nextCoords) => {
@@ -183,11 +225,30 @@ export default function NgoOnboarding() {
   const handleAddressResolved = (parts) => {
     if (!parts) return;
     setLastResolvedAddress(parts);
-    if (!manualAddressDirty) {
-      applyResolvedAddress(parts);
-      if (parts.city) {
-        toast.success(`Location updated: ${parts.city}`);
-      }
+    const nextLine1 =
+      parts.line1 || (parts.formattedAddress ? parts.formattedAddress.split(',').slice(0, 2).join(',').trim() : '');
+    if (!manualFields.address && nextLine1) {
+      setValue('address', nextLine1, { shouldValidate: true });
+    }
+    if (!manualFields.area && parts.area) {
+      setValue('area', parts.area, { shouldValidate: true });
+    }
+    if (!manualFields.city && parts.city) {
+      setValue('city', parts.city, { shouldValidate: true });
+    }
+    if (!manualFields.district && parts.district) {
+      setValue('district', parts.district, { shouldValidate: true });
+    }
+    if (!manualFields.state && parts.state) {
+      setValue('state', normalizeIndianStateName(parts.state) || parts.state, {
+        shouldValidate: true,
+      });
+    }
+    if (!manualFields.pincode && parts.pincode) {
+      setValue('pincode', parts.pincode, { shouldValidate: true });
+    }
+    if (parts.city && !manualAddressDirty) {
+      toast.success(`Location updated: ${parts.city}`);
     }
   };
 
@@ -208,9 +269,11 @@ export default function NgoOnboarding() {
     const payload = {
       ...data,
       address: data.address?.trim() || 'Address Pending',
-      city: data.city?.trim() || user?.city || 'Mumbai',
-      state: data.state?.trim() || user?.state || 'Maharashtra',
-      pincode: /^\d{6}$/.test((data.pincode || '').trim()) ? data.pincode.trim() : '400001',
+      area: data.area?.trim() || '',
+      city: data.city?.trim() || user?.city || 'City Pending',
+      district: data.district?.trim() || '',
+      state: normalizeIndianStateName(data.state) || data.state?.trim() || user?.state || 'State Pending',
+      pincode: /^[1-9]\d{5}$/.test((data.pincode || '').trim()) ? data.pincode.trim() : '400001',
       location: {
         lat: coords.lat,
         lng: coords.lng,
@@ -663,10 +726,43 @@ export default function NgoOnboarding() {
             <span>Drag the marker or click on the map to position your facility accurately.</span>
           </p>
 
-          {manualAddressDirty && lastResolvedAddress && (
+          {hasPinAddressMismatch(watchedAddressFields, lastResolvedAddress) && lastResolvedAddress && (
+            <div
+              role="status"
+              data-testid="ngo-pin-address-mismatch-chip"
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs text-amber-950"
+            >
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <AlertTriangle size={14} className="text-amber-600 shrink-0" aria-hidden="true" />
+                <span>Address does not match the pin</span>
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  applyResolvedAddress(lastResolvedAddress);
+                  setManualAddressDirty(false);
+                  setManualFields({
+                    address: false,
+                    area: false,
+                    city: false,
+                    district: false,
+                    state: false,
+                    pincode: false,
+                  });
+                }}
+                className="bg-white border-amber-300 text-amber-900 hover:bg-amber-100/60"
+              >
+                Update address from pin
+              </Button>
+            </div>
+          )}
+
+          {lastResolvedAddress && (
             <div className="flex items-center justify-between gap-3 rounded-xl bg-teal-50/70 border border-teal-900/10 px-3.5 py-2">
               <p className="text-xs text-[#171717]">
-                You edited the address manually. Refresh fields from the selected map pin?
+                Refresh address fields from the selected map pin at any time.
               </p>
               <Button
                 type="button"
@@ -675,6 +771,14 @@ export default function NgoOnboarding() {
                 onClick={() => {
                   applyResolvedAddress(lastResolvedAddress);
                   setManualAddressDirty(false);
+                  setManualFields({
+                    address: false,
+                    area: false,
+                    city: false,
+                    district: false,
+                    state: false,
+                    pincode: false,
+                  });
                 }}
               >
                 Update address from pin
@@ -683,31 +787,113 @@ export default function NgoOnboarding() {
           )}
 
           {/* Address Fields */}
-          <div className="space-y-4 pt-2" onInput={() => setManualAddressDirty(true)}>
+          <div className="space-y-4 pt-2">
             <Input
-              label="Street Address *"
+              label="Address Line / Building or Landmark *"
               placeholder="Building, street, landmark"
-              {...register('address', { required: 'Street address is required' })}
+              {...register('address', {
+                required: 'Street address is required',
+                onChange: () => {
+                  setManualAddressDirty(true);
+                  setManualFields((prev) => ({ ...prev, address: true }));
+                },
+              })}
               error={errors.address?.message}
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
-                label="City *"
-                placeholder="City"
-                {...register('city', { required: 'City is required' })}
-                error={errors.city?.message}
+                label="Area / Village / Locality"
+                placeholder="e.g. Dondaicha, Andheri West"
+                maxLength={80}
+                {...register('area', {
+                  onChange: () => {
+                    setManualAddressDirty(true);
+                    setManualFields((prev) => ({ ...prev, area: true }));
+                  },
+                })}
               />
+
+              <div>
+                <Input
+                  label="City / Town *"
+                  placeholder="e.g. Dondaicha, Solapur, Mumbai"
+                  list="ngo-city-suggestions"
+                  {...register('city', {
+                    required: 'City is required',
+                    onChange: () => {
+                      setManualAddressDirty(true);
+                      setManualFields((prev) => ({ ...prev, city: true }));
+                    },
+                  })}
+                  error={errors.city?.message}
+                />
+                <datalist id="ngo-city-suggestions">
+                  {CITY_SUGGESTIONS.map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
+              </div>
+
               <Input
-                label="State *"
-                placeholder="State"
-                {...register('state', { required: 'State is required' })}
-                error={errors.state?.message}
+                label="District"
+                placeholder="e.g. Dhule, Solapur"
+                maxLength={80}
+                {...register('district', {
+                  onChange: () => {
+                    setManualAddressDirty(true);
+                    setManualFields((prev) => ({ ...prev, district: true }));
+                  },
+                })}
               />
+
+              <div>
+                <label
+                  htmlFor="ngo-state-select"
+                  className="block text-xs font-semibold text-text-heading mb-1.5"
+                >
+                  State / Union Territory <span className="text-rose-500">*</span>
+                </label>
+                <select
+                  id="ngo-state-select"
+                  aria-label="State"
+                  {...register('state', {
+                    required: 'State is required',
+                    onChange: () => {
+                      setManualAddressDirty(true);
+                      setManualFields((prev) => ({ ...prev, state: true }));
+                    },
+                  })}
+                  className="w-full min-h-[42px] px-3 py-2 text-xs rounded-xl bg-white border border-slate-200 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20"
+                >
+                  <option value="">Select state or UT...</option>
+                  {INDIAN_STATES.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+                {errors.state?.message && (
+                  <p className="text-xs text-[#DC2626] mt-1">{errors.state.message}</p>
+                )}
+              </div>
+
               <Input
                 label="Pincode (6 digits) *"
-                placeholder="400050"
-                {...register('pincode', { required: 'Pincode is required' })}
+                placeholder="425408"
+                maxLength={6}
+                inputMode="numeric"
+                {...register('pincode', {
+                  required: 'Pincode is required',
+                  pattern: {
+                    value: /^[1-9]\d{5}$/,
+                    message: 'Enter a valid 6-digit Indian PIN code (first digit 1-9)',
+                  },
+                  onChange: () => {
+                    setManualAddressDirty(true);
+                    setManualFields((prev) => ({ ...prev, pincode: true }));
+                  },
+                })}
                 error={errors.pincode?.message}
               />
             </div>
@@ -902,7 +1088,19 @@ export default function NgoOnboarding() {
                 </button>
               </div>
               <div className="text-xs text-[#525252] space-y-3">
-                <p><strong className="font-medium text-[#171717]">Address:</strong> {org?.address}, {org?.city}, {org?.state} - {org?.pincode}</p>
+                <p>
+                  <strong className="font-medium text-[#171717]">Address:</strong>{' '}
+                  {[
+                    org?.address,
+                    org?.area,
+                    org?.city,
+                    org?.district ? `${org.district} District` : '',
+                    org?.state,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}{' '}
+                  {org?.pincode ? `- ${org.pincode}` : ''}
+                </p>
                 <PreviewSwitch
                   value={coords}
                   height="h-44"

@@ -51,7 +51,9 @@ const donationSchema = new mongoose.Schema(
     ],
     pickupAddress: {
       line1: { type: String, trim: true },
+      area: { type: String, trim: true, maxlength: 80 },
       city: { type: String, trim: true },
+      district: { type: String, trim: true, maxlength: 80 },
       state: { type: String, trim: true },
       pincode: { type: String, trim: true },
     },

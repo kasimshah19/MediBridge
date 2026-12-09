@@ -86,10 +86,11 @@ This document provides a production deployment guide for **MediBridge** across M
    - **Install Command**: `npm install`
 3. Set Environment Variables:
    - `VITE_API_URL`: `https://medibridge-5n0o.onrender.com/api` (Type: `Config`)
-   - `VITE_GOOGLE_MAPS_API_KEY`: Your browser-restricted Google Maps API key (required for Google Maps across all interactive views — Donor, NGO, Handover, and Admin; omit or leave empty to force the automatic Leaflet backup map).
-   - `VITE_GOOGLE_MAPS_MAP_ID`: Your Google Cloud light-style Map ID for `AdvancedMarkerElement`.
+   - **Maps Default:** No map keys are required! MediBridge uses **Leaflet + OpenStreetMap** (with our backend Nominatim proxy) as the free primary map solution across the entire app when Google variables are omitted or empty.
+   - `VITE_GOOGLE_MAPS_API_KEY` *(Optional)*: Only needed if you have a Google Cloud billing account and want to enable Google Maps Platform instead of Leaflet.
+   - `VITE_GOOGLE_MAPS_MAP_ID` *(Optional)*: Companion Google Cloud light Map ID for `AdvancedMarkerElement` when enabling Google Maps.
 
-> **Security Note (`VITE_*` keys are public):** Vite bundles all `VITE_*` environment variables into client-side JavaScript visible to end users. You **MUST** apply **HTTP Referrer restrictions** (`https://medi-bridge-taupe.vercel.app/*` plus any custom domains — avoid wildcard `*.vercel.app` previews or restrict them carefully) and **API restrictions** (**Maps JavaScript API**, **Places API (New)**, **Geocoding API** only), along with daily **quotas and billing budget alerts** in Google Cloud Console before enabling billing.
+> **Security Note (if optional `VITE_GOOGLE_MAPS_*` keys are ever set):** Vite bundles all `VITE_*` variables into client-side JavaScript. Only add Google keys if you apply strict **HTTP Referrer restrictions** (`https://medi-bridge-taupe.vercel.app/*`), **API restrictions** (**Maps JavaScript API**, **Places API (New)**, **Geocoding API**), and Google Cloud **quotas & billing budget alerts**. Leave them blank to use free Leaflet + OpenStreetMap.
 
 4. Click **Deploy**. Vercel will bundle the React application and deploy to edge locations.
 

@@ -98,11 +98,25 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    area: {
+      type: String,
+      trim: true,
+      maxlength: 80,
+    },
     city: {
       type: String,
       trim: true,
     },
+    district: {
+      type: String,
+      trim: true,
+      maxlength: 80,
+    },
     state: {
+      type: String,
+      trim: true,
+    },
+    pincode: {
       type: String,
       trim: true,
     },

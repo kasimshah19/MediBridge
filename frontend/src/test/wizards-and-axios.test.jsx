@@ -33,12 +33,18 @@ vi.mock('react-leaflet', () => ({
   MapContainer: ({ children }) => <div data-testid="mock-map">{children}</div>,
   TileLayer: () => null,
   Marker: () => null,
+  Circle: () => null,
+  Popup: ({ children }) => <div>{children}</div>,
+  Tooltip: ({ children }) => <div>{children}</div>,
   useMapEvents: () => null,
-  useMap: () => ({ setView: vi.fn(), getZoom: () => 14, fitBounds: vi.fn() }),
+  useMap: () => ({ setView: vi.fn(), getZoom: () => 14, fitBounds: vi.fn(), dragging: { enable: vi.fn(), disable: vi.fn() } }),
 }));
 
-vi.mock('../components/maps/fallback/leafletSetup', () => ({
+vi.mock('../components/maps/leaflet/leafletSetup', () => ({
   OSM_ATTRIBUTION: 'OpenStreetMap',
+  OSM_TILE_URL: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  INDIA_MAX_BOUNDS: [[6, 68], [38, 98]],
+  createTealTeardropIcon: () => ({}),
 }));
 
 vi.mock('../api/auth.api', () => ({

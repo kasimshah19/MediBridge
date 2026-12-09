@@ -142,13 +142,38 @@ export default function HandoverDetailsDrawer({
                 <div className="flex items-start justify-between gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
                   <div className="space-y-0.5 text-slate-700">
                     <p className="font-medium">{details.donor.pickupAddress.line1}</p>
-                    <p>{details.donor.pickupAddress.city}, {details.donor.pickupAddress.state} - {details.donor.pickupAddress.pincode}</p>
+                    {details.donor.pickupAddress.area && (
+                      <p className="text-slate-600">{details.donor.pickupAddress.area}</p>
+                    )}
+                    <p>
+                      {[
+                        details.donor.pickupAddress.city,
+                        details.donor.pickupAddress.district
+                          ? `${details.donor.pickupAddress.district} District`
+                          : '',
+                        details.donor.pickupAddress.state,
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}{' '}
+                      {details.donor.pickupAddress.pincode
+                        ? `- ${details.donor.pickupAddress.pincode}`
+                        : ''}
+                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={() =>
                       copyToClipboard(
-                        `${details.donor.pickupAddress.line1}, ${details.donor.pickupAddress.city}, ${details.donor.pickupAddress.state} - ${details.donor.pickupAddress.pincode}`,
+                        [
+                          details.donor.pickupAddress.line1,
+                          details.donor.pickupAddress.area,
+                          details.donor.pickupAddress.city,
+                          details.donor.pickupAddress.district,
+                          details.donor.pickupAddress.state,
+                          details.donor.pickupAddress.pincode,
+                        ]
+                          .filter(Boolean)
+                          .join(', '),
                         'donor-address'
                       )
                     }
@@ -180,7 +205,16 @@ export default function HandoverDetailsDrawer({
 
             {(() => {
               const pickupText = details.donor.pickupAddress
-                ? `${details.donor.pickupAddress.line1}, ${details.donor.pickupAddress.city}, ${details.donor.pickupAddress.state} - ${details.donor.pickupAddress.pincode}`
+                ? [
+                    details.donor.pickupAddress.line1,
+                    details.donor.pickupAddress.area,
+                    details.donor.pickupAddress.city,
+                    details.donor.pickupAddress.district,
+                    details.donor.pickupAddress.state,
+                    details.donor.pickupAddress.pincode,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')
                 : '';
               const pickupDirUrl = buildGoogleMapsDirectionsUrl(resolvedPickupCoords || pickupText);
               return pickupDirUrl ? (
@@ -258,13 +292,24 @@ export default function HandoverDetailsDrawer({
               <div>
                 <span className="text-slate-400 block text-xs font-medium mb-1">Office / Clinic Address</span>
                 <p className="text-slate-700 font-medium">
-                  {details.organization.address}, {details.organization.city}, {details.organization.state} - {details.organization.pincode}
+                  {[
+                    details.organization.address,
+                    details.organization.area,
+                    details.organization.city,
+                    details.organization.district,
+                    details.organization.state,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}{' '}
+                  {details.organization.pincode ? `- ${details.organization.pincode}` : ''}
                 </p>
               </div>
               {(() => {
                 const orgAddressStr = [
                   details.organization.address,
+                  details.organization.area,
                   details.organization.city,
+                  details.organization.district,
                   details.organization.state,
                   details.organization.pincode,
                 ]

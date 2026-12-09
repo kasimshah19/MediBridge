@@ -43,6 +43,10 @@ test.describe('E2E Donor Donation Flow Google Maps & Fallback', () => {
     page,
     playwright,
   }) => {
+    test.skip(
+      !process.env.VITE_GOOGLE_MAPS_API_KEY || !process.env.VITE_GOOGLE_MAPS_MAP_ID,
+      'Optional Google Maps upgrade tests require VITE_GOOGLE_MAPS_API_KEY and VITE_GOOGLE_MAPS_MAP_ID'
+    );
     test.setTimeout(120000);
     const consoleErrors = [];
     const pageErrors = [];
@@ -107,7 +111,7 @@ test.describe('E2E Donor Donation Flow Google Maps & Fallback', () => {
       await searchBox.fill('Andheri West');
       await page.getByRole('button', { name: /Andheri West, Mumbai/i }).click();
       await expect(page.getByText(/19\.1363° N, 72\.8296° E/i)).toBeVisible();
-      await expect(page.getByPlaceholder(/400001/i)).toHaveValue('400053');
+      await expect(page.getByLabel(/PIN Code/i)).toHaveValue('400053');
 
       // Drag marker cleanly -> reverse geocode fires and updates coordinates
       await page.evaluate(() => {
@@ -170,6 +174,10 @@ test.describe('E2E Donor Donation Flow Google Maps & Fallback', () => {
     page,
     playwright,
   }) => {
+    test.skip(
+      !process.env.VITE_GOOGLE_MAPS_API_KEY || !process.env.VITE_GOOGLE_MAPS_MAP_ID,
+      'Optional Google Maps upgrade failure-fallback test requires VITE_GOOGLE_MAPS_API_KEY and VITE_GOOGLE_MAPS_MAP_ID'
+    );
     test.setTimeout(120000);
       await page.unroute('**/maps.googleapis.com/**').catch(() => {});
       await page.route('**/maps.googleapis.com/**', (route) => route.abort());
@@ -198,8 +206,8 @@ test.describe('E2E Donor Donation Flow Google Maps & Fallback', () => {
       await page.locator('.leaflet-container').waitFor({ timeout: 15000 });
 
       // Fill required address details & click Leaflet map to set pin
-      await page.getByPlaceholder(/Flat 302, Palm Heights/i).fill('202 Backup Lane');
-      await page.getByPlaceholder(/400001/i).fill('400001');
+      await page.getByPlaceholder(/Plot 12, Near Civil Hospital Road/i).fill('202 Backup Lane');
+      await page.getByLabel(/PIN Code/i).fill('400001');
       await page.locator('.leaflet-container').click();
       await expect(page.getByText(/° N, .*° E/)).toBeVisible({ timeout: 10000 });
 
@@ -224,6 +232,10 @@ test.describe('E2E Donor Donation Flow Google Maps & Fallback', () => {
     page,
     playwright,
   }, testInfo) => {
+    test.skip(
+      !process.env.VITE_GOOGLE_MAPS_API_KEY || !process.env.VITE_GOOGLE_MAPS_MAP_ID,
+      'Optional Google Maps upgrade tests require VITE_GOOGLE_MAPS_API_KEY and VITE_GOOGLE_MAPS_MAP_ID'
+    );
     test.setTimeout(120000);
     await page.setViewportSize({ width: 360, height: 800 });
     await installGoogleMapsStub(page);

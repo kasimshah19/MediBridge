@@ -725,7 +725,7 @@ export const getHandoverDetails = async ({ claimId, user, req = null }) => {
     .populate('donorId', 'name email phone city state')
     .populate(
       'organizationId',
-      'name registrationNumber contactPerson email phone address city state pincode'
+      'name registrationNumber contactPerson email phone address area city district state pincode'
     )
     .populate('donationId', 'donationCode pickupAddress pickupTimings specialInstructions');
 
@@ -781,7 +781,9 @@ export const getHandoverDetails = async ({ claimId, user, req = null }) => {
       phone: claim.organizationId.phone,
       email: claim.organizationId.email,
       address: claim.organizationId.address,
+      area: claim.organizationId.area || '',
       city: claim.organizationId.city,
+      district: claim.organizationId.district || '',
       state: claim.organizationId.state,
       pincode: claim.organizationId.pincode,
     },

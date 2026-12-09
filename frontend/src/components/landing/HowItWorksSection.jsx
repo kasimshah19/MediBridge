@@ -23,7 +23,7 @@ const steps = [
     desc: 'Approved medicines are automatically mapped and matched to verified charitable clinics & NGOs nearby.',
     icon: MapPinCheck,
     color: 'from-emerald-500 to-emerald-700',
-    badge: 'Google Maps Geo-Routing',
+    badge: 'OpenStreetMap Geo-Routing',
   },
   {
     step: '04',

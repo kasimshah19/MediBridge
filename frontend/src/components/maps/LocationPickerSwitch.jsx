@@ -3,11 +3,12 @@ import { isValidCoord } from './indiaGeo';
 import { MapSwitchFrame } from './MapSwitchShell';
 
 const LazyGoogleLocationPicker = lazy(() => import('./GoogleLocationPicker'));
-const LazyLeafletLocationPicker = lazy(() => import('./fallback/LeafletLocationPicker'));
+const LazyLeafletLocationPicker = lazy(() => import('./leaflet/LeafletLocationPicker'));
 
 /**
- * Selects GoogleLocationPicker when Google Maps is configured and healthy,
- * or transparently falls back to LeafletLocationPicker under `maps/fallback/`.
+ * Primary interactive location switcher:
+ * Renders LeafletLocationPicker (OpenStreetMap + Nominatim) by default,
+ * or GoogleLocationPicker when Google Maps credentials are configured and healthy.
  */
 export default function LocationPickerSwitch(props) {
   const {
@@ -68,11 +69,12 @@ export default function LocationPickerSwitch(props) {
           error={error}
         />
       )}
-      renderFallback={() => (
+      renderLeaflet={() => (
         <LazyLeafletLocationPicker
           value={resolvedValue}
           location={resolvedValue}
           onChange={onChange}
+          onAddressResolved={onAddressResolved}
           onLocationChange={handleLeafletChange}
           height={height}
           disabled={disabled}

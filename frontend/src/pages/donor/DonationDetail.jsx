@@ -973,8 +973,18 @@ export default function DonationDetail() {
               <p className="font-semibold text-text-heading">
                 {donation.pickupAddress?.line1}
               </p>
+              {donation.pickupAddress?.area && (
+                <p className="text-text-muted">Area / Village: {donation.pickupAddress.area}</p>
+              )}
               <p className="text-text-muted">
-                {donation.pickupAddress?.city}, {donation.pickupAddress?.state} - {donation.pickupAddress?.pincode}
+                {[
+                  donation.pickupAddress?.city,
+                  donation.pickupAddress?.district ? `${donation.pickupAddress.district} District` : '',
+                  donation.pickupAddress?.state,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}{' '}
+                {donation.pickupAddress?.pincode ? `- ${donation.pickupAddress.pincode}` : ''}
               </p>
               <p className="text-text-muted pt-1">
                 Contact: <strong className="text-text-heading">{donation.contactPhone}</strong>

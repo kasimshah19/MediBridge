@@ -57,10 +57,20 @@ export const createOrganizationSchema = z.object({
     .string({ required_error: 'Street address is required' })
     .trim()
     .min(5, 'Street address must be at least 5 characters'),
+  area: z
+    .string()
+    .trim()
+    .max(80, 'Area / Village cannot exceed 80 characters')
+    .optional(),
   city: z
     .string({ required_error: 'City is required' })
     .trim()
     .min(2, 'City must be at least 2 characters'),
+  district: z
+    .string()
+    .trim()
+    .max(80, 'District cannot exceed 80 characters')
+    .optional(),
   state: z
     .string({ required_error: 'State is required' })
     .trim()
@@ -97,7 +107,9 @@ export const updateOrganizationSchema = z.object({
   email: z.string().trim().email().toLowerCase().optional(),
   phone: z.string().trim().regex(phoneRegex).optional(),
   address: z.string().trim().min(5).optional(),
+  area: z.string().trim().max(80, 'Area / Village cannot exceed 80 characters').optional(),
   city: z.string().trim().min(2).optional(),
+  district: z.string().trim().max(80, 'District cannot exceed 80 characters').optional(),
   state: z.string().trim().min(2).optional(),
   pincode: z.string().trim().regex(pincodeRegex).optional(),
   description: z.string().trim().max(500).optional(),

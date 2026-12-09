@@ -19,7 +19,10 @@ import RadiusSelector from '../../components/matching/RadiusSelector';
 import DistanceBadge from '../../components/matching/DistanceBadge';
 import ItemSelectList from '../../components/matching/ItemSelectList';
 import usePublicConfig from '../../hooks/usePublicConfig';
-import { getCurrentIndiaLocation } from '../../components/maps/indiaGeo';
+import {
+  watchCurrentIndiaLocation,
+  getAccuracyWarning,
+} from '../../components/maps/indiaGeo';
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
@@ -161,13 +164,19 @@ export default function DonorNearby() {
 
   const handleUseCurrentLocation = () => {
     setLocatingGps(true);
-    getCurrentIndiaLocation({
+    watchCurrentIndiaLocation({
       onSuccess: (next) => {
         setLocatingGps(false);
-        setCoords(next);
+        setCoords({ lat: next.lat, lng: next.lng });
         setOriginMode('gps');
-        setOriginLabel('Current GPS location');
-        toast.success('Map centered on your current location');
+        const accLabel = next.accuracy ? ` (accuracy ~${next.accuracy} m)` : '';
+        setOriginLabel(`Current GPS location${accLabel}`);
+        const warn = getAccuracyWarning(next.accuracy);
+        if (warn) {
+          toast(warn, { icon: '⚠️' });
+        } else {
+          toast.success('Map centered on your current location');
+        }
       },
       onError: (msg) => {
         setLocatingGps(false);
@@ -281,8 +290,11 @@ export default function DonorNearby() {
                 setOriginLabel('Selected area');
               }}
               onAddressResolved={(parts) => {
-                if (parts?.city) {
-                  setOriginLabel(`${parts.city}${parts.state ? `, ${parts.state}` : ''}`);
+                const place = parts?.area || parts?.city;
+                if (place) {
+                  setOriginLabel(
+                    [place, parts?.district, parts?.state].filter(Boolean).join(', ')
+                  );
                 }
               }}
               height="h-48"

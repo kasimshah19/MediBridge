@@ -18,8 +18,11 @@ export const updateMe = asyncHandler(async (req, res, next) => {
   const allowedUpdates = [
     'name',
     'phone',
+    'area',
     'city',
+    'district',
     'state',
+    'pincode',
     'address',
     'avatarUrl',
     'pharmacistProfile',

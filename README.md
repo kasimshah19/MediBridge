@@ -38,7 +38,7 @@ MediBridge connects donors, pharmacists, and NGOs on a trusted platform to ensur
 | **Backend**  | Node.js, Express.js, MongoDB (Mongoose)          |
 | **Auth**     | JWT + bcrypt (cookie-based)                      |
 | **Validation** | Zod (server & client)                         |
-| **Maps**     | Google Maps Platform (`@vis.gl/react-google-maps`, Places API New, Geocoding, Geometry, MarkerClusterer) with automatic lazy Leaflet fallback |
+| **Maps**     | **Leaflet + OpenStreetMap** primary default (free, zero API key; Nominatim server proxy for Indian village/town/district/pincode geocoding) with optional Google Maps upgrade (`@vis.gl/react-google-maps`) |
 | **QR**       | qrcode (generate) + html5-qrcode (scan)         |
 | **Email**    | Nodemailer                                       |
 | **Icons**    | Lucide React                                     |
@@ -175,27 +175,15 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | Variable                     | Required | Description                                                                                             |
 | ---------------------------- | -------- | ------------------------------------------------------------------------------------------------------- |
 | `VITE_API_URL`               | Yes      | Backend API URL (default: http://localhost:5000/api)                                                    |
-| `VITE_GOOGLE_MAPS_API_KEY`   | Optional | Google Maps JS API browser key (if omitted/invalid, interactive maps fall back to Leaflet)               |
-| `VITE_GOOGLE_MAPS_MAP_ID`    | Optional | Google Cloud light Map ID required for `AdvancedMarkerElement` (both key and Map ID required for Google) |
+| `VITE_GOOGLE_MAPS_API_KEY`   | Optional | Optional Google Maps JS API key (requires Cloud billing; omit or leave empty to use free Leaflet + OpenStreetMap) |
+| `VITE_GOOGLE_MAPS_MAP_ID`    | Optional | Optional Google Cloud light Map ID required alongside the API key for `AdvancedMarkerElement`           |
 
-#### Google Maps Setup (App-Wide)
+#### Maps & Geocoding Architecture (Leaflet Primary Default)
 
-1. In Google Cloud Console, enable **Maps JavaScript API**, **Places API (New)**, and **Geocoding API**.
-2. Create a browser API key and **restrict it strictly**:
-   - **Application restrictions (Websites / HTTP referrers)**: allow only `http://localhost:5173/*`, `http://127.0.0.1:4173/*`, and your production Vercel domain (`https://medi-bridge-taupe.vercel.app/*`).
-   - **API restrictions**: restrict the key to **Maps JavaScript API**, **Places API (New)**, and **Geocoding API** only.
-3. Create a **Map ID** (Vector/Raster Light style) under **Map Management** for draggable `AdvancedMarkerElement` pins.
-4. Set daily **API quotas** and Google Cloud **Billing Budget Alerts** (for example at ₹500 / \$5 thresholds) — remember `VITE_*` variables are public in client bundles.
-5. **Architecture & Automatic Backup Fallback**:
-   - **Single Lazy Google Provider**: Initialized once via `GoogleMapHost` at app root only when a user opens a route containing a map (`libraries: ['places', 'marker', 'geometry']`), so landing and non-map routes pay zero bundle cost.
-   - **Covered Surfaces**: Donor Donate Wizard Step 3 & 4, Donation Detail preview & nearby panel, Nearby Organizations (`/donor/nearby`), NGO Onboarding Step 2 & 4 & Status preview, Find Medicines (`/ngo/find`, ~1 km approximate markers), Handover Details Drawer (`"Get directions"` link + exact pin after acceptance), Admin Organizations review drawer, Admin Matching map (`MarkerClusterer`), and Admin Analytics geographic density circles.
-   - **Fallback Adapter**: Leaflet + OpenStreetMap components live strictly under `frontend/src/components/maps/fallback/` and load automatically with `"Showing the backup map"` whenever credentials are absent, blocked, or rejected (`gm_authFailure`). Note: Backend `/api/geocode/*` routes are retained `@deprecated` for API compatibility and are never called by the frontend.
-6. **Cost Control & Quota Safeguards**:
-   - Single `APIProvider` mounted lazily at app root via `GoogleMapHost` only when a map view renders (landing/auth/pharmacist routes never load Google Maps).
-   - `IntersectionObserver` (`rootMargin: '120px'`) defers mounting below-the-fold previews, maps, and density layers until visible.
-   - Places Autocomplete (New) reuses one `AutocompleteSessionToken` per search session, requests only `location`, `formattedAddress`, and `addressComponents`, and never stores Google Place IDs or raw API responses.
-   - Reverse geocoding executes solely on explicit click, `dragend`, place select, or geolocation actions (debounced + coordinate-cached).
-   - Zero calls to paid Static Maps API or Directions API (`"Open in Google Maps"` and `"Get directions"` use plain Google Maps URLs), and zero polling loops reload maps.
+- **Free & Permanent Default (`Leaflet + OpenStreetMap`)**: MediBridge uses Leaflet + OpenStreetMap tiles (`frontend/src/components/maps/leaflet/`) as the primary map engine across all Donor, NGO, Handover, and Admin views. When `VITE_GOOGLE_MAPS_API_KEY` or `VITE_GOOGLE_MAPS_MAP_ID` is absent/empty, every map renders Leaflet directly and silently with zero Google script loads and zero backup notices. Leaflet CSS is bundled solely inside the lazy `leaflet-maps` chunk, and OpenStreetMap attribution remains visible on every tile map.
+- **Backend Nominatim Proxy (`/api/geocode/search`, `/api/geocode/reverse`)**: Place search and reverse geocoding run through the authenticated backend proxy using OpenStreetMap Nominatim (`format=jsonv2`, `addressdetails=1`, `accept-language=en`, `zoom=18` with `zoom=16` settlement fallback and bounded <=15 km missing-pincode lookup). Respects Nominatim usage policy: explicit `User-Agent` header, 1 request/second throttle, 10-minute coordinate cache (4 decimals), per-user rate limit, and debounced client queries.
+- **Covered Map Surfaces**: Donor Donate Wizard Step 3 & 4, Donation Detail preview & nearby panel, Nearby Organizations (`/donor/nearby`), NGO Onboarding Step 2 & 4 & Status preview, Find Medicines (`/ngo/find`, ~1 km approximate markers), Handover Details Drawer (`"Get directions"` link + exact pin after acceptance), Admin Organizations review drawer, Admin Matching map, and Admin Analytics geographic density circles.
+- **Optional Future Google Maps Upgrade**: If you later set both `VITE_GOOGLE_MAPS_API_KEY` and `VITE_GOOGLE_MAPS_MAP_ID` (requires a Google Cloud billing account), the Switch wrappers automatically upgrade map views using a single lazy `GoogleMapHost` (`libraries: ['places', 'marker', 'geometry']`, session tokens, `IntersectionObserver`). Restrict any Google key by HTTP referrers and APIs (`Maps JavaScript API`, `Places API (New)`, `Geocoding API`) with daily quotas and billing alerts. If a configured Google key fails (`gm_authFailure` or script load error), MediBridge automatically falls back to Leaflet with a non-blocking `"Showing the backup map"` notice.
 
 ---
 

@@ -38,6 +38,12 @@ import Modal from '../../components/ui/Modal';
 import MonthYearPicker from '../../components/ui/MonthYearPicker';
 import LocationPickerSwitch from '../../components/maps/LocationPickerSwitch';
 import PreviewSwitch from '../../components/maps/PreviewSwitch';
+import {
+  INDIAN_STATES,
+  CITY_SUGGESTIONS,
+  normalizeIndianStateName,
+  hasPinAddressMismatch,
+} from '../../components/maps/indiaGeo';
 import Lightbox from '../../components/ui/Lightbox';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -183,14 +189,18 @@ export default function DonateWizard() {
   // Step 3: Pickup & Contact
   const [pickupAddress, setPickupAddress] = useState({
     line1: user?.address || '',
+    area: user?.area || '',
     city: user?.city || '',
-    state: user?.state || '',
-    pincode: '',
+    district: user?.district || '',
+    state: normalizeIndianStateName(user?.state) || user?.state || '',
+    pincode: user?.pincode || '',
   });
   const [location, setLocation] = useState(null);
   const [manuallyEditedAddress, setManuallyEditedAddress] = useState({
     line1: false,
+    area: false,
     city: false,
+    district: false,
     state: false,
     pincode: false,
   });
@@ -240,7 +250,30 @@ export default function DonateWizard() {
               setItems(donation.items);
             }
             if (donation.pickupAddress) {
-              setPickupAddress(donation.pickupAddress);
+              const pa = donation.pickupAddress;
+              const isPlaceholder =
+                !pa.line1 ||
+                pa.line1 === 'Address Pending' ||
+                pa.city === 'City Pending';
+              setPickupAddress(
+                isPlaceholder
+                  ? {
+                      line1: user?.address || '',
+                      area: user?.area || '',
+                      city: user?.city || '',
+                      district: user?.district || '',
+                      state: normalizeIndianStateName(user?.state) || user?.state || '',
+                      pincode: user?.pincode || '',
+                    }
+                  : {
+                      line1: pa.line1 || '',
+                      area: pa.area || '',
+                      city: pa.city || '',
+                      district: pa.district || '',
+                      state: normalizeIndianStateName(pa.state) || pa.state || '',
+                      pincode: pa.pincode || '',
+                    }
+              );
             }
             if (donation.location?.coordinates) {
               setLocation({
@@ -481,9 +514,17 @@ export default function DonateWizard() {
         })),
         pickupAddress: {
           line1: pickupAddress.line1?.trim() || 'Address Pending',
-          city: pickupAddress.city?.trim() || user?.city || 'Mumbai',
-          state: pickupAddress.state?.trim() || user?.state || 'Maharashtra',
-          pincode: pickupAddress.pincode?.trim() || '400001',
+          area: pickupAddress.area?.trim() || '',
+          city: pickupAddress.city?.trim() || user?.city || 'City Pending',
+          district: pickupAddress.district?.trim() || '',
+          state:
+            normalizeIndianStateName(pickupAddress.state) ||
+            pickupAddress.state?.trim() ||
+            user?.state ||
+            'State Pending',
+          pincode: /^[1-9]\d{5}$/.test((pickupAddress.pincode || '').trim())
+            ? pickupAddress.pincode.trim()
+            : '400001',
         },
         location: location || { lat: 19.076, lng: 72.8777 },
         contactPhone: contactPhone?.trim() || user?.phone || '9876543210',
@@ -797,13 +838,20 @@ export default function DonateWizard() {
   const handlePinAddressResolved = (addressParts) => {
     if (!addressParts) return;
     setLastPinAddress(addressParts);
+    const normalizedPinState =
+      normalizeIndianStateName(addressParts.state) || addressParts.state || '';
     setPickupAddress((prev) => ({
       ...prev,
       line1:
         !manuallyEditedAddress.line1 && addressParts.line1 ? addressParts.line1 : prev.line1,
+      area: !manuallyEditedAddress.area && addressParts.area ? addressParts.area : prev.area,
       city: !manuallyEditedAddress.city && addressParts.city ? addressParts.city : prev.city,
+      district:
+        !manuallyEditedAddress.district && addressParts.district
+          ? addressParts.district
+          : prev.district,
       state:
-        !manuallyEditedAddress.state && addressParts.state ? addressParts.state : prev.state,
+        !manuallyEditedAddress.state && normalizedPinState ? normalizedPinState : prev.state,
       pincode:
         !manuallyEditedAddress.pincode && addressParts.pincode
           ? addressParts.pincode
@@ -813,21 +861,29 @@ export default function DonateWizard() {
 
   const handleApplyPinAddress = () => {
     if (!lastPinAddress) return;
+    const normalizedPinState =
+      normalizeIndianStateName(lastPinAddress.state) || lastPinAddress.state || '';
     setPickupAddress((prev) => ({
       ...prev,
       line1: lastPinAddress.line1 || prev.line1,
-      city: lastPinAddress.city || prev.city,
-      state: lastPinAddress.state || prev.state,
-      pincode: lastPinAddress.pincode || prev.pincode,
+      area: lastPinAddress.area ?? '',
+      city: lastPinAddress.city || '',
+      district: lastPinAddress.district ?? '',
+      state: normalizedPinState || '',
+      pincode: lastPinAddress.pincode || '',
     }));
     setManuallyEditedAddress({
       line1: false,
+      area: false,
       city: false,
+      district: false,
       state: false,
       pincode: false,
     });
     toast.success('Address updated from map pin.');
   };
+
+  const pinMismatch = hasPinAddressMismatch(pickupAddress, lastPinAddress);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
@@ -1289,11 +1345,33 @@ export default function DonateWizard() {
             )}
           </div>
 
+          {pinMismatch && lastPinAddress && (
+            <div
+              role="status"
+              data-testid="pin-address-mismatch-chip"
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs text-amber-950"
+            >
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <AlertTriangle size={14} className="text-amber-600 shrink-0" aria-hidden="true" />
+                <span>Address does not match the pin</span>
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleApplyPinAddress}
+                className="min-h-[36px] text-xs bg-white border-amber-300 text-amber-900 hover:bg-amber-100/60 self-start sm:self-auto"
+              >
+                Update address from pin
+              </Button>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
               <Input
-                label="Street Address / Building"
-                placeholder="e.g. Flat 302, Palm Heights, Main Street"
+                label="Address Line / House or Landmark"
+                placeholder="e.g. Plot 12, Near Civil Hospital Road"
                 value={pickupAddress.line1}
                 onChange={(e) => handlePickupFieldChange('line1', e.target.value)}
                 required
@@ -1301,27 +1379,70 @@ export default function DonateWizard() {
             </div>
 
             <Input
-              label="City"
-              placeholder="e.g. Mumbai"
-              value={pickupAddress.city}
-              onChange={(e) => handlePickupFieldChange('city', e.target.value)}
-              required
+              label="Area / Village / Locality"
+              placeholder="e.g. Dondaicha, Andheri West"
+              maxLength={80}
+              value={pickupAddress.area || ''}
+              onChange={(e) => handlePickupFieldChange('area', e.target.value)}
             />
 
+            <div>
+              <Input
+                label="City / Town"
+                placeholder="e.g. Dondaicha, Solapur, Mumbai"
+                list="donate-city-suggestions"
+                value={pickupAddress.city}
+                onChange={(e) => handlePickupFieldChange('city', e.target.value)}
+                required
+              />
+              <datalist id="donate-city-suggestions">
+                {CITY_SUGGESTIONS.map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
+            </div>
+
             <Input
-              label="State"
-              placeholder="e.g. Maharashtra"
-              value={pickupAddress.state}
-              onChange={(e) => handlePickupFieldChange('state', e.target.value)}
-              required
+              label="District"
+              placeholder="e.g. Dhule, Solapur"
+              maxLength={80}
+              value={pickupAddress.district || ''}
+              onChange={(e) => handlePickupFieldChange('district', e.target.value)}
             />
+
+            <div>
+              <label
+                htmlFor="pickup-state-select"
+                className="block text-xs font-semibold text-text-heading mb-1.5"
+              >
+                State / Union Territory <span className="text-rose-500">*</span>
+              </label>
+              <select
+                id="pickup-state-select"
+                aria-label="State"
+                value={pickupAddress.state}
+                onChange={(e) => handlePickupFieldChange('state', e.target.value)}
+                required
+                className="w-full min-h-[42px] px-3 py-2 text-xs rounded-xl bg-white border border-slate-200 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20"
+              >
+                <option value="">Select state or UT...</option>
+                {INDIAN_STATES.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             <Input
               label="PIN Code (6 Digits)"
-              placeholder="e.g. 400001"
+              placeholder="e.g. 425408"
               maxLength={6}
+              inputMode="numeric"
               value={pickupAddress.pincode}
-              onChange={(e) => handlePickupFieldChange('pincode', e.target.value)}
+              onChange={(e) =>
+                handlePickupFieldChange('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))
+              }
               required
             />
 
@@ -1441,7 +1562,16 @@ export default function DonateWizard() {
               <div>
                 <p className="font-semibold text-teal-900 mb-1">Pickup Information</p>
                 <p className="text-text-body">
-                  {pickupAddress.line1}, {pickupAddress.city}, {pickupAddress.state} - {pickupAddress.pincode}
+                  {[
+                    pickupAddress.line1,
+                    pickupAddress.area,
+                    pickupAddress.city,
+                    pickupAddress.district ? `${pickupAddress.district} District` : '',
+                    pickupAddress.state,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}{' '}
+                  {pickupAddress.pincode ? `- ${pickupAddress.pincode}` : ''}
                 </p>
                 <p className="text-xs text-text-muted mt-1">
                   Phone: {contactPhone} • Window: {preferredTimeSlot}

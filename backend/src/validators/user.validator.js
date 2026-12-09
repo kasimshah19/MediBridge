@@ -12,8 +12,16 @@ const phoneRegex = /^[6-9]\d{9}$/;
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2).max(60).optional(),
   phone: z.string().trim().regex(phoneRegex, 'Please provide a valid 10-digit Indian mobile number').optional(),
+  area: z.string().trim().max(80).optional(),
   city: z.string().trim().min(2).optional(),
+  district: z.string().trim().max(80).optional(),
   state: z.string().trim().optional(),
+  pincode: z
+    .string()
+    .trim()
+    .regex(/^[1-9]\d{5}$/, 'Please provide a valid 6-digit Indian PIN code')
+    .optional()
+    .or(z.literal('')),
   address: z.string().trim().optional(),
   avatarUrl: z.string().url().optional().or(z.literal('')),
 

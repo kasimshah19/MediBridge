@@ -2,11 +2,12 @@ import { lazy } from 'react';
 import { MapSwitchFrame } from './MapSwitchShell';
 
 const LazyGoogleDensityLayer = lazy(() => import('./GoogleDensityLayer'));
-const LazyLeafletDensityLayer = lazy(() => import('./fallback/LeafletDensityLayer'));
+const LazyLeafletDensityLayer = lazy(() => import('./leaflet/LeafletDensityLayer'));
 
 /**
- * Selects GoogleDensityLayer for regional admin analytics density circles
- * or falls back to LeafletDensityLayer under `maps/fallback/`.
+ * Primary analytics density map switcher:
+ * Renders LeafletDensityLayer (OpenStreetMap) by default, or GoogleDensityLayer
+ * when optional Google Maps credentials are configured and healthy.
  */
 export default function DensitySwitch(props) {
   const height = props.height || 'h-[260px] sm:h-[320px]';
@@ -15,7 +16,7 @@ export default function DensitySwitch(props) {
     <MapSwitchFrame
       height={height}
       renderGoogle={() => <LazyGoogleDensityLayer {...props} />}
-      renderFallback={() => <LazyLeafletDensityLayer {...props} />}
+      renderLeaflet={() => <LazyLeafletDensityLayer {...props} />}
     />
   );
 }

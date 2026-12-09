@@ -25,7 +25,7 @@ export default function Privacy() {
         <section className="space-y-2">
           <h2 className="text-lg font-medium text-[#171717]">2. Location data usage</h2>
           <p>
-            Location coordinates are collected solely to calculate proximity between medicine donors and verified charitable clinics. Exact residential addresses are never shown to verifying pharmacists or public users, and NGO discovery views display ~1 km rounded approximate markers until a match is mutually accepted. Across interactive map views (donation pickup, NGO onboarding, nearby matching, handover details, and admin regional analytics), place search text and coordinates are handled via Google Maps Platform (or our lazy backup map when Google Maps credentials are unavailable), and no third-party map response payload is persisted beyond the coordinates and address you confirm.
+            Location coordinates are collected solely to calculate proximity between medicine donors and verified charitable clinics. Exact residential addresses are never shown to verifying pharmacists or public users, and NGO discovery views display ~1 km rounded approximate markers until a match is mutually accepted. Across interactive map views (donation pickup, NGO onboarding, nearby matching, handover details, and admin regional analytics), place-search text and coordinates are sent to the OpenStreetMap Nominatim service via our backend proxy under strict rate limiting (1 request/second, User-Agent header, and short-lived caching), and to Google Maps Platform only if an optional Google key is configured. MediBridge stores only the coordinates and the address you confirm.
           </p>
         </section>
 

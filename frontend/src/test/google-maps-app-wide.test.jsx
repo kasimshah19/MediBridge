@@ -146,11 +146,14 @@ vi.mock('react-leaflet', () => ({
   CircleMarker: ({ children }) => <div>{children}</div>,
   Tooltip: ({ children }) => <div>{children}</div>,
   useMapEvents: () => null,
-  useMap: () => ({ setView: vi.fn(), getZoom: () => 12, fitBounds: vi.fn() }),
+  useMap: () => ({ setView: vi.fn(), getZoom: () => 12, fitBounds: vi.fn(), dragging: { enable: vi.fn(), disable: vi.fn() } }),
 }));
 
-vi.mock('../components/maps/fallback/leafletSetup', () => ({
+vi.mock('../components/maps/leaflet/leafletSetup', () => ({
   OSM_ATTRIBUTION: 'OpenStreetMap',
+  OSM_TILE_URL: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  INDIA_MAX_BOUNDS: [[6, 68], [38, 98]],
+  createTealTeardropIcon: () => ({}),
 }));
 
 vi.mock('../api/public.api', () => ({
@@ -158,6 +161,22 @@ vi.mock('../api/public.api', () => ({
 }));
 vi.mock('../api/geo.api', () => ({
   getNearbyOrganizations: apiMocks.getNearbyOrganizations,
+}));
+vi.mock('../api/geocode.api', () => ({
+  searchLocations: vi.fn().mockResolvedValue([
+    {
+      label: 'Indiranagar, Bengaluru, Bengaluru Urban, Karnataka 560038',
+      lat: 12.9716,
+      lng: 77.5946,
+      road: '100 Feet Road',
+      suburb: 'Indiranagar',
+      city: 'Bengaluru',
+      state_district: 'Bengaluru Urban District',
+      state: 'Karnataka',
+      postcode: '560038',
+    },
+  ]),
+  reverseGeocodeLocation: vi.fn().mockResolvedValue(null),
 }));
 vi.mock('../api/donation.api', () => ({
   getMyDonations: vi.fn().mockResolvedValue({ data: { donations: [] } }),
@@ -298,7 +317,7 @@ describe('App-Wide Google Maps Architecture & Pages', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onSelectMarker).toHaveBeenCalledWith(null);
 
-    // Missing credentials fall back to LeafletMapView cleanly
+    // Missing credentials render LeafletMapView silently (no backup banner)
     vi.stubEnv('VITE_GOOGLE_MAPS_API_KEY', '');
     vi.stubEnv('VITE_GOOGLE_MAPS_MAP_ID', '');
     rerender(
@@ -307,8 +326,8 @@ describe('App-Wide Google Maps Architecture & Pages', () => {
         markers={[{ id: 'org-1', lat: 19.08, lng: 72.86, label: 'Clinic A', type: 'organization' }]}
       />
     );
-    expect(await screen.findByTestId('leaflet-map-view-fallback')).toBeInTheDocument();
-    expect(screen.getByText('Showing the backup map')).toBeInTheDocument();
+    expect(await screen.findByTestId('leaflet-map-view')).toBeInTheDocument();
+    expect(screen.queryByTestId('backup-map-notice')).not.toBeInTheDocument();
   });
 
   it('DensitySwitch renders city legend and never exposes raw numeric coordinates', async () => {
@@ -333,7 +352,8 @@ describe('App-Wide Google Maps Architecture & Pages', () => {
 
     vi.stubEnv('VITE_GOOGLE_MAPS_API_KEY', '');
     rerender(<DensitySwitch points={[{ city: 'Mumbai', lat: 19.08, lng: 72.88, count: 14 }]} />);
-    expect(await screen.findByTestId('leaflet-density-fallback')).toBeInTheDocument();
+    expect(await screen.findByTestId('leaflet-density-layer')).toBeInTheDocument();
+    expect(screen.queryByTestId('backup-map-notice')).not.toBeInTheDocument();
   });
 
   it('GoogleMapView supports Center on me callback and fitBounds with 0, 1, and multiple markers', async () => {
@@ -407,9 +427,10 @@ describe('App-Wide Google Maps Architecture & Pages', () => {
     fireEvent.click(screen.getByRole('button', { name: /Next: Documents/i }));
     expect(orgApi.updateMyOrganization).not.toHaveBeenCalled();
 
-    // Jump to Bengaluru via backup picker to confirm pin -> Step 2 saves { location: { lat, lng } } and advances
-    const citySelect = await screen.findByLabelText(/Jump to city/i);
-    fireEvent.change(citySelect, { target: { value: '2' } });
+    // Search Bengaluru via Nominatim Leaflet picker to confirm pin -> Step 2 saves { location: { lat, lng } } and advances
+    const searchInput = await screen.findByRole('combobox', { name: /Search pickup address/i });
+    fireEvent.change(searchInput, { target: { value: 'Bengaluru' } });
+    fireEvent.click(await screen.findByRole('button', { name: /Indiranagar, Bengaluru/i }));
     fireEvent.click(screen.getByRole('button', { name: /Next: Documents/i }));
     await waitFor(() => expect(orgApi.updateMyOrganization).toHaveBeenCalled());
     const saved = orgApi.updateMyOrganization.mock.calls[0][0];

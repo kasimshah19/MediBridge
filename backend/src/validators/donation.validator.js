@@ -34,7 +34,17 @@ export const createDonationSchema = z.object({
     .max(10, 'Maximum 10 medicines allowed per donation'),
   pickupAddress: z.object({
     line1: z.string().min(3, 'Address line is required'),
+    area: z
+      .string()
+      .trim()
+      .max(80, 'Area / Village cannot exceed 80 characters')
+      .optional(),
     city: z.string().min(2, 'City is required'),
+    district: z
+      .string()
+      .trim()
+      .max(80, 'District cannot exceed 80 characters')
+      .optional(),
     state: z.string().min(2, 'State is required'),
     pincode: z.string().regex(indiaPincodeRegex, 'Valid 6-digit Indian PIN code required'),
   }),

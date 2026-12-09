@@ -3,11 +3,12 @@ import { isValidCoord } from './indiaGeo';
 import { MapSwitchFrame } from './MapSwitchShell';
 
 const LazyGoogleStaticPreview = lazy(() => import('./GoogleStaticPreview'));
-const LazyLeafletStaticPreview = lazy(() => import('./fallback/LeafletStaticPreview'));
+const LazyLeafletStaticPreview = lazy(() => import('./leaflet/LeafletStaticPreview'));
 
 /**
- * Selects GoogleStaticPreview when Google Maps is configured and healthy,
- * or transparently falls back to LeafletStaticPreview under `maps/fallback/`.
+ * Primary read-only map preview switcher:
+ * Renders LeafletStaticPreview (OpenStreetMap) by default, or GoogleStaticPreview
+ * when optional Google Maps credentials are configured and healthy.
  */
 export default function PreviewSwitch({
   value,
@@ -30,7 +31,7 @@ export default function PreviewSwitch({
           showCoordinates={showCoordinates}
         />
       )}
-      renderFallback={() => (
+      renderLeaflet={() => (
         <LazyLeafletStaticPreview
           value={value}
           height={height}

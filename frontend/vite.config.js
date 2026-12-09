@@ -14,7 +14,7 @@ export default defineConfig({
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           charts: ['recharts'],
-          'maps-fallback': ['leaflet', 'react-leaflet'],
+          'leaflet-maps': ['leaflet', 'react-leaflet'],
           'google-maps': ['@vis.gl/react-google-maps', '@googlemaps/markerclusterer'],
           motion: ['framer-motion'],
           qr: ['html5-qrcode', 'qrcode.react'],

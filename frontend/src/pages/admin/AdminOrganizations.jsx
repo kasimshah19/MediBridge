@@ -475,7 +475,16 @@ export default function AdminOrganizations() {
                 </div>
               )}
               <p className="text-xs text-text-muted">
-                {detailOrg.address}, {detailOrg.city}, {detailOrg.state} - {detailOrg.pincode}
+                {[
+                  detailOrg.address,
+                  detailOrg.area,
+                  detailOrg.city,
+                  detailOrg.district,
+                  detailOrg.state,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}{' '}
+                {detailOrg.pincode ? `- ${detailOrg.pincode}` : ''}
               </p>
             </div>
 

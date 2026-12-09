@@ -96,6 +96,10 @@ test.describe('E2E App-Wide Google Maps Integration', () => {
     page,
     playwright,
   }) => {
+    test.skip(
+      !process.env.VITE_GOOGLE_MAPS_API_KEY || !process.env.VITE_GOOGLE_MAPS_MAP_ID,
+      'Optional Google Maps upgrade tests require VITE_GOOGLE_MAPS_API_KEY and VITE_GOOGLE_MAPS_MAP_ID'
+    );
     test.setTimeout(150000);
     await installGoogleMapsStub(page);
 
@@ -138,9 +142,9 @@ test.describe('E2E App-Wide Google Maps Integration', () => {
       await pickerSurface.click();
 
       await page.getByPlaceholder(/Building, street, landmark/i).fill('42 Relief Street');
-      await page.getByPlaceholder('City', { exact: true }).fill('Mumbai');
-      await page.getByPlaceholder('State', { exact: true }).fill('Maharashtra');
-      await page.getByPlaceholder('400050', { exact: true }).fill('400050');
+      await page.getByPlaceholder(/e\.g\. Dondaicha, Solapur, Mumbai/i).fill('Mumbai');
+      await page.getByLabel(/^State$/i).selectOption('Maharashtra');
+      await page.getByPlaceholder('425408', { exact: true }).fill('400050');
       await page.getByRole('button', { name: /Next: Documents/i }).click();
 
       // Step 3: upload docs -> Step 4 preview
@@ -228,6 +232,10 @@ test.describe('E2E App-Wide Google Maps Integration', () => {
     page,
     playwright,
   }) => {
+    test.skip(
+      !process.env.VITE_GOOGLE_MAPS_API_KEY || !process.env.VITE_GOOGLE_MAPS_MAP_ID,
+      'Optional Google Maps upgrade tests require VITE_GOOGLE_MAPS_API_KEY and VITE_GOOGLE_MAPS_MAP_ID'
+    );
     test.setTimeout(150000);
     await installGoogleMapsStub(page);
 
@@ -448,6 +456,10 @@ test.describe('E2E App-Wide Google Maps Integration', () => {
     page,
     playwright,
   }) => {
+    test.skip(
+      !process.env.VITE_GOOGLE_MAPS_API_KEY || !process.env.VITE_GOOGLE_MAPS_MAP_ID,
+      'Optional Google Maps upgrade failure-fallback test requires VITE_GOOGLE_MAPS_API_KEY and VITE_GOOGLE_MAPS_MAP_ID'
+    );
     test.setTimeout(90000);
     await page.setViewportSize({ width: 360, height: 800 });
     await page.route('**/maps.googleapis.com/**', (route) => route.abort());

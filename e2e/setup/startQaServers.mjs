@@ -86,8 +86,8 @@ async function boot() {
     const e2eViteEnv = {
       ...process.env,
       VITE_API_URL: API_URL,
-      VITE_GOOGLE_MAPS_API_KEY: process.env.VITE_GOOGLE_MAPS_API_KEY || 'e2e-test-google-key',
-      VITE_GOOGLE_MAPS_MAP_ID: process.env.VITE_GOOGLE_MAPS_MAP_ID || 'e2e-test-map-id',
+      VITE_GOOGLE_MAPS_API_KEY: process.env.VITE_GOOGLE_MAPS_API_KEY ?? '',
+      VITE_GOOGLE_MAPS_MAP_ID: process.env.VITE_GOOGLE_MAPS_MAP_ID ?? '',
     };
     const buildRes = spawnSync(
       process.execPath,

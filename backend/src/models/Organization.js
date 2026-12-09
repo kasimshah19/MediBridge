@@ -49,11 +49,21 @@ const organizationSchema = new mongoose.Schema(
       required: [true, 'Address is required'],
       trim: true,
     },
+    area: {
+      type: String,
+      trim: true,
+      maxlength: [80, 'Area / Village cannot exceed 80 characters'],
+    },
     city: {
       type: String,
       required: [true, 'City is required'],
       trim: true,
       index: true,
+    },
+    district: {
+      type: String,
+      trim: true,
+      maxlength: [80, 'District cannot exceed 80 characters'],
     },
     state: {
       type: String,

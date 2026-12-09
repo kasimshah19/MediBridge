@@ -1,6 +1,6 @@
 /**
- * @deprecated The frontend has migrated to Google Maps Platform (`Places API` + `Geocoding API`)
- * and no longer invokes `/api/geocode/*`. Kept temporarily for backwards API compatibility.
+ * OpenStreetMap Nominatim Geocoding Proxy (`/api/geocode/search`, `/api/geocode/reverse`).
+ * Primary free geocoding adapter for Leaflet + OpenStreetMap map pickers and search bars.
  */
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
