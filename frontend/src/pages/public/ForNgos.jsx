@@ -3,6 +3,7 @@ import { Building2, CheckCircle2, ShieldCheck, ArrowRight } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import usePageMeta from '../../hooks/usePageMeta';
+import { ClinicSetupArtwork } from '../../components/illustrations/EditorialArtwork';
 
 export default function ForNgos() {
   usePageMeta({
@@ -58,7 +59,8 @@ export default function ForNgos() {
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
-      <section className="max-w-3xl space-y-4">
+      <section className="grid md:grid-cols-[1.4fr_1fr] gap-8 items-center">
+        <div className="max-w-3xl space-y-4">
         <h1 className="text-[36px] sm:text-[44px] font-medium text-[#171717] leading-[1.1] tracking-[-0.02em]">
           Verified surplus medicines for charitable clinics and NGOs
         </h1>
@@ -72,6 +74,11 @@ export default function ForNgos() {
               <ArrowRight size={16} strokeWidth={1.5} />
             </Button>
           </Link>
+        </div>
+        </div>
+        <div>
+          <ClinicSetupArtwork />
+          <p className="text-center text-sm text-[#525252] mt-4">Your facility, documents, and local medicine network</p>
         </div>
       </section>
 

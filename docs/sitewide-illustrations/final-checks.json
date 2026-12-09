@@ -1,0 +1,14 @@
+[
+  {
+    "check": "Reduced motion is finished immediately after image decode",
+    "passed": true
+  },
+  {
+    "check": "Sign-in labels focus their fields and keyboard focus is visible",
+    "passed": true
+  },
+  {
+    "check": "Missing IntersectionObserver does not crash the app",
+    "passed": true
+  }
+]

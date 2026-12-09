@@ -1,0 +1,1066 @@
+[
+  {
+    "path": "/",
+    "component": "Home",
+    "width": 1440,
+    "finalPath": "/",
+    "headings": [
+      "Give sealed medicines a path to people who need them",
+      "From sealed package to recorded handover",
+      "Live network metrics",
+      "How MediBridge works",
+      "Built for three verified roles",
+      "Safety & regulatory rules",
+      "Verified partner organizations",
+      "Frequently asked questions",
+      "Start donating or onboarding your clinic"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/for-ngos",
+    "component": "ForNgos",
+    "width": 1440,
+    "finalPath": "/for-ngos",
+    "headings": [
+      "Verified surplus medicines for charitable clinics and NGOs",
+      "Why clinics use MediBridge",
+      "Onboarding process",
+      "Required documents",
+      "Ready to receive verified medicines?"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/about",
+    "component": "About",
+    "width": 1440,
+    "finalPath": "/about",
+    "headings": [
+      "Bridging unused medicines to verified clinics",
+      "How our chain of custody works"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/terms",
+    "component": "Terms",
+    "width": 1440,
+    "finalPath": "/terms",
+    "headings": [
+      "Terms of service",
+      "1. Eligibility and accounts",
+      "2. Prohibited medicine categories",
+      "3. Pharmacist verification responsibility",
+      "4. Limitation of liability"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/privacy",
+    "component": "Privacy",
+    "width": 1440,
+    "finalPath": "/privacy",
+    "headings": [
+      "Privacy policy",
+      "1. Information we collect",
+      "2. Location data usage",
+      "3. Document storage and security",
+      "4. Cookies and session storage"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/unauthorized",
+    "component": "Unauthorized",
+    "width": 1440,
+    "finalPath": "/unauthorized",
+    "headings": [
+      "Unauthorized access"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/verify",
+    "component": "VerifyPage",
+    "width": 1440,
+    "finalPath": "/verify",
+    "headings": [
+      "Verify medicine authenticity"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/login",
+    "component": "Login",
+    "width": 1440,
+    "finalPath": "/login",
+    "headings": [
+      "Sealed surplus medicines, verified before they reach a clinic",
+      "Sign in to MediBridge"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/register",
+    "component": "Register",
+    "width": 1440,
+    "finalPath": "/register",
+    "headings": [
+      "Sealed surplus medicines, verified before they reach a clinic",
+      "Create an account"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/forgot-password",
+    "component": "ForgotPassword",
+    "width": 1440,
+    "finalPath": "/forgot-password",
+    "headings": [
+      "Sealed surplus medicines, verified before they reach a clinic",
+      "Reset your password"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/approval-pending",
+    "component": "ApprovalPending",
+    "width": 1440,
+    "finalPath": "/approval-pending",
+    "headings": [
+      "Account under review"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/profile",
+    "component": "Profile",
+    "width": 1440,
+    "finalPath": "/profile",
+    "headings": [
+      "Preview user"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/notifications",
+    "component": "NotificationsPage",
+    "width": 1440,
+    "finalPath": "/notifications",
+    "headings": [
+      "Notifications"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/dashboard",
+    "component": "DonorDashboard",
+    "width": 1440,
+    "finalPath": "/donor/dashboard",
+    "headings": [
+      "Donor overview"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/donate",
+    "component": "DonateWizard",
+    "width": 1440,
+    "finalPath": "/donor/donate",
+    "headings": [
+      "New Medicine Donation"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/donations",
+    "component": "MyDonations",
+    "width": 1440,
+    "finalPath": "/donor/donations",
+    "headings": [
+      "My donations"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/expiry",
+    "component": "DonorExpiry",
+    "width": 1440,
+    "finalPath": "/donor/expiry",
+    "headings": [
+      "Expiry tracker"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/nearby",
+    "component": "DonorNearby",
+    "width": 1440,
+    "finalPath": "/donor/nearby",
+    "headings": [
+      "Nearby Healthcare Organizations"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/matches",
+    "component": "DonorMatches",
+    "width": 1440,
+    "finalPath": "/donor/matches",
+    "headings": [
+      "Medicine Matches & Claims"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/handovers",
+    "component": "DonorHandoversPage",
+    "width": 1440,
+    "finalPath": "/donor/handovers",
+    "headings": [
+      "Medicine Handovers"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/pharmacist/dashboard",
+    "component": "PharmacistDashboard",
+    "width": 1440,
+    "finalPath": "/pharmacist/dashboard",
+    "headings": [
+      "Clinical review workspace"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/pharmacist/verification",
+    "component": "VerificationQueue",
+    "width": 1440,
+    "finalPath": "/pharmacist/verification",
+    "headings": [
+      "Verification Queue"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/pharmacist/history",
+    "component": "PharmacistHistory",
+    "width": 1440,
+    "finalPath": "/pharmacist/history",
+    "headings": [
+      "Inspection History & Audit"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/pharmacist/expiry",
+    "component": "PharmacistExpiry",
+    "width": 1440,
+    "finalPath": "/pharmacist/expiry",
+    "headings": [
+      "Network Expiry Oversight"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/ngo/dashboard",
+    "component": "NgoDashboard",
+    "width": 1440,
+    "finalPath": "/ngo/dashboard",
+    "headings": [
+      "Preview community clinic"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/ngo/onboarding",
+    "component": "NgoOnboarding",
+    "width": 1440,
+    "finalPath": "/ngo/onboarding",
+    "headings": [
+      "Register healthcare organization"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/ngo/requirements",
+    "component": "NgoRequirements",
+    "width": 1440,
+    "finalPath": "/ngo/requirements",
+    "headings": [
+      "Clinic Medicine Requirements"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/ngo/find",
+    "component": "NgoFindMedicines",
+    "width": 1440,
+    "finalPath": "/ngo/find",
+    "headings": [
+      "Find Available Medicines"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/ngo/matches",
+    "component": "NgoMatches",
+    "width": 1440,
+    "finalPath": "/ngo/matches",
+    "headings": [
+      "Organization Matches & Claims"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/ngo/handovers",
+    "component": "NgoHandoversPage",
+    "width": 1440,
+    "finalPath": "/ngo/handovers",
+    "headings": [
+      "Medicine Handovers"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/ngo/handover/scan",
+    "component": "NgoHandoverScanPage",
+    "width": 1440,
+    "finalPath": "/ngo/handover/scan",
+    "headings": [
+      "Physical Handover Verification",
+      "Scan Donor Handover Pass"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/dashboard",
+    "component": "AdminDashboard",
+    "width": 1440,
+    "finalPath": "/admin/dashboard",
+    "headings": [
+      "Administration overview"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/analytics",
+    "component": "AdminAnalyticsPage",
+    "width": 1440,
+    "finalPath": "/admin/analytics",
+    "headings": [
+      "Something went wrong"
+    ],
+    "errors": [
+      "Cannot convert undefined or null to object",
+      "Cannot convert undefined or null to object"
+    ],
+    "overflow": false
+  },
+  {
+    "path": "/admin/reports",
+    "component": "AdminReportsPage",
+    "width": 1440,
+    "finalPath": "/admin/reports",
+    "headings": [
+      "Compliance & Audit Reports",
+      "Executive Platform Summary",
+      "Donations Audit Report",
+      "Pharmacist Clinical Verifications",
+      "Physical Handovers & Custody",
+      "Medicine Expiry Risk Report",
+      "Security & Administrative Audit Logs"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/users",
+    "component": "AdminUsersPage",
+    "width": 1440,
+    "finalPath": "/admin/users",
+    "headings": [
+      "Platform User Directory"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/organizations",
+    "component": "AdminOrganizations",
+    "width": 1440,
+    "finalPath": "/admin/organizations",
+    "headings": [
+      "Organization Verification Management"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/pharmacists",
+    "component": "AdminPharmacists",
+    "width": 1440,
+    "finalPath": "/admin/pharmacists",
+    "headings": [
+      "Pharmacist Credential Verification"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/verification",
+    "component": "AdminVerification",
+    "width": 1440,
+    "finalPath": "/admin/verification",
+    "headings": [
+      "Verification Oversight & Compliance"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/expiry",
+    "component": "AdminExpiry",
+    "width": 1440,
+    "finalPath": "/admin/expiry",
+    "headings": [
+      "National Expiry Oversight"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/matching",
+    "component": "AdminMatching",
+    "width": 1440,
+    "finalPath": "/admin/matching",
+    "headings": [
+      "Geo-Matching & Claims Control"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/handovers",
+    "component": "AdminHandoversPage",
+    "width": 1440,
+    "finalPath": "/admin/handovers",
+    "headings": [
+      "Handovers & Custody Audit"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/audit",
+    "component": "AdminAuditPage",
+    "width": 1440,
+    "finalPath": "/admin/audit",
+    "headings": [
+      "Immutable Audit Trail"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/donations",
+    "width": 1440,
+    "populated": true,
+    "headings": [
+      "My donations"
+    ],
+    "overflow": false
+  },
+  {
+    "path": "/donor/dashboard",
+    "width": 1440,
+    "populated": true,
+    "headings": [
+      "Donor overview"
+    ],
+    "overflow": false
+  },
+  {
+    "path": "/pharmacist/verification",
+    "width": 1440,
+    "populated": true,
+    "headings": [
+      "Verification Queue"
+    ],
+    "overflow": false
+  },
+  {
+    "path": "/admin/users",
+    "width": 1440,
+    "populated": true,
+    "headings": [
+      "Platform User Directory"
+    ],
+    "overflow": false
+  },
+  {
+    "path": "/",
+    "component": "Home",
+    "width": 360,
+    "finalPath": "/",
+    "headings": [
+      "Give sealed medicines a path to people who need them",
+      "From sealed package to recorded handover",
+      "Live network metrics",
+      "How MediBridge works",
+      "Built for three verified roles",
+      "Safety & regulatory rules",
+      "Verified partner organizations",
+      "Frequently asked questions",
+      "Start donating or onboarding your clinic"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/for-ngos",
+    "component": "ForNgos",
+    "width": 360,
+    "finalPath": "/for-ngos",
+    "headings": [
+      "Verified surplus medicines for charitable clinics and NGOs",
+      "Why clinics use MediBridge",
+      "Onboarding process",
+      "Required documents",
+      "Ready to receive verified medicines?"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/about",
+    "component": "About",
+    "width": 360,
+    "finalPath": "/about",
+    "headings": [
+      "Bridging unused medicines to verified clinics",
+      "How our chain of custody works"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/terms",
+    "component": "Terms",
+    "width": 360,
+    "finalPath": "/terms",
+    "headings": [
+      "Terms of service",
+      "1. Eligibility and accounts",
+      "2. Prohibited medicine categories",
+      "3. Pharmacist verification responsibility",
+      "4. Limitation of liability"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/privacy",
+    "component": "Privacy",
+    "width": 360,
+    "finalPath": "/privacy",
+    "headings": [
+      "Privacy policy",
+      "1. Information we collect",
+      "2. Location data usage",
+      "3. Document storage and security",
+      "4. Cookies and session storage"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/unauthorized",
+    "component": "Unauthorized",
+    "width": 360,
+    "finalPath": "/unauthorized",
+    "headings": [
+      "Unauthorized access"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/verify",
+    "component": "VerifyPage",
+    "width": 360,
+    "finalPath": "/verify",
+    "headings": [
+      "Verify medicine authenticity"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/login",
+    "component": "Login",
+    "width": 360,
+    "finalPath": "/login",
+    "headings": [
+      "Sealed surplus medicines, verified before they reach a clinic",
+      "Sign in to MediBridge"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/register",
+    "component": "Register",
+    "width": 360,
+    "finalPath": "/register",
+    "headings": [
+      "Sealed surplus medicines, verified before they reach a clinic",
+      "Create an account"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/forgot-password",
+    "component": "ForgotPassword",
+    "width": 360,
+    "finalPath": "/forgot-password",
+    "headings": [
+      "Sealed surplus medicines, verified before they reach a clinic",
+      "Reset your password"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/approval-pending",
+    "component": "ApprovalPending",
+    "width": 360,
+    "finalPath": "/approval-pending",
+    "headings": [
+      "Account under review"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/profile",
+    "component": "Profile",
+    "width": 360,
+    "finalPath": "/profile",
+    "headings": [
+      "Preview user"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/notifications",
+    "component": "NotificationsPage",
+    "width": 360,
+    "finalPath": "/notifications",
+    "headings": [
+      "Notifications"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/dashboard",
+    "component": "DonorDashboard",
+    "width": 360,
+    "finalPath": "/donor/dashboard",
+    "headings": [
+      "Donor overview"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/donate",
+    "component": "DonateWizard",
+    "width": 360,
+    "finalPath": "/donor/donate",
+    "headings": [
+      "New Medicine Donation"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/donations",
+    "component": "MyDonations",
+    "width": 360,
+    "finalPath": "/donor/donations",
+    "headings": [
+      "My donations"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/expiry",
+    "component": "DonorExpiry",
+    "width": 360,
+    "finalPath": "/donor/expiry",
+    "headings": [
+      "Expiry tracker"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/nearby",
+    "component": "DonorNearby",
+    "width": 360,
+    "finalPath": "/donor/nearby",
+    "headings": [
+      "Nearby Healthcare Organizations"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/matches",
+    "component": "DonorMatches",
+    "width": 360,
+    "finalPath": "/donor/matches",
+    "headings": [
+      "Medicine Matches & Claims"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/handovers",
+    "component": "DonorHandoversPage",
+    "width": 360,
+    "finalPath": "/donor/handovers",
+    "headings": [
+      "Medicine Handovers"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/pharmacist/dashboard",
+    "component": "PharmacistDashboard",
+    "width": 360,
+    "finalPath": "/pharmacist/dashboard",
+    "headings": [
+      "Clinical review workspace"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/pharmacist/verification",
+    "component": "VerificationQueue",
+    "width": 360,
+    "finalPath": "/pharmacist/verification",
+    "headings": [
+      "Verification Queue"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/pharmacist/history",
+    "component": "PharmacistHistory",
+    "width": 360,
+    "finalPath": "/pharmacist/history",
+    "headings": [
+      "Inspection History & Audit"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/pharmacist/expiry",
+    "component": "PharmacistExpiry",
+    "width": 360,
+    "finalPath": "/pharmacist/expiry",
+    "headings": [
+      "Network Expiry Oversight"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/ngo/dashboard",
+    "component": "NgoDashboard",
+    "width": 360,
+    "finalPath": "/ngo/dashboard",
+    "headings": [
+      "Preview community clinic"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/ngo/onboarding",
+    "component": "NgoOnboarding",
+    "width": 360,
+    "finalPath": "/ngo/onboarding",
+    "headings": [
+      "Register healthcare organization"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/ngo/requirements",
+    "component": "NgoRequirements",
+    "width": 360,
+    "finalPath": "/ngo/requirements",
+    "headings": [
+      "Clinic Medicine Requirements"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/ngo/find",
+    "component": "NgoFindMedicines",
+    "width": 360,
+    "finalPath": "/ngo/find",
+    "headings": [
+      "Find Available Medicines"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/ngo/matches",
+    "component": "NgoMatches",
+    "width": 360,
+    "finalPath": "/ngo/matches",
+    "headings": [
+      "Organization Matches & Claims"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/ngo/handovers",
+    "component": "NgoHandoversPage",
+    "width": 360,
+    "finalPath": "/ngo/handovers",
+    "headings": [
+      "Medicine Handovers"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/ngo/handover/scan",
+    "component": "NgoHandoverScanPage",
+    "width": 360,
+    "finalPath": "/ngo/handover/scan",
+    "headings": [
+      "Physical Handover Verification",
+      "Scan Donor Handover Pass"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/dashboard",
+    "component": "AdminDashboard",
+    "width": 360,
+    "finalPath": "/admin/dashboard",
+    "headings": [
+      "Administration overview"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/analytics",
+    "component": "AdminAnalyticsPage",
+    "width": 360,
+    "finalPath": "/admin/analytics",
+    "headings": [
+      "Something went wrong"
+    ],
+    "errors": [
+      "Cannot convert undefined or null to object",
+      "Cannot convert undefined or null to object"
+    ],
+    "overflow": false
+  },
+  {
+    "path": "/admin/reports",
+    "component": "AdminReportsPage",
+    "width": 360,
+    "finalPath": "/admin/reports",
+    "headings": [
+      "Compliance & Audit Reports",
+      "Executive Platform Summary",
+      "Donations Audit Report",
+      "Pharmacist Clinical Verifications",
+      "Physical Handovers & Custody",
+      "Medicine Expiry Risk Report",
+      "Security & Administrative Audit Logs"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/users",
+    "component": "AdminUsersPage",
+    "width": 360,
+    "finalPath": "/admin/users",
+    "headings": [
+      "Platform User Directory"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/organizations",
+    "component": "AdminOrganizations",
+    "width": 360,
+    "finalPath": "/admin/organizations",
+    "headings": [
+      "Organization Verification Management"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/pharmacists",
+    "component": "AdminPharmacists",
+    "width": 360,
+    "finalPath": "/admin/pharmacists",
+    "headings": [
+      "Pharmacist Credential Verification"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/verification",
+    "component": "AdminVerification",
+    "width": 360,
+    "finalPath": "/admin/verification",
+    "headings": [
+      "Verification Oversight & Compliance"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/expiry",
+    "component": "AdminExpiry",
+    "width": 360,
+    "finalPath": "/admin/expiry",
+    "headings": [
+      "National Expiry Oversight"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/matching",
+    "component": "AdminMatching",
+    "width": 360,
+    "finalPath": "/admin/matching",
+    "headings": [
+      "Geo-Matching & Claims Control"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/handovers",
+    "component": "AdminHandoversPage",
+    "width": 360,
+    "finalPath": "/admin/handovers",
+    "headings": [
+      "Handovers & Custody Audit"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/admin/audit",
+    "component": "AdminAuditPage",
+    "width": 360,
+    "finalPath": "/admin/audit",
+    "headings": [
+      "Immutable Audit Trail"
+    ],
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "path": "/donor/donations",
+    "width": 360,
+    "populated": true,
+    "headings": [
+      "My donations"
+    ],
+    "overflow": false
+  },
+  {
+    "path": "/donor/dashboard",
+    "width": 360,
+    "populated": true,
+    "headings": [
+      "Donor overview"
+    ],
+    "overflow": false
+  },
+  {
+    "path": "/pharmacist/verification",
+    "width": 360,
+    "populated": true,
+    "headings": [
+      "Verification Queue"
+    ],
+    "overflow": false
+  },
+  {
+    "path": "/admin/users",
+    "width": 360,
+    "populated": true,
+    "headings": [
+      "Platform User Directory"
+    ],
+    "overflow": false
+  }
+]

@@ -1,17 +1,19 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, QrCode, HeartHandshake } from 'lucide-react';
 import Logo from '../components/common/Logo';
+import { AuthEditorialArtwork } from '../components/illustrations/EditorialArtwork';
 
 export default function AuthLayout({
   children,
   heading,
   subheading,
+  artwork,
 }) {
   return (
     <div className="min-h-screen w-full flex flex-col lg:flex-row bg-[#F7F6F2]">
       {/* Left Editorial & Verification Slip Panel */}
       <div className="w-full lg:w-[46%] xl:w-[44%] flex flex-col justify-between p-6 sm:p-10 lg:p-12 bg-[#14201E] text-[#EDEDED]">
-        <div className="flex items-center justify-between mb-8 lg:mb-0">
+        <div className="flex items-center justify-between lg:mb-0">
           <Link
             to="/"
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/8 hover:bg-white/12 border border-white/10 text-xs font-medium text-[#EDEDED] transition-colors"
@@ -32,9 +34,11 @@ export default function AuthLayout({
           <h2 className="text-3xl font-medium leading-[1.15] tracking-[-0.02em] text-white mb-3">
             Sealed surplus medicines, verified before they reach a clinic
           </h2>
-          <p className="text-sm text-[#A3B1AE] leading-relaxed mb-8">
+          <p className={`text-sm text-[#A3B1AE] leading-relaxed ${artwork ? '' : 'mb-8'}`}>
             Every donation passes licensed pharmacist inspection, radius-based NGO matching, and QR chain-of-custody logging.
           </p>
+
+          {artwork && <AuthEditorialArtwork variant={artwork} />}
 
           <div className="space-y-3">
             <div className="flex items-center gap-3 text-[13px] text-[#D4DCD9]">
@@ -58,8 +62,8 @@ export default function AuthLayout({
       </div>
 
       {/* Right Column: Clean Form Card */}
-      <div className="flex-1 flex flex-col justify-center items-center p-4 sm:p-8 lg:p-12 overflow-y-auto">
-        <div className="w-full max-w-md my-auto">
+      <div className="flex-1 flex flex-col justify-start lg:justify-center items-center p-4 sm:p-8 lg:p-12 overflow-y-auto">
+        <div className="w-full max-w-md lg:my-auto">
           <div className="bg-white rounded-2xl p-6 sm:p-8 border border-neutral-900/10 shadow-soft">
             <div className="flex justify-center mb-5">
               <Logo size="md" to="/" />

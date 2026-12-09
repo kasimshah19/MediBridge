@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   HeartHandshake,
   Inbox,
@@ -25,6 +25,7 @@ import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
+import { MatchingArtwork } from '../../components/illustrations/EditorialArtwork';
 
 const TABS = [
   { key: 'incoming', label: 'Incoming Requests', icon: Inbox },
@@ -38,7 +39,8 @@ export default function DonorMatches() {
   const [searchParams, setSearchParams] = useSearchParams();
   const currentTab = searchParams.get('tab') || 'incoming';
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [claims, setClaims] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, pages: 1 });
 
@@ -67,6 +69,7 @@ export default function DonorMatches() {
 
   const fetchClaims = async () => {
     setLoading(true);
+    setLoadError(false);
     try {
       const res = await getMyClaims({
         tab: currentTab,
@@ -76,6 +79,7 @@ export default function DonorMatches() {
       setClaims(res.data?.claims || []);
       setPagination(res.data?.pagination || { page: 1, limit: 10, total: 0, pages: 1 });
     } catch (err) {
+      setLoadError(true);
       toast.error(err.response?.data?.message || 'Failed to load matches.');
     } finally {
       setLoading(false);
@@ -224,9 +228,16 @@ export default function DonorMatches() {
           <Spinner size="lg" />
           <span className="text-xs text-slate-400">Loading matches...</span>
         </div>
+      ) : loadError ? (
+        <div className="rounded-xl border border-neutral-900/8 bg-white p-6 space-y-3">
+          <p role="alert" className="text-sm text-[#525252]">Matches could not be loaded</p>
+          <Button variant="outline" size="sm" onClick={fetchClaims}>Try again</Button>
+        </div>
       ) : claims.length === 0 ? (
         <EmptyState
           icon={HeartHandshake}
+          illustration={currentTab === 'incoming' ? <MatchingArtwork /> : null}
+          action={currentTab === 'incoming' || currentTab === 'outgoing' ? <Link to="/donor/nearby"><Button variant="outline" size="sm">Find nearby clinics</Button></Link> : null}
           title={
             currentTab === 'incoming'
               ? 'No Incoming Requests'

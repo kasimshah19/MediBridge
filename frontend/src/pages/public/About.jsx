@@ -1,6 +1,7 @@
 import { ShieldCheck, Lock, Heart } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import usePageMeta from '../../hooks/usePageMeta';
+import { CustodyRecordArtwork } from '../../components/illustrations/EditorialArtwork';
 
 export default function About() {
   usePageMeta({
@@ -45,17 +46,20 @@ export default function About() {
         </Card>
       </section>
 
-      <section className="bg-white p-6 sm:p-10 rounded-2xl border border-neutral-900/8 space-y-6 max-w-4xl">
+      <section id="chain-of-custody" className="bg-white p-6 sm:p-10 rounded-2xl border border-neutral-900/8 space-y-6 scroll-mt-24">
         <h2 className="text-2xl font-medium text-[#171717]">How our chain of custody works</h2>
-        <div className="space-y-4 text-sm text-[#525252] leading-relaxed">
-          <p>
-            Traditional medicine donation suffers from unverified packaging and opaque handling. MediBridge enforces four controlled stages:
-          </p>
-          <div className="p-5 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-3">
-            <p><strong className="font-medium text-[#171717]">1. Donor screening:</strong> Donors submit packaging photos, batch numbers, and expiry dates. Open strips and loose tablets are blocked.</p>
-            <p><strong className="font-medium text-[#171717]">2. Pharmacist certification:</strong> Licensed pharmacists verify seal integrity and remaining shelf life.</p>
-            <p><strong className="font-medium text-[#171717]">3. Geo-radius matching:</strong> Approved stock is matched to verified clinics within their service radius.</p>
-            <p><strong className="font-medium text-[#171717]">4. Dual-party QR handover:</strong> Transfer completes when donor and receiving clinic verify matching QR tokens.</p>
+        <div className="grid md:grid-cols-[1fr_2fr] items-center gap-8">
+          <CustodyRecordArtwork />
+          <div className="space-y-4 text-sm text-[#525252] leading-relaxed">
+            <p>
+              Traditional medicine donation suffers from unverified packaging and opaque handling. MediBridge enforces four controlled stages:
+            </p>
+            <div className="p-5 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-3">
+              <p><strong className="font-medium text-[#171717]">1. Donor screening:</strong> Donors submit packaging photos, batch numbers, and expiry dates. Open strips and loose tablets are blocked.</p>
+              <p><strong className="font-medium text-[#171717]">2. Pharmacist certification:</strong> Licensed pharmacists verify seal integrity and remaining shelf life.</p>
+              <p><strong className="font-medium text-[#171717]">3. Geo-radius matching:</strong> Approved stock is matched to verified clinics within their service radius.</p>
+              <p><strong className="font-medium text-[#171717]">4. Dual-party QR handover:</strong> Transfer completes when donor and receiving clinic verify matching QR tokens.</p>
+            </div>
           </div>
         </div>
       </section>

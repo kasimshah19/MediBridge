@@ -1,4 +1,5 @@
 import HeroSection from '../../components/landing/HeroSection';
+import { ClinicIntakeArtwork } from '../../components/illustrations/EditorialArtwork';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -231,6 +232,21 @@ export default function Home() {
             </Card>
           ))}
         </div>
+      </section>
+
+      <section className="grid md:grid-cols-2 items-center gap-8 rounded-2xl border border-neutral-900/8 bg-white p-6 sm:p-8" aria-labelledby="clinic-receipt-heading">
+        <div className="space-y-4 max-w-lg">
+          <h2 id="clinic-receipt-heading" className="text-2xl sm:text-[28px] font-medium text-[#171717] leading-tight">
+            Received by a clinic, recorded for both sides
+          </h2>
+          <p className="text-sm text-[#525252] leading-relaxed">
+            Pharmacist review is only part of the journey. The donor and receiving clinic confirm the physical handover, keeping a custody record with the donation.
+          </p>
+          <Link to="/about" className="inline-flex items-center gap-2 text-sm font-medium text-[#0F766E] hover:underline">
+            How handovers are recorded <ArrowRight size={16} strokeWidth={1.5} />
+          </Link>
+        </div>
+        <ClinicIntakeArtwork />
       </section>
 
       {/* 4. Who Is It For */}

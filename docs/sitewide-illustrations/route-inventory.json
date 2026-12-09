@@ -1,0 +1,202 @@
+[
+  {
+    "path": "/",
+    "component": "Home"
+  },
+  {
+    "path": "/for-ngos",
+    "component": "ForNgos"
+  },
+  {
+    "path": "/about",
+    "component": "About"
+  },
+  {
+    "path": "/terms",
+    "component": "Terms"
+  },
+  {
+    "path": "/privacy",
+    "component": "Privacy"
+  },
+  {
+    "path": "/unauthorized",
+    "component": "Unauthorized"
+  },
+  {
+    "path": "/verify",
+    "component": "VerifyPage"
+  },
+  {
+    "path": "/verify/:medicineId",
+    "component": "VerifyPage"
+  },
+  {
+    "path": "/login",
+    "component": "Login"
+  },
+  {
+    "path": "/register",
+    "component": "Register"
+  },
+  {
+    "path": "/forgot-password",
+    "component": "ForgotPassword"
+  },
+  {
+    "path": "/reset-password/:token",
+    "component": "ResetPassword"
+  },
+  {
+    "path": "/approval-pending",
+    "component": "ApprovalPending"
+  },
+  {
+    "path": "/profile",
+    "component": "Profile"
+  },
+  {
+    "path": "/notifications",
+    "component": "NotificationsPage"
+  },
+  {
+    "path": "/donor/dashboard",
+    "component": "DonorDashboard"
+  },
+  {
+    "path": "/donor/donate",
+    "component": "DonateWizard"
+  },
+  {
+    "path": "/donor/donate/:id",
+    "component": "DonateWizard"
+  },
+  {
+    "path": "/donor/donations",
+    "component": "MyDonations"
+  },
+  {
+    "path": "/donor/donations/:id",
+    "component": "DonationDetail"
+  },
+  {
+    "path": "/donor/expiry",
+    "component": "DonorExpiry"
+  },
+  {
+    "path": "/donor/nearby",
+    "component": "DonorNearby"
+  },
+  {
+    "path": "/donor/matches",
+    "component": "DonorMatches"
+  },
+  {
+    "path": "/donor/handovers",
+    "component": "DonorHandoversPage"
+  },
+  {
+    "path": "/donor/handovers/:id",
+    "component": "DonorHandoverDetailPage"
+  },
+  {
+    "path": "/pharmacist/dashboard",
+    "component": "PharmacistDashboard"
+  },
+  {
+    "path": "/pharmacist/verification",
+    "component": "VerificationQueue"
+  },
+  {
+    "path": "/pharmacist/verification/:donationId",
+    "component": "VerificationDetail"
+  },
+  {
+    "path": "/pharmacist/history",
+    "component": "PharmacistHistory"
+  },
+  {
+    "path": "/pharmacist/expiry",
+    "component": "PharmacistExpiry"
+  },
+  {
+    "path": "/ngo/dashboard",
+    "component": "NgoDashboard"
+  },
+  {
+    "path": "/ngo/onboarding",
+    "component": "NgoOnboarding"
+  },
+  {
+    "path": "/ngo/requirements",
+    "component": "NgoRequirements"
+  },
+  {
+    "path": "/ngo/find",
+    "component": "NgoFindMedicines"
+  },
+  {
+    "path": "/ngo/matches",
+    "component": "NgoMatches"
+  },
+  {
+    "path": "/ngo/handovers",
+    "component": "NgoHandoversPage"
+  },
+  {
+    "path": "/ngo/handovers/:id",
+    "component": "NgoHandoverDetailPage"
+  },
+  {
+    "path": "/ngo/handover/scan",
+    "component": "NgoHandoverScanPage"
+  },
+  {
+    "path": "/admin/dashboard",
+    "component": "AdminDashboard"
+  },
+  {
+    "path": "/admin/analytics",
+    "component": "AdminAnalyticsPage"
+  },
+  {
+    "path": "/admin/reports",
+    "component": "AdminReportsPage"
+  },
+  {
+    "path": "/admin/users",
+    "component": "AdminUsersPage"
+  },
+  {
+    "path": "/admin/organizations",
+    "component": "AdminOrganizations"
+  },
+  {
+    "path": "/admin/pharmacists",
+    "component": "AdminPharmacists"
+  },
+  {
+    "path": "/admin/verification",
+    "component": "AdminVerification"
+  },
+  {
+    "path": "/admin/expiry",
+    "component": "AdminExpiry"
+  },
+  {
+    "path": "/admin/matching",
+    "component": "AdminMatching"
+  },
+  {
+    "path": "/admin/handovers",
+    "component": "AdminHandoversPage"
+  },
+  {
+    "path": "/admin/audit",
+    "component": "AdminAuditPage"
+  },
+  {
+    "path": "*",
+    "component": "NotFound"
+  }
+]

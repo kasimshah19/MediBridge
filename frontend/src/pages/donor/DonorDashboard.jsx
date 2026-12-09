@@ -16,6 +16,7 @@ import Card from '../../components/ui/Card';
 import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
+import { DonationRecordArtwork } from '../../components/illustrations/DonationArtwork';
 import Spinner from '../../components/ui/Spinner';
 import PageHeader from '../../components/layout/PageHeader';
 import StatusBadge from '../../components/common/StatusBadge';
@@ -214,6 +215,7 @@ export default function DonorDashboard() {
               <EmptyState
                 icon={Package}
                 title="No donations yet"
+                illustration={summary?.total === 0 ? <DonationRecordArtwork /> : null}
                 description="Submit sealed, unexpired medicines for licensed pharmacist verification."
                 action={
                   <Link to="/donor/donate">

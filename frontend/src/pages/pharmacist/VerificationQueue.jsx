@@ -23,6 +23,7 @@ import Skeleton from '../../components/ui/Skeleton';
 import PriorityChip from '../../components/common/PriorityChip';
 import ExpiryCountdown from '../../components/common/ExpiryCountdown';
 import StatusBadge from '../../components/common/StatusBadge';
+import { ReviewQueueArtwork } from '../../components/illustrations/EditorialArtwork';
 
 const TABS = [
   { id: 'awaiting', label: 'Awaiting Review' },
@@ -59,6 +60,9 @@ export default function VerificationQueue() {
   const [counts, setCounts] = useState({ awaiting: 0, mine: 0, needs_info: 0, all: 0 });
   const [pagination, setPagination] = useState({ totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const isUnfilteredQueue = activeTab === 'awaiting' && !search && !debouncedSearch && !priorityFilter;
 
   // Debounce search
   useEffect(() => {
@@ -75,6 +79,7 @@ export default function VerificationQueue() {
     setLoading(true);
 
     async function fetchQueue() {
+      setLoadError(false);
       try {
         const res = await getVerificationQueue({
           tab: activeTab,
@@ -91,6 +96,7 @@ export default function VerificationQueue() {
           setPagination(res.data?.pagination || { totalPages: 1, total: 0 });
         }
       } catch (err) {
+        if (active) setLoadError(true);
         console.error('Failed to load verification queue:', err);
       } finally {
         if (active) setLoading(false);
@@ -101,7 +107,7 @@ export default function VerificationQueue() {
     return () => {
       active = false;
     };
-  }, [activeTab, debouncedSearch, sortBy, priorityFilter, page]);
+  }, [activeTab, debouncedSearch, sortBy, priorityFilter, page, refreshKey]);
 
   return (
     <div className="space-y-6">
@@ -109,7 +115,7 @@ export default function VerificationQueue() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-heading font-medium text-slate-900 tracking-tight">
-            Verification Queue
+            Verification queue
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Clinical inspection pipeline for medicine donations across India.
@@ -161,6 +167,7 @@ export default function VerificationQueue() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by donation code (e.g. DON-202611)..."
+              aria-label="Search donations"
               className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors"
             />
           </div>
@@ -212,14 +219,28 @@ export default function VerificationQueue() {
             <Skeleton key={n} className="h-28 rounded-2xl w-full" />
           ))}
         </div>
+      ) : loadError ? (
+        <Card className="p-6 space-y-3">
+          <p role="alert" className="text-sm text-[#525252]">The verification queue could not be loaded</p>
+          <Button variant="outline" size="sm" onClick={() => setRefreshKey(key => key + 1)}>Try again</Button>
+        </Card>
       ) : queue.length === 0 ? (
         <Card className="p-8 bg-white border border-slate-200/90 shadow-soft">
           <EmptyState
             icon={ClipboardCheck}
-            title="The verification queue is clear"
-            description="There are currently no donations matching your filter criteria. New community submissions will appear here automatically."
-            actionText="Refresh Queue"
-            onAction={() => setPage(1)}
+            illustration={isUnfilteredQueue ? <ReviewQueueArtwork /> : null}
+            title={isUnfilteredQueue ? 'No donations awaiting review' : 'No matching donations'}
+            description={isUnfilteredQueue
+              ? 'New submissions will appear here for pharmacist inspection. Refresh the queue to check for updates.'
+              : 'There are no donations for this tab and these filters. Return to the awaiting review queue to check new submissions.'}
+            actionLabel={isUnfilteredQueue ? 'Refresh queue' : 'Reset filters'}
+            onAction={() => {
+              setSearch('');
+              setPriorityFilter('');
+              setActiveTab('awaiting');
+              setPage(1);
+              setRefreshKey(key => key + 1);
+            }}
           />
         </Card>
       ) : (

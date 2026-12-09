@@ -1,5 +1,6 @@
 import { useAuth } from '../../context/AuthContext';
-import { Clock, ShieldAlert, LogOut, User as UserIcon, RefreshCw } from 'lucide-react';
+import { ShieldAlert, LogOut, User as UserIcon, RefreshCw } from 'lucide-react';
+import { PendingReviewArtwork } from '../../components/illustrations/EditorialArtwork';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
@@ -19,15 +20,11 @@ export default function ApprovalPending() {
 
         <Card className="text-center p-8">
           <div className="mb-5 flex justify-center">
-            <div
-              className={`w-12 h-12 rounded-xl border flex items-center justify-center ${
-                isRejected
-                  ? 'bg-[#FEF2F2] border-[#DC2626]/20 text-[#DC2626]'
-                  : 'bg-[#FFFBEB] border-[#B45309]/20 text-[#B45309]'
-              }`}
-            >
-              {isRejected ? <ShieldAlert size={22} strokeWidth={1.5} /> : <Clock size={22} strokeWidth={1.5} />}
-            </div>
+            {isRejected ? (
+              <div className="w-12 h-12 rounded-xl border flex items-center justify-center bg-[#FEF2F2] border-[#DC2626]/20 text-[#DC2626]">
+                <ShieldAlert size={22} strokeWidth={1.5} />
+              </div>
+            ) : <PendingReviewArtwork />}
           </div>
 
           <div className="mb-3">

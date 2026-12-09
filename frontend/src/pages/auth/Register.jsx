@@ -187,6 +187,7 @@ export default function Register() {
 
   return (
     <AuthLayout
+      artwork="network"
       heading={step === 1 ? 'Create an account' : 'Account details'}
       subheading={
         step === 1

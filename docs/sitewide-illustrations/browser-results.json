@@ -1,0 +1,650 @@
+[
+  {
+    "screen": "landing",
+    "path": "/",
+    "width": 1440,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "login",
+    "path": "/login",
+    "width": 1440,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "register",
+    "path": "/register",
+    "width": 1440,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "for-ngos",
+    "path": "/for-ngos",
+    "width": 1440,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "about",
+    "path": "/about",
+    "width": 1440,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "donor-dashboard",
+    "path": "/donor/dashboard",
+    "width": 1440,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "donor-matches",
+    "path": "/donor/matches",
+    "width": 1440,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-matches",
+    "path": "/ngo/matches",
+    "width": 1440,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-onboarding",
+    "path": "/ngo/onboarding",
+    "width": 1440,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-pending",
+    "path": "/ngo/onboarding",
+    "width": 1440,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "approval-pending",
+    "path": "/approval-pending",
+    "width": 1440,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "review-queue",
+    "path": "/pharmacist/verification",
+    "width": 1440,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "landing",
+    "path": "/",
+    "width": 1440,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "login",
+    "path": "/login",
+    "width": 1440,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "register",
+    "path": "/register",
+    "width": 1440,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "for-ngos",
+    "path": "/for-ngos",
+    "width": 1440,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "about",
+    "path": "/about",
+    "width": 1440,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "donor-dashboard",
+    "path": "/donor/dashboard",
+    "width": 1440,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "donor-matches",
+    "path": "/donor/matches",
+    "width": 1440,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-matches",
+    "path": "/ngo/matches",
+    "width": 1440,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-onboarding",
+    "path": "/ngo/onboarding",
+    "width": 1440,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-pending",
+    "path": "/ngo/onboarding",
+    "width": 1440,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "approval-pending",
+    "path": "/approval-pending",
+    "width": 1440,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "review-queue",
+    "path": "/pharmacist/verification",
+    "width": 1440,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "landing",
+    "path": "/",
+    "width": 768,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "login",
+    "path": "/login",
+    "width": 768,
+    "reduced": false,
+    "artworkVisible": false,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "register",
+    "path": "/register",
+    "width": 768,
+    "reduced": false,
+    "artworkVisible": false,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "for-ngos",
+    "path": "/for-ngos",
+    "width": 768,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "about",
+    "path": "/about",
+    "width": 768,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "donor-dashboard",
+    "path": "/donor/dashboard",
+    "width": 768,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "donor-matches",
+    "path": "/donor/matches",
+    "width": 768,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-matches",
+    "path": "/ngo/matches",
+    "width": 768,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-onboarding",
+    "path": "/ngo/onboarding",
+    "width": 768,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-pending",
+    "path": "/ngo/onboarding",
+    "width": 768,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "approval-pending",
+    "path": "/approval-pending",
+    "width": 768,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "review-queue",
+    "path": "/pharmacist/verification",
+    "width": 768,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "landing",
+    "path": "/",
+    "width": 768,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "login",
+    "path": "/login",
+    "width": 768,
+    "reduced": true,
+    "artworkVisible": false,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "register",
+    "path": "/register",
+    "width": 768,
+    "reduced": true,
+    "artworkVisible": false,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "for-ngos",
+    "path": "/for-ngos",
+    "width": 768,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "about",
+    "path": "/about",
+    "width": 768,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "donor-dashboard",
+    "path": "/donor/dashboard",
+    "width": 768,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "donor-matches",
+    "path": "/donor/matches",
+    "width": 768,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-matches",
+    "path": "/ngo/matches",
+    "width": 768,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-onboarding",
+    "path": "/ngo/onboarding",
+    "width": 768,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-pending",
+    "path": "/ngo/onboarding",
+    "width": 768,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "approval-pending",
+    "path": "/approval-pending",
+    "width": 768,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "review-queue",
+    "path": "/pharmacist/verification",
+    "width": 768,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "landing",
+    "path": "/",
+    "width": 360,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "login",
+    "path": "/login",
+    "width": 360,
+    "reduced": false,
+    "artworkVisible": false,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "register",
+    "path": "/register",
+    "width": 360,
+    "reduced": false,
+    "artworkVisible": false,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "for-ngos",
+    "path": "/for-ngos",
+    "width": 360,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "about",
+    "path": "/about",
+    "width": 360,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "donor-dashboard",
+    "path": "/donor/dashboard",
+    "width": 360,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "donor-matches",
+    "path": "/donor/matches",
+    "width": 360,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-matches",
+    "path": "/ngo/matches",
+    "width": 360,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-onboarding",
+    "path": "/ngo/onboarding",
+    "width": 360,
+    "reduced": false,
+    "artworkVisible": false,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-pending",
+    "path": "/ngo/onboarding",
+    "width": 360,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "approval-pending",
+    "path": "/approval-pending",
+    "width": 360,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "review-queue",
+    "path": "/pharmacist/verification",
+    "width": 360,
+    "reduced": false,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "landing",
+    "path": "/",
+    "width": 360,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "login",
+    "path": "/login",
+    "width": 360,
+    "reduced": true,
+    "artworkVisible": false,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "register",
+    "path": "/register",
+    "width": 360,
+    "reduced": true,
+    "artworkVisible": false,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "for-ngos",
+    "path": "/for-ngos",
+    "width": 360,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "about",
+    "path": "/about",
+    "width": 360,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "donor-dashboard",
+    "path": "/donor/dashboard",
+    "width": 360,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "donor-matches",
+    "path": "/donor/matches",
+    "width": 360,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-matches",
+    "path": "/ngo/matches",
+    "width": 360,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-onboarding",
+    "path": "/ngo/onboarding",
+    "width": 360,
+    "reduced": true,
+    "artworkVisible": false,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "ngo-pending",
+    "path": "/ngo/onboarding",
+    "width": 360,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "approval-pending",
+    "path": "/approval-pending",
+    "width": 360,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "screen": "review-queue",
+    "path": "/pharmacist/verification",
+    "width": 360,
+    "reduced": true,
+    "artworkVisible": true,
+    "overflow": false,
+    "errors": []
+  }
+]

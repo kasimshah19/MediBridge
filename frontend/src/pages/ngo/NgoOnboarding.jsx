@@ -8,7 +8,6 @@ import {
   MapPin,
   FileText,
   CheckCircle2,
-  Clock,
   XCircle,
   AlertCircle,
   Eye,
@@ -27,6 +26,7 @@ import Input from '../../components/ui/Input';
 import Spinner from '../../components/ui/Spinner';
 import Stepper from '../../components/ui/Stepper';
 import Modal from '../../components/ui/Modal';
+import { ClinicSetupArtwork, PendingReviewArtwork } from '../../components/illustrations/EditorialArtwork';
 import LocationPickerSwitch from '../../components/maps/LocationPickerSwitch';
 import PreviewSwitch from '../../components/maps/PreviewSwitch';
 import {
@@ -434,11 +434,9 @@ export default function NgoOnboarding() {
     return (
       <div className="max-w-2xl mx-auto py-10 space-y-8">
         <Card className="p-8 sm:p-10 space-y-6 text-center border-teal-900/10 shadow-soft">
-          <div className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center shadow-soft">
+          <div className="mx-auto flex items-center justify-center">
             {isPending ? (
-              <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                <Clock size={32} />
-              </div>
+              <PendingReviewArtwork />
             ) : (
               <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
                 <XCircle size={32} />
@@ -545,13 +543,16 @@ export default function NgoOnboarding() {
 
   return (
     <div className="max-w-3xl mx-auto py-6 sm:py-8 space-y-8">
-      <div className="space-y-1.5">
-        <h1 className="text-[28px] font-medium text-[#171717] leading-[1.15]">
-          Register healthcare organization
-        </h1>
-        <p className="text-sm text-[#525252]">
-          Provide your organization details and verification documents
-        </p>
+      <div className="flex items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-[28px] font-medium text-[#171717] leading-[1.15]">
+            Register healthcare organization
+          </h1>
+          <p className="text-sm text-[#525252]">
+            Provide your organization details and verification documents
+          </p>
+        </div>
+        {step === 1 && <div className="hidden sm:block w-32 h-24 shrink-0 onboarding-header-art"><ClinicSetupArtwork /></div>}
       </div>
 
       <Stepper steps={wizardSteps} currentStep={step} onStepClick={(s) => setStep(s)} />

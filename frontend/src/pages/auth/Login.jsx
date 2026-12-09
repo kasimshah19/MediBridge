@@ -73,6 +73,7 @@ export default function Login() {
 
   return (
     <AuthLayout
+      artwork="signin"
       heading="Sign in to MediBridge"
       subheading="Enter your credentials to access your workspace"
     >
@@ -95,7 +96,7 @@ export default function Login() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Email Field */}
         <div>
-          <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+          <label htmlFor="signin-email" className="block text-[13px] font-medium text-[#171717] mb-1.5">
             Email address
           </label>
           <div className="relative">
@@ -103,7 +104,11 @@ export default function Login() {
               <Mail size={16} strokeWidth={1.5} />
             </div>
             <input
+              id="signin-email"
               type="email"
+              autoComplete="email"
+              aria-invalid={errors.email ? true : undefined}
+              aria-describedby={errors.email ? 'signin-email-error' : undefined}
               {...register('email')}
               placeholder="you@organization.org"
               className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] transition-[border-color] duration-150 focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
@@ -114,14 +119,14 @@ export default function Login() {
             />
           </div>
           {errors.email && (
-            <p className="mt-1 text-xs text-[#DC2626]">{errors.email.message}</p>
+            <p id="signin-email-error" className="mt-1 text-xs text-[#DC2626]">{errors.email.message}</p>
           )}
         </div>
 
         {/* Password Field */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-[13px] font-medium text-[#171717]">
+            <label htmlFor="signin-password" className="block text-[13px] font-medium text-[#171717]">
               Password
             </label>
             <Link
@@ -136,7 +141,11 @@ export default function Login() {
               <Lock size={16} strokeWidth={1.5} />
             </div>
             <input
+              id="signin-password"
               type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              aria-invalid={errors.password ? true : undefined}
+              aria-describedby={errors.password ? 'signin-password-error' : undefined}
               {...register('password')}
               placeholder="Password"
               className={`w-full h-10 pl-9 pr-9 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] transition-[border-color] duration-150 focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
@@ -155,7 +164,7 @@ export default function Login() {
             </button>
           </div>
           {errors.password && (
-            <p className="mt-1 text-xs text-[#DC2626]">{errors.password.message}</p>
+            <p id="signin-password-error" className="mt-1 text-xs text-[#DC2626]">{errors.password.message}</p>
           )}
         </div>
 
