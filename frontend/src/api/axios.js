@@ -12,6 +12,18 @@ const api = axios.create({
   timeout: 45000, // 45 seconds for cold start resilience
 });
 
+export function clearAxiosAuth() {
+  if (api?.defaults?.headers?.common) {
+    delete api.defaults.headers.common.Authorization;
+  }
+  if (typeof sessionStorage !== 'undefined') {
+    sessionStorage.removeItem('mb_auth_token');
+  }
+  if (typeof localStorage !== 'undefined') {
+    localStorage.removeItem('mb_auth_token');
+  }
+}
+
 // Detect slow first bootstrap requests (> 8s) and attach session fallback header if present
 api.interceptors.request.use((config) => {
   if (typeof sessionStorage !== 'undefined') {
@@ -139,7 +151,8 @@ api.interceptors.response.use(
       !isAuthBootstrap &&
       !isHealthCheck &&
       !isLoginEndpoint &&
-      !isRegisterEndpoint
+      !isRegisterEndpoint &&
+      !(typeof window !== 'undefined' && window.__mbLoggingOut)
     ) {
       if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
         const currentPath = `${window.location.pathname}${window.location.search}`;

@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import env from '../config/env.js';
 import {
@@ -28,7 +29,7 @@ export const getCookieBaseOptions = () => {
 };
 
 /**
- * Sign JWT token for user ID or user object.
+ * Sign JWT token for user ID or user object with unique `jti` for per-session revocation.
  * - rememberMe = true: expires in REMEMBER_ME_DAYS (30d) with claim `rm: true`
  * - rememberMe = false: expires in SESSION_TOKEN_HOURS (24h / 1d) with claim `rm: false`
  * Note: env.JWT_EXPIRES_IN never overrides these session rules.
@@ -50,8 +51,9 @@ export const generateToken = (userOrId, rememberMe = false, tokenVersionOverride
   }
 
   const rm = Boolean(rememberMe);
+  const jti = crypto.randomUUID();
   const expiresIn = rm ? `${getRememberMeDays()}d` : `${getSessionTokenHours()}h`;
-  return jwt.sign({ id: userId, tokenVersion, rm }, env.JWT_SECRET, { expiresIn });
+  return jwt.sign({ id: userId, tokenVersion, rm, jti }, env.JWT_SECRET, { expiresIn });
 };
 
 /**
@@ -65,6 +67,12 @@ export const generateToken = (userOrId, rememberMe = false, tokenVersionOverride
  */
 export const setAuthCookie = (res, token, rememberMe = false) => {
   const base = getCookieBaseOptions();
+  if (typeof res.setHeader === 'function') {
+    res.setHeader('Cache-Control', 'no-store');
+  }
+  if (res.locals) {
+    res.locals.authCookieCleared = false;
+  }
 
   if (Boolean(rememberMe)) {
     const maxAge = getRememberMeDays() * 24 * 60 * 60 * 1000;
@@ -81,28 +89,79 @@ export const setAuthCookie = (res, token, rememberMe = false) => {
 };
 
 /**
- * Clear the auth cookie on logout or failed session cleanup using identical base attributes.
+ * Clear the auth cookie cleanly across primary attributes and historical variants
+ * (`path: '/'` and `'/api'`, `sameSite: 'lax'` and `'none'`, with/without `secure`) without setting `Domain`.
  *
  * @param {import('express').Response} res
  */
 export const clearAuthCookie = (res) => {
-  res.clearCookie('mb_token', getCookieBaseOptions());
+  const base = getCookieBaseOptions();
+  if (typeof res.setHeader === 'function') {
+    res.setHeader('Cache-Control', 'no-store');
+  }
+  if (res.locals) {
+    res.locals.authCookieCleared = true;
+  }
+
+  const expiredAt = new Date(0);
+  const clearVariants = [
+    { ...base },
+    { httpOnly: true, path: '/', sameSite: 'none', secure: true },
+    { httpOnly: true, path: '/', sameSite: 'lax', secure: !base.secure },
+    { httpOnly: true, path: '/api', sameSite: 'lax', secure: base.secure },
+    { httpOnly: true, path: '/api', sameSite: 'none', secure: true },
+  ];
+
+  const seen = new Set();
+  for (const variant of clearVariants) {
+    const key = `${variant.path}|${variant.sameSite}|${variant.secure}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    if (typeof res.append === 'function') {
+      const sameSiteLabel = variant.sameSite === 'none' ? 'None' : 'Lax';
+      const headerParts = [
+        'mb_token=',
+        'Max-Age=0',
+        `Path=${variant.path}`,
+        'Expires=Thu, 01 Jan 1970 00:00:00 GMT',
+        'HttpOnly',
+        ...(variant.secure ? ['Secure'] : []),
+        `SameSite=${sameSiteLabel}`,
+      ];
+      res.append('Set-Cookie', headerParts.join('; '));
+    } else {
+      res.cookie('mb_token', '', {
+        ...variant,
+        expires: expiredAt,
+      });
+    }
+  }
 };
 
 /**
  * Check whether an active `rm: true` token is inside the sliding renewal window
  * and issue a fresh 30-day token + persistent cookie if so.
+ * Never runs on logout requests or when auth cookies have already been cleared on the response.
  *
  * @param {import('express').Response} res
  * @param {object} decoded
  * @param {object} user
+ * @param {import('express').Request} [req]
  * @returns {{ renewed: boolean, rememberMe: boolean, sessionExpiresAt: string|null }}
  */
-export const maybeRenewRememberSession = (res, decoded, user) => {
+export const maybeRenewRememberSession = (res, decoded, user, req = null) => {
   const rememberMe = Boolean(decoded?.rm);
   let sessionExpiresAt = decoded?.exp ? new Date(decoded.exp * 1000).toISOString() : null;
 
-  if (!rememberMe || !decoded?.exp || !user) {
+  const requestPath = (req?.originalUrl || req?.path || '').split('?')[0];
+  if (
+    requestPath.endsWith('/auth/logout') ||
+    res?.locals?.authCookieCleared ||
+    !rememberMe ||
+    !decoded?.exp ||
+    !user
+  ) {
     return { renewed: false, rememberMe, sessionExpiresAt };
   }
 

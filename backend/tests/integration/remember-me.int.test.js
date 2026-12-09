@@ -304,13 +304,114 @@ describe('Remember Me (30-day persistence, session cookies, sliding renewal & re
 
     const logoutRes = await request(app).post('/api/auth/logout').set('Cookie', [cookie3]);
     expect(logoutRes.status).toBe(200);
-    const clearedCookie = findMbCookie(logoutRes.headers['set-cookie']);
-    expect(clearedCookie).toBeDefined();
-    expect(clearedCookie).toMatch(/mb_token=;/i);
-    expect(clearedCookie).toMatch(/Expires=Thu, 01 Jan 1970/i);
-    expect(clearedCookie).toMatch(/HttpOnly/i);
-    expect(clearedCookie).toMatch(/Path=\//i);
-    expect(clearedCookie).toMatch(/SameSite=Lax/i);
-    expect(clearedCookie).not.toMatch(/Domain=/i);
+    expect(logoutRes.headers['cache-control']).toBe('no-store');
+    const clearedCookies = logoutRes.headers['set-cookie'] || [];
+    const primaryClear = clearedCookies[0];
+    expect(primaryClear).toBeDefined();
+    expect(primaryClear).toMatch(/mb_token=;/i);
+    expect(primaryClear).toMatch(/Max-Age=0/i);
+    expect(primaryClear).toMatch(/Expires=Thu, 01 Jan 1970/i);
+    expect(primaryClear).toMatch(/HttpOnly/i);
+    expect(primaryClear).toMatch(/Path=\//i);
+    expect(primaryClear).toMatch(/SameSite=Lax/i);
+    expect(primaryClear).not.toMatch(/Domain=/i);
+
+    // Replaying the logged-out cookie to /api/auth/me must return 401 via per-token jti revocation
+    const replayAfterLogout = await request(app).get('/api/auth/me').set('Cookie', [cookie3]);
+    expect(replayAfterLogout.status).toBe(401);
+  });
+
+  it('revokes only the logged-out token (other sessions stay valid), works forgivingly without/expired/invalid tokens, never renews on logout, and clears cookies in production mode', async () => {
+    const { user, password } = await createTestUser();
+
+    // Two concurrent remembered sessions for the same user
+    const s1 = await request(app)
+      .post('/api/auth/login')
+      .send({ email: user.email, password, rememberMe: true });
+    const s2 = await request(app)
+      .post('/api/auth/login')
+      .send({ email: user.email, password, rememberMe: false });
+
+    const cookie1 = findMbCookie(s1.headers['set-cookie']).split(';')[0];
+    const cookie2 = findMbCookie(s2.headers['set-cookie']).split(';')[0];
+
+    // Logout session 1 -> only session 1 revoked; session 2 stays valid
+    const out1 = await request(app).post('/api/auth/logout').set('Cookie', [cookie1]);
+    expect(out1.status).toBe(200);
+    expect((await request(app).get('/api/auth/me').set('Cookie', [cookie1])).status).toBe(401);
+    expect((await request(app).get('/api/auth/me').set('Cookie', [cookie2])).status).toBe(200);
+
+    // Logout session 2 (non-remember) -> revoked too
+    const out2 = await request(app).post('/api/auth/logout').set('Cookie', [cookie2]);
+    expect(out2.status).toBe(200);
+    expect((await request(app).get('/api/auth/me').set('Cookie', [cookie2])).status).toBe(401);
+
+    // Logout works forgivingly with no token, invalid token, and expired token (200 + clears cookie)
+    for (const headers of [
+      {},
+      { Cookie: ['mb_token=not.a.valid.jwt'] },
+      {
+        Cookie: [
+          `mb_token=${jwt.sign({ id: user._id, rm: true, jti: 'exp-jti-1' }, env.JWT_SECRET, { expiresIn: '-5s' })}`,
+        ],
+      },
+    ]) {
+      const r = await request(app).post('/api/auth/logout').set(headers);
+      expect(r.status).toBe(200);
+      expect(r.headers['set-cookie']?.[0]).toMatch(/mb_token=;.*Max-Age=0/i);
+    }
+
+    // Logout NEVER issues a fresh renewed cookie even when < 15 days remain
+    const nowSec = Math.floor(Date.now() / 1000);
+    const soonExpiring = jwt.sign(
+      {
+        id: user._id,
+        tokenVersion: user.tokenVersion,
+        rm: true,
+        jti: 'soon-exp-logout-jti',
+        iat: nowSec - 20 * DAY_SEC,
+        exp: nowSec + 5 * DAY_SEC,
+      },
+      env.JWT_SECRET
+    );
+    const logoutSoon = await request(app)
+      .post('/api/auth/logout')
+      .set('Cookie', [`mb_token=${soonExpiring}`]);
+    expect(logoutSoon.status).toBe(200);
+    for (const header of logoutSoon.headers['set-cookie'] || []) {
+      expect(header).toMatch(/^mb_token=;/);
+      expect(header).toMatch(/Max-Age=0/i);
+    }
+    expect(
+      (await request(app).get('/api/auth/me').set('Cookie', [`mb_token=${soonExpiring}`])).status
+    ).toBe(401);
+
+    // Production mode: matching attributes (HttpOnly, Secure, SameSite=Lax, Path=/, no Domain) + originCheck allows same-origin & proxy logout
+    const prevNodeEnv = env.NODE_ENV;
+    env.NODE_ENV = 'production';
+    try {
+      const prodLogin = await request(app)
+        .post('/api/auth/login')
+        .set('Origin', 'https://medi-bridge-taupe.vercel.app')
+        .send({ email: user.email, password, rememberMe: true });
+      const prodSet = findMbCookie(prodLogin.headers['set-cookie']);
+      expect(prodSet).toMatch(/HttpOnly/i);
+      expect(prodSet).toMatch(/Secure/i);
+      expect(prodSet).toMatch(/SameSite=Lax/i);
+      expect(prodSet).toMatch(/Path=\//i);
+      expect(prodSet).not.toMatch(/Domain=/i);
+
+      const prodCookie = prodSet.split(';')[0];
+      const prodLogoutNoOrigin = await request(app)
+        .post('/api/auth/logout')
+        .set('Cookie', [prodCookie]);
+      expect(prodLogoutNoOrigin.status).toBe(200);
+      expect(prodLogoutNoOrigin.headers['set-cookie']?.[0]).toMatch(/mb_token=;.*Secure.*SameSite=Lax/i);
+      expect(
+        (await request(app).get('/api/auth/me').set('Cookie', [prodCookie])).status
+      ).toBe(401);
+    } finally {
+      env.NODE_ENV = prevNodeEnv;
+    }
   });
 });

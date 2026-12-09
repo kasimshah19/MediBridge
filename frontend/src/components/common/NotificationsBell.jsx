@@ -63,7 +63,17 @@ export default function NotificationsBell() {
   useEffect(() => {
     fetchNotifications();
     const interval = setInterval(fetchNotifications, 60000);
-    return () => clearInterval(interval);
+    const onLoggedOut = () => {
+      clearInterval(interval);
+      setNotifications([]);
+      setUnreadCount(0);
+      setOpen(false);
+    };
+    window.addEventListener('api-logged-out', onLoggedOut);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('api-logged-out', onLoggedOut);
+    };
   }, []);
 
   // Close dropdown on click outside

@@ -26,10 +26,11 @@ vi.mock('../api/auth.api', () => ({
 }));
 
 import { AuthProvider, useAuth } from '../context/AuthContext';
+import api from '../api/axios';
 import Login from '../pages/auth/Login';
 
 function AuthStateProbe() {
-  const { user, rememberMe, loading, refreshUser } = useAuth();
+  const { user, rememberMe, loading, refreshUser, logout } = useAuth();
   const loc = useLocation();
   if (loading) return <div>Loading auth...</div>;
   return (
@@ -39,6 +40,9 @@ function AuthStateProbe() {
       <div data-testid="route">{`${loc.pathname}${loc.search}`}</div>
       <button type="button" onClick={() => refreshUser()}>
         Refresh Auth
+      </button>
+      <button type="button" onClick={() => logout()}>
+        Sign out
       </button>
     </div>
   );
@@ -180,5 +184,61 @@ describe('Remember Me 30 Days Frontend Behaviour', () => {
       expect(screen.getByTestId('user-email')).toHaveTextContent('guest');
     });
     expect(sessionStorage.getItem('mb_auth_token')).toBeNull();
+  });
+
+  it('logout clears user, storage tokens, and axios default Authorization even when /auth/logout API fails, avoids re-login during logout, and syncs across tabs via storage event', async () => {
+    sessionStorage.setItem('mb_auth_token', 'tok-to-clear');
+    localStorage.setItem('mb_auth_token', 'legacy-ls-tok');
+    api.defaults.headers.common.Authorization = 'Bearer stale-default';
+
+    mocks.getSession.mockResolvedValue({
+      data: {
+        authenticated: true,
+        user: { _id: 'u2', email: 'logout@example.com', role: 'donor' },
+        rememberMe: true,
+      },
+    });
+    mocks.logout.mockRejectedValueOnce(new Error('Network down during logout'));
+
+    render(
+      <MemoryRouter initialEntries={['/donor/dashboard']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/donor/dashboard" element={<AuthStateProbe />} />
+            <Route path="/login" element={<div data-testid="login-screen">Login Screen</div>} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByTestId('user-email')).toHaveTextContent('logout@example.com');
+
+    fireEvent.click(screen.getByRole('button', { name: /Sign out/i }));
+
+    expect(await screen.findByTestId('login-screen')).toBeInTheDocument();
+    expect(sessionStorage.getItem('mb_auth_token')).toBeNull();
+    expect(localStorage.getItem('mb_auth_token')).toBeNull();
+    expect(api.defaults.headers.common.Authorization).toBeUndefined();
+
+    // Second tab receives storage event and redirects to /login without calling /auth/logout again
+    mocks.logout.mockClear();
+    render(
+      <MemoryRouter initialEntries={['/donor/nearby']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/donor/nearby" element={<AuthStateProbe />} />
+            <Route path="/login" element={<div data-testid="tab2-login">Tab 2 Login Screen</div>} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByTestId('user-email')).toHaveTextContent('logout@example.com');
+    fireEvent(
+      window,
+      new StorageEvent('storage', { key: 'mb_logout_at', newValue: String(Date.now()) })
+    );
+    expect(await screen.findByTestId('tab2-login')).toBeInTheDocument();
+    expect(mocks.logout).not.toHaveBeenCalled();
   });
 });

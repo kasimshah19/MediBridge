@@ -1,7 +1,10 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import User from '../models/User.js';
+import RevokedToken from '../models/RevokedToken.js';
+import env from '../config/env.js';
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import toSafeUser from '../utils/toSafeUser.js';
@@ -197,6 +200,7 @@ export const login = asyncHandler(async (req, res, next) => {
   const sessionExpiresAt = decodedToken?.exp
     ? new Date(decodedToken.exp * 1000).toISOString()
     : null;
+  res.set('Cache-Control', 'no-store');
   setAuthCookie(res, token, isRemembered);
 
   // 7. Audit log
@@ -222,14 +226,44 @@ export const login = asyncHandler(async (req, res, next) => {
 });
 
 /**
- * Sign out user and clear session cookie.
+ * Sign out user, revoke current JWT `jti` if valid, and clear auth cookies unconditionally.
+ * Always returns 200 even if the token is missing, expired, or invalid.
  *
  * @route POST /api/auth/logout
  */
 export const logout = asyncHandler(async (req, res) => {
-  if (req.user) {
+  res.set('Cache-Control', 'no-store');
+
+  let rawToken = null;
+  if (req.cookies?.mb_token) {
+    rawToken = req.cookies.mb_token;
+  } else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+    rawToken = req.headers.authorization.split(' ')[1];
+  }
+
+  let decoded = null;
+  if (rawToken && typeof rawToken === 'string') {
+    try {
+      decoded = jwt.verify(rawToken, env.JWT_SECRET);
+    } catch {
+      decoded = null;
+    }
+  }
+
+  if (decoded?.jti && mongoose.connection.readyState === 1) {
+    const expireAt = decoded.exp
+      ? new Date(decoded.exp * 1000)
+      : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    await RevokedToken.updateOne(
+      { jti: decoded.jti },
+      { $setOnInsert: { jti: decoded.jti, userId: decoded.id || null, expireAt } },
+      { upsert: true }
+    ).catch(() => {});
+  }
+
+  if (decoded?.id) {
     await recordAuditLog({
-      userId: req.user._id,
+      userId: decoded.id,
       action: AUDIT_ACTIONS.LOGOUT,
       req,
     });
@@ -246,6 +280,7 @@ export const logout = asyncHandler(async (req, res) => {
  * @route GET /api/auth/me
  */
 export const getMe = asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   res.status(200).json(
     new ApiResponse(
       200,
@@ -266,6 +301,7 @@ export const getMe = asyncHandler(async (req, res) => {
  * @route GET /api/auth/session
  */
 export const getSession = asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   const { user, error, decoded, rememberMe, sessionExpiresAt } =
     await resolveAuthenticatedUser(req);
 
@@ -287,7 +323,7 @@ export const getSession = asyncHandler(async (req, res) => {
     );
   }
 
-  const renewal = maybeRenewRememberSession(res, decoded, user);
+  const renewal = maybeRenewRememberSession(res, decoded, user, req);
 
   return res.status(200).json(
     new ApiResponse(

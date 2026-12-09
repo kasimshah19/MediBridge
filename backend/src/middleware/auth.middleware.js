@@ -1,5 +1,7 @@
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import User from '../models/User.js';
+import RevokedToken from '../models/RevokedToken.js';
 import env from '../config/env.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from './asyncHandler.js';
@@ -39,6 +41,17 @@ export const resolveAuthenticatedUser = async (req) => {
       return { hadToken: true, error: new ApiError(401, 'Your session has expired. Please sign in again.') };
     }
     return { hadToken: true, error: new ApiError(401, 'Invalid authentication token.') };
+  }
+
+  // 2b. Check per-session JTI revocation if present and DB is connected
+  if (decoded?.jti && mongoose.connection.readyState === 1) {
+    const isRevoked = await RevokedToken.exists({ jti: decoded.jti });
+    if (isRevoked) {
+      return {
+        hadToken: true,
+        error: new ApiError(401, 'Your session has been signed out. Please sign in again.'),
+      };
+    }
   }
 
   // 3. Find user
@@ -115,7 +128,7 @@ export const protect = asyncHandler(async (req, res, next) => {
     return next(error || new ApiError(401, 'Authentication required. Please sign in.'));
   }
 
-  const renewal = maybeRenewRememberSession(res, decoded, user);
+  const renewal = maybeRenewRememberSession(res, decoded, user, req);
 
   req.user = user;
   req.authSession = {

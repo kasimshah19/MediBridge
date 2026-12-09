@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   getMe,
   getSession,
@@ -6,10 +7,13 @@ import {
   register as apiRegister,
   logout as apiLogout,
 } from '../api/auth.api';
+import { clearAxiosAuth } from '../api/axios';
 import { updateMe as apiUpdateMe } from '../api/user.api';
 import toast from 'react-hot-toast';
 
 const AuthContext = createContext(null);
+const LOGOUT_CHANNEL_NAME = 'medibridge_auth';
+const LOGOUT_STORAGE_KEY = 'mb_logout_at';
 
 export const getDashboardPathForUser = (user) => {
   if (!user) return '/login';
@@ -40,20 +44,30 @@ export function AuthProvider({ children }) {
   const [rememberMe, setRememberMe] = useState(false);
   const [sessionExpiresAt, setSessionExpiresAt] = useState(null);
   const [loading, setLoading] = useState(true);
+  const isLoggingOutRef = useRef(false);
+  const logoutChannelRef = useRef(null);
+  const navigate = useNavigate();
 
   const clearAuthState = useCallback(() => {
-    if (typeof sessionStorage !== 'undefined') {
-      sessionStorage.removeItem('mb_auth_token');
-    }
+    clearAxiosAuth();
     setUser(null);
     setRememberMe(false);
     setSessionExpiresAt(null);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('api-logged-out'));
+    }
   }, []);
 
   // Bootstrap user from /auth/session (or /auth/me). Only clears auth state on explicit unauthenticated/401, never on cold-start/network errors.
   const refreshUser = useCallback(async () => {
+    if (isLoggingOutRef.current) {
+      return null;
+    }
     try {
       const response = typeof getSession === 'function' ? await getSession() : await getMe();
+      if (isLoggingOutRef.current) {
+        return null;
+      }
       const data = response?.data;
       if (data?.user && data?.authenticated !== false) {
         setUser(data.user);
@@ -63,9 +77,13 @@ export function AuthProvider({ children }) {
       }
       clearAuthState();
     } catch (err) {
+      if (isLoggingOutRef.current) {
+        return null;
+      }
       if (err?.response?.status === 404 && typeof getMe === 'function') {
         try {
           const fallback = await getMe();
+          if (isLoggingOutRef.current) return null;
           const fbData = fallback?.data;
           if (fbData?.user) {
             setUser(fbData.user);
@@ -99,7 +117,59 @@ export function AuthProvider({ children }) {
     refreshUser();
   }, [refreshUser]);
 
+  // Cross-tab logout listener (BroadcastChannel + localStorage storage event fallback)
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    const handleExternalLogout = () => {
+      if (isLoggingOutRef.current) return;
+      clearAuthState();
+      toast.success('Signed out', { id: 'signed-out-toast' });
+      navigate('/login', { replace: true });
+    };
+
+    let channel = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        channel = new BroadcastChannel(LOGOUT_CHANNEL_NAME);
+        logoutChannelRef.current = channel;
+        channel.onmessage = (event) => {
+          if (event?.data?.type === 'LOGOUT') {
+            handleExternalLogout();
+          }
+        };
+      } catch {
+        channel = null;
+      }
+    }
+
+    const onStorage = (event) => {
+      if (event.key === LOGOUT_STORAGE_KEY && event.newValue) {
+        handleExternalLogout();
+      }
+    };
+    window.addEventListener('storage', onStorage);
+
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      if (channel) {
+        try {
+          channel.close();
+        } catch {
+          // ignore close errors
+        }
+      }
+      if (logoutChannelRef.current === channel) {
+        logoutChannelRef.current = null;
+      }
+    };
+  }, [clearAuthState, navigate]);
+
   const login = async (credentials) => {
+    isLoggingOutRef.current = false;
+    if (typeof window !== 'undefined') {
+      window.__mbLoggingOut = false;
+    }
     const payload = {
       ...credentials,
       rememberMe: Boolean(credentials?.rememberMe),
@@ -118,6 +188,10 @@ export function AuthProvider({ children }) {
   };
 
   const register = async (userData) => {
+    isLoggingOutRef.current = false;
+    if (typeof window !== 'undefined') {
+      window.__mbLoggingOut = false;
+    }
     const res = await apiRegister(userData);
     if (res?.data?.user) {
       if (res.data.token && typeof sessionStorage !== 'undefined') {
@@ -132,14 +206,48 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
+    if (isLoggingOutRef.current) return;
+    isLoggingOutRef.current = true;
+    if (typeof window !== 'undefined') {
+      window.__mbLoggingOut = true;
+      window.dispatchEvent(new CustomEvent('api-logged-out'));
+    }
+
     try {
       await apiLogout();
     } catch {
-      // Ignore network errors on logout
+      // Logout must still clear client state and navigate even on 4xx/5xx/network failures
     } finally {
       clearAuthState();
-      toast.success('Signed out successfully');
-      window.location.href = '/login';
+
+      if (logoutChannelRef.current) {
+        try {
+          logoutChannelRef.current.postMessage({ type: 'LOGOUT', at: Date.now() });
+        } catch {
+          // ignore
+        }
+      } else if (typeof BroadcastChannel !== 'undefined') {
+        try {
+          const ch = new BroadcastChannel(LOGOUT_CHANNEL_NAME);
+          ch.postMessage({ type: 'LOGOUT', at: Date.now() });
+        } catch {
+          // ignore
+        }
+      }
+      if (typeof localStorage !== 'undefined') {
+        try {
+          localStorage.setItem(LOGOUT_STORAGE_KEY, String(Date.now()));
+        } catch {
+          // ignore
+        }
+      }
+
+      toast.success('Signed out', { id: 'signed-out-toast' });
+      navigate('/login', { replace: true });
+      isLoggingOutRef.current = false;
+      if (typeof window !== 'undefined') {
+        window.__mbLoggingOut = false;
+      }
     }
   };
 

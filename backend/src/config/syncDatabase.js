@@ -9,6 +9,7 @@ import Notification from '../models/Notification.js';
 import AuditLog from '../models/AuditLog.js';
 import Counter from '../models/Counter.js';
 import JobRun from '../models/JobRun.js';
+import RevokedToken from '../models/RevokedToken.js';
 
 const models = [
   User,
@@ -22,6 +23,7 @@ const models = [
   AuditLog,
   Counter,
   JobRun,
+  RevokedToken,
 ];
 
 /**

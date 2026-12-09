@@ -18,6 +18,9 @@ export const originCheck = async (req, res, next) => {
     return next();
   }
 
+  const reqPath = (req.originalUrl || req.path || '').split('?')[0];
+  const isLogoutRequest = req.method === 'POST' && reqPath.endsWith('/auth/logout');
+
   // Exempt internal cron / scheduler requests carrying valid CRON_SECRET
   const cronHeader = req.headers['x-cron-secret'] || req.query.secret;
   if (cronHeader && env.CRON_SECRET && cronHeader === env.CRON_SECRET) {
@@ -64,11 +67,11 @@ export const originCheck = async (req, res, next) => {
   const originValid = origin ? isAllowedOrigin(origin) : null;
   const refererValid = referer ? isAllowedOrigin(referer) : null;
 
-  // If neither Origin nor Referer is present on a cookie-based mutation in production, or if invalid
+  // Reject mismatching Origin/Referer on all routes, and missing Origin+Referer on non-logout cookie mutations
   if (
     (origin !== undefined && !originValid) ||
     (origin === undefined && referer !== undefined && !refererValid) ||
-    (origin === undefined && referer === undefined && req.cookies && req.cookies.mb_token)
+    (!isLogoutRequest && origin === undefined && referer === undefined && req.cookies && req.cookies.mb_token)
   ) {
     await recordAuditLog({
       action: AUDIT_ACTIONS.ORIGIN_CHECK_FAILED,

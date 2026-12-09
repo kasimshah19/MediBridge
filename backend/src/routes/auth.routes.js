@@ -28,8 +28,8 @@ router.post('/login', authLimiter, validate(loginSchema), login);
 router.post('/forgot-password', passwordResetLimiter, validate(forgotPasswordSchema), forgotPassword);
 router.post('/reset-password/:token', passwordResetLimiter, validate(resetPasswordSchema), resetPassword);
 
-// Authenticated & session bootstrap endpoints
-router.post('/logout', protect, logout);
+// Authenticated & session bootstrap endpoints (logout is intentionally forgiving and clears cookies without requiring valid JWT)
+router.post('/logout', logout);
 router.get('/session', getSession);
 router.get('/me', protect, getMe);
 
