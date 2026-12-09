@@ -7,7 +7,12 @@ import QrScanner from '../../components/transfer/QrScanner';
 import ManualCodeInput from '../../components/common/ManualCodeInput';
 import ItemReceiveCard from '../../components/transfer/ItemReceiveCard';
 import ReceiptButton from '../../components/common/ReceiptButton';
-import { lookupHandoverTransfer, receiveTransferItems } from '../../api/transfer.api';
+import ConfirmDialog from '../../components/ui/ConfirmDialog';
+import {
+  lookupHandoverTransfer,
+  releaseHandoverScan,
+  receiveTransferItems,
+} from '../../api/transfer.api';
 import { formatPickupAddress } from '../../utils/format';
 import {
   QrCode,
@@ -18,6 +23,8 @@ import {
   ShieldCheck,
   Package,
   FileText,
+  Clock,
+  XCircle,
 } from 'lucide-react';
 
 export const NgoHandoverScanPage = () => {
@@ -40,6 +47,41 @@ export const NgoHandoverScanPage = () => {
   const [verifiedToken, setVerifiedToken] = useState('');
   const [itemsDecisions, setItemsDecisions] = useState({});
   const [completedTransfer, setCompletedTransfer] = useState(null);
+  const [scanExpiresAt, setScanExpiresAt] = useState(null);
+  const [holdClockOffsetMs, setHoldClockOffsetMs] = useState(0);
+  const [holdSecondsLeft, setHoldSecondsLeft] = useState(0);
+  const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
+  const [cancellingScan, setCancellingScan] = useState(false);
+  const [scanNotice, setScanNotice] = useState(null);
+  const [qrInvalidated, setQrInvalidated] = useState(false);
+
+  // Hold countdown ticker while NGO is verifying on Step 2
+  useEffect(() => {
+    if (step !== 2 || !scanExpiresAt) return undefined;
+
+    const targetMs = scanExpiresAt.getTime();
+    const tick = () => {
+      const serverNow = Date.now() + holdClockOffsetMs;
+      const diff = Math.max(0, Math.floor((targetMs - serverNow) / 1000));
+      setHoldSecondsLeft(diff);
+
+      if (diff <= 0) {
+        setStep(1);
+        setMatchedTransfer(null);
+        setVerifiedToken('');
+        setScanExpiresAt(null);
+        setSubmitError(null);
+        setQrInvalidated(false);
+        setLookupError(
+          'Verification hold expired. Please ask the donor for a new QR and scan again.'
+        );
+      }
+    };
+
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [step, scanExpiresAt, holdClockOffsetMs]);
 
   // Initialize decisions when transfer is loaded
   const initDecisions = (transfer) => {
@@ -73,12 +115,25 @@ export const NgoHandoverScanPage = () => {
     try {
       setLookingUp(true);
       setLookupError(null);
+      setScanNotice(null);
+      setSubmitError(null);
+      setQrInvalidated(false);
       const res = await lookupHandoverTransfer({
         code: code?.trim() || undefined,
         token: token.trim(),
       });
 
       if (res?.data) {
+        const hs = res.data.handoverStatus || {};
+        const offset = hs.serverTime ? new Date(hs.serverTime).getTime() - Date.now() : 0;
+        const holdExp = hs.scanExpiresAt ? new Date(hs.scanExpiresAt) : null;
+        setHoldClockOffsetMs(offset);
+        setScanExpiresAt(holdExp);
+        setHoldSecondsLeft(
+          holdExp
+            ? Math.max(0, Math.floor((holdExp.getTime() - (Date.now() + offset)) / 1000))
+            : 0
+        );
         setMatchedTransfer(res.data);
         setVerifiedToken(token.trim());
         initDecisions(res.data);
@@ -168,12 +223,56 @@ export const NgoHandoverScanPage = () => {
       }
     } catch (err) {
       console.error('Failed to receive transfer items:', err);
-      setSubmitError(
-        err.response?.data?.message || 'Failed to finalize handover receipt. Please try again.'
-      );
+      const serverMsg = err.response?.data?.message || '';
+      const status = err.response?.status;
+      const isInvalidQr =
+        status === 400 ||
+        status === 409 ||
+        /no longer valid|expired|invalid|scanned and looked up/i.test(serverMsg);
+      if (isInvalidQr) {
+        setQrInvalidated(true);
+        setSubmitError(
+          `This QR is no longer valid. ${serverMsg || 'The donor may have generated a new QR or the verification window elapsed.'}`
+        );
+      } else {
+        setSubmitError(serverMsg || 'Failed to finalize handover receipt. Please try again.');
+      }
     } finally {
       setSubmitting(false);
     }
+  };
+
+  // Release / cancel an active scan hold and notify donor
+  const handleConfirmCancelScan = async () => {
+    if (!matchedTransfer?.transferCode || cancellingScan) return;
+    try {
+      setCancellingScan(true);
+      await releaseHandoverScan(matchedTransfer.transferCode);
+      setScanNotice(
+        `Verification scan for ${matchedTransfer.transferCode} cancelled. Donor has been notified.`
+      );
+    } catch (err) {
+      // If donor already generated a new QR or scan lapsed, still return cleanly to scan screen
+      setScanNotice(
+        err.response?.data?.message || 'Scan session ended. Returned to scanner.'
+      );
+    } finally {
+      setCancellingScan(false);
+      setCancelConfirmOpen(false);
+      setStep(1);
+      setMatchedTransfer(null);
+      setVerifiedToken('');
+      setScanExpiresAt(null);
+      setSubmitError(null);
+      setQrInvalidated(false);
+    }
+  };
+
+  const formatHoldMMSS = (totalSecs) => {
+    const clamped = Math.max(0, Math.floor(totalSecs));
+    const m = Math.floor(clamped / 60);
+    const s = clamped % 60;
+    return `${m}:${s.toString().padStart(2, '0')}`;
   };
 
   return (
@@ -259,6 +358,13 @@ export const NgoHandoverScanPage = () => {
               </div>
             )}
 
+            {scanNotice && (
+              <div className="max-w-md mx-auto mb-5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{scanNotice}</span>
+              </div>
+            )}
+
             {inputMode === 'scan' ? (
               <QrScanner onScanSuccess={handleScanSuccess} />
             ) : (
@@ -322,6 +428,19 @@ export const NgoHandoverScanPage = () => {
                       <ShieldCheck className="w-3.5 h-3.5" />
                       Pass Verified
                     </span>
+                    {scanExpiresAt && (
+                      <span
+                        data-testid="ngo-hold-timer"
+                        className={`text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 tabular-nums ${
+                          holdSecondsLeft <= 60
+                            ? 'bg-rose-100 text-rose-800 border border-rose-200'
+                            : 'bg-white text-slate-700 border border-slate-200'
+                        }`}
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        Hold {formatHoldMMSS(holdSecondsLeft)}
+                      </span>
+                    )}
                   </div>
                   <h3 className="font-semibold text-slate-900 text-base mt-2">
                     Donor: {matchedTransfer.donor?.displayName || 'Verified Donor'}
@@ -333,19 +452,38 @@ export const NgoHandoverScanPage = () => {
 
                 <Button
                   variant="outline"
-                  size="sm"
-                  onClick={() => setStep(1)}
-                  className="text-xs self-start sm:self-auto"
+                  onClick={() => setCancelConfirmOpen(true)}
+                  className="text-xs min-h-[44px] border-rose-300 text-rose-700 hover:bg-rose-50 self-start sm:self-auto"
                 >
-                  Scan Different Pass
+                  <XCircle className="w-4 h-4 mr-1.5" />
+                  Cancel scan
                 </Button>
               </div>
             </Card>
 
             {submitError && (
-              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{submitError}</span>
+              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{submitError}</span>
+                </div>
+                {qrInvalidated && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setStep(1);
+                      setMatchedTransfer(null);
+                      setVerifiedToken('');
+                      setScanExpiresAt(null);
+                      setSubmitError(null);
+                      setQrInvalidated(false);
+                    }}
+                    className="min-h-[44px] shrink-0 bg-white"
+                  >
+                    Return to scanner
+                  </Button>
+                )}
               </div>
             )}
 
@@ -440,6 +578,18 @@ export const NgoHandoverScanPage = () => {
             </div>
           </Card>
         )}
+
+        <ConfirmDialog
+          isOpen={cancelConfirmOpen}
+          onClose={() => setCancelConfirmOpen(false)}
+          onConfirm={handleConfirmCancelScan}
+          title="Cancel verification scan?"
+          description="Releasing this scan will stop the verification hold and notify the donor so they can generate a new handover QR pass."
+          confirmText="Yes, cancel scan"
+          cancelText="Keep verifying"
+          variant="danger"
+          isLoading={cancellingScan}
+        />
       </div>
   );
 };

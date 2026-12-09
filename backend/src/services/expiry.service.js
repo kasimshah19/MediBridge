@@ -15,6 +15,7 @@ import {
   CUSTODY_EVENT_TYPES,
   TRANSFER_STATUS,
   TRANSFER_ITEM_STATUS,
+  HANDOVER_TOKEN_STATE,
 } from '../config/constants.js';
 import env from '../config/env.js';
 import Medicine from '../models/Medicine.js';
@@ -771,6 +772,22 @@ export const runExpiryCheck = async ({
           });
           notificationsCreated++;
         }
+
+        // 4) Finalize expired handover tokens ('active' past expiresAt, 'scanned' past scanExpiresAt)
+        await Transfer.updateMany(
+          {
+            'handoverToken.state': HANDOVER_TOKEN_STATE.ACTIVE,
+            'handoverToken.expiresAt': { $lte: executionAsOf },
+          },
+          { $set: { 'handoverToken.state': HANDOVER_TOKEN_STATE.EXPIRED } }
+        );
+        await Transfer.updateMany(
+          {
+            'handoverToken.state': HANDOVER_TOKEN_STATE.SCANNED,
+            'handoverToken.scanExpiresAt': { $lte: executionAsOf },
+          },
+          { $set: { 'handoverToken.state': HANDOVER_TOKEN_STATE.EXPIRED } }
+        );
       }
 
       // 7. Phase 8 Retention: Purge read notifications older than NOTIFICATION_RETENTION_DAYS (never unread)

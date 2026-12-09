@@ -105,6 +105,7 @@ export const getPublicConfig = asyncHandler(async (_req, res) => {
         maxPendingClaimsPerOrg: env.MAX_PENDING_CLAIMS_PER_ORG,
         maxOpenRequirementsPerOrg: env.MAX_OPEN_REQUIREMENTS_PER_ORG,
         handoverTokenTtlMinutes: env.HANDOVER_TOKEN_TTL_MINUTES || 15,
+        handoverScanHoldMinutes: env.HANDOVER_SCAN_HOLD_MINUTES || 10,
         handoverReminderDays: env.HANDOVER_REMINDER_DAYS || 3,
         handoverAutoCancelDays: env.HANDOVER_AUTO_CANCEL_DAYS || 14,
         rememberMeDays: env.REMEMBER_ME_DAYS || 30,

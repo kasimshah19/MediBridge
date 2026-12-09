@@ -662,9 +662,12 @@ When a medicine passes pharmacist verification, a cryptographically signed digit
 
 ### 3. Dynamic Handover Passes & Physical Receipt
 
-For physical transfer between Donor and NGO:
-- **Rolling Handover Token**: A 6-character alphanumeric pass code (`HND-XXXXXX`) generated via secure CSPRNG with 15-minute TTL and single-use consumption.
-- **Attempt Lockout**: Maximum 5 failed attempts per transfer before temporary lockout, preventing brute-force code guessing.
+For physical transfer between Donor and NGO, handovers follow **3 live-synchronized stages** driven by a single-use token state machine (`none | active | scanned | used | expired | cancelled`):
+1. **Stage 1 — Active Pass (`active`)**: Donor opens `/donor/handovers/:id` and `POST /api/transfers/:id/handover-token` issues a CSPRNG 10-character unambiguous pass (`XXXXX-XXXXX`, stored strictly as a SHA-256 hash) valid for `HANDOVER_TOKEN_TTL_MINUTES` (`15` min). `HandoverPassPanel` renders the QR + countdown synced with `serverTime` and polls `GET /api/transfers/:id` every `2s` (paused when `document.hidden`).
+2. **Stage 2 — Scanned & Verification Hold (`scanned`)**: When the NGO scans or submits the code via `POST /api/transfers/handover/lookup`, the backend atomically locks `active -> scanned` for `HANDOVER_SCAN_HOLD_MINUTES` (`10` min), emits a `HANDOVER_QR_SCANNED` custody/audit event and donor notification, stays idempotent for the same scanner, and rejects different users/orgs with a generic error. The donor panel stops its countdown, hides the QR, and displays `"QR scanned by <organization name>. Verifying your medicines, please wait..."` while the NGO completes the 4-point checklist. The NGO may also release the hold via `POST /api/transfers/handover/release` (`scanned -> cancelled`).
+3. **Stage 3 — Verified Receipt or Recovery (`used` / `expired` / `cancelled`)**: Submitting `POST /api/transfers/:id/receive` (requiring prior lookup within `scanExpiresAt`, returning `409` on duplicate submission) marks the token `used`, writes `HANDOVER_RECEIVED`/`HANDOVER_REJECTED_AT_RECEIPT`, and flips the donor screen to the completion summary with per-item outcomes and PDF receipt download (or `"Generate new QR for remaining items"` if `partially_completed`). Elapsed active/scanned windows lazily resolve to `expired` (and finalize in the expiry job), allowing instant QR regeneration.
+- **Handover Privacy Notes**: The `handoverStatus` payload returned by `GET /api/transfers/:id` exposes only `scannedByOrganizationName` (the verified organization's name) to the donor—never the scanning staff member's user ID, name, phone, email, or the raw handover token/hash. Non-owner third-party users receive `403`, and custody/audit logs exclude plaintext tokens.
+- **Polling Rate Limit & Attempt Lockout**: Maximum 5 failed lookup attempts per transfer before lockout (`429`), while `GET /api/transfers/:id` uses a dedicated `60/min/user` polling limiter so 2-second polling never hits `429`.
 - **4-Point Physical Inspection Checklist**:
   1. `sealedPackagingConfirmed`
   2. `labelAndBatchMatched`
@@ -688,10 +691,11 @@ MediBridge includes two vector-rendered PDF generation services:
 
 #### Handover & Transfers
 - `GET /api/transfers/my?role=donor|ngo&status=&page=&limit=` — List user handovers
-- `GET /api/transfers/:id` — Get transfer manifest & item checklist
+- `GET /api/transfers/:id` — Get transfer manifest, `handoverStatus` (`state`, `expiresAt`, `scanExpiresAt`, `scannedByOrganizationName`, `serverTime`), and item checklist
 - `POST /api/transfers/:id/handover-token` — Generate dynamic single-use handover pass (Donor)
-- `POST /api/transfers/lookup-handover` — Look up transfer by handover token or transfer code (NGO)
-- `POST /api/transfers/:id/receive` — Submit checklist & item reception decisions (NGO)
+- `POST /api/transfers/handover/lookup` — Look up transfer by handover token or transfer code and start verification scan hold (NGO)
+- `POST /api/transfers/handover/release` — Cancel/release an active scan hold back to `cancelled` (same scanning NGO only)
+- `POST /api/transfers/:id/receive` — Submit checklist & item reception decisions after lookup/scan (NGO; returns `409` on second use)
 - `GET /api/transfers/:id/receipt.pdf` — Download official handover receipt PDF
 
 #### Custody Ledger & Audit

@@ -10,6 +10,7 @@ export const ReceiptButton = ({
   variant = 'secondary',
   size = 'md',
   className = '',
+  label = 'Download Receipt',
 }) => {
   const [downloading, setDownloading] = useState(false);
 
@@ -50,7 +51,7 @@ export const ReceiptButton = ({
       ) : (
         <>
           <FileText className="w-4 h-4 text-teal-600" />
-          <span>Download Receipt</span>
+          <span>{label}</span>
         </>
       )}
     </Button>

@@ -112,8 +112,15 @@ export default function NotificationsBell() {
         setUnreadCount((prev) => Math.max(0, prev - 1));
       }
       setOpen(false);
-      if (notif.link) {
-        navigate(notif.link);
+      const targetLink =
+        notif.link ||
+        (['handover_qr_scanned', 'handover_qr_cancelled', 'handover_completed'].includes(
+          notif.type
+        )
+          ? '/donor/handovers'
+          : null);
+      if (targetLink) {
+        navigate(targetLink);
       }
     } catch {
       // Ignore
@@ -181,11 +188,14 @@ export default function NotificationsBell() {
                       <span className="p-1 rounded-md bg-[#FEF2F2] text-[#DC2626] block">
                         <XCircle size={14} strokeWidth={1.5} />
                       </span>
-                    ) : notif.type === 'verification_approved' ? (
+                    ) : notif.type === 'verification_approved' ||
+                      notif.type === 'handover_qr_scanned' ||
+                      notif.type === 'handover_completed' ? (
                       <span className="p-1 rounded-md bg-[#F0FDF4] text-[#16A34A] block">
                         <CheckCircle2 size={14} strokeWidth={1.5} />
                       </span>
-                    ) : notif.type === 'verification_more_info' ? (
+                    ) : notif.type === 'verification_more_info' ||
+                      notif.type === 'handover_qr_cancelled' ? (
                       <span className="p-1 rounded-md bg-[#FFFBEB] text-[#B45309] block">
                         <HelpCircle size={14} strokeWidth={1.5} />
                       </span>

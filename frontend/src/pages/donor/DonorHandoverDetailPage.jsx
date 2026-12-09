@@ -74,6 +74,8 @@ export const DonorHandoverDetailPage = () => {
 
   const isScheduled = ['scheduled', 'partially_completed'].includes(transfer.status);
   const isCompleted = transfer.status === 'completed';
+  const showHandoverPanel =
+    isScheduled || transfer.handoverStatus?.state === 'used' || isCompleted;
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
@@ -108,12 +110,13 @@ export const DonorHandoverDetailPage = () => {
           )}
         </div>
 
-        {/* Digital Handover Pass Section (for active scheduled handovers) */}
-        {isScheduled && (
+        {/* Digital Handover Pass Section (live active, scanned, or completed receipt card) */}
+        {showHandoverPanel && (
           <div className="max-w-md mx-auto">
             <HandoverPassPanel
               transfer={transfer}
               onTokenRefreshed={() => {}}
+              onTransferUpdated={(updated) => setTransfer(updated)}
             />
           </div>
         )}

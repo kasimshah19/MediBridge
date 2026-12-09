@@ -375,13 +375,19 @@ describe('Integration Section B.6 / B.7 / B.10 / B.12: Geo, Claims, QR Custody, 
         .send({ code: tr.transferCode, token: tok1.body.data.token });
       expect(oldLookup.status).toBe(400);
 
-      // Refresh again for clean attempts, then parallel receive races!
+      // Refresh again for clean attempts, perform NGO lookup, then parallel receive races!
       const tok3 = await request(app)
         .post(`/api/transfers/${tr._id}/handover-token`)
         .set('Authorization', `Bearer ${donor.token}`);
       const liveToken = tok3.body.data.token;
 
-      // Parallel receive on same transfer: strictly 1 succeeds, 1 rejected
+      const lookupOk = await request(app)
+        .post('/api/transfers/handover/lookup')
+        .set('Authorization', `Bearer ${ngoU.token}`)
+        .send({ code: tr.transferCode, token: liveToken });
+      expect(lookupOk.status).toBe(200);
+
+      // Parallel receive on same transfer: strictly 1 succeeds, 1 rejected (409)
       const payload = {
         token: liveToken,
         items: [
@@ -405,7 +411,7 @@ describe('Integration Section B.6 / B.7 / B.10 / B.12: Geo, Claims, QR Custody, 
         request(app).post(`/api/transfers/${tr._id}/receive`).set('Authorization', `Bearer ${ngoU.token}`).send(payload),
         request(app).post(`/api/transfers/${tr._id}/receive`).set('Authorization', `Bearer ${ngoU.token}`).send(payload),
       ]);
-      expect([rA.status, rB.status].sort((a, b) => a - b)).toEqual([200, 400]);
+      expect([rA.status, rB.status].sort((a, b) => a - b)).toEqual([200, 409]);
 
       // Cancel claim after received item blocked with 409
       const cancelAfter = await request(app)

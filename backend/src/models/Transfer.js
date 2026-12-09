@@ -5,6 +5,8 @@ import {
   TRANSFER_ITEM_STATUS,
   TRANSFER_ITEM_STATUS_ARRAY,
   RECEIPT_REJECTION_CODES_ARRAY,
+  HANDOVER_TOKEN_STATE,
+  HANDOVER_TOKEN_STATE_ARRAY,
 } from '../config/constants.js';
 
 const transferItemSchema = new mongoose.Schema(
@@ -119,11 +121,34 @@ const transferSchema = new mongoose.Schema(
         select: false,
         default: null,
       },
+      state: {
+        type: String,
+        enum: HANDOVER_TOKEN_STATE_ARRAY,
+        default: HANDOVER_TOKEN_STATE.NONE,
+      },
       issuedAt: {
         type: Date,
         default: null,
       },
       expiresAt: {
+        type: Date,
+        default: null,
+      },
+      scannedAt: {
+        type: Date,
+        default: null,
+      },
+      scannedByUserId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null,
+      },
+      scannedByOrganizationId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Organization',
+        default: null,
+      },
+      scanExpiresAt: {
         type: Date,
         default: null,
       },
@@ -168,6 +193,8 @@ const transferSchema = new mongoose.Schema(
 transferSchema.index({ donorId: 1, status: 1 });
 transferSchema.index({ organizationId: 1, status: 1 });
 transferSchema.index({ status: 1, createdAt: -1 });
+transferSchema.index({ 'handoverToken.state': 1, 'handoverToken.expiresAt': 1 });
+transferSchema.index({ 'handoverToken.state': 1, 'handoverToken.scanExpiresAt': 1 });
 
 const Transfer = mongoose.models.Transfer || mongoose.model('Transfer', transferSchema);
 

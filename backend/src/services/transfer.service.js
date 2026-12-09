@@ -12,6 +12,7 @@ import {
   AUDIT_ACTIONS,
   ROLES,
   REJECTION_SOURCES,
+  HANDOVER_TOKEN_STATE,
 } from '../config/constants.js';
 import env from '../config/env.js';
 import Transfer from '../models/Transfer.js';
@@ -159,7 +160,56 @@ export const createTransferForClaim = async (claim, session = null) => {
 };
 
 /**
+ * Resolves the effective handover status including lazy expiry for 'active' and 'scanned' states.
+ * Never exposes token plaintext, token hash, or individual scanner PII.
+ */
+export const resolveEffectiveHandoverStatus = (transfer, orgName = null, now = new Date()) => {
+  const ht = transfer?.handoverToken || {};
+  let rawState = ht.state;
+  if (!rawState) {
+    if (ht.usedAt) {
+      rawState = HANDOVER_TOKEN_STATE.USED;
+    } else if (ht.expiresAt) {
+      rawState = HANDOVER_TOKEN_STATE.ACTIVE;
+    } else {
+      rawState = HANDOVER_TOKEN_STATE.NONE;
+    }
+  }
+
+  let effectiveState = rawState;
+  if (
+    effectiveState === HANDOVER_TOKEN_STATE.ACTIVE &&
+    (!ht.expiresAt || new Date(ht.expiresAt) <= now)
+  ) {
+    effectiveState = HANDOVER_TOKEN_STATE.EXPIRED;
+  } else if (
+    effectiveState === HANDOVER_TOKEN_STATE.SCANNED &&
+    (!ht.scanExpiresAt || new Date(ht.scanExpiresAt) <= now)
+  ) {
+    effectiveState = HANDOVER_TOKEN_STATE.EXPIRED;
+  }
+
+  const resolvedOrgName =
+    effectiveState === HANDOVER_TOKEN_STATE.SCANNED ||
+    rawState === HANDOVER_TOKEN_STATE.SCANNED ||
+    effectiveState === HANDOVER_TOKEN_STATE.CANCELLED
+      ? orgName || transfer?.organizationId?.name || null
+      : null;
+
+  return {
+    state: effectiveState,
+    expiresAt: ht.expiresAt || null,
+    scanExpiresAt: ht.scanExpiresAt || null,
+    scannedAt: ht.scannedAt || null,
+    usedAt: ht.usedAt || null,
+    scannedByOrganizationName: resolvedOrgName,
+    serverTime: now.toISOString(),
+  };
+};
+
+/**
  * Generates an ephemeral handover token for a transfer.
+ * Invalidates any prior active or scanned token immediately.
  * Only the donor of the transfer can request a token.
  */
 export const generateTransferHandoverToken = async (transferId, userId) => {
@@ -187,13 +237,19 @@ export const generateTransferHandoverToken = async (transferId, userId) => {
     typeof generated === 'string'
       ? hashHandoverToken(rawToken)
       : generated.hash || hashHandoverToken(rawToken);
+  const now = new Date();
   const ttlMinutes = env.HANDOVER_TOKEN_TTL_MINUTES || 15;
-  const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
+  const expiresAt = new Date(now.getTime() + ttlMinutes * 60 * 1000);
 
   transfer.handoverToken = {
     hash: tokenHash,
-    issuedAt: new Date(),
+    state: HANDOVER_TOKEN_STATE.ACTIVE,
+    issuedAt: now,
     expiresAt,
+    scannedAt: null,
+    scannedByUserId: null,
+    scannedByOrganizationId: null,
+    scanExpiresAt: null,
     attempts: 0,
     usedAt: null,
   };
@@ -214,11 +270,14 @@ export const generateTransferHandoverToken = async (transferId, userId) => {
     token: rawToken,
     expiresAt,
     ttlSeconds: ttlMinutes * 60,
+    serverTime: now.toISOString(),
   };
 };
 
 /**
  * Looks up and validates a transfer for receipt by an NGO using token and transferCode.
+ * Atomically transitions 'active' -> 'scanned' and starts the verification hold window.
+ * Idempotent for the same scanning user; generic error for any wrong token or different scanner/org.
  */
 export const lookupHandoverTransfer = async ({
   code,
@@ -232,8 +291,10 @@ export const lookupHandoverTransfer = async ({
   }
 
   const normalizedToken = token.trim();
+  const now = new Date();
+  const genericErrorMessage =
+    'Invalid or expired handover token. Please verify with the donor and try again.';
 
-  // Find candidate transfer
   const query = {
     organizationId,
     status: { $in: [TRANSFER_STATUS.SCHEDULED, TRANSFER_STATUS.PARTIALLY_COMPLETED] },
@@ -246,38 +307,167 @@ export const lookupHandoverTransfer = async ({
   const transfers = await Transfer.find(query)
     .select('+handoverToken.hash')
     .populate('donationId', 'donationCode pickupAddress location contactPhone')
-    .populate('donorId', 'name');
+    .populate('donorId', 'name')
+    .populate('organizationId', 'name');
 
-  if (transfers.length === 0) {
-    throw new ApiError(404, 'No active handover transfer found for the provided details.');
-  }
-
-  let matchedTransfer = null;
   const maxAttempts = env.HANDOVER_TOKEN_MAX_ATTEMPTS || 5;
+  let matchedTransfer = null;
+  let blockedByDifferentScanner = false;
 
   for (const transfer of transfers) {
-    if (!transfer.handoverToken || !transfer.handoverToken.hash) {
+    const ht = transfer.handoverToken;
+    if (!ht || !ht.hash) {
       continue;
     }
 
-    if (transfer.handoverToken.attempts >= maxAttempts) {
+    if ((ht.attempts || 0) >= maxAttempts) {
       continue;
     }
 
-    if (!transfer.handoverToken.expiresAt || new Date(transfer.handoverToken.expiresAt) <= new Date()) {
+    const hashMatches = verifyHandoverToken(normalizedToken, ht.hash);
+    if (!hashMatches) {
       continue;
     }
 
-    const isValid = verifyHandoverToken(normalizedToken, transfer.handoverToken.hash);
-    if (isValid) {
-      matchedTransfer = transfer;
-      break;
+    const rawState =
+      ht.state || (ht.usedAt ? HANDOVER_TOKEN_STATE.USED : HANDOVER_TOKEN_STATE.ACTIVE);
+
+    if (rawState === HANDOVER_TOKEN_STATE.ACTIVE) {
+      if (!ht.expiresAt || new Date(ht.expiresAt) <= now) {
+        await Transfer.updateOne(
+          { _id: transfer._id, 'handoverToken.state': HANDOVER_TOKEN_STATE.ACTIVE },
+          { $set: { 'handoverToken.state': HANDOVER_TOKEN_STATE.EXPIRED } }
+        );
+        continue;
+      }
+
+      const holdMinutes = env.HANDOVER_SCAN_HOLD_MINUTES || 10;
+      const scanExpiresAt = new Date(now.getTime() + holdMinutes * 60 * 1000);
+
+      const locked = await Transfer.findOneAndUpdate(
+        {
+          _id: transfer._id,
+          status: { $in: [TRANSFER_STATUS.SCHEDULED, TRANSFER_STATUS.PARTIALLY_COMPLETED] },
+          'handoverToken.hash': ht.hash,
+          'handoverToken.usedAt': null,
+          'handoverToken.expiresAt': { $gt: now },
+          $or: [
+            { 'handoverToken.state': HANDOVER_TOKEN_STATE.ACTIVE },
+            { 'handoverToken.state': { $exists: false } },
+          ],
+        },
+        {
+          $set: {
+            'handoverToken.state': HANDOVER_TOKEN_STATE.SCANNED,
+            'handoverToken.scannedAt': now,
+            'handoverToken.scannedByUserId': userId || null,
+            'handoverToken.scannedByOrganizationId': organizationId,
+            'handoverToken.scanExpiresAt': scanExpiresAt,
+          },
+        },
+        { new: true }
+      )
+        .populate('donationId', 'donationCode pickupAddress location contactPhone')
+        .populate('donorId', 'name')
+        .populate('organizationId', 'name');
+
+      if (locked) {
+        matchedTransfer = locked;
+        const orgName = locked.organizationId?.name || 'Verified Organization';
+
+        for (const item of locked.items || []) {
+          if (item.status === TRANSFER_ITEM_STATUS.PENDING) {
+            await recordEvent({
+              medicineId: item.medicineId,
+              eventType: CUSTODY_EVENT_TYPES.HANDOVER_QR_SCANNED,
+              actorId: userId,
+              actorRole: ROLES.NGO,
+              data: {
+                transferCode: locked.transferCode,
+                organizationName: orgName,
+              },
+            });
+          }
+        }
+
+        await recordAuditLog({
+          userId,
+          action: AUDIT_ACTIONS.HANDOVER_QR_SCANNED,
+          req,
+          meta: {
+            transferId: locked._id,
+            transferCode: locked.transferCode,
+            organizationId,
+          },
+        });
+
+        await Notification.create({
+          userId: locked.donorId?._id || locked.donorId,
+          title: 'Handover QR Scanned 🔍',
+          message: `Your QR was scanned by ${orgName}. Verification in progress.`,
+          type: NOTIFICATION_TYPES.HANDOVER_QR_SCANNED,
+          link: `/donor/handovers/${locked._id}`,
+        });
+
+        break;
+      }
+
+      // Concurrent request may have moved state -> 'scanned'; re-evaluate idempotency
+      const fresh = await Transfer.findById(transfer._id)
+        .select('+handoverToken.hash')
+        .populate('donationId', 'donationCode pickupAddress location contactPhone')
+        .populate('donorId', 'name')
+        .populate('organizationId', 'name');
+
+      if (fresh && fresh.handoverToken?.state === HANDOVER_TOKEN_STATE.SCANNED) {
+        const sameOrg =
+          fresh.handoverToken.scannedByOrganizationId &&
+          fresh.handoverToken.scannedByOrganizationId.equals(organizationId);
+        const sameUser =
+          !fresh.handoverToken.scannedByUserId ||
+          !userId ||
+          fresh.handoverToken.scannedByUserId.equals(userId);
+        if (
+          sameOrg &&
+          sameUser &&
+          fresh.handoverToken.scanExpiresAt &&
+          new Date(fresh.handoverToken.scanExpiresAt) > now
+        ) {
+          matchedTransfer = fresh;
+          break;
+        }
+        blockedByDifferentScanner = true;
+      }
+      continue;
+    }
+
+    if (rawState === HANDOVER_TOKEN_STATE.SCANNED) {
+      if (!ht.scanExpiresAt || new Date(ht.scanExpiresAt) <= now) {
+        await Transfer.updateOne(
+          { _id: transfer._id, 'handoverToken.state': HANDOVER_TOKEN_STATE.SCANNED },
+          { $set: { 'handoverToken.state': HANDOVER_TOKEN_STATE.EXPIRED } }
+        );
+        continue;
+      }
+
+      const sameOrg =
+        ht.scannedByOrganizationId && ht.scannedByOrganizationId.equals(organizationId);
+      const sameUser =
+        !ht.scannedByUserId || !userId || ht.scannedByUserId.equals(userId);
+
+      if (sameOrg && sameUser) {
+        // Idempotent refresh for the same scanning user: return preview without extending hold
+        matchedTransfer = transfer;
+        break;
+      }
+
+      blockedByDifferentScanner = true;
+      continue;
     }
   }
 
   if (!matchedTransfer) {
-    // If a specific transfer code was searched, increment its attempt counter
-    if (query.transferCode) {
+    if (!blockedByDifferentScanner && query.transferCode) {
       const specific = await Transfer.findOne({
         transferCode: query.transferCode,
         organizationId,
@@ -313,15 +503,15 @@ export const lookupHandoverTransfer = async ({
       }
     }
 
-    throw new ApiError(
-      400,
-      'Invalid or expired handover token. Please verify with the donor and try again.'
-    );
+    throw new ApiError(400, genericErrorMessage);
   }
 
-  // Clean donor name to first name + initial for privacy
+  // Clean donor name to first name + initial for privacy and never expose hash/scanner PII
   const result = matchedTransfer.toObject();
-  delete result.handoverToken?.hash;
+  const orgName = result.organizationId?.name || null;
+  result.handoverStatus = resolveEffectiveHandoverStatus(matchedTransfer, orgName, now);
+  result.serverTime = now.toISOString();
+  delete result.handoverToken;
   if (result.donorId?.name) {
     const parts = result.donorId.name.trim().split(/\s+/);
     result.donor = {
@@ -330,6 +520,109 @@ export const lookupHandoverTransfer = async ({
   }
 
   return result;
+};
+
+/**
+ * Releases an active scan hold back to 'cancelled' when the scanning NGO backs out.
+ */
+export const releaseHandoverScan = async ({
+  code,
+  organizationId,
+  user,
+  req = null,
+}) => {
+  if (!code || typeof code !== 'string' || !code.trim()) {
+    throw new ApiError(422, 'Transfer code is required to release scan hold.');
+  }
+
+  const normalizedCode = code.trim().toUpperCase();
+  const filter = { transferCode: normalizedCode };
+  if (user.role !== ROLES.ADMIN) {
+    if (!organizationId) {
+      throw new ApiError(400, 'User is not linked to any verified organization.');
+    }
+    filter.organizationId = organizationId;
+  }
+
+  const transfer = await Transfer.findOne(filter).populate('organizationId', 'name');
+  if (!transfer) {
+    throw new ApiError(404, 'Transfer record not found.');
+  }
+
+  const now = new Date();
+  const ht = transfer.handoverToken || {};
+
+  if (ht.state !== HANDOVER_TOKEN_STATE.SCANNED) {
+    throw new ApiError(400, 'No active scan hold found for this transfer.');
+  }
+
+  if (user.role !== ROLES.ADMIN) {
+    if (ht.scannedByOrganizationId && !ht.scannedByOrganizationId.equals(organizationId)) {
+      throw new ApiError(403, 'Only the scanning organization can release this scan.');
+    }
+    if (ht.scannedByUserId && !ht.scannedByUserId.equals(user._id)) {
+      throw new ApiError(403, 'Only the user who scanned this handover pass can cancel it.');
+    }
+  }
+
+  const updated = await Transfer.findOneAndUpdate(
+    {
+      _id: transfer._id,
+      'handoverToken.state': HANDOVER_TOKEN_STATE.SCANNED,
+    },
+    {
+      $set: {
+        'handoverToken.state': HANDOVER_TOKEN_STATE.CANCELLED,
+        'handoverToken.scanExpiresAt': now,
+      },
+    },
+    { new: true }
+  ).populate('organizationId', 'name');
+
+  if (!updated) {
+    throw new ApiError(409, 'Scan state already changed before release could complete.');
+  }
+
+  const orgName = updated.organizationId?.name || 'Receiving Organization';
+
+  for (const item of updated.items || []) {
+    if (item.status === TRANSFER_ITEM_STATUS.PENDING) {
+      await recordEvent({
+        medicineId: item.medicineId,
+        eventType: CUSTODY_EVENT_TYPES.HANDOVER_QR_RELEASED,
+        actorId: user._id,
+        actorRole: user.role,
+        data: {
+          transferCode: updated.transferCode,
+          organizationName: orgName,
+        },
+      });
+    }
+  }
+
+  await recordAuditLog({
+    userId: user._id,
+    action: AUDIT_ACTIONS.HANDOVER_QR_RELEASED,
+    req,
+    meta: {
+      transferId: updated._id,
+      transferCode: updated.transferCode,
+    },
+  });
+
+  await Notification.create({
+    userId: updated.donorId,
+    title: 'Handover Scan Cancelled',
+    message: `${orgName} cancelled the verification scan for transfer ${updated.transferCode}. You can generate a new handover QR pass.`,
+    type: NOTIFICATION_TYPES.HANDOVER_QR_CANCELLED,
+    link: `/donor/handovers/${updated._id}`,
+  });
+
+  const out = updated.toObject();
+  out.handoverStatus = resolveEffectiveHandoverStatus(updated, orgName, now);
+  out.serverTime = now.toISOString();
+  delete out.handoverToken;
+  return out;
 };
 
 /**
@@ -363,6 +656,13 @@ export const receiveTransferItems = async ({
   }
 
   if (
+    transfer.handoverToken?.state === HANDOVER_TOKEN_STATE.USED ||
+    transfer.handoverToken?.usedAt
+  ) {
+    throw new ApiError(409, 'Handover pass token has already been used.');
+  }
+
+  if (
     ![TRANSFER_STATUS.SCHEDULED, TRANSFER_STATUS.PARTIALLY_COMPLETED].includes(transfer.status)
   ) {
     throw new ApiError(400, `Cannot process handover for transfer with status '${transfer.status}'.`);
@@ -376,11 +676,59 @@ export const receiveTransferItems = async ({
     );
   }
 
+  const now = new Date();
+  const htState = transfer.handoverToken?.state;
+
+  // Enforce prior scan/lookup: cannot receive directly without scanning/looking up first
   if (
-    !transfer.handoverToken?.expiresAt ||
-    new Date(transfer.handoverToken.expiresAt) <= new Date()
+    htState !== HANDOVER_TOKEN_STATE.SCANNED ||
+    !transfer.handoverToken?.scannedAt
   ) {
-    throw new ApiError(400, 'Handover pass token has expired.');
+    if (
+      htState === HANDOVER_TOKEN_STATE.ACTIVE &&
+      (!transfer.handoverToken?.expiresAt || new Date(transfer.handoverToken.expiresAt) <= now)
+    ) {
+      await Transfer.updateOne(
+        { _id: transferId, 'handoverToken.state': HANDOVER_TOKEN_STATE.ACTIVE },
+        { $set: { 'handoverToken.state': HANDOVER_TOKEN_STATE.EXPIRED } }
+      );
+    }
+    throw new ApiError(
+      400,
+      'Handover QR must be scanned and verified via lookup before confirming physical receipt.'
+    );
+  }
+
+  if (
+    !transfer.handoverToken?.scanExpiresAt ||
+    new Date(transfer.handoverToken.scanExpiresAt) <= now
+  ) {
+    await Transfer.updateOne(
+      { _id: transferId, 'handoverToken.state': HANDOVER_TOKEN_STATE.SCANNED },
+      { $set: { 'handoverToken.state': HANDOVER_TOKEN_STATE.EXPIRED } }
+    );
+    throw new ApiError(
+      400,
+      'Handover verification window has expired. Please ask the donor for a new handover pass.'
+    );
+  }
+
+  if (!isAdmin) {
+    if (
+      transfer.handoverToken.scannedByOrganizationId &&
+      !transfer.handoverToken.scannedByOrganizationId.equals(user.organizationId)
+    ) {
+      throw new ApiError(403, 'Only the organization that scanned this pass can accept items.');
+    }
+    if (
+      transfer.handoverToken.scannedByUserId &&
+      !transfer.handoverToken.scannedByUserId.equals(user._id)
+    ) {
+      throw new ApiError(
+        403,
+        'Only the user who scanned this handover pass can complete receipt.'
+      );
+    }
   }
 
   const tokenMatches = verifyHandoverToken(token, transfer.handoverToken.hash);
@@ -394,7 +742,6 @@ export const receiveTransferItems = async ({
     throw new ApiError(422, 'At least one item decision must be submitted.');
   }
 
-  const now = new Date();
   const orgName = transfer.organizationId.name || 'Verified Organization';
 
   // Pre-validate all submitted items before consuming the single-use token or mutating DB state
@@ -491,20 +838,28 @@ export const receiveTransferItems = async ({
     {
       _id: transferId,
       status: { $in: [TRANSFER_STATUS.SCHEDULED, TRANSFER_STATUS.PARTIALLY_COMPLETED] },
+      'handoverToken.state': HANDOVER_TOKEN_STATE.SCANNED,
       'handoverToken.usedAt': null,
-      'handoverToken.expiresAt': { $gt: now },
+      'handoverToken.scanExpiresAt': { $gt: now },
     },
     {
       $set: {
+        'handoverToken.state': HANDOVER_TOKEN_STATE.USED,
         'handoverToken.usedAt': now,
-        'handoverToken.expiresAt': now,
       },
     },
     { new: true }
   );
 
   if (!consumedLock) {
-    throw new ApiError(400, 'Handover pass token has already been used or expired.');
+    const latest = await Transfer.findById(transferId).select('handoverToken.state handoverToken.usedAt');
+    if (
+      latest?.handoverToken?.state === HANDOVER_TOKEN_STATE.USED ||
+      latest?.handoverToken?.usedAt
+    ) {
+      throw new ApiError(409, 'Handover pass token has already been used.');
+    }
+    throw new ApiError(400, 'Handover pass token is no longer valid or hold window expired.');
   }
 
   for (const plan of validatedPlans) {
@@ -588,9 +943,9 @@ export const receiveTransferItems = async ({
     }
   }
 
-  // Invalidate token after use
+  // Mark token used cleanly
+  transfer.handoverToken.state = HANDOVER_TOKEN_STATE.USED;
   transfer.handoverToken.usedAt = now;
-  transfer.handoverToken.expiresAt = now;
 
   // Determine overall transfer status
   const pendingItems = transfer.items.filter(
@@ -660,7 +1015,11 @@ export const receiveTransferItems = async ({
     },
   });
 
-  return transfer;
+  const out = transfer.toObject();
+  out.handoverStatus = resolveEffectiveHandoverStatus(transfer, orgName, now);
+  out.serverTime = now.toISOString();
+  delete out.handoverToken;
+  return out;
 };
 
 /**

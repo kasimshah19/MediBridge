@@ -228,9 +228,10 @@ export default function NotificationsPage() {
                       {formatDateTimeIST(item.createdAt)}
                     </span>
 
-                    {item.link && (
+                    {(item.link ||
+                      ['handover_qr_scanned', 'handover_qr_cancelled'].includes(item.type)) && (
                       <Link
-                        to={item.link}
+                        to={item.link || '/donor/handovers'}
                         onClick={() => !item.isRead && handleMarkAsRead(item._id)}
                         className="text-[#0F766E] font-medium hover:underline inline-flex items-center gap-1"
                       >

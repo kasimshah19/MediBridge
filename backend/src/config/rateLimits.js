@@ -19,9 +19,13 @@ export const createLimiter = (options) => {
 };
 
 // Global API limiter: 300 requests per minute in production, high headroom in dev/E2E
+// Skip per-transfer status polling GET /api/transfers/:id (handled by dedicated transferPollLimiter)
 export const globalLimiter = createLimiter({
   windowMs: 60 * 1000,
   max: isProd ? 300 : 5000,
+  skip: (req) =>
+    isTest ||
+    (req.method === 'GET' && /^\/transfers\/[0-9a-fA-F]{24}$/.test(req.path || '')),
   customMessage: 'Too many requests from this IP, please try again shortly.',
 });
 
@@ -74,6 +78,15 @@ export const lookupLimiter = createLimiter({
   customMessage: 'Lookup rate limit exceeded. Please wait a few minutes before trying again.',
 });
 
+// Handover status polling: 60 per minute per user (supports 2s polling cleanly without 429)
+export const transferPollLimiter = createLimiter({
+  windowMs: 60 * 1000,
+  max: isProd ? 60 : 600,
+  keyGenerator: (req) => (req.user?._id ? `user:${req.user._id}` : String(req.ip)),
+  validate: { default: false },
+  customMessage: 'Too many handover status checks. Please wait a moment.',
+});
+
 // Public verify / QR verify endpoints: 60 per 15 min
 export const publicVerifyLimiter = createLimiter({
   windowMs: 15 * 60 * 1000,
@@ -111,6 +124,7 @@ export default {
   claimsLimiter,
   tokenLimiter,
   lookupLimiter,
+  transferPollLimiter,
   publicVerifyLimiter,
   geocodeLimiter,
   reportLimiter,

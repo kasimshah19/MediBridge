@@ -3,10 +3,16 @@ import { authenticate } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { myTransfersQuerySchema } from '../validators/listQuery.validator.js';
 import {
+  tokenLimiter,
+  lookupLimiter,
+  transferPollLimiter,
+} from '../middleware/rateLimiter.js';
+import {
   getMyTransfers,
   getTransferById,
   generateHandoverTokenController,
   lookupHandoverController,
+  releaseHandoverController,
   receiveTransferItemsController,
   downloadReceiptPdfController,
 } from '../controllers/transfer.controller.js';
@@ -18,14 +24,17 @@ router.use(authenticate);
 // List transfers for current user (Donor or NGO)
 router.get('/my', validate(myTransfersQuerySchema, 'query'), getMyTransfers);
 
-// NGO token lookup & verification
-router.post('/handover/lookup', lookupHandoverController);
+// NGO token lookup & verification (strict rate limit)
+router.post('/handover/lookup', lookupLimiter, lookupHandoverController);
 
-// Details for a single transfer
-router.get('/:id', getTransferById);
+// NGO releases / cancels an active scan hold
+router.post('/handover/release', releaseHandoverController);
 
-// Donor generates 15-min ephemeral handover token
-router.post('/:id/handover-token', generateHandoverTokenController);
+// Details for a single transfer (polling-friendly per-user rate limit)
+router.get('/:id', transferPollLimiter, getTransferById);
+
+// Donor generates 15-min ephemeral handover token (strict rate limit)
+router.post('/:id/handover-token', tokenLimiter, generateHandoverTokenController);
 
 // NGO marks items received / rejected
 router.post('/:id/receive', receiveTransferItemsController);

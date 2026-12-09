@@ -551,6 +551,13 @@ describe('Donations List 400 Regression, Visibility Matrix, QA Script & Admin Do
       .set('Authorization', `Bearer ${tok.donor}`);
     expect(tokGen.status).toBe(200);
     const rawToken = tokGen.body.data.token;
+    const transferCode = myTransfers.body.data.transfers[0].transferCode;
+
+    const lookupRes = await request(app)
+      .post('/api/transfers/handover/lookup')
+      .set('Authorization', `Bearer ${tok.insideNgo}`)
+      .send({ code: transferCode, token: rawToken });
+    expect(lookupRes.status).toBe(200);
 
     const receiveRes = await request(app)
       .post(`/api/transfers/${transferId}/receive`)

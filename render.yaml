@@ -45,6 +45,8 @@ services:
         value: "5,10,20,50,100,150,200,300,400,500"
       - key: DEFAULT_RADIUS_KM
         value: "10"
+      - key: HANDOVER_SCAN_HOLD_MINUTES
+        value: "10"
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET

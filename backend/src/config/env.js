@@ -62,6 +62,7 @@ const envSchema = z.object({
     .string()
     .default('medibridge_qr_signing_secret_dev_key_32bytes_long!!'),
   HANDOVER_TOKEN_TTL_MINUTES: z.string().default('15').transform(Number),
+  HANDOVER_SCAN_HOLD_MINUTES: z.string().default('10').transform(Number),
   HANDOVER_REMINDER_DAYS: z.string().default('3').transform(Number),
   HANDOVER_AUTO_CANCEL_DAYS: z.string().default('14').transform(Number),
   HANDOVER_TOKEN_MAX_ATTEMPTS: z.string().default('5').transform(Number),

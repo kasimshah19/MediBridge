@@ -433,8 +433,14 @@ describe('Section A.3 / B Deep Service & Middleware Coverage Suite', () => {
     }
     await expect(transferService.lookupHandoverTransfer({ code: tr.transferCode, token: 'BADTOKEN', organizationId: org._id })).rejects.toMatchObject({ statusCode: 429 });
 
-    // Re-issue token -> partial receipt with not_presented
+    // Re-issue token -> lookup first -> partial receipt with not_presented
     const tokRes2 = await transferService.generateTransferHandoverToken(tr._id, donor.user._id);
+    await transferService.lookupHandoverTransfer({
+      code: tr.transferCode,
+      token: tokRes2.token,
+      organizationId: org._id,
+      userId: ngoU.user._id,
+    });
     const updated = await transferService.receiveTransferItems({
       transferId: tr._id,
       user: ngoU.user,

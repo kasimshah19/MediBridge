@@ -23,6 +23,11 @@ export const lookupHandoverTransfer = async ({ code, token }) => {
   return response.data;
 };
 
+export const releaseHandoverScan = async (code) => {
+  const response = await api.post('/transfers/handover/release', { code });
+  return response.data;
+};
+
 export const receiveTransferItems = async (id, { token, items }) => {
   const response = await api.post(`/transfers/${id}/receive`, { token, items });
   return response.data;
@@ -40,6 +45,7 @@ export default {
   getTransferById,
   generateHandoverToken,
   lookupHandoverTransfer,
+  releaseHandoverScan,
   receiveTransferItems,
   downloadReceiptPdf,
 };
