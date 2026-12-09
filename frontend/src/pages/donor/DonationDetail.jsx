@@ -56,6 +56,7 @@ import PreviewSwitch from '../../components/maps/PreviewSwitch';
 import MapViewSwitch from '../../components/maps/MapViewSwitch';
 import RadiusSelector from '../../components/matching/RadiusSelector';
 import DistanceBadge from '../../components/matching/DistanceBadge';
+import SelectedNgoDrawer from '../../components/matching/SelectedNgoDrawer';
 import usePublicConfig from '../../hooks/usePublicConfig';
 
 function ItemClarificationForm({ donationId, item, onSubmitted }) {
@@ -255,6 +256,8 @@ export default function DonationDetail() {
   const [nearestNearbyOrg, setNearestNearbyOrg] = useState(null);
   const [loadingNearby, setLoadingNearby] = useState(false);
   const [selectedNearbyOrgId, setSelectedNearbyOrgId] = useState(null);
+  const [selectedNearbyOrg, setSelectedNearbyOrg] = useState(null);
+  const [nearbyDrawerOpen, setNearbyDrawerOpen] = useState(false);
 
   const fetchDetails = async () => {
     try {
@@ -449,8 +452,13 @@ export default function DonationDetail() {
       <DonationTimeline donation={donation} />
 
       {['submitted', 'under_verification', 'more_info_required'].includes(donation.status) && (
-        <div className="rounded-xl bg-[#F0FDFA] border border-[#0F766E]/20 px-4 py-3 text-xs text-[#115E59]">
-          <strong className="font-medium">What happens next:</strong> A licensed pharmacist will verify it, then nearby verified NGOs can request it.
+        <div className="rounded-xl bg-[#F0FDFA] border border-[#0F766E]/20 px-4 py-3 text-xs text-[#115E59] space-y-1">
+          <p>
+            <strong className="font-medium">What happens next:</strong> Next: pharmacist verification, then you can offer it to a nearby NGO.
+          </p>
+          <p className="text-[11px] text-[#115E59]/80">
+            A licensed pharmacist will verify it, then nearby verified NGOs can request it.
+          </p>
         </div>
       )}
 
@@ -556,7 +564,19 @@ export default function DonationDetail() {
                             data: org,
                           }))}
                           selectedId={selectedNearbyOrgId}
-                          onSelectMarker={(m) => setSelectedNearbyOrgId(m ? m.id : null)}
+                          onSelectMarker={(m) => {
+                            if (!m) {
+                              setSelectedNearbyOrgId(null);
+                              setNearbyDrawerOpen(false);
+                              return;
+                            }
+                            const orgObj = m.data || nearbyOrgs.find((o) => o._id === m.id);
+                            setSelectedNearbyOrgId(m.id);
+                            if (orgObj) {
+                              setSelectedNearbyOrg(orgObj);
+                              setNearbyDrawerOpen(true);
+                            }
+                          }}
                           height="h-64 sm:h-72"
                           ariaLabel="Nearby verified organizations for this donation"
                           renderPopupContent={(marker) => (
@@ -619,7 +639,11 @@ export default function DonationDetail() {
                           nearbyOrgs.slice(0, 6).map((org) => (
                             <div
                               key={org._id}
-                              onClick={() => setSelectedNearbyOrgId(org._id)}
+                              onClick={() => {
+                                setSelectedNearbyOrgId(org._id);
+                                setSelectedNearbyOrg(org);
+                                setNearbyDrawerOpen(true);
+                              }}
                               className={`p-3 rounded-xl bg-white cursor-pointer transition border ${
                                 String(selectedNearbyOrgId) === String(org._id)
                                   ? 'border-[#0F766E] ring-1 ring-[#0F766E]/20'
@@ -1178,6 +1202,15 @@ export default function DonationDetail() {
         claimId={handoverClaimId}
         userRole="donor"
         pickupCoordinates={{ lat: position[0], lng: position[1] }}
+      />
+
+      {/* Selected NGO Drawer + Offer Flow + Next-Steps Stepper */}
+      <SelectedNgoDrawer
+        isOpen={nearbyDrawerOpen}
+        onClose={() => setNearbyDrawerOpen(false)}
+        organization={selectedNearbyOrg}
+        fixedDonation={donation}
+        onOfferSuccess={() => fetchDetails()}
       />
     </div>
   );

@@ -6,24 +6,21 @@ import {
   Navigation,
   Map as MapIcon,
   List as ListIcon,
-  AlertCircle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { getNearbyOrganizations } from '../../api/geo.api';
 import { getMyDonations } from '../../api/donation.api';
-import { createClaim } from '../../api/claim.api';
 import MapViewSwitch from '../../components/maps/MapViewSwitch';
 import LocationPickerSwitch from '../../components/maps/LocationPickerSwitch';
 import RadiusSelector from '../../components/matching/RadiusSelector';
 import DistanceBadge from '../../components/matching/DistanceBadge';
-import ItemSelectList from '../../components/matching/ItemSelectList';
+import SelectedNgoDrawer from '../../components/matching/SelectedNgoDrawer';
 import usePublicConfig from '../../hooks/usePublicConfig';
 import {
   watchCurrentIndiaLocation,
   getAccuracyWarning,
 } from '../../components/maps/indiaGeo';
-import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
@@ -62,14 +59,27 @@ export default function DonorNearby() {
   const [mobileView, setMobileView] = useState('list'); // 'list' | 'map'
   const cardRefs = useRef({});
 
-  // Offer modal state
-  const [offerModalOpen, setOfferModalOpen] = useState(false);
-  const [targetOrg, setTargetOrg] = useState(null);
-  const [approvedDonations, setApprovedDonations] = useState([]);
-  const [selectedDonationId, setSelectedDonationId] = useState('');
-  const [selectedMedicineIds, setSelectedMedicineIds] = useState([]);
-  const [offerMessage, setOfferMessage] = useState('');
-  const [submittingOffer, setSubmittingOffer] = useState(false);
+  // Selected NGO drawer & donor donations state
+  const [ngoDrawerOpen, setNgoDrawerOpen] = useState(false);
+  const [selectedOrg, setSelectedOrg] = useState(null);
+  const [donorDonations, setDonorDonations] = useState([]);
+  const [donationsLoading, setDonationsLoading] = useState(false);
+
+  const loadDonorDonations = async () => {
+    setDonationsLoading(true);
+    try {
+      const res = await getMyDonations({ page: 1, limit: 20 });
+      setDonorDonations(res?.data?.donations || res?.data?.items || []);
+    } catch {
+      setDonorDonations([]);
+    } finally {
+      setDonationsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadDonorDonations();
+  }, []);
 
   useEffect(() => {
     fetchNearby();
@@ -96,76 +106,12 @@ export default function DonorNearby() {
     }
   };
 
-  const openOfferModal = async (org) => {
-    setTargetOrg(org);
-    setOfferMessage('');
-    setSelectedMedicineIds([]);
-    setOfferModalOpen(true);
-
-    try {
-      const res = await getMyDonations({ status: 'approved', limit: 20 });
-      const available = res.data?.donations || [];
-      setApprovedDonations(available);
-      if (available.length > 0) {
-        setSelectedDonationId(available[0]._id);
-        const viableMeds = (available[0].items || []).filter(
-          (m) => m.status === 'approved' && !m.reservation
-        );
-        setSelectedMedicineIds(viableMeds.map((m) => m._id));
-      } else {
-        setSelectedDonationId('');
-      }
-    } catch (_err) {
-      toast.error('Failed to load your approved donations.');
-    }
+  const openNgoDrawer = (org) => {
+    if (!org) return;
+    setSelectedOrgId(org._id);
+    setSelectedOrg(org);
+    setNgoDrawerOpen(true);
   };
-
-  const handleDonationChange = (e) => {
-    const donationId = e.target.value;
-    setSelectedDonationId(donationId);
-    const donation = approvedDonations.find((d) => d._id === donationId);
-    if (donation) {
-      const viableMeds = (donation.items || []).filter(
-        (m) => m.status === 'approved' && !m.reservation
-      );
-      setSelectedMedicineIds(viableMeds.map((m) => m._id));
-    } else {
-      setSelectedMedicineIds([]);
-    }
-  };
-
-  const handleSubmitOffer = async (e) => {
-    e.preventDefault();
-    if (!selectedDonationId) {
-      toast.error('Please select an approved donation to offer.');
-      return;
-    }
-    if (selectedMedicineIds.length === 0) {
-      toast.error('Please select at least 1 medicine to offer.');
-      return;
-    }
-
-    setSubmittingOffer(true);
-    try {
-      await createClaim({
-        donationId: selectedDonationId,
-        organizationId: targetOrg._id,
-        medicineIds: selectedMedicineIds,
-        message: offerMessage.trim(),
-      });
-      toast.success(`Medicine offer sent to ${targetOrg.name}! ðŸŽ‰`);
-      setOfferModalOpen(false);
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to submit offer.');
-    } finally {
-      setSubmittingOffer(false);
-    }
-  };
-
-  const activeDonation = approvedDonations.find((d) => d._id === selectedDonationId);
-  const activeAvailableItems = (activeDonation?.items || []).filter(
-    (m) => m.status === 'approved' && !m.reservation
-  );
 
   const handleUseCurrentLocation = () => {
     setLocatingGps(true);
@@ -193,10 +139,14 @@ export default function DonorNearby() {
   const handleSelectOrg = (markerOrOrg) => {
     if (!markerOrOrg) {
       setSelectedOrgId(null);
+      setNgoDrawerOpen(false);
       return;
     }
-    const id = markerOrOrg.id || markerOrOrg._id;
+    const orgData = markerOrOrg.data || organizations.find((o) => o._id === (markerOrOrg.id || markerOrOrg._id)) || markerOrOrg;
+    const id = orgData._id || markerOrOrg.id;
     setSelectedOrgId(id);
+    setSelectedOrg(orgData);
+    setNgoDrawerOpen(true);
     const cardEl = cardRefs.current[id];
     if (cardEl && typeof cardEl.scrollIntoView === 'function') {
       cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -380,10 +330,10 @@ export default function DonorNearby() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => openOfferModal(org)}
+                    onClick={() => openNgoDrawer(org)}
                     className="w-full py-1.5 px-2.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold text-[11px] transition-colors"
                   >
-                    Offer Donation
+                    Select NGO
                   </button>
                 </div>
               );
@@ -452,7 +402,7 @@ export default function DonorNearby() {
                   ref={(el) => {
                     if (el) cardRefs.current[org._id] = el;
                   }}
-                  onClick={() => setSelectedOrgId(org._id)}
+                  onClick={() => openNgoDrawer(org)}
                   className={`bg-white rounded-xl p-4 sm:p-5 shadow-xs hover:shadow-sm transition cursor-pointer ${
                     isSelected
                       ? 'border-2 border-[#0F766E] ring-2 ring-[#0F766E]/10'
@@ -476,7 +426,7 @@ export default function DonorNearby() {
                       className="bg-teal-600 hover:bg-teal-700 font-semibold"
                       onClick={(e) => {
                         e.stopPropagation();
-                        openOfferModal(org);
+                        openNgoDrawer(org);
                       }}
                     >
                       Offer Donation
@@ -532,98 +482,15 @@ export default function DonorNearby() {
         </div>
       </div>
 
-      {/* Offer Medicine Modal */}
-      <Modal
-        isOpen={offerModalOpen}
-        onClose={() => setOfferModalOpen(false)}
-        title={targetOrg ? `Offer Medicine to ${targetOrg.name}` : 'Offer Donation'}
-      >
-        <form onSubmit={handleSubmitOffer} className="space-y-4">
-          <p className="text-xs text-slate-600">
-            Select one of your approved donations to offer directly to this healthcare organization.
-          </p>
-
-          {approvedDonations.length === 0 ? (
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-center">
-              <AlertCircle className="w-6 h-6 text-amber-600 mx-auto mb-1.5" />
-              <p className="text-xs font-semibold text-amber-900">No Approved Donations Available</p>
-              <p className="text-xs text-amber-700 mt-1">
-                You do not have any verified donations in "Approved" status ready for matching.
-              </p>
-            </div>
-          ) : (
-            <>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700  mb-1.5">
-                  Choose Approved Donation
-                </label>
-                <select
-                  aria-label="Select donation to match"
-                  value={selectedDonationId}
-                  onChange={handleDonationChange}
-                  className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-                >
-                  {approvedDonations.map((d) => (
-                    <option key={d._id} value={d._id}>
-                      {d.donationCode} - {d.pickupAddress?.city || 'Local'} ({d.items?.length || 0} items)
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {activeAvailableItems.length > 0 ? (
-                <ItemSelectList
-                  items={activeAvailableItems}
-                  selectedIds={selectedMedicineIds}
-                  onChange={setSelectedMedicineIds}
-                />
-              ) : (
-                <p className="text-xs text-slate-500 italic p-2 bg-slate-50 rounded">
-                  No unreserved approved items in this donation.
-                </p>
-              )}
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700  mb-1.5">
-                  Optional Note for NGO
-                </label>
-                <textarea
-                  rows={2}
-                  maxLength={300}
-                  placeholder="e.g. Can arrange pickup on weekdays between 10 AM and 2 PM..."
-                  value={offerMessage}
-                  onChange={(e) => setOfferMessage(e.target.value)}
-                  className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-                />
-                <span className="text-xs text-slate-400 block text-right">
-                  {offerMessage.length}/300 characters
-                </span>
-              </div>
-
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setOfferModalOpen(false)}
-                  disabled={submittingOffer}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="sm"
-                  disabled={submittingOffer || selectedMedicineIds.length === 0}
-                  className="bg-teal-600 hover:bg-teal-700"
-                >
-                  {submittingOffer ? 'Sending Offer...' : 'Send Medicine Offer'}
-                </Button>
-              </div>
-            </>
-          )}
-        </form>
-      </Modal>
+      {/* Selected NGO Drawer + Offer Flow + Next-Steps Stepper */}
+      <SelectedNgoDrawer
+        isOpen={ngoDrawerOpen}
+        onClose={() => setNgoDrawerOpen(false)}
+        organization={selectedOrg}
+        donations={donorDonations}
+        donationsLoading={donationsLoading}
+        onOfferSuccess={loadDonorDonations}
+      />
     </div>
   );
 }

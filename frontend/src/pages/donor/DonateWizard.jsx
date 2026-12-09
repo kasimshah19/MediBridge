@@ -743,7 +743,7 @@ export default function DonateWizard() {
 
           {!isScreeningRejected && (
             <p className="text-xs text-[#525252] max-w-lg mx-auto mt-3">
-              <strong className="font-medium text-[#171717]">What happens next:</strong> A licensed pharmacist will verify your donation, then nearby verified NGOs can request it.
+              <strong className="font-medium text-[#171717]">What happens next:</strong> Next: pharmacist verification, then you can offer it to a nearby NGO.
             </p>
           )}
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Building2,
   User,
@@ -11,17 +12,21 @@ import {
   Ban,
   CheckCircle2,
   XCircle,
+  QrCode,
+  FileCheck2,
 } from 'lucide-react';
 import ClaimStatusBadge from './ClaimStatusBadge';
 import DistanceBadge from './DistanceBadge';
 import ResponseCountdown from './ResponseCountdown';
 import ClaimTimeline from './ClaimTimeline';
+import OfferNextStepsStepper, { deriveClaimFlowState } from './OfferNextStepsStepper';
 import Button from '../ui/Button';
 
 export default function ClaimCard({
   claim,
   userRole = 'donor', // 'donor' | 'ngo' | 'admin'
   userId = '',
+  transfer = null,
   onAccept,
   onDecline,
   onWithdraw,
@@ -36,6 +41,10 @@ export default function ClaimCard({
   const isDonor = userRole === 'donor';
   const isNgo = userRole === 'ngo';
   const isAdmin = userRole === 'admin';
+  const flowState = deriveClaimFlowState(claim, transfer);
+  const isClosedForRetry = ['declined', 'expired', 'cancelled', 'withdrawn', 'superseded'].includes(
+    claim.status
+  );
 
   const isPending = claim.status === 'pending';
   const isAccepted = claim.status === 'accepted';
@@ -120,6 +129,15 @@ export default function ClaimCard({
         </p>
       )}
 
+      {isDonor && (
+        <OfferNextStepsStepper
+          compact
+          currentStep={flowState.currentStep}
+          terminalStatus={flowState.terminalStatus}
+          className="my-2.5"
+        />
+      )}
+
       {/* Action Footer */}
       <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
         <button
@@ -131,9 +149,53 @@ export default function ClaimCard({
           {showTimeline ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
         </button>
 
-        <div className="flex items-center gap-2">
-          {/* Handover contact disclosure button when accepted */}
-          {isAccepted && onViewHandover && (
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Donor next-action buttons based on claim & transfer lifecycle */}
+          {isDonor && isAccepted && (
+            <>
+              {onViewHandover && (
+                <Button
+                  size="xs"
+                  variant="outline"
+                  className="text-[#0F766E] border-teal-200 hover:bg-teal-50 font-semibold flex items-center gap-1.5"
+                  onClick={() => onViewHandover(claim)}
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>View contact details</span>
+                </Button>
+              )}
+              {flowState.stateKey === 'completed' ? (
+                <Link
+                  to={transfer?._id ? `/donor/handovers/${transfer._id}` : '/donor/handovers'}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                >
+                  <FileCheck2 className="w-3.5 h-3.5" />
+                  <span>View receipt & completion</span>
+                </Link>
+              ) : (
+                <Link
+                  to={transfer?._id ? `/donor/handovers/${transfer._id}` : '/donor/handovers'}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold transition-colors"
+                >
+                  <QrCode className="w-3.5 h-3.5" />
+                  <span>Generate handover QR</span>
+                </Link>
+              )}
+            </>
+          )}
+
+          {isDonor && isClosedForRetry && (
+            <Link
+              to="/donor/nearby"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold transition-colors"
+            >
+              <span>Choose another NGO</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          )}
+
+          {/* NGO handover contact disclosure button when accepted */}
+          {!isDonor && isAccepted && onViewHandover && (
             <Button
               size="xs"
               variant="primary"
