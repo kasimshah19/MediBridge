@@ -117,11 +117,10 @@ const requestSchema = new mongoose.Schema(
 );
 
 // Auto-populate medicineNameLower before validation/saving
-requestSchema.pre('validate', function (next) {
+requestSchema.pre('validate', function () {
   if (this.medicineName) {
     this.medicineNameLower = this.medicineName.toLowerCase().trim();
   }
-  next();
 });
 
 // Indexes for high performance NGO requirements discovery

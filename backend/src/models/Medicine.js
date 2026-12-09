@@ -260,14 +260,13 @@ const medicineSchema = new mongoose.Schema(
 );
 
 // Pre-save to ensure nameLower is always synced
-medicineSchema.pre('save', function (next) {
+medicineSchema.pre('save', function () {
   if (this.name) {
     this.nameLower = this.name.toLowerCase().trim();
   }
   if (this.batchNumber) {
     this.batchNumber = this.batchNumber.toUpperCase().trim();
   }
-  next();
 });
 
 // Compound index for duplicate detection

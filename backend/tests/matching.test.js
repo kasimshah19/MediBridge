@@ -19,7 +19,7 @@ describe('Phase 6: Matching & Requirement Compliance Validator Tests', () => {
         urgency: 'urgent',
       });
       expect(result.success).toBe(false);
-      expect(result.error.errors[0].message).toContain('controlled substances or narcotics');
+      expect((result.error.issues || result.error.errors)[0].message).toContain('controlled substances or narcotics');
     });
 
     test('Rejects cold-chain medications (e.g. Insulin, Vaccines)', () => {
@@ -30,7 +30,7 @@ describe('Phase 6: Matching & Requirement Compliance Validator Tests', () => {
         urgency: 'urgent',
       });
       expect(result.success).toBe(false);
-      expect(result.error.errors[0].message).toContain('Cold-chain items');
+      expect((result.error.issues || result.error.errors)[0].message).toContain('Cold-chain items');
     });
 
     test('Rejects injections and infusions', () => {
@@ -41,7 +41,7 @@ describe('Phase 6: Matching & Requirement Compliance Validator Tests', () => {
         urgency: 'urgent',
       });
       expect(result.success).toBe(false);
-      expect(result.error.errors[0].message).toContain('Injections and intravenous formulations');
+      expect((result.error.issues || result.error.errors)[0].message).toContain('Injections and intravenous formulations');
     });
 
     test('Rejects non-compliant genericName when medicineName is generic', () => {
@@ -53,7 +53,7 @@ describe('Phase 6: Matching & Requirement Compliance Validator Tests', () => {
         urgency: 'routine',
       });
       expect(result.success).toBe(false);
-      expect(result.error.errors[0].message).toContain('controlled substances or narcotics');
+      expect((result.error.issues || result.error.errors)[0].message).toContain('controlled substances or narcotics');
     });
 
     test('Rejects past neededBy date', () => {
@@ -68,7 +68,7 @@ describe('Phase 6: Matching & Requirement Compliance Validator Tests', () => {
         neededBy: yesterday.toISOString(),
       });
       expect(result.success).toBe(false);
-      expect(result.error.errors[0].message).toContain('Needed-by date must be today or in the future');
+      expect((result.error.issues || result.error.errors)[0].message).toContain('Needed-by date must be today or in the future');
     });
 
     test('Accepts valid standard oral medication requirement', () => {
@@ -105,7 +105,7 @@ describe('Phase 6: Matching & Requirement Compliance Validator Tests', () => {
     test('Rejects arbitrary or unsupported radius values (e.g. 15, 50 km)', () => {
       const result = nearbyQuerySchema.safeParse({ lat: 19.076, lng: 72.8777, radiusKm: 15 });
       expect(result.success).toBe(false);
-      expect(result.error.errors[0].message).toContain('Radius must be one of: 5, 10, 20 km');
+      expect((result.error.issues || result.error.errors)[0].message).toContain('Radius must be one of: 5, 10, 20 km');
     });
 
     test('Rejects coordinates outside India bounds', () => {

@@ -101,7 +101,7 @@ const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
   console.error('❌ Environment variable validation failed:');
-  console.error(parsed.error.format());
+  console.error(parsed.error.issues || parsed.error.message);
   process.exit(1);
 }
 

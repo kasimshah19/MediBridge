@@ -1,6 +1,6 @@
 import multer from 'multer';
 import path from 'path';
-import FileType from 'file-type';
+import { fileTypeFromBuffer } from 'file-type';
 import ApiError from '../utils/ApiError.js';
 
 // Allowed MIME types and extensions
@@ -54,7 +54,7 @@ export const uploadDocumentMiddleware = (fieldName = 'file') => {
 
       try {
         // Deep inspection via magic bytes
-        const detectedType = await FileType.fromBuffer(req.file.buffer);
+        const detectedType = await fileTypeFromBuffer(req.file.buffer);
 
         // If file-type detects something, it must be in our allowed mime types
         // If file-type is undefined (e.g. some flat text/corrupted files) or not allowed, reject
@@ -123,7 +123,7 @@ export const uploadPhotoMiddleware = (fieldName = 'photo') => {
       }
 
       try {
-        const detectedType = await FileType.fromBuffer(req.file.buffer);
+        const detectedType = await fileTypeFromBuffer(req.file.buffer);
 
         if (!detectedType || !ALLOWED_PHOTO_MIME_TYPES.includes(detectedType.mime)) {
           return next(
