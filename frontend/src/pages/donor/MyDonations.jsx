@@ -21,6 +21,7 @@ import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
+import { DonationRecordArtwork } from '../../components/illustrations/DonationArtwork';
 import Modal from '../../components/ui/Modal';
 import StatusBadge from '../../components/common/StatusBadge';
 import { getMyDonations, deleteDraftDonation } from '../../api/donation.api';
@@ -190,17 +191,20 @@ export default function MyDonations() {
         <Card className="p-8">
           <EmptyState
             icon={Package}
-            title={search ? 'No matching donations' : 'No donations in this tab'}
+            illustration={!search && activeTab === 'all' ? <DonationRecordArtwork /> : null}
+            title={search ? 'No matching donations' : activeTab === 'all' ? 'Your donation record starts here' : 'No donations in this tab'}
             description={
               search
                 ? `No donations found matching "${search}".`
-                : 'No donations recorded under this status.'
+                : activeTab === 'all'
+                  ? 'Submit sealed medicines to start your donation history. Follow each review and handover here.'
+                  : 'No donations recorded under this status.'
             }
             action={
               <Link to="/donor/donate">
                 <Button variant="outline" size="sm">
                   <PlusCircle size={14} strokeWidth={1.5} />
-                  Donate medicines
+                  Submit donation
                 </Button>
               </Link>
             }

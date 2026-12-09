@@ -1,0 +1,292 @@
+[
+  {
+    "name": "landing",
+    "width": 1440,
+    "reduced": false,
+    "animations": [
+      {
+        "name": "artwork-route",
+        "iterations": 1
+      },
+      {
+        "name": "artwork-arrive",
+        "iterations": 1
+      },
+      {
+        "name": "artwork-arrive",
+        "iterations": 1
+      },
+      {
+        "name": "artwork-arrive",
+        "iterations": 1
+      }
+    ],
+    "final": [
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      },
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      },
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "empty-record",
+    "width": 1440,
+    "reduced": false,
+    "animations": [
+      {
+        "name": "artwork-arrive",
+        "iterations": 1
+      },
+      {
+        "name": "artwork-settle",
+        "iterations": 1
+      }
+    ],
+    "final": [
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      },
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "submission-success",
+    "width": 1440,
+    "reduced": false,
+    "animations": [
+      {
+        "name": "artwork-settle",
+        "iterations": 1
+      },
+      {
+        "name": "artwork-stamp",
+        "iterations": 1
+      }
+    ],
+    "final": [
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      },
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "landing",
+    "width": 1440,
+    "reduced": true,
+    "animations": [],
+    "final": [
+      {
+        "opacity": "1",
+        "transform": "none"
+      },
+      {
+        "opacity": "1",
+        "transform": "none"
+      },
+      {
+        "opacity": "1",
+        "transform": "none"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "empty-record",
+    "width": 1440,
+    "reduced": true,
+    "animations": [],
+    "final": [
+      {
+        "opacity": "1",
+        "transform": "none"
+      },
+      {
+        "opacity": "1",
+        "transform": "none"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "submission-success",
+    "width": 1440,
+    "reduced": true,
+    "animations": [],
+    "final": [
+      {
+        "opacity": "1",
+        "transform": "none"
+      },
+      {
+        "opacity": "1",
+        "transform": "none"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "landing",
+    "width": 360,
+    "reduced": false,
+    "animations": [
+      {
+        "name": "artwork-route",
+        "iterations": 1
+      },
+      {
+        "name": "artwork-arrive",
+        "iterations": 1
+      },
+      {
+        "name": "artwork-arrive",
+        "iterations": 1
+      },
+      {
+        "name": "artwork-arrive",
+        "iterations": 1
+      }
+    ],
+    "final": [
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      },
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      },
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "empty-record",
+    "width": 360,
+    "reduced": false,
+    "animations": [
+      {
+        "name": "artwork-arrive",
+        "iterations": 1
+      },
+      {
+        "name": "artwork-settle",
+        "iterations": 1
+      }
+    ],
+    "final": [
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      },
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "submission-success",
+    "width": 360,
+    "reduced": false,
+    "animations": [
+      {
+        "name": "artwork-settle",
+        "iterations": 1
+      },
+      {
+        "name": "artwork-stamp",
+        "iterations": 1
+      }
+    ],
+    "final": [
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      },
+      {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "landing",
+    "width": 360,
+    "reduced": true,
+    "animations": [],
+    "final": [
+      {
+        "opacity": "1",
+        "transform": "none"
+      },
+      {
+        "opacity": "1",
+        "transform": "none"
+      },
+      {
+        "opacity": "1",
+        "transform": "none"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "empty-record",
+    "width": 360,
+    "reduced": true,
+    "animations": [],
+    "final": [
+      {
+        "opacity": "1",
+        "transform": "none"
+      },
+      {
+        "opacity": "1",
+        "transform": "none"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "submission-success",
+    "width": 360,
+    "reduced": true,
+    "animations": [],
+    "final": [
+      {
+        "opacity": "1",
+        "transform": "none"
+      },
+      {
+        "opacity": "1",
+        "transform": "none"
+      }
+    ],
+    "errors": []
+  }
+]

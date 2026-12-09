@@ -1,0 +1,27 @@
+.donation-journey { position: relative; isolation: isolate; }
+.journey-stages { position: relative; display: grid; gap: 16px; }
+.journey-stage { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; min-height: 96px; }
+.journey-object { width: 112px; height: 96px; object-fit: contain; animation: artwork-arrive 480ms var(--ease-ui) both; animation-delay: calc(var(--stage) * 240ms); }
+.journey-route { position: absolute; top: 0; left: 8px; width: 96px; height: 320px; z-index: -1; fill: none; stroke: #0f766e; stroke-width: 1.5; stroke-dasharray: 420; stroke-dashoffset: 0; opacity: .35; }
+.journey-route path { animation: artwork-route 960ms var(--ease-ui) both; }
+.donation-art { position: relative; isolation: isolate; margin-inline: auto; flex-shrink: 0; }
+.donation-art img { position: absolute; object-fit: contain; }
+.donation-art--success { width: min(248px, 100%); height: 176px; }
+.success-parcel { left: 8px; top: 4px; width: 87%; animation: artwork-settle 600ms var(--ease-ui) both; }
+.success-seal { right: 8px; bottom: 20px; width: 26%; animation: artwork-stamp 360ms var(--ease-ui) 480ms both; }
+.parcel-ground { position: absolute; width: 160px; height: 8px; border-radius: 50%; background: #d9d5ca; opacity: .45; bottom: 12px; left: 32px; }
+.donation-art--record { width: min(256px, 100%); height: 152px; margin-bottom: 16px; }
+.record-ledger { right: 0; top: 0; width: 78%; animation: artwork-arrive 480ms var(--ease-ui) both; }
+.record-parcel { left: 0; bottom: 0; width: 48%; animation: artwork-settle 560ms var(--ease-ui) 120ms both; }
+@keyframes artwork-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes artwork-settle { from { opacity: 0; transform: translateY(-12px) rotate(-4deg); } to { opacity: 1; transform: none; } }
+@keyframes artwork-stamp { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
+@keyframes artwork-route { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
+@media (max-width: 400px) {
+  .journey-stage { grid-template-columns: 80px 1fr; gap: 12px; }
+  .journey-object { width: 80px; height: 96px; }
+  .journey-route { left: -8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .donation-art img, .journey-object, .journey-route path { animation: none; }
+}

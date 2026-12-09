@@ -1,11 +1,6 @@
 import { Link } from 'react-router-dom';
-import { PackageCheck, ShieldCheck, HeartHandshake, ArrowRight } from 'lucide-react';
-
-const stages = [
-  { icon: PackageCheck, title: 'Submit sealed medicines', detail: 'Add medicine details, expiry dates, and package photos' },
-  { icon: ShieldCheck, title: 'Pharmacist verification', detail: 'A pharmacist reviews each item before it becomes available' },
-  { icon: HeartHandshake, title: 'Match and hand over', detail: 'Coordinate with an NGO and record the handover' },
-];
+import { ArrowRight } from 'lucide-react';
+import { DonationJourney } from '../illustrations/DonationArtwork';
 
 export default function HeroSection() {
   return (
@@ -20,15 +15,8 @@ export default function HeroSection() {
           </div>
         </div>
         <div className="bg-white rounded-2xl border border-hairline p-6 sm:p-8">
-          <h2 className="text-xl mb-8">From sealed package to recorded handover</h2>
-          <ol className="space-y-8">
-            {stages.map(({ icon: Icon, title, detail }) => (
-              <li key={title} className="flex gap-4">
-                <span className="rounded-lg bg-primary-50 text-primary-800 p-3 h-fit"><Icon size={20} strokeWidth={1.5} /></span>
-                <div><h3 className="font-medium">{title}</h3><p className="text-sm mt-1 leading-relaxed">{detail}</p></div>
-              </li>
-            ))}
-          </ol>
+          <h2 className="text-xl mb-6">From sealed package to recorded handover</h2>
+          <DonationJourney />
         </div>
       </div>
     </section>

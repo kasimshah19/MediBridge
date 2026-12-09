@@ -13,7 +13,6 @@ import {
   ChevronUp,
   AlertTriangle,
   AlertOctagon,
-  CheckCircle2,
   XCircle,
   Clock,
   ArrowRight,
@@ -45,6 +44,7 @@ import {
   hasPinAddressMismatch,
 } from '../../components/maps/indiaGeo';
 import Lightbox from '../../components/ui/Lightbox';
+import { DonationSuccessArtwork } from '../../components/illustrations/DonationArtwork';
 import { useAuth } from '../../context/AuthContext';
 import {
   createDraftDonation,
@@ -709,7 +709,7 @@ export default function DonateWizard() {
       submitResult.items?.filter((i) => i.screening?.status === 'rejected') || [];
 
     return (
-      <div className="max-w-3xl mx-auto space-y-6 py-6 animate-fade-in">
+      <div className="max-w-3xl mx-auto space-y-6 py-6">
         <Card className="p-8 text-center bg-white shadow-hover border border-teal-900/10">
           <div className="mb-4 flex justify-center">
             {isScreeningRejected ? (
@@ -717,9 +717,7 @@ export default function DonateWizard() {
                 <AlertOctagon size={42} />
               </div>
             ) : (
-              <div className="w-14 h-14 rounded-xl bg-[#F0FDF4] border border-[#16A34A]/20 text-[#16A34A] flex items-center justify-center">
-                <CheckCircle2 size={26} strokeWidth={1.5} />
-              </div>
+              <DonationSuccessArtwork />
             )}
           </div>
 

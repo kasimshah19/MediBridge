@@ -6,6 +6,7 @@ import Button from './Button';
  */
 export default function EmptyState({
   icon: Icon,
+  illustration,
   title,
   description,
   action,
@@ -20,7 +21,8 @@ export default function EmptyState({
         className
       )}
     >
-      {Icon && (
+      {illustration}
+      {!illustration && Icon && (
         <div className="w-10 h-10 rounded-lg bg-[#F4F4F5] text-[#737373] border border-neutral-900/8 flex items-center justify-center mb-4">
           <Icon className="w-5 h-5" strokeWidth={1.5} />
         </div>
