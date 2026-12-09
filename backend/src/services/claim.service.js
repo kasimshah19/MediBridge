@@ -22,6 +22,7 @@ import {
   CLAIM_RESPONSE_TTL_HOURS,
   CUSTODY_EVENT_TYPES,
 } from '../config/constants.js';
+import env from '../config/env.js';
 import { generateClaimCode } from '../utils/generateId.js';
 import { haversineKm } from '../utils/geo.js';
 import { recordAuditLog } from './audit.service.js';
@@ -99,12 +100,15 @@ export const createClaim = async ({
     throw new ApiError(400, 'Organization must be verified before participating in claims.');
   }
 
-  // 4. Calculate Distance and verify within MAX_RADIUS_KM
+  // 4. Calculate Distance and verify within max radius (default 500 km)
+  const maxAllowedRadiusKm =
+    (env.GEO_RADII_KM?.length ? Math.max(...env.GEO_RADII_KM) : env.MAX_RADIUS_KM) ||
+    MAX_RADIUS_KM;
   const distanceKm = haversineKm(donation.location, org.location);
-  if (distanceKm > MAX_RADIUS_KM) {
+  if (distanceKm > maxAllowedRadiusKm) {
     throw new ApiError(
-      400,
-      `Distance between donation and organization is ${distanceKm} km, which exceeds the maximum limit of ${MAX_RADIUS_KM} km.`
+      422,
+      `Distance between donation and organization is ${distanceKm} km, which exceeds the maximum limit of ${maxAllowedRadiusKm} km.`
     );
   }
 

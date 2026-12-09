@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import env from '../config/env.js';
 import connectDB from '../config/db.js';
 import Organization from '../models/Organization.js';
 import Donation from '../models/Donation.js';
@@ -55,8 +56,9 @@ async function checkGeoIndexes() {
       process.exit(1);
     }
 
-    // 3. Run Sample $geoNear Explain
-    console.log('\n3. Running sample $geoNear aggregation explain on organizations...');
+    // 3. Run Sample $geoNear Explain at MAX radius (500 km)
+    const maxRadiusKm = env.MAX_RADIUS_KM || 500;
+    console.log(`\n3. Running sample $geoNear aggregation explain on organizations (${maxRadiusKm} km)...`);
     // Mumbai coordinates [lng, lat]
     const sampleNear = [72.8777, 19.076];
     const explainPlan = await mongoose.connection.db.command({
@@ -67,7 +69,7 @@ async function checkGeoIndexes() {
             $geoNear: {
               near: { type: 'Point', coordinates: sampleNear },
               distanceField: 'distanceMeters',
-              maxDistance: 20000,
+              maxDistance: maxRadiusKm * 1000,
               spherical: true,
               key: 'location',
             },

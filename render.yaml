@@ -35,6 +35,10 @@ services:
         value: "90"
       - key: LOG_LEVEL
         value: info
+      - key: GEO_RADII_KM
+        value: "5,10,20,50,100,150,200,300,400,500"
+      - key: DEFAULT_RADIUS_KM
+        value: "10"
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET

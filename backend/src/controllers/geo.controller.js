@@ -7,7 +7,8 @@ import { findNearbyOrganizations } from '../services/geo.service.js';
  * @route GET /api/geo/organizations/nearby
  */
 export const getNearbyOrganizations = asyncHandler(async (req, res) => {
-  const { lat, lng, radiusKm, type, search, page, limit } = req.query;
+  const querySource = req.validatedQuery || req.query;
+  const { lat, lng, radiusKm, type, search, page, limit } = querySource;
 
   const result = await findNearbyOrganizations({
     lat,

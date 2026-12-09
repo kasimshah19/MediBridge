@@ -1,4 +1,5 @@
 import React from 'react';
+import { Check } from 'lucide-react';
 import usePublicConfig from '../../hooks/usePublicConfig';
 
 export default function RadiusSelector({
@@ -17,9 +18,13 @@ export default function RadiusSelector({
         : [value];
 
   return (
-    <div className={`flex items-center gap-1.5 ${className}`}>
-      <span className="text-xs font-medium text-slate-500 mr-1">Radius:</span>
-      <div className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200/70">
+    <div className={`flex flex-col sm:flex-row sm:items-center gap-2 min-w-0 w-full sm:w-auto max-w-full ${className}`}>
+      <span className="text-xs font-medium text-slate-500 shrink-0">Radius:</span>
+      <div
+        role="group"
+        aria-label="Search radius"
+        className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200/70 min-w-0 max-w-full"
+      >
         {options.map((r) => {
           const isActive = Number(value) === Number(r);
           return (
@@ -27,14 +32,16 @@ export default function RadiusSelector({
               key={r}
               type="button"
               disabled={disabled}
+              aria-pressed={isActive}
               onClick={() => onChange && onChange(r)}
-              className={`min-h-[36px] px-3 py-1 text-xs font-medium rounded-md transition-colors duration-150 ${
+              className={`min-h-[44px] px-3 py-2 text-xs font-medium rounded-lg shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
                 isActive
-                  ? 'bg-white text-[#0F766E] shadow-sm border border-slate-200/80 font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                  ? 'bg-white text-[#0F766E] shadow-sm border border-teal-700/20 font-semibold'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 border border-transparent'
               } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
-              {r} km
+              {isActive && <Check size={14} className="shrink-0 text-[#0F766E]" aria-hidden="true" />}
+              <span>{r} km</span>
             </button>
           );
         })}

@@ -406,9 +406,9 @@ export const CLAIM_INITIATOR = {
 export const CLAIM_INITIATOR_ARRAY = Object.values(CLAIM_INITIATOR);
 
 // Geospatial search radii (km)
-export const GEO_RADII_KM = [5, 10, 20];
+export const GEO_RADII_KM = [5, 10, 20, 50, 100, 150, 200, 300, 400, 500];
 export const DEFAULT_RADIUS_KM = 10;
-export const MAX_RADIUS_KM = 20;
+export const MAX_RADIUS_KM = 500;
 
 // Phase 6 Matching policy limits
 export const MAX_OPEN_REQUIREMENTS_PER_ORG = 10;

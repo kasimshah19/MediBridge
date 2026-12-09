@@ -38,13 +38,20 @@ const envSchema = z.object({
   MAX_PENDING_CLAIMS_PER_ORG: z.string().default('5').transform(Number),
   GEO_RADII_KM: z
     .string()
-    .default('5,10,20')
+    .default('5,10,20,50,100,150,200,300,400,500')
     .transform((val) =>
-      val
-        .split(',')
-        .map((s) => Number(s.trim()))
-        .filter((n) => !isNaN(n) && n > 0)
-    ),
+      Array.from(
+        new Set(
+          val
+            .split(',')
+            .map((s) => Number(s.trim()))
+            .filter((n) => !isNaN(n) && n > 0 && n <= 1000)
+        )
+      ).sort((a, b) => a - b)
+    )
+    .refine((arr) => arr.length > 0, {
+      message: 'GEO_RADII_KM must contain at least one positive radius in km',
+    }),
   DEFAULT_RADIUS_KM: z.string().default('10').transform(Number),
 
   // QR & Chain of Custody (Phase 7)
@@ -105,7 +112,13 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-const env = parsed.data;
+const env = {
+  ...parsed.data,
+  MAX_RADIUS_KM:
+    parsed.data.GEO_RADII_KM.length > 0
+      ? Math.max(...parsed.data.GEO_RADII_KM)
+      : 500,
+};
 
 // In production, ensure secrets are not placeholders and meet length requirements
 if (env.NODE_ENV === 'production') {

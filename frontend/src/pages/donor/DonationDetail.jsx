@@ -56,6 +56,7 @@ import PreviewSwitch from '../../components/maps/PreviewSwitch';
 import MapViewSwitch from '../../components/maps/MapViewSwitch';
 import RadiusSelector from '../../components/matching/RadiusSelector';
 import DistanceBadge from '../../components/matching/DistanceBadge';
+import usePublicConfig from '../../hooks/usePublicConfig';
 
 function ItemClarificationForm({ donationId, item, onSubmitted }) {
   const [message, setMessage] = useState('');
@@ -241,9 +242,17 @@ export default function DonationDetail() {
   const [loadingCustody, setLoadingCustody] = useState(false);
 
   // Inline "Find a nearby organization" panel state
+  const { config } = usePublicConfig();
+  const configuredRadii = Array.isArray(config?.geoRadiiKm) ? config.geoRadiiKm : [];
+  const defaultNearbyRadius = config?.defaultRadiusKm ?? 10;
+  const maxNearbyRadius =
+    configuredRadii.length > 0 ? Math.max(...configuredRadii) : (config?.maxRadiusKm || 500);
   const [showNearbyPanel, setShowNearbyPanel] = useState(false);
-  const [nearbyRadius, setNearbyRadius] = useState(10);
+  const [selectedNearbyRadius, setSelectedNearbyRadius] = useState(null);
+  const nearbyRadius = selectedNearbyRadius ?? defaultNearbyRadius;
+  const setNearbyRadius = setSelectedNearbyRadius;
   const [nearbyOrgs, setNearbyOrgs] = useState([]);
+  const [nearestNearbyOrg, setNearestNearbyOrg] = useState(null);
   const [loadingNearby, setLoadingNearby] = useState(false);
   const [selectedNearbyOrgId, setSelectedNearbyOrgId] = useState(null);
 
@@ -301,13 +310,18 @@ export default function DonationDetail() {
           lat: position[0],
           lng: position[1],
           radiusKm: nearbyRadius,
-          limit: 15,
+          limit: 50,
         });
         if (active) {
-          setNearbyOrgs(res.data?.organizations || []);
+          const list = Array.isArray(res.data) ? res.data : res.data?.organizations || [];
+          setNearbyOrgs(list);
+          setNearestNearbyOrg(res.data?.nearestOrganization || null);
         }
       } catch {
-        if (active) setNearbyOrgs([]);
+        if (active) {
+          setNearbyOrgs([]);
+          setNearestNearbyOrg(null);
+        }
       } finally {
         if (active) setLoadingNearby(false);
       }
@@ -563,9 +577,44 @@ export default function DonationDetail() {
 
                       <div className="lg:col-span-5 space-y-2 max-h-72 overflow-y-auto pr-1">
                         {nearbyOrgs.length === 0 ? (
-                          <div className="p-4 rounded-xl bg-white border border-teal-200/60 text-xs text-slate-600">
-                            No verified NGOs found within {nearbyRadius} km. Try expanding the search radius.
-                          </div>
+                          (() => {
+                            const coveringRadius =
+                              nearestNearbyOrg && configuredRadii.length > 0
+                                ? configuredRadii.find(
+                                    (r) => Number(r) >= Number(nearestNearbyOrg.distanceKm)
+                                  ) || maxNearbyRadius
+                                : null;
+                            return (
+                              <div className="p-4 rounded-xl bg-white border border-teal-200/60 text-xs text-slate-600 space-y-2.5">
+                                <p className="font-medium text-slate-800">
+                                  No verified organizations within {nearbyRadius} km.
+                                </p>
+                                {nearestNearbyOrg ? (
+                                  <>
+                                    <p>
+                                      The nearest verified organization is{' '}
+                                      <strong>{nearestNearbyOrg.name}</strong> in {nearestNearbyOrg.city},{' '}
+                                      {nearestNearbyOrg.distanceKm} km away.
+                                    </p>
+                                    {coveringRadius && Number(coveringRadius) > Number(nearbyRadius) && (
+                                      <Button
+                                        type="button"
+                                        size="xs"
+                                        variant="primary"
+                                        onClick={() => setNearbyRadius(coveringRadius)}
+                                      >
+                                        Search {coveringRadius} km
+                                      </Button>
+                                    )}
+                                  </>
+                                ) : (
+                                  <p>
+                                    No verified organizations found within {maxNearbyRadius} km yet.
+                                  </p>
+                                )}
+                              </div>
+                            );
+                          })()
                         ) : (
                           nearbyOrgs.slice(0, 6).map((org) => (
                             <div

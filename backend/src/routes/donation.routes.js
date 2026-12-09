@@ -27,6 +27,7 @@ import {
   cancelDonationSchema,
 } from '../validators/donation.validator.js';
 import { myDonationsQuerySchema } from '../validators/listQuery.validator.js';
+import { donationNearbyQuerySchema } from '../validators/matching.validator.js';
 import { donorRespondSchema } from '../validators/verification.validator.js';
 import { ROLES } from '../config/constants.js';
 
@@ -75,7 +76,12 @@ router.get(
 // 3. Fetch specific donation details (Owner, Admin, or Approved Pharmacist with visibility & PII rules)
 router.get('/:id', protect, getDonationById);
 router.get('/:id/labels.pdf', protect, downloadLabelsPdf);
-router.get('/:id/nearby-organizations', protect, getNearbyOrganizationsForDonation);
+router.get(
+  '/:id/nearby-organizations',
+  protect,
+  validate(donationNearbyQuerySchema, 'query', 422),
+  getNearbyOrganizationsForDonation
+);
 
 // 4. Donor-only management routes
 router.use(protect, authorizeRoles(ROLES.DONOR));

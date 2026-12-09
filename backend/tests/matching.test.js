@@ -91,21 +91,22 @@ describe('Phase 6: Matching & Requirement Compliance Validator Tests', () => {
   });
 
   describe('nearbyQuerySchema Radius & Bounds', () => {
-    test('Accepts valid Indian coordinates and allowed radius (5, 10, 20 km)', () => {
-      const valid5 = nearbyQuerySchema.safeParse({ lat: 19.076, lng: 72.8777, radiusKm: 5 });
-      expect(valid5.success).toBe(true);
-
-      const valid10 = nearbyQuerySchema.safeParse({ lat: 19.076, lng: 72.8777, radiusKm: 10 });
-      expect(valid10.success).toBe(true);
-
-      const valid20 = nearbyQuerySchema.safeParse({ lat: 19.076, lng: 72.8777, radiusKm: 20 });
-      expect(valid20.success).toBe(true);
+    test('Accepts valid Indian coordinates and all 10 allowed radii (5 to 500 km)', () => {
+      const allowed = [5, 10, 20, 50, 100, 150, 200, 300, 400, 500];
+      for (const radiusKm of allowed) {
+        const parsed = nearbyQuerySchema.safeParse({ lat: 19.076, lng: 72.8777, radiusKm });
+        expect(parsed.success).toBe(true);
+      }
     });
 
-    test('Rejects arbitrary or unsupported radius values (e.g. 15, 50 km)', () => {
-      const result = nearbyQuerySchema.safeParse({ lat: 19.076, lng: 72.8777, radiusKm: 15 });
-      expect(result.success).toBe(false);
-      expect((result.error.issues || result.error.errors)[0].message).toContain('Radius must be one of: 5, 10, 20 km');
+    test('Rejects arbitrary or unsupported radius values (e.g. 15, 0, -5, 600 km)', () => {
+      for (const badRadius of [15, 0, -5, 600]) {
+        const result = nearbyQuerySchema.safeParse({ lat: 19.076, lng: 72.8777, radiusKm: badRadius });
+        expect(result.success).toBe(false);
+        expect((result.error.issues || result.error.errors)[0].message).toContain(
+          'Radius must be one of: 5, 10, 20, 50, 100, 150, 200, 300, 400, 500 km'
+        );
+      }
     });
 
     test('Rejects coordinates outside India bounds', () => {

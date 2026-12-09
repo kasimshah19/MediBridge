@@ -11,22 +11,33 @@ import {
 } from './leafletSetup';
 import { INDIA_CENTER, toLatLng } from '../indiaGeo';
 
-function BoundsFitter({ origin, markers, radiusKm, fitBounds }) {
+function BoundsFitter({ origin, circleCenter, markers, radiusKm, fitBounds }) {
   const map = useMap();
 
   useEffect(() => {
     if (!map || !fitBounds) return;
     const pts = [];
-    if (origin) pts.push([origin.lat, origin.lng]);
+    const anchor = circleCenter || origin;
+    if (anchor) pts.push([anchor.lat, anchor.lng]);
+
+    if (anchor && radiusKm && Number(radiusKm) > 0) {
+      const km = Number(radiusKm);
+      const latDelta = km / 111.32;
+      const lngDelta = km / Math.max(20, 111.32 * Math.cos((anchor.lat * Math.PI) / 180));
+      pts.push([Math.min(38, anchor.lat + latDelta), anchor.lng]);
+      pts.push([Math.max(6, anchor.lat - latDelta), anchor.lng]);
+      pts.push([anchor.lat, Math.min(98, anchor.lng + lngDelta)]);
+      pts.push([anchor.lat, Math.max(68, anchor.lng - lngDelta)]);
+    }
+
     markers.forEach((m) => pts.push([m.lat, m.lng]));
 
     if (pts.length > 1) {
-      map.fitBounds(L.latLngBounds(pts), { padding: [44, 44], maxZoom: 14 });
+      map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 14, animate: false });
     } else if (pts.length === 1) {
-      const targetZoom = radiusKm && Number(radiusKm) <= 5 ? 13 : radiusKm && Number(radiusKm) <= 10 ? 12 : 11;
-      map.setView(pts[0], targetZoom);
+      map.setView(pts[0], 11, { animate: false });
     }
-  }, [map, origin, markers, radiusKm, fitBounds]);
+  }, [map, origin, circleCenter, markers, radiusKm, fitBounds]);
 
   return null;
 }
@@ -83,7 +94,8 @@ export default function LeafletMapView({
           const coords = toLatLng(m);
           return coords ? { ...m, lat: coords.lat, lng: coords.lng } : null;
         })
-        .filter(Boolean),
+        .filter(Boolean)
+        .slice(0, 100),
     [markers]
   );
 
@@ -123,8 +135,8 @@ export default function LeafletMapView({
     >
       <MapContainer
         center={[centerPoint.lat, centerPoint.lng]}
-        zoom={originPoint ? 12 : 5}
-        minZoom={4}
+        zoom={originPoint ? 11 : 5}
+        minZoom={3}
         maxBounds={INDIA_MAX_BOUNDS}
         maxBoundsViscosity={0.8}
         className="mb-leaflet-map w-full h-full z-0"
@@ -136,6 +148,7 @@ export default function LeafletMapView({
 
         <BoundsFitter
           origin={originPoint}
+          circleCenter={circleCenter}
           markers={validMarkers}
           radiusKm={effectiveRadiusKm}
           fitBounds={fitBounds}

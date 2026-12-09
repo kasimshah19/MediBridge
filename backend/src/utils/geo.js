@@ -4,17 +4,20 @@ import { REQUIREMENT_URGENCY } from '../config/constants.js';
 /**
  * Calculates great-circle distance between two geographic coordinates using the Haversine formula.
  *
- * @param {{ lat: number, lng: number } | [number, number]} a - First coordinate
- * @param {{ lat: number, lng: number } | [number, number]} b - Second coordinate
+ * @param {{ lat: number, lng: number } | { coordinates: [number, number] } | [number, number]} a - First coordinate
+ * @param {{ lat: number, lng: number } | { coordinates: [number, number] } | [number, number]} b - Second coordinate
  * @returns {number} Distance in kilometers rounded to 1 decimal place.
  */
 export const haversineKm = (a, b) => {
   if (!a || !b) return 0;
 
-  const lat1 = a.lat !== undefined ? a.lat : a[1];
-  const lon1 = a.lng !== undefined ? a.lng : a[0];
-  const lat2 = b.lat !== undefined ? b.lat : b[1];
-  const lon2 = b.lng !== undefined ? b.lng : b[0];
+  const pa = Array.isArray(a?.coordinates) ? a.coordinates : a;
+  const pb = Array.isArray(b?.coordinates) ? b.coordinates : b;
+
+  const lat1 = pa.lat !== undefined ? pa.lat : pa[1];
+  const lon1 = pa.lng !== undefined ? pa.lng : pa[0];
+  const lat2 = pb.lat !== undefined ? pb.lat : pb[1];
+  const lon2 = pb.lng !== undefined ? pb.lng : pb[0];
 
   if (typeof lat1 !== 'number' || typeof lon1 !== 'number' || typeof lat2 !== 'number' || typeof lon2 !== 'number') {
     return 0;

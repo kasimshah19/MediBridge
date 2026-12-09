@@ -13,6 +13,7 @@ import {
   ALERT_DAYS,
   TRANSFER_STATUS,
   MEDICINE_STATUS,
+  MAX_RADIUS_KM,
 } from '../config/constants.js';
 import env from '../config/env.js';
 import { verifyMedicineToken } from '../services/qr.service.js';
@@ -99,7 +100,7 @@ export const getPublicConfig = asyncHandler(async (_req, res) => {
         alertDays: ALERT_DAYS,
         geoRadiiKm: env.GEO_RADII_KM,
         defaultRadiusKm: env.DEFAULT_RADIUS_KM,
-        maxRadiusKm: env.MAX_RADIUS_KM || 20,
+        maxRadiusKm: env.MAX_RADIUS_KM || MAX_RADIUS_KM,
         claimResponseTtlHours: env.CLAIM_RESPONSE_TTL_HOURS,
         maxPendingClaimsPerOrg: env.MAX_PENDING_CLAIMS_PER_ORG,
         maxOpenRequirementsPerOrg: env.MAX_OPEN_REQUIREMENTS_PER_ORG,

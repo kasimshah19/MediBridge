@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import mongoose from 'mongoose';
+import env from '../config/env.js';
 import {
   MEDICINE_UNIT_ARRAY,
   REQUIREMENT_URGENCY,
@@ -200,12 +201,37 @@ export const nearbyQuerySchema = z.object({
   radiusKm: z.coerce
     .number()
     .optional()
-    .default(DEFAULT_RADIUS_KM)
-    .refine((r) => GEO_RADII_KM.includes(r), {
-      message: `Radius must be one of: ${GEO_RADII_KM.join(', ')} km`,
+    .default(env.DEFAULT_RADIUS_KM || DEFAULT_RADIUS_KM)
+    .superRefine((r, ctx) => {
+      const allowed = env.GEO_RADII_KM?.length ? env.GEO_RADII_KM : GEO_RADII_KM;
+      if (!allowed.includes(r)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Radius must be one of: ${allowed.join(', ')} km`,
+        });
+      }
     }),
   type: z.string().optional(),
   search: z.string().trim().optional(),
   page: z.coerce.number().int().min(1).optional().default(1),
-  limit: z.coerce.number().int().min(1).max(50).optional().default(10),
+  limit: z.coerce.number().int().min(1).max(100).optional().default(50),
+});
+
+export const donationNearbyQuerySchema = z.object({
+  radiusKm: z.coerce
+    .number()
+    .optional()
+    .default(env.DEFAULT_RADIUS_KM || DEFAULT_RADIUS_KM)
+    .superRefine((r, ctx) => {
+      const allowed = env.GEO_RADII_KM?.length ? env.GEO_RADII_KM : GEO_RADII_KM;
+      if (!allowed.includes(r)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Radius must be one of: ${allowed.join(', ')} km`,
+        });
+      }
+    }),
+  sort: z.enum(['best_match', 'nearest']).optional().default('best_match'),
+  page: z.coerce.number().int().min(1).optional().default(1),
+  limit: z.coerce.number().int().min(1).max(100).optional().default(50),
 });

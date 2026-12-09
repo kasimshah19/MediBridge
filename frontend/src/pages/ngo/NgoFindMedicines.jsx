@@ -29,11 +29,14 @@ export default function NgoFindMedicines() {
   const { config } = usePublicConfig();
   const configuredRadii = Array.isArray(config?.geoRadiiKm) ? config.geoRadiiKm : [];
   const defaultRadius =
-    configuredRadii.length > 0 ? configuredRadii[Math.floor(configuredRadii.length / 2)] : null;
+    config?.defaultRadiusKm ??
+    (configuredRadii.includes(10) ? 10 : configuredRadii[0]) ??
+    10;
 
   const [selectedRadiusKm, setSelectedRadiusKm] = useState(null);
   const radiusKm = selectedRadiusKm ?? defaultRadius;
-  const maxRadius = configuredRadii.length > 0 ? Math.max(...configuredRadii) : radiusKm;
+  const maxRadius =
+    configuredRadii.length > 0 ? Math.max(...configuredRadii) : (config?.maxRadiusKm || 500);
   const setRadiusKm = setSelectedRadiusKm;
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
@@ -276,18 +279,30 @@ export default function NgoFindMedicines() {
               <span className="text-xs">Scanning verified inventory within {radiusKm} km...</span>
             </div>
           ) : results.length === 0 ? (
-            <EmptyState
-              icon={Package}
-              title="No Medicines Available in this Radius"
-              description={`No approved donations found within ${radiusKm} km. Try expanding to ${maxRadius} km or adjusting your search terms.`}
-              action={
-                radiusKm < maxRadius && (
-                  <Button size="sm" variant="outline" onClick={() => setRadiusKm(maxRadius)}>
-                    Expand to {maxRadius} km
-                  </Button>
-                )
-              }
-            />
+            (() => {
+              const nextRadius = configuredRadii.find((r) => Number(r) > Number(radiusKm));
+              return (
+                <EmptyState
+                  icon={Package}
+                  title={`No Medicines Available within ${radiusKm} km`}
+                  description={`No approved donations found within ${radiusKm} km. Try expanding your search radius up to ${maxRadius} km.`}
+                  action={
+                    Number(radiusKm) < Number(maxRadius) ? (
+                      <div className="flex flex-wrap items-center justify-center gap-2">
+                        {nextRadius && Number(nextRadius) < Number(maxRadius) && (
+                          <Button size="sm" variant="primary" onClick={() => setRadiusKm(nextRadius)}>
+                            Search {nextRadius} km
+                          </Button>
+                        )}
+                        <Button size="sm" variant="outline" onClick={() => setRadiusKm(maxRadius)}>
+                          Expand to {maxRadius} km
+                        </Button>
+                      </div>
+                    ) : null
+                  }
+                />
+              );
+            })()
           ) : (
             <div className="space-y-4">
               {results.map((d) => {

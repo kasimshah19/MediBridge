@@ -25,7 +25,10 @@ import { screenMedicine } from '../services/screening.service.js';
 import { calculatePriority, normalizeExpiryDate, decorateMedicine } from '../services/expiry.service.js';
 import storageService from '../services/storage.service.js';
 import verificationService from '../services/verification.service.js';
-import { findNearbyOrganizationsForDonation } from '../services/geo.service.js';
+import {
+  findNearbyOrganizationsForDonation,
+  findNearestVerifiedOrganization,
+} from '../services/geo.service.js';
 import { recordEvent, isDbConnected } from '../services/custody.service.js';
 import { generateLabelsPdf } from '../services/pdf.service.js';
 
@@ -484,7 +487,8 @@ export const getDonationById = async (req, res, next) => {
 export const getNearbyOrganizationsForDonation = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { radiusKm, sort } = req.query;
+    const querySource = req.validatedQuery || req.query;
+    const { radiusKm, sort, page, limit } = querySource;
 
     const donation = await Donation.findById(id);
     if (!donation) {
@@ -498,13 +502,31 @@ export const getNearbyOrganizationsForDonation = async (req, res, next) => {
       throw new ApiError(403, 'You do not have permission to view nearby organizations for this donation.');
     }
 
-    const result = await findNearbyOrganizationsForDonation(donation, {
+    const organizations = await findNearbyOrganizationsForDonation(donation, {
       ...(radiusKm ? { radiusKm: parseFloat(radiusKm) } : {}),
       ...(sort ? { sort } : {}),
+      ...(page ? { page } : {}),
+      ...(limit ? { limit } : {}),
     });
 
+    let nearestOrganization = null;
+    if (organizations.length === 0 && donation.location?.coordinates?.length === 2) {
+      nearestOrganization = await findNearestVerifiedOrganization({
+        lat: donation.location.coordinates[1],
+        lng: donation.location.coordinates[0],
+      });
+    }
+
     return res.status(200).json(
-      new ApiResponse(200, result, 'Nearby organizations retrieved successfully.')
+      new ApiResponse(
+        200,
+        {
+          organizations,
+          total: organizations.length,
+          nearestOrganization,
+        },
+        'Nearby organizations retrieved successfully.'
+      )
     );
   } catch (error) {
     next(error);

@@ -7,7 +7,7 @@ import ApiError from '../utils/ApiError.js';
  * @param {import('zod').ZodSchema} schema - Zod schema to validate against
  * @param {'body' | 'query' | 'params'} source - Request property to validate
  */
-const validate = (schema, source = 'body') => (req, _res, next) => {
+const validate = (schema, source = 'body', errorStatusCode = 400) => (req, _res, next) => {
   const result = schema.safeParse(req[source]);
 
   if (!result.success) {
@@ -19,8 +19,9 @@ const validate = (schema, source = 'body') => (req, _res, next) => {
     const detail = first
       ? `Validation failed: ${first.field ? `${first.field} — ` : ''}${first.message}`
       : 'Validation failed';
+    const hasRadiusError = errors.some((e) => e.field === 'radiusKm');
 
-    return next(new ApiError(400, detail, errors));
+    return next(new ApiError(hasRadiusError ? 422 : errorStatusCode, detail, errors));
   }
 
   // Replace the source data with parsed (and transformed) data.

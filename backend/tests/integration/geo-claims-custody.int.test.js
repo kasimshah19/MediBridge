@@ -44,7 +44,16 @@ async function makeUser(overrides = {}) {
   return { user, token };
 }
 
-async function makeOrg({ ownerId, name, lat, lng, verificationStatus = 'verified', regNo }) {
+async function makeOrg({
+  ownerId,
+  name,
+  lat,
+  lng,
+  verificationStatus = 'verified',
+  regNo,
+  city = 'Mumbai',
+  state = 'Maharashtra',
+}) {
   return Organization.create({
     ownerId,
     name,
@@ -54,8 +63,8 @@ async function makeOrg({ ownerId, name, lat, lng, verificationStatus = 'verified
     email: `${name.toLowerCase().replace(/\s+/g, '')}@ngo.org`,
     phone: '9876500999',
     address: '100 Clinic Road',
-    city: 'Mumbai',
-    state: 'Maharashtra',
+    city,
+    state,
     pincode: '400001',
     location: { type: 'Point', coordinates: [lng, lat] },
     verificationStatus,
@@ -150,18 +159,19 @@ describe('Integration Section B.6 / B.7 / B.10 / B.12: Geo, Claims, QR Custody, 
 
       const r5 = await request(app).get(`/api/geo/organizations/nearby?lat=${centerLat}&lng=${centerLng}&radiusKm=5`);
       expect(r5.status).toBe(200);
-      expect(r5.body.data.map((o) => o.name)).toEqual(['Org 2km']);
+      expect(r5.body.data.organizations.map((o) => o.name)).toEqual(['Org 2km']);
 
       const r10 = await request(app).get(`/api/geo/organizations/nearby?lat=${centerLat}&lng=${centerLng}&radiusKm=10`);
       expect(r10.status).toBe(200);
-      expect(r10.body.data.map((o) => o.name)).toEqual(['Org 2km', 'Org 8km']);
+      expect(r10.body.data.organizations.map((o) => o.name)).toEqual(['Org 2km', 'Org 8km']);
 
       const r20 = await request(app).get(`/api/geo/organizations/nearby?lat=${centerLat}&lng=${centerLng}&radiusKm=20`);
       expect(r20.status).toBe(200);
-      expect(r20.body.data.map((o) => o.name)).toEqual(['Org 2km', 'Org 8km', 'Org 15km']);
+      expect(r20.body.data.organizations.map((o) => o.name)).toEqual(['Org 2km', 'Org 8km', 'Org 15km']);
 
-      // Invalid radius & non-India coords
-      expect((await request(app).get(`/api/geo/organizations/nearby?lat=${centerLat}&lng=${centerLng}&radiusKm=50`)).status).toBe(400);
+      // Valid extended radius, invalid radius (422), and non-India coords (400)
+      expect((await request(app).get(`/api/geo/organizations/nearby?lat=${centerLat}&lng=${centerLng}&radiusKm=50`)).status).toBe(200);
+      expect((await request(app).get(`/api/geo/organizations/nearby?lat=${centerLat}&lng=${centerLng}&radiusKm=15`)).status).toBe(422);
       expect((await request(app).get(`/api/geo/organizations/nearby?lat=51.5&lng=-0.1&radiusKm=10`)).status).toBe(400);
 
       // Requirement compliance check
@@ -452,6 +462,214 @@ describe('Integration Section B.6 / B.7 / B.10 / B.12: Geo, Claims, QR Custody, 
         expect(await storageService.fileExists(orgId, saved.storedName)).toBe(false);
       }
       env.STORAGE_DRIVER = 'local';
+    });
+
+    it('extends geo search up to 500 km, supports nearestOrganization hints, pagination caps, explain 2dsphere, and 300km/600km claims', async () => {
+      // 1) Public config exposes full 10-radius list
+      const cfgRes = await request(app).get('/api/public/config');
+      expect(cfgRes.status).toBe(200);
+      expect(cfgRes.body.data.geoRadiiKm).toEqual([5, 10, 20, 50, 100, 150, 200, 300, 400, 500]);
+      expect(cfgRes.body.data.defaultRadiusKm).toBe(10);
+
+      const donor = await makeUser({ role: 'donor' });
+      const ngoClient = await makeUser({ role: 'ngo' });
+
+      // 1 deg latitude ~ 111.32 km -> distances ~2, 8, 15, 45, 90, 180, 450, 600 km north of centerLat
+      const specs = [
+        { name: 'Ring 2km', dLat: 2 / 111.32 },
+        { name: 'Ring 8km', dLat: 8 / 111.32 },
+        { name: 'Ring 15km', dLat: 15 / 111.32 },
+        { name: 'Ring 45km', dLat: 45 / 111.32 },
+        { name: 'Ring 90km', dLat: 90 / 111.32 },
+        { name: 'Ring 180km', dLat: 180 / 111.32 },
+        { name: 'Ring 450km', dLat: 450 / 111.32 },
+        { name: 'Ring 600km', dLat: 600 / 111.32 },
+      ];
+      for (const s of specs) {
+        const owner = await makeUser({ role: 'ngo' });
+        await makeOrg({
+          ownerId: owner.user._id,
+          name: s.name,
+          lat: centerLat + s.dLat,
+          lng: centerLng,
+          verificationStatus: 'verified',
+        });
+      }
+      const unverifiedOwner = await makeUser({ role: 'ngo' });
+      await makeOrg({
+        ownerId: unverifiedOwner.user._id,
+        name: 'Pending Hidden 1km',
+        lat: centerLat + 1 / 111.32,
+        lng: centerLng,
+        verificationStatus: 'pending',
+      });
+
+      const { don, meds } = await makeApprovedDonation({ donorId: donor.user._id, codeSuffix: '500K' });
+
+      const expectedByRadius = {
+        5: ['Ring 2km'],
+        10: ['Ring 2km', 'Ring 8km'],
+        20: ['Ring 2km', 'Ring 8km', 'Ring 15km'],
+        50: ['Ring 2km', 'Ring 8km', 'Ring 15km', 'Ring 45km'],
+        100: ['Ring 2km', 'Ring 8km', 'Ring 15km', 'Ring 45km', 'Ring 90km'],
+        150: ['Ring 2km', 'Ring 8km', 'Ring 15km', 'Ring 45km', 'Ring 90km'],
+        200: ['Ring 2km', 'Ring 8km', 'Ring 15km', 'Ring 45km', 'Ring 90km', 'Ring 180km'],
+        300: ['Ring 2km', 'Ring 8km', 'Ring 15km', 'Ring 45km', 'Ring 90km', 'Ring 180km'],
+        400: ['Ring 2km', 'Ring 8km', 'Ring 15km', 'Ring 45km', 'Ring 90km', 'Ring 180km'],
+        500: ['Ring 2km', 'Ring 8km', 'Ring 15km', 'Ring 45km', 'Ring 90km', 'Ring 180km', 'Ring 450km'],
+      };
+
+      for (const [rad, expectedNames] of Object.entries(expectedByRadius)) {
+        const res = await request(app).get(
+          `/api/geo/organizations/nearby?lat=${centerLat}&lng=${centerLng}&radiusKm=${rad}`
+        );
+        expect(res.status).toBe(200);
+        expect(res.body.data.organizations.map((o) => o.name)).toEqual(expectedNames);
+        // Sorted ascending & no private PII fields leaked
+        const dists = res.body.data.organizations.map((o) => o.distanceKm);
+        expect(dists).toEqual([...dists].sort((a, b) => a - b));
+        const jsonStr = JSON.stringify(res.body.data.organizations);
+        expect(jsonStr).not.toContain('98765');
+        expect(jsonStr).not.toContain('@example.com');
+        expect(res.body.data.organizations[0].address).toBeUndefined();
+        expect(res.body.data.organizations[0].documents).toBeUndefined();
+        expect(res.body.data.organizations[0].email).toBeUndefined();
+        expect(res.body.data.organizations[0].phone).toBeUndefined();
+
+        // Donation nearby endpoint accepts same radius
+        const donRes = await request(app)
+          .get(`/api/donations/${don._id}/nearby-organizations?radiusKm=${rad}`)
+          .set('Authorization', `Bearer ${donor.token}`);
+        expect(donRes.status).toBe(200);
+        expect(donRes.body.data.organizations.map((o) => o.organization.name)).toEqual(expectedNames);
+      }
+
+      // Invalid radii rejected with 422 across endpoints
+      const orgVerifiedForNgo = await makeOrg({
+        ownerId: ngoClient.user._id,
+        name: 'Client NGO',
+        lat: centerLat,
+        lng: centerLng,
+      });
+      await User.findByIdAndUpdate(ngoClient.user._id, { organizationId: orgVerifiedForNgo._id });
+
+      for (const bad of [15, 0, -5, 600]) {
+        expect(
+          (await request(app).get(`/api/geo/organizations/nearby?lat=${centerLat}&lng=${centerLng}&radiusKm=${bad}`)).status
+        ).toBe(422);
+        expect(
+          (
+            await request(app)
+              .get(`/api/donations/${don._id}/nearby-organizations?radiusKm=${bad}`)
+              .set('Authorization', `Bearer ${donor.token}`)
+          ).status
+        ).toBe(422);
+        expect(
+          (
+            await request(app)
+              .get(`/api/ngo/available?radiusKm=${bad}`)
+              .set('Authorization', `Bearer ${ngoClient.token}`)
+          ).status
+        ).toBe(422);
+      }
+
+      // Limit cap and pagination
+      const paged = await request(app).get(
+        `/api/geo/organizations/nearby?lat=${centerLat}&lng=${centerLng}&radiusKm=500&limit=3&page=2`
+      );
+      expect(paged.status).toBe(200);
+      expect(paged.body.data.organizations).toHaveLength(3);
+      expect(paged.body.data.total).toBe(8);
+      expect(paged.body.data.limit).toBe(3);
+      expect(paged.body.data.page).toBe(2);
+
+      // Verify explain uses GEO_NEAR_2DSPHERE at 500 km
+      const explain = await Organization.aggregate([
+        {
+          $geoNear: {
+            near: { type: 'Point', coordinates: [centerLng, centerLat] },
+            distanceField: 'distanceMeters',
+            maxDistance: 500 * 1000,
+            spherical: true,
+            query: { verificationStatus: 'verified' },
+          },
+        },
+        { $limit: 50 },
+      ]).explain('executionStats');
+      expect(JSON.stringify(explain)).toContain('GEO_NEAR_2DSPHERE');
+
+      // Claim allowed at ~300 km (fails at ~600 km with 422)
+      const ngo300 = await makeUser({ role: 'ngo' });
+      const org300 = await makeOrg({
+        ownerId: ngo300.user._id,
+        name: 'Org 300km',
+        lat: centerLat + 300 / 111.32,
+        lng: centerLng,
+      });
+      await User.findByIdAndUpdate(ngo300.user._id, { organizationId: org300._id });
+
+      const claim300 = await request(app)
+        .post('/api/claims')
+        .set('Authorization', `Bearer ${ngo300.token}`)
+        .send({ donationId: don._id, medicineIds: [meds[0]._id] });
+      expect(claim300.status).toBe(201);
+      expect(claim300.body.data.claim.distanceKm).toBeGreaterThan(290);
+      expect(claim300.body.data.claim.distanceKm).toBeLessThan(310);
+
+      const ngo600 = await makeUser({ role: 'ngo' });
+      const org600 = await makeOrg({
+        ownerId: ngo600.user._id,
+        name: 'Org 600km Claim',
+        lat: centerLat + 600 / 111.32,
+        lng: centerLng,
+      });
+      await User.findByIdAndUpdate(ngo600.user._id, { organizationId: org600._id });
+
+      const claim600 = await request(app)
+        .post('/api/claims')
+        .set('Authorization', `Bearer ${ngo600.token}`)
+        .send({ donationId: don._id, medicineIds: [meds[0]._id] });
+      expect(claim600.status).toBe(422);
+
+      // Zero-results nearestOrganization within 500 km vs null beyond 500 km
+      await Organization.deleteMany({});
+      await Organization.collection.createIndex({ location: '2dsphere' });
+      const near90Owner = await makeUser({ role: 'ngo' });
+      await makeOrg({
+        ownerId: near90Owner.user._id,
+        name: 'Only 90km Org',
+        city: 'Pune',
+        state: 'Maharashtra',
+        lat: centerLat + 90 / 111.32,
+        lng: centerLng,
+      });
+      const zeroWithHint = await request(app).get(
+        `/api/geo/organizations/nearby?lat=${centerLat}&lng=${centerLng}&radiusKm=50`
+      );
+      expect(zeroWithHint.status).toBe(200);
+      expect(zeroWithHint.body.data.organizations).toEqual([]);
+      expect(zeroWithHint.body.data.nearestOrganization).toMatchObject({
+        name: 'Only 90km Org',
+        city: 'Pune',
+        state: 'Maharashtra',
+      });
+      expect(zeroWithHint.body.data.nearestOrganization.distanceKm).toBeGreaterThan(85);
+      expect(zeroWithHint.body.data.nearestOrganization.distanceKm).toBeLessThan(95);
+
+      await Organization.deleteMany({});
+      const farOwner = await makeUser({ role: 'ngo' });
+      await makeOrg({
+        ownerId: farOwner.user._id,
+        name: 'Far 600km Org',
+        lat: centerLat + 600 / 111.32,
+        lng: centerLng,
+      });
+      const zeroNullHint = await request(app).get(
+        `/api/geo/organizations/nearby?lat=${centerLat}&lng=${centerLng}&radiusKm=50`
+      );
+      expect(zeroNullHint.status).toBe(200);
+      expect(zeroNullHint.body.data.organizations).toEqual([]);
+      expect(zeroNullHint.body.data.nearestOrganization).toBeNull();
     });
   });
 });

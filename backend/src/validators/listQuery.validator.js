@@ -1,7 +1,9 @@
 import { z } from 'zod';
+import env from '../config/env.js';
 import {
   CLAIM_STATUS_ARRAY,
   DONATION_STATUS_ARRAY,
+  GEO_RADII_KM,
   MEDICINE_TYPE_ARRAY,
   NOTIFICATION_TYPES_ARRAY,
   ORG_STATUS_ARRAY,
@@ -106,8 +108,23 @@ export const notificationsQuerySchema = z.object({
  */
 export const ngoAvailableQuerySchema = z.object({
   page: coercePage(1),
-  limit: coerceLimit(10, 50),
-  radiusKm: z.preprocess(emptyToUndefined, z.coerce.number().min(1).max(100).optional()),
+  limit: coerceLimit(10, 100),
+  radiusKm: z.preprocess(
+    emptyToUndefined,
+    z.coerce
+      .number()
+      .optional()
+      .superRefine((r, ctx) => {
+        if (r === undefined) return;
+        const allowed = env.GEO_RADII_KM?.length ? env.GEO_RADII_KM : GEO_RADII_KM;
+        if (!allowed.includes(r)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `Radius must be one of: ${allowed.join(', ')} km`,
+          });
+        }
+      })
+  ),
   search: optionalSearch(80),
   type: optionalStatusEnum(MEDICINE_TYPE_ARRAY),
   priority: optionalStatusEnum(PRIORITY_LEVELS_ARRAY),

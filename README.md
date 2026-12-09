@@ -173,6 +173,8 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | `EMAIL_FROM`   | No       | Sender email address                    |
 | `SMTP_HOST`    | No       | SMTP server host for emails             |
 | `SMTP_PORT`    | No       | SMTP server port                        |
+| `GEO_RADII_KM` | No       | Comma-separated allowed radii in km (default: `5,10,20,50,100,150,200,300,400,500`; an existing value set on Render overrides this default) |
+| `DEFAULT_RADIUS_KM` | No  | Default nearby search radius in km (default: `10`) |
 | `SMTP_USER`    | No       | SMTP username                           |
 | `SMTP_PASS`    | No       | SMTP password                           |
 

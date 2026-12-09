@@ -10,22 +10,56 @@ import {
   MEDICINE_STATUS,
   REQUEST_STATUS,
   CLAIM_STATUS,
+  MAX_RADIUS_KM,
 } from '../config/constants.js';
+import env from '../config/env.js';
 import { roundCoordinate, scoreMatch } from '../utils/geo.js';
 import { decorateMedicine } from './expiry.service.js';
 
 /**
- * Finds verified organizations within a given radius using MongoDB $geoNear.
- * Protects institution privacy by stripping internal documents and owner credentials.
- *
- * @param {Object} options
- * @param {number} options.lat - Latitude (India bounds)
- * @param {number} options.lng - Longitude (India bounds)
- * @param {number} [options.radiusKm=10] - Search radius in kilometers
- * @param {string} [options.type] - Optional organization type filter ('ngo', 'charitable_clinic')
- * @param {string} [options.search] - Optional text search in name or city
- * @param {number} [options.limit=50] - Maximum organizations to return
- * @returns {Promise<Array>} List of sanitized nearby organizations
+ * Finds the single nearest verified organization within maxDistanceKm (default 500 km).
+ * Returns sanitized { name, type, city, state, distanceKm } or null.
+ */
+export const findNearestVerifiedOrganization = async ({
+  lat,
+  lng,
+  maxDistanceKm = env.MAX_RADIUS_KM || MAX_RADIUS_KM,
+}) => {
+  const maxMeters = Math.max(1, maxDistanceKm) * 1000;
+  const rows = await Organization.aggregate([
+    {
+      $geoNear: {
+        near: { type: 'Point', coordinates: [lng, lat] },
+        distanceField: 'distanceMeters',
+        maxDistance: maxMeters,
+        spherical: true,
+        key: 'location',
+        query: { verificationStatus: ORG_STATUS.VERIFIED },
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        name: 1,
+        type: 1,
+        city: 1,
+        state: 1,
+        distanceKm: {
+          $round: [{ $divide: ['$distanceMeters', 1000] }, 1],
+        },
+      },
+    },
+    { $sort: { distanceKm: 1 } },
+    { $limit: 1 },
+  ]);
+
+  return rows[0] || null;
+};
+
+/**
+ * Finds verified organizations within a given radius using MongoDB $geoNear (stage 1).
+ * Protects institution privacy by stripping internal documents, email, phone, address, and owner credentials.
+ * When zero organizations match within radiusKm, also resolves nearestOrganization within 500 km (or null).
  */
 export const findNearbyOrganizations = async ({
   lat,
@@ -33,10 +67,14 @@ export const findNearbyOrganizations = async ({
   radiusKm = 10,
   type = null,
   search = '',
+  page = 1,
   limit = 50,
 }) => {
   const maxDistanceMeters = Math.max(1, radiusKm) * 1000;
   const now = new Date();
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 50));
+  const skip = (pageNum - 1) * limitNum;
 
   // Query filter applied inside $geoNear
   const matchFilter = {
@@ -47,8 +85,9 @@ export const findNearbyOrganizations = async ({
     matchFilter.type = type;
   }
 
-  if (search && search.trim()) {
-    const searchRegex = new RegExp(search.trim(), 'i');
+  if (search && String(search).trim()) {
+    const escaped = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchRegex = new RegExp(escaped, 'i');
     matchFilter.$or = [{ name: searchRegex }, { city: searchRegex }];
   }
 
@@ -101,6 +140,7 @@ export const findNearbyOrganizations = async ({
         state: 1,
         servicesOffered: 1,
         description: 1,
+        distanceMeters: 1,
         distanceKm: {
           $round: [{ $divide: ['$distanceMeters', 1000] }, 1],
         },
@@ -113,11 +153,33 @@ export const findNearbyOrganizations = async ({
         },
       },
     },
-    { $sort: { distanceKm: 1 } },
-    { $limit: Math.max(1, Math.min(100, limit)) },
+    { $sort: { distanceMeters: 1 } },
+    { $project: { distanceMeters: 0 } },
+    {
+      $facet: {
+        metadata: [{ $count: 'total' }],
+        data: [{ $skip: skip }, { $limit: limitNum }],
+      },
+    },
   ];
 
-  return Organization.aggregate(pipeline);
+  const [facetRes] = await Organization.aggregate(pipeline);
+  const organizations = facetRes?.data || [];
+  const total = facetRes?.metadata?.[0]?.total || 0;
+
+  let nearestOrganization = null;
+  if (organizations.length === 0) {
+    nearestOrganization = await findNearestVerifiedOrganization({ lat, lng });
+  }
+
+  return {
+    organizations,
+    total,
+    page: pageNum,
+    limit: limitNum,
+    totalPages: Math.ceil(total / limitNum) || 1,
+    nearestOrganization,
+  };
 };
 
 /**
@@ -358,10 +420,13 @@ export const findAvailableMedicinesNear = async (
  */
 export const findNearbyOrganizationsForDonation = async (
   donation,
-  { radiusKm = 10, sort = 'best_match' } = {}
+  { radiusKm = 10, sort = 'best_match', page = 1, limit = 50 } = {}
 ) => {
   const maxDistanceMeters = Math.max(1, radiusKm) * 1000;
   const now = new Date();
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 50));
+  const skip = (pageNum - 1) * limitNum;
 
   // 1. Get donation approved, unreserved items
   const items = await Medicine.find({
@@ -512,10 +577,11 @@ export const findNearbyOrganizationsForDonation = async (
     );
   }
 
-  return results;
+  return results.slice(skip, skip + limitNum);
 };
 
 export default {
+  findNearestVerifiedOrganization,
   findNearbyOrganizations,
   findAvailableMedicinesNear,
   findNearbyOrganizationsForDonation,

@@ -72,6 +72,8 @@ This document provides a production deployment guide for **MediBridge** across M
 | `REPORT_MAX_ROWS_PDF` | `500` | Table row limit for generated PDF summaries |
 | `NOTIFICATION_RETENTION_DAYS`| `90` | Automatic retention purge for read notifications |
 | `LOG_LEVEL` | `info` | Structured logging verbosity (Pino) |
+| `GEO_RADII_KM` | `5,10,20,50,100,150,200,300,400,500` | Allowed nearby search radius options in km (max value sets claim distance cap). **Note:** If `GEO_RADII_KM` is already set manually in Render's Environment tab, it overrides defaults and must be updated or removed. |
+| `DEFAULT_RADIUS_KM` | `10` | Default selected nearby radius in km |
 
 ---
 

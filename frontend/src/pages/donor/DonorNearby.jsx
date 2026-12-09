@@ -33,7 +33,9 @@ export default function DonorNearby() {
   const { config } = usePublicConfig();
   const configuredRadii = Array.isArray(config?.geoRadiiKm) ? config.geoRadiiKm : [];
   const defaultRadius =
-    configuredRadii.length > 0 ? configuredRadii[Math.floor(configuredRadii.length / 2)] : null;
+    config?.defaultRadiusKm ??
+    (configuredRadii.includes(10) ? 10 : configuredRadii[0]) ??
+    10;
 
   const savedOrigin = {
     lat: user?.location?.coordinates?.[1] || 19.076,
@@ -49,11 +51,12 @@ export default function DonorNearby() {
 
   const [selectedRadiusKm, setSelectedRadiusKm] = useState(null);
   const radiusKm = selectedRadiusKm ?? defaultRadius;
-  const maxRadius = configuredRadii.length > 0 ? Math.max(...configuredRadii) : radiusKm;
+  const maxRadius = configuredRadii.length > 0 ? Math.max(...configuredRadii) : (config?.maxRadiusKm || 500);
   const setRadiusKm = setSelectedRadiusKm;
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
   const [organizations, setOrganizations] = useState([]);
+  const [nearestOrg, setNearestOrg] = useState(null);
   const [total, setTotal] = useState(0);
   const [selectedOrgId, setSelectedOrgId] = useState(null);
   const [mobileView, setMobileView] = useState('list'); // 'list' | 'map'
@@ -80,10 +83,12 @@ export default function DonorNearby() {
         lng: coords.lng,
         radiusKm,
         search: search.trim() || undefined,
-        limit: 20,
+        limit: 50,
       });
-      setOrganizations(res.data?.organizations || []);
-      setTotal(res.data?.total || 0);
+      const list = Array.isArray(res.data) ? res.data : res.data?.organizations || [];
+      setOrganizations(list);
+      setTotal(res.data?.total ?? list.length);
+      setNearestOrg(res.data?.nearestOrganization || null);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to find nearby organizations.');
     } finally {
@@ -406,18 +411,37 @@ export default function DonorNearby() {
               <span className="text-xs">Searching verified organizations within {radiusKm} km...</span>
             </div>
           ) : organizations.length === 0 ? (
-            <EmptyState
-              icon={Building2}
-              title="No Organizations Found"
-              description={`No verified NGOs found within ${radiusKm} km. Try increasing your search radius to ${maxRadius} km.`}
-              action={
-                radiusKm < maxRadius && (
-                  <Button size="sm" variant="outline" onClick={() => setRadiusKm(maxRadius)}>
-                    Expand to {maxRadius} km
-                  </Button>
-                )
-              }
-            />
+            (() => {
+              const coveringRadius =
+                nearestOrg && configuredRadii.length > 0
+                  ? configuredRadii.find((r) => Number(r) >= Number(nearestOrg.distanceKm)) || maxRadius
+                  : null;
+              const nextStepRadius =
+                configuredRadii.find((r) => Number(r) > Number(radiusKm)) || maxRadius;
+
+              return (
+                <EmptyState
+                  icon={Building2}
+                  title={`No verified organizations within ${radiusKm} km.`}
+                  description={
+                    nearestOrg
+                      ? `The nearest verified organization is ${nearestOrg.name} in ${nearestOrg.city}, ${nearestOrg.distanceKm} km away.`
+                      : `No verified organizations found within ${maxRadius || 500} km yet.`
+                  }
+                  action={
+                    nearestOrg && coveringRadius && Number(coveringRadius) > Number(radiusKm) ? (
+                      <Button size="sm" variant="primary" onClick={() => setRadiusKm(coveringRadius)}>
+                        Search {coveringRadius} km
+                      </Button>
+                    ) : Number(radiusKm) < Number(maxRadius) ? (
+                      <Button size="sm" variant="outline" onClick={() => setRadiusKm(nextStepRadius)}>
+                        Search {nextStepRadius} km
+                      </Button>
+                    ) : null
+                  }
+                />
+              );
+            })()
           ) : (
             <div className="space-y-3">
               {organizations.map((org) => {

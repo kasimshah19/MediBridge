@@ -307,8 +307,8 @@ export default function GoogleMapView({
           id={mapIdKey}
           mapId={mapId}
           defaultCenter={centerPoint}
-          defaultZoom={originPoint ? 12 : 5}
-          minZoom={4}
+          defaultZoom={originPoint ? 11 : 5}
+          minZoom={3}
           restriction={{ latLngBounds: INDIA_BOUNDS, strictBounds: false }}
           colorScheme={ColorScheme.LIGHT}
           gestureHandling={interactive ? 'cooperative' : 'none'}
