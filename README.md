@@ -160,8 +160,11 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | `NODE_ENV`     | Yes      | `development`, `production`, or `test`  |
 | `PORT`         | Yes      | API server port (default: 5000)         |
 | `MONGODB_URI`  | Yes      | MongoDB Atlas connection string         |
-| `JWT_SECRET`   | Yes      | Secret for signing JWT tokens           |
-| `JWT_EXPIRES_IN` | No    | JWT expiry duration (default: 7d)       |
+| `JWT_SECRET`   | Yes      | Secret for signing JWT tokens (changing this value invalidates all sessions and logs everyone out) |
+| `REMEMBER_ME_DAYS` | No   | Persistent login lifetime in days when "Remember me" is checked (default: `30`) |
+| `SESSION_TOKEN_HOURS` | No | Standard session lifetime in hours when "Remember me" is unchecked (default: `24`) |
+| `REMEMBER_RENEW_THRESHOLD_DAYS` | No | Sliding renewal window in days for `rm=true` sessions (default: `15`) |
+| `JWT_EXPIRES_IN` | No    | Legacy fallback var (unused for login sessions; controlled by `REMEMBER_ME_DAYS` and `SESSION_TOKEN_HOURS`) |
 | `CLIENT_URL`   | No       | Frontend URL for CORS (default: http://localhost:5173) |
 | `CRON_SECRET`  | No       | Secret for scheduled job endpoints      |
 | `QR_SIGNING_SECRET` | No  | HMAC secret for signing digital QR passports (min 32 chars in production) |
@@ -192,6 +195,19 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 - **Backend Nominatim Proxy (`/api/geocode/search`, `/api/geocode/reverse`)**: Place search and reverse geocoding run through the authenticated backend proxy using OpenStreetMap Nominatim (`format=jsonv2`, `addressdetails=1`, `accept-language=en`, `zoom=18` with `zoom=16` settlement fallback and bounded <=15 km missing-pincode lookup). Respects Nominatim usage policy: explicit `User-Agent` header, 1 request/second throttle, 10-minute coordinate cache (4 decimals), per-user rate limit, and debounced client queries.
 - **Covered Map Surfaces**: Donor Donate Wizard Step 3 & 4, Donation Detail preview & nearby panel, Nearby Organizations (`/donor/nearby`), NGO Onboarding Step 2 & 4 & Status preview, Find Medicines (`/ngo/find`, ~1 km approximate markers), Handover Details Drawer (`"Get directions"` link + exact pin after acceptance), Admin Organizations review drawer, Admin Matching map, and Admin Analytics geographic density circles.
 - **Optional Future Google Maps Upgrade**: If you later set both `VITE_GOOGLE_MAPS_API_KEY` and `VITE_GOOGLE_MAPS_MAP_ID` (requires a Google Cloud billing account), the Switch wrappers automatically upgrade map views using a single lazy `GoogleMapHost` (`libraries: ['places', 'marker', 'geometry']`, session tokens, `IntersectionObserver`). Restrict any Google key by HTTP referrers and APIs (`Maps JavaScript API`, `Places API (New)`, `Geocoding API`) with daily quotas and billing alerts. If a configured Google key fails (`gm_authFailure` or script load error), MediBridge automatically falls back to Leaflet with a non-blocking `"Showing the backup map"` notice.
+
+#### Authentication
+
+MediBridge issues signed JWTs stored in the `httpOnly` `mb_token` cookie (with `path=/`, `sameSite=lax`, `secure=true` in production, and no explicit `Domain` attribute so Vercel `/api` rewrites remain first-party).
+
+| Mode (`rememberMe`) | JWT `expiresIn` | JWT `rm` claim | `mb_token` Cookie Type | Sliding Renewal |
+| --- | --- | --- | --- | --- |
+| `true` (checked) | `REMEMBER_ME_DAYS` (`30d`) | `rm: true` | Persistent (`Max-Age` & `Expires` = `30` days) | Re-issued on authenticated requests when `< REMEMBER_RENEW_THRESHOLD_DAYS` (`15` days) remain |
+| `false` (unchecked) | `SESSION_TOKEN_HOURS` (`24h`) | `rm: false` | Session cookie (no `Max-Age` or `Expires`) | Disabled (cleared when browser closes) |
+
+- **Sliding Renewal**: In `protect` and `GET /api/auth/session`, active `rm: true` tokens with fewer than `REMEMBER_RENEW_THRESHOLD_DAYS` (`15`) remaining receive a fresh 30-day JWT and persistent cookie using the user's current `tokenVersion`. Unauthenticated, failed, or non-remembered requests are never renewed.
+- **Immediate Revocation**: Suspending/blocking a user, changing password (`PATCH /api/users/me/password`), or resetting password increments `tokenVersion` and/or sets `passwordChangedAt`, immediately invalidating even 30-day remembered tokens on the very next request. Changing `JWT_SECRET` invalidates all signatures and logs everyone out immediately.
+- **Session Introspection**: `GET /api/auth/me` and `GET /api/auth/session` return `{ rememberMe, sessionExpiresAt }` alongside `user`. Frontend bootstrap (`AuthContext`) preserves active state across transient cold-start timeouts or network errors and only clears session state on a real `401` (or `403` account suspension/block).
 
 ---
 

@@ -578,3 +578,8 @@ export const AUDIT_ACTIONS = {
 };
 
 export const AUDIT_ACTIONS_ARRAY = Object.values(AUDIT_ACTIONS);
+
+// Session & Remember-Me Lifetimes
+export const REMEMBER_ME_DAYS = 30;
+export const SESSION_TOKEN_HOURS = 24;
+export const REMEMBER_RENEW_THRESHOLD_DAYS = 15;

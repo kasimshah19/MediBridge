@@ -1,10 +1,16 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import toSafeUser from '../utils/toSafeUser.js';
-import { generateToken, setAuthCookie, clearAuthCookie } from '../utils/token.js';
+import {
+  generateToken,
+  setAuthCookie,
+  clearAuthCookie,
+  maybeRenewRememberSession,
+} from '../utils/token.js';
 import { resolveAuthenticatedUser } from '../middleware/auth.middleware.js';
 import { recordAuditLog } from '../services/audit.service.js';
 import { sendPasswordResetEmail } from '../services/email.service.js';
@@ -185,15 +191,20 @@ export const login = asyncHandler(async (req, res, next) => {
   await user.save();
 
   // 6. Generate token and set HTTP cookie
-  const token = generateToken(user, rememberMe);
-  setAuthCookie(res, token, rememberMe);
+  const isRemembered = Boolean(rememberMe);
+  const token = generateToken(user, isRemembered);
+  const decodedToken = jwt.decode(token);
+  const sessionExpiresAt = decodedToken?.exp
+    ? new Date(decodedToken.exp * 1000).toISOString()
+    : null;
+  setAuthCookie(res, token, isRemembered);
 
   // 7. Audit log
   await recordAuditLog({
     userId: user._id,
     action: AUDIT_ACTIONS.LOGIN_SUCCESS,
     req,
-    meta: { role: user.role },
+    meta: { role: user.role, rememberMe: isRemembered },
   });
 
   res.status(200).json(
@@ -202,6 +213,8 @@ export const login = asyncHandler(async (req, res, next) => {
       {
         user: toSafeUser(user),
         token,
+        rememberMe: isRemembered,
+        sessionExpiresAt,
       },
       'Sign in successful. Welcome back!'
     )
@@ -238,6 +251,8 @@ export const getMe = asyncHandler(async (req, res) => {
       200,
       {
         user: toSafeUser(req.user),
+        rememberMe: Boolean(req.authSession?.rememberMe),
+        sessionExpiresAt: req.authSession?.sessionExpiresAt || null,
       },
       'User profile loaded'
     )
@@ -251,7 +266,8 @@ export const getMe = asyncHandler(async (req, res) => {
  * @route GET /api/auth/session
  */
 export const getSession = asyncHandler(async (req, res) => {
-  const { user, error } = await resolveAuthenticatedUser(req);
+  const { user, error, decoded, rememberMe, sessionExpiresAt } =
+    await resolveAuthenticatedUser(req);
 
   if (error || !user) {
     if (req.cookies?.mb_token) {
@@ -263,11 +279,15 @@ export const getSession = asyncHandler(async (req, res) => {
         {
           authenticated: false,
           user: null,
+          rememberMe: false,
+          sessionExpiresAt: null,
         },
         'No active session'
       )
     );
   }
+
+  const renewal = maybeRenewRememberSession(res, decoded, user);
 
   return res.status(200).json(
     new ApiResponse(
@@ -275,6 +295,8 @@ export const getSession = asyncHandler(async (req, res) => {
       {
         authenticated: true,
         user: toSafeUser(user),
+        rememberMe: renewal.rememberMe ?? rememberMe,
+        sessionExpiresAt: renewal.sessionExpiresAt ?? sessionExpiresAt,
       },
       'Session active'
     )

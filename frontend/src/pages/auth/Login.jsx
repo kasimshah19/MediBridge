@@ -9,6 +9,7 @@ import AuthLayout from '../../layouts/AuthLayout';
 import Button from '../../components/ui/Button';
 import { useAuth, getDashboardPathForUser } from '../../context/AuthContext';
 import usePageMeta from '../../hooks/usePageMeta';
+import usePublicConfig from '../../hooks/usePublicConfig';
 
 const loginSchema = z.object({
   email: z
@@ -26,6 +27,8 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
   const { login } = useAuth();
+  const { config } = usePublicConfig();
+  const rememberMeDays = config?.rememberMeDays;
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -57,9 +60,9 @@ export default function Login() {
     setAuthError('');
     try {
       const user = await login({
-        ...values,
         email: values.email.trim(),
         password: values.password.trim(),
+        rememberMe: Boolean(values.rememberMe),
       });
       toast.success(`Signed in as ${user.name}`);
       const targetPath = safeNext || getDashboardPathForUser(user);
@@ -169,15 +172,27 @@ export default function Login() {
         </div>
 
         {/* Remember Me Checkbox */}
-        <div className="flex items-center justify-between pt-1">
-          <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+        <div className="space-y-1 pt-1">
+          <label
+            htmlFor="signin-remember-me"
+            className="inline-flex items-center gap-2 cursor-pointer select-none min-h-[36px]"
+          >
             <input
+              id="signin-remember-me"
               type="checkbox"
+              aria-describedby="signin-remember-help"
               {...register('rememberMe')}
               className="w-4 h-4 rounded text-[#0F766E] border-neutral-300 focus:ring-[#0F766E]/30"
             />
-            <span className="text-xs text-[#525252]">Remember me for 30 days</span>
+            <span className="text-xs font-medium text-[#171717]">
+              {rememberMeDays
+                ? `Remember me for ${rememberMeDays} days`
+                : 'Remember me on this device'}
+            </span>
           </label>
+          <p id="signin-remember-help" className="text-[11px] text-[#737373] leading-snug pl-6">
+            Keep me signed in on this device{rememberMeDays ? ` for ${rememberMeDays} days` : ''}. Don&apos;t use on shared computers.
+          </p>
         </div>
 
         {/* Sign In Submit Button */}

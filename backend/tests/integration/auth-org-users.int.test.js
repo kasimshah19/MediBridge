@@ -129,13 +129,23 @@ describe('Integration Section B.1 / B.2 / B.9: Auth, Organizations & Admin Users
 
       const unauthSession = await request(app).get('/api/auth/session');
       expect(unauthSession.status).toBe(200);
-      expect(unauthSession.body.data).toEqual({ authenticated: false, user: null });
+      expect(unauthSession.body.data).toMatchObject({
+        authenticated: false,
+        user: null,
+        rememberMe: false,
+        sessionExpiresAt: null,
+      });
 
       const tamperedSession = await request(app)
         .get('/api/auth/session')
         .set('Cookie', 'mb_token=invalid.tampered.jwt');
       expect(tamperedSession.status).toBe(200);
-      expect(tamperedSession.body.data).toEqual({ authenticated: false, user: null });
+      expect(tamperedSession.body.data).toMatchObject({
+        authenticated: false,
+        user: null,
+        rememberMe: false,
+        sessionExpiresAt: null,
+      });
       expect(tamperedSession.headers['set-cookie']?.join(';')).toMatch(/mb_token=;/);
 
       const regRes = await request(app).post('/api/auth/login').send({
@@ -300,7 +310,7 @@ describe('Integration Section B.1 / B.2 / B.9: Auth, Organizations & Admin Users
       setAuthCookie(mockRes, 'tok123', false);
       expect(capturedOpts.httpOnly).toBe(true);
       expect(capturedOpts.secure).toBe(true);
-      expect(capturedOpts.sameSite).toBe('none');
+      expect(capturedOpts.sameSite).toBe('lax');
       env.NODE_ENV = origProd;
       env.COOKIE_SECURE = origSec;
     });

@@ -35,6 +35,10 @@ export const originCheck = async (req, res, next) => {
   const origin = req.headers.origin;
   const referer = req.headers.referer;
   const host = req.headers.host;
+  const forwardedHost = (req.headers['x-forwarded-host'] || '')
+    .toString()
+    .split(',')[0]
+    .trim();
 
   // Allowed origins configured in environment
   const allowedOrigins = (env.CLIENT_URL || '')
@@ -50,6 +54,7 @@ export const originCheck = async (req, res, next) => {
       if (allowedOrigins.includes(originBase)) return true;
       if (url.hostname.endsWith('.vercel.app')) return true;
       if (host && (url.host === host || url.hostname === host)) return true;
+      if (forwardedHost && (url.host === forwardedHost || url.hostname === forwardedHost)) return true;
       return false;
     } catch {
       return false;

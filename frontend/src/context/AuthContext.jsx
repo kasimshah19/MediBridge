@@ -37,53 +37,81 @@ export const getDashboardPathForUser = (user) => {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [sessionExpiresAt, setSessionExpiresAt] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Bootstrap user from /auth/session (non-401 check; falls back to /auth/me if needed)
+  const clearAuthState = useCallback(() => {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem('mb_auth_token');
+    }
+    setUser(null);
+    setRememberMe(false);
+    setSessionExpiresAt(null);
+  }, []);
+
+  // Bootstrap user from /auth/session (or /auth/me). Only clears auth state on explicit unauthenticated/401, never on cold-start/network errors.
   const refreshUser = useCallback(async () => {
     try {
       const response = typeof getSession === 'function' ? await getSession() : await getMe();
-      if (response?.data?.user) {
-        setUser(response.data.user);
-        return response.data.user;
+      const data = response?.data;
+      if (data?.user && data?.authenticated !== false) {
+        setUser(data.user);
+        setRememberMe(Boolean(data.rememberMe));
+        setSessionExpiresAt(data.sessionExpiresAt || null);
+        return data.user;
       }
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.removeItem('mb_auth_token');
-      }
-      setUser(null);
+      clearAuthState();
     } catch (err) {
       if (err?.response?.status === 404 && typeof getMe === 'function') {
         try {
           const fallback = await getMe();
-          if (fallback?.data?.user) {
-            setUser(fallback.data.user);
-            return fallback.data.user;
+          const fbData = fallback?.data;
+          if (fbData?.user) {
+            setUser(fbData.user);
+            setRememberMe(Boolean(fbData.rememberMe));
+            setSessionExpiresAt(fbData.sessionExpiresAt || null);
+            return fbData.user;
           }
-        } catch {
-          // Fall through to unauthenticated state
+          clearAuthState();
+          return null;
+        } catch (fbErr) {
+          const fbStatus = fbErr?.response?.status;
+          if (fbStatus === 401 || fbStatus === 403) {
+            clearAuthState();
+          }
+          return null;
         }
       }
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.removeItem('mb_auth_token');
+
+      const status = err?.response?.status;
+      if (status === 401 || (status === 403 && /suspended|blocked/i.test(err?.response?.data?.message || ''))) {
+        clearAuthState();
       }
-      setUser(null);
+      // Network error or 5xx/cold-start timeout: preserve existing auth state instead of forcing logout
     } finally {
       setLoading(false);
     }
     return null;
-  }, []);
+  }, [clearAuthState]);
 
   useEffect(() => {
     refreshUser();
   }, [refreshUser]);
 
   const login = async (credentials) => {
-    const res = await apiLogin(credentials);
+    const payload = {
+      ...credentials,
+      rememberMe: Boolean(credentials?.rememberMe),
+    };
+    const res = await apiLogin(payload);
     if (res?.data?.user) {
       if (res.data.token && typeof sessionStorage !== 'undefined') {
         sessionStorage.setItem('mb_auth_token', res.data.token);
       }
       setUser(res.data.user);
+      setRememberMe(Boolean(res.data.rememberMe ?? payload.rememberMe));
+      setSessionExpiresAt(res.data.sessionExpiresAt || null);
       return res.data.user;
     }
     throw new Error(res?.message || 'Login failed');
@@ -96,6 +124,8 @@ export function AuthProvider({ children }) {
         sessionStorage.setItem('mb_auth_token', res.data.token);
       }
       setUser(res.data.user);
+      setRememberMe(false);
+      setSessionExpiresAt(null);
       return res.data.user;
     }
     throw new Error(res?.message || 'Registration failed');
@@ -107,10 +137,7 @@ export function AuthProvider({ children }) {
     } catch {
       // Ignore network errors on logout
     } finally {
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.removeItem('mb_auth_token');
-      }
-      setUser(null);
+      clearAuthState();
       toast.success('Signed out successfully');
       window.location.href = '/login';
     }
@@ -129,6 +156,8 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider
       value={{
         user,
+        rememberMe,
+        sessionExpiresAt,
         loading,
         login,
         register,

@@ -107,6 +107,7 @@ export const getPublicConfig = asyncHandler(async (_req, res) => {
         handoverTokenTtlMinutes: env.HANDOVER_TOKEN_TTL_MINUTES || 15,
         handoverReminderDays: env.HANDOVER_REMINDER_DAYS || 3,
         handoverAutoCancelDays: env.HANDOVER_AUTO_CANCEL_DAYS || 14,
+        rememberMeDays: env.REMEMBER_ME_DAYS || 30,
       },
       'Public platform configuration retrieved successfully.'
     )

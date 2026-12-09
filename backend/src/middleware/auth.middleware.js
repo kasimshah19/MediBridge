@@ -4,6 +4,7 @@ import env from '../config/env.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from './asyncHandler.js';
 import { ACCOUNT_STATUS } from '../config/constants.js';
+import { maybeRenewRememberSession } from '../utils/token.js';
 
 /**
  * Extract bearer/cookie JWT from request and validate signature, user existence,
@@ -87,21 +88,41 @@ export const resolveAuthenticatedUser = async (req) => {
     }
   }
 
-  return { hadToken: true, user };
+  const rememberMe = Boolean(decoded?.rm);
+  const sessionExpiresAt = decoded?.exp
+    ? new Date(decoded.exp * 1000).toISOString()
+    : null;
+
+  return {
+    hadToken: true,
+    user,
+    decoded,
+    rememberMe,
+    sessionExpiresAt,
+  };
 };
 
 /**
  * Protect middleware:
  * - Reads JWT from httpOnly cookie "mb_token" or "Authorization: Bearer <token>"
  * - Rejects unauthenticated, expired, revoked, blocked, or suspended sessions
+ * - Performs sliding renewal for active `rm: true` remember-me sessions when < threshold remains
  */
-export const protect = asyncHandler(async (req, _res, next) => {
-  const { user, error } = await resolveAuthenticatedUser(req);
+export const protect = asyncHandler(async (req, res, next) => {
+  const { user, error, decoded, rememberMe, sessionExpiresAt } =
+    await resolveAuthenticatedUser(req);
   if (error || !user) {
     return next(error || new ApiError(401, 'Authentication required. Please sign in.'));
   }
 
+  const renewal = maybeRenewRememberSession(res, decoded, user);
+
   req.user = user;
+  req.authSession = {
+    rememberMe: renewal.rememberMe ?? rememberMe,
+    sessionExpiresAt: renewal.sessionExpiresAt ?? sessionExpiresAt,
+    renewed: renewal.renewed,
+  };
   next();
 });
 

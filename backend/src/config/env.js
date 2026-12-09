@@ -19,6 +19,9 @@ const envSchema = z.object({
   MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
   JWT_SECRET: z.string().min(1, 'JWT_SECRET is required'),
   JWT_EXPIRES_IN: z.string().default('7d'),
+  REMEMBER_ME_DAYS: z.string().default('30').transform(Number),
+  SESSION_TOKEN_HOURS: z.string().default('24').transform(Number),
+  REMEMBER_RENEW_THRESHOLD_DAYS: z.string().default('15').transform(Number),
   CLIENT_URL: z.string().default('http://localhost:5173'),
   CRON_SECRET: z.string().optional(),
   ENABLE_INTERNAL_CRON: z
