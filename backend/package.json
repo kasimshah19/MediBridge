@@ -19,6 +19,7 @@
     "storage:orphans": "node src/scripts/cleanupOrphanFiles.js",
     "security:check": "node src/scripts/securityCheck.js",
     "qa:consistency": "node scripts/consistencyCheck.js",
+    "qa:my-donations": "node src/scripts/qaMyDonations.js",
     "test": "cross-env NODE_ENV=test node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --forceExit"
   },
   "keywords": [

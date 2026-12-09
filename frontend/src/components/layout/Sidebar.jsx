@@ -69,6 +69,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
       { name: 'Matching & claims', path: '/admin/matching', icon: HeartHandshake, active: location.pathname.startsWith('/admin/matching') },
       { name: 'Expiry tracker', path: '/admin/expiry', icon: Clock, active: location.pathname.startsWith('/admin/expiry') },
       { name: 'Verification log', path: '/admin/verification', icon: ClipboardCheck, active: location.pathname.startsWith('/admin/verification') },
+      { name: 'Donations', path: '/admin/donations', icon: Heart, active: location.pathname.startsWith('/admin/donations') },
       { name: 'Handovers & custody', path: '/admin/handovers', icon: ShieldCheck, active: location.pathname.startsWith('/admin/handovers') },
       { name: 'Audit trail', path: '/admin/audit', icon: ShieldAlert, active: location.pathname.startsWith('/admin/audit') }
     );

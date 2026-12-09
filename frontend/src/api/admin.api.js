@@ -160,6 +160,22 @@ export const verifyAllCustodyChains = async () => {
   return response.data;
 };
 
+/**
+ * Get privacy-safe paginated list of all donations for admin oversight.
+ */
+export const getAdminDonations = async (params = {}) => {
+  const response = await api.get('/admin/donations', { params });
+  return response.data;
+};
+
+/**
+ * Get privacy-safe donation details (items, status history, custody timeline) for admin drawer.
+ */
+export const getAdminDonationById = async (id) => {
+  const response = await api.get(`/admin/donations/${id}`);
+  return response.data;
+};
+
 export default {
   getAdminOrganizations,
   getAdminOrganizationById,
@@ -181,5 +197,7 @@ export default {
   getAdminTransfersSummary,
   getAdminCustodyTrace,
   verifyAllCustodyChains,
+  getAdminDonations,
+  getAdminDonationById,
 };
 

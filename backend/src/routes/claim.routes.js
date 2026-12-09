@@ -7,6 +7,7 @@ import {
   claimDeclineSchema,
   claimCancelSchema,
 } from '../validators/matching.validator.js';
+import { myClaimsQuerySchema } from '../validators/listQuery.validator.js';
 import {
   createClaim,
   acceptClaim,
@@ -21,7 +22,7 @@ import {
 const router = express.Router();
 
 router.post('/', authenticate, validate(createClaimSchema, 'body'), createClaim);
-router.get('/my', authenticate, getMyClaims);
+router.get('/my', authenticate, validate(myClaimsQuerySchema, 'query'), getMyClaims);
 router.get('/:id', authenticate, getClaimById);
 router.get('/:id/handover-details', authenticate, getHandoverDetails);
 router.post('/:id/accept', authenticate, validate(claimAcceptSchema, 'body'), acceptClaim);

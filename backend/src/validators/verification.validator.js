@@ -4,6 +4,7 @@ import {
   REJECTION_REASON_CODES_ARRAY,
   MORE_INFO_REQUEST_TYPES_ARRAY,
 } from '../config/constants.js';
+import { coerceLimit, coercePage, emptyToUndefined, optionalSearch } from './listQuery.validator.js';
 
 export const decisionSchema = z.object({
   decision: z.enum(VERIFICATION_DECISION_ARRAY, {
@@ -46,19 +47,28 @@ export const donorRespondSchema = z.object({
 });
 
 export const queueQuerySchema = z.object({
-  tab: z.enum(['awaiting', 'mine', 'needs_info', 'all']).optional().default('awaiting'),
-  priority: z.enum(['normal', 'medium', 'high', 'critical']).optional(),
-  search: z.string().optional(),
-  sort: z.enum(['oldest', 'expiry_soonest', 'newest']).optional().default('oldest'),
-  page: z.string().optional().default('1'),
-  limit: z.string().optional().default('10'),
+  tab: z.preprocess(
+    emptyToUndefined,
+    z.enum(['awaiting', 'mine', 'needs_info', 'all']).optional().default('awaiting')
+  ),
+  priority: z.preprocess(
+    emptyToUndefined,
+    z.enum(['all', 'normal', 'medium', 'high', 'critical']).optional()
+  ),
+  search: optionalSearch(60),
+  sort: z.preprocess(
+    emptyToUndefined,
+    z.enum(['oldest', 'expiry_soonest', 'newest']).optional().default('oldest')
+  ),
+  page: coercePage(1),
+  limit: coerceLimit(10, 50),
 });
 
 export const historyQuerySchema = z.object({
-  decision: z.enum(VERIFICATION_DECISION_ARRAY).optional(),
-  search: z.string().optional(),
-  from: z.string().optional(),
-  to: z.string().optional(),
-  page: z.string().optional().default('1'),
-  limit: z.string().optional().default('10'),
+  decision: z.preprocess(emptyToUndefined, z.enum(['all', ...VERIFICATION_DECISION_ARRAY]).optional()),
+  search: optionalSearch(60),
+  from: optionalSearch(40),
+  to: optionalSearch(40),
+  page: coercePage(1),
+  limit: coerceLimit(10, 50),
 });

@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '../middleware/auth.middleware.js';
+import { validate } from '../middleware/validate.middleware.js';
+import { myTransfersQuerySchema } from '../validators/listQuery.validator.js';
 import {
   getMyTransfers,
   getTransferById,
@@ -14,7 +16,7 @@ const router = Router();
 router.use(authenticate);
 
 // List transfers for current user (Donor or NGO)
-router.get('/my', getMyTransfers);
+router.get('/my', validate(myTransfersQuerySchema, 'query'), getMyTransfers);
 
 // NGO token lookup & verification
 router.post('/handover/lookup', lookupHandoverController);

@@ -57,7 +57,7 @@ export const getOrganizations = asyncHandler(async (req, res) => {
     query.verificationStatus = { $ne: ORG_STATUS.DRAFT };
   }
 
-  if (type) {
+  if (type && type !== 'all') {
     query.type = type;
   }
 
@@ -254,11 +254,12 @@ export const getUsers = asyncHandler(async (req, res) => {
   const limit = parseInt(req.query.limit, 10) || 10;
   const skip = (page - 1) * limit;
 
-  const { role, approvalStatus, search } = req.query;
+  const { role, approvalStatus, status, search } = req.query;
 
   const query = {};
-  if (role) query.role = role;
-  if (approvalStatus) query.approvalStatus = approvalStatus;
+  if (role && role !== 'all') query.role = role;
+  const effectiveApproval = approvalStatus || status;
+  if (effectiveApproval && effectiveApproval !== 'all') query.approvalStatus = effectiveApproval;
 
   if (search) {
     const searchRegex = new RegExp(search.trim(), 'i');
@@ -396,6 +397,7 @@ export const getOverview = asyncHandler(async (_req, res) => {
     pendingOrganizations,
     verifiedOrganizations,
     pendingPharmacists,
+    approvedPharmacists,
     totalDonors,
     totalUsers,
     recentActivity,
@@ -407,6 +409,7 @@ export const getOverview = asyncHandler(async (_req, res) => {
     Organization.countDocuments({ verificationStatus: ORG_STATUS.PENDING }),
     Organization.countDocuments({ verificationStatus: ORG_STATUS.VERIFIED }),
     User.countDocuments({ role: ROLES.PHARMACIST, approvalStatus: APPROVAL_STATUS.PENDING }),
+    User.countDocuments({ role: ROLES.PHARMACIST, approvalStatus: APPROVAL_STATUS.APPROVED }),
     User.countDocuments({ role: ROLES.DONOR }),
     User.countDocuments(),
     AuditLog.find()
@@ -433,6 +436,7 @@ export const getOverview = asyncHandler(async (_req, res) => {
         pendingOrganizations,
         verifiedOrganizations,
         pendingPharmacists,
+        approvedPharmacists,
         totalDonors,
         totalUsers,
         recentActivity,
@@ -1161,6 +1165,231 @@ export const exportAuditLogsCsv = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * Read-only privacy-safe list of ALL donations for administrators.
+ * Never returns donor phone, email, street address, or coordinates.
+ * @route GET /api/admin/donations
+ */
+export const getAdminDonations = asyncHandler(async (req, res) => {
+  const querySource = req.validatedQuery || req.query;
+  const { status, search, from, to, page = 1, limit = 15 } = querySource;
+
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10) || 15));
+  const skip = (pageNum - 1) * limitNum;
+
+  const filter = {};
+  if (status && status !== 'all') {
+    if (status === 'rejected') {
+      filter.status = { $in: [DONATION_STATUS.SCREENING_REJECTED, DONATION_STATUS.REJECTED] };
+    } else if (status === 'needs_response') {
+      filter.status = DONATION_STATUS.MORE_INFO_REQUIRED;
+    } else if (status === 'active') {
+      filter.status = {
+        $in: [
+          DONATION_STATUS.SUBMITTED,
+          DONATION_STATUS.UNDER_VERIFICATION,
+          DONATION_STATUS.MORE_INFO_REQUIRED,
+          DONATION_STATUS.APPROVED,
+          DONATION_STATUS.MATCHED,
+          DONATION_STATUS.HANDED_OVER,
+        ],
+      };
+    } else {
+      filter.status = status;
+    }
+  }
+
+  if (from || to) {
+    const dateRange = {};
+    if (from) dateRange.$gte = new Date(from);
+    if (to) {
+      const toDate = new Date(to);
+      if (String(to).length <= 10) {
+        toDate.setHours(23, 59, 59, 999);
+      }
+      dateRange.$lte = toDate;
+    }
+    filter.createdAt = dateRange;
+  }
+
+  if (search && String(search).trim()) {
+    const escaped = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchRegex = new RegExp(escaped, 'i');
+    const matchingDonors = await User.find({ name: searchRegex }).select('_id name').lean();
+    const firstNameMatchedIds = matchingDonors
+      .filter((u) => {
+        const firstName = (u.name || '').trim().split(/\s+/)[0] || '';
+        return searchRegex.test(firstName);
+      })
+      .map((u) => u._id);
+
+    filter.$or = [
+      { donationCode: searchRegex },
+      ...(firstNameMatchedIds.length > 0 ? [{ donorId: { $in: firstNameMatchedIds } }] : []),
+    ];
+  }
+
+  const now = new Date();
+  const [donations, total, allCount, underVerificationCount, moreInfoCount, approvedCount, completedCount] =
+    await Promise.all([
+      Donation.find(filter)
+        .select('donationCode donorId status pickupAddress.city items submittedAt createdAt')
+        .populate('donorId', 'firstName name city')
+        .sort({ submittedAt: -1, createdAt: -1 })
+        .skip(skip)
+        .limit(limitNum)
+        .lean(),
+      Donation.countDocuments(filter),
+      Donation.countDocuments(),
+      Donation.countDocuments({ status: DONATION_STATUS.UNDER_VERIFICATION }),
+      Donation.countDocuments({ status: DONATION_STATUS.MORE_INFO_REQUIRED }),
+      Donation.countDocuments({ status: DONATION_STATUS.APPROVED }),
+      Donation.countDocuments({ status: DONATION_STATUS.COMPLETED }),
+    ]);
+
+  const rows = donations.map((d) => {
+    const rawName = d.donorId?.firstName || d.donorId?.name || 'Donor';
+    const donorFirstName = String(rawName).trim().split(/\s+/)[0] || 'Donor';
+    const donorCity = d.pickupAddress?.city || d.donorId?.city || 'India';
+    const refTime = d.submittedAt || d.createdAt;
+    const waitingHours =
+      [DONATION_STATUS.SUBMITTED, DONATION_STATUS.UNDER_VERIFICATION, DONATION_STATUS.MORE_INFO_REQUIRED].includes(
+        d.status
+      ) && refTime
+        ? Math.max(0, Math.floor((now.getTime() - new Date(refTime).getTime()) / 3600000))
+        : 0;
+
+    return {
+      _id: d._id,
+      donationCode: d.donationCode || null,
+      status: d.status,
+      donorFirstName,
+      donorCity,
+      itemCount: Array.isArray(d.items) ? d.items.length : 0,
+      submittedAt: d.submittedAt || null,
+      createdAt: d.createdAt,
+      waitingHours,
+    };
+  });
+
+  res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        donations: rows,
+        pagination: {
+          page: pageNum,
+          limit: limitNum,
+          total,
+          totalPages: Math.ceil(total / limitNum) || 1,
+        },
+        counts: {
+          all: allCount,
+          under_verification: underVerificationCount,
+          more_info_required: moreInfoCount,
+          approved: approvedCount,
+          completed: completedCount,
+        },
+      },
+      'Admin donations retrieved successfully.'
+    )
+  );
+});
+
+/**
+ * Privacy-safe single donation inspection for administrators (drawer payload).
+ * Strips donor phone, email, exact address line1/pincode, and coordinates.
+ * @route GET /api/admin/donations/:id
+ */
+export const getAdminDonationById = asyncHandler(async (req, res, next) => {
+  const donation = await Donation.findById(req.params.id)
+    .select('donationCode donorId status pickupAddress.city pickupAddress.state submittedAt createdAt items statusHistory')
+    .populate('donorId', 'firstName name city')
+    .populate({
+      path: 'items',
+      select: 'medicineId name genericName manufacturer batchNumber expiryDate quantity unit status rejectionReasonText priority',
+    })
+    .populate('statusHistory.by', 'firstName name role')
+    .lean();
+
+  if (!donation) {
+    return next(new ApiError(404, 'Donation record not found.'));
+  }
+
+  const now = new Date();
+  const rawName = donation.donorId?.firstName || donation.donorId?.name || 'Donor';
+  const donorFirstName = String(rawName).trim().split(/\s+/)[0] || 'Donor';
+  const donorCity = donation.pickupAddress?.city || donation.donorId?.city || 'India';
+  const refTime = donation.submittedAt || donation.createdAt;
+  const waitingHours =
+    [DONATION_STATUS.SUBMITTED, DONATION_STATUS.UNDER_VERIFICATION, DONATION_STATUS.MORE_INFO_REQUIRED].includes(
+      donation.status
+    ) && refTime
+      ? Math.max(0, Math.floor((now.getTime() - new Date(refTime).getTime()) / 3600000))
+      : 0;
+
+  const custodyEventsRaw = await CustodyEvent.find({ donationId: donation._id })
+    .select('medicineCode seq type at actorRole actorUserId organizationId meta hash prevHash')
+    .populate('actorUserId', 'firstName name role')
+    .populate('organizationId', 'name type')
+    .sort({ at: 1, seq: 1 })
+    .lean();
+
+  const custodyTimeline = custodyEventsRaw.map((ev) => {
+    const actorNameRaw = ev.actorUserId?.firstName || ev.actorUserId?.name || null;
+    const actorFirstName = actorNameRaw ? String(actorNameRaw).trim().split(/\s+/)[0] : 'System';
+    return {
+      _id: ev._id,
+      medicineCode: ev.medicineCode,
+      seq: ev.seq,
+      type: ev.type,
+      at: ev.at,
+      actorRole: ev.actorRole,
+      actorFirstName,
+      organizationName: ev.organizationId?.name || null,
+      hash: ev.hash,
+      prevHash: ev.prevHash,
+    };
+  });
+
+  const safeStatusHistory = (donation.statusHistory || []).map((entry) => {
+    const rawBy = entry.by?.firstName || entry.by?.name || null;
+    const byFirstName = rawBy ? String(rawBy).trim().split(/\s+/)[0] : 'System';
+    return {
+      status: entry.status,
+      note: entry.note,
+      at: entry.at,
+      byRole: entry.by?.role || 'system',
+      byFirstName,
+    };
+  });
+
+  res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        donation: {
+          _id: donation._id,
+          donationCode: donation.donationCode || null,
+          status: donation.status,
+          submittedAt: donation.submittedAt || null,
+          createdAt: donation.createdAt,
+          waitingHours,
+          donorFirstName,
+          donorCity,
+          donorState: donation.pickupAddress?.state || null,
+          itemCount: Array.isArray(donation.items) ? donation.items.length : 0,
+          items: donation.items || [],
+          statusHistory: safeStatusHistory,
+          custodyTimeline,
+        },
+      },
+      'Admin donation detail retrieved successfully.'
+    )
+  );
+});
+
 export default {
   getOrganizations,
   getOrganizationById,
@@ -1184,5 +1413,7 @@ export default {
   getAdminTransfersSummary,
   getAdminCustodyTrace,
   verifyAllCustodyChains,
+  getAdminDonations,
+  getAdminDonationById,
 };
 

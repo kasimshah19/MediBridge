@@ -26,6 +26,7 @@ import {
   submitDonationSchema,
   cancelDonationSchema,
 } from '../validators/donation.validator.js';
+import { myDonationsQuerySchema } from '../validators/listQuery.validator.js';
 import { donorRespondSchema } from '../validators/verification.validator.js';
 import { ROLES } from '../config/constants.js';
 
@@ -54,25 +55,33 @@ const submitLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// 1. Streaming photo (Allowed for owner donor, admin, or approved pharmacist - authorization verified inside controller)
+// 1. Donor-specific literal routes MUST be declared before parameterized /:id routes
+router.get('/my/summary', protect, authorizeRoles(ROLES.DONOR), getMyDonationsSummary);
+router.get(
+  '/my',
+  protect,
+  authorizeRoles(ROLES.DONOR),
+  validate(myDonationsQuerySchema, 'query'),
+  getMyDonations
+);
+
+// 2. Streaming photo (Allowed for owner donor, admin, or approved pharmacist - authorization verified inside controller)
 router.get(
   '/:donationId/items/:itemId/photos/:photoId/file',
   protect,
   streamItemPhoto
 );
 
-// 2. Fetch specific donation details (Owner, Admin, or Approved Pharmacist)
+// 3. Fetch specific donation details (Owner, Admin, or Approved Pharmacist with visibility & PII rules)
 router.get('/:id', protect, getDonationById);
 router.get('/:id/labels.pdf', protect, downloadLabelsPdf);
 router.get('/:id/nearby-organizations', protect, getNearbyOrganizationsForDonation);
 
-// 3. Donor-only management routes
+// 4. Donor-only management routes
 router.use(protect, authorizeRoles(ROLES.DONOR));
 
 // Draft operations
 router.post('/', validate(createDonationSchema), createDraftDonation);
-router.get('/my/summary', getMyDonationsSummary);
-router.get('/my', getMyDonations);
 router.patch('/:id', validate(updateDonationSchema), updateDraftDonation);
 router.delete('/:id', deleteDraftDonation);
 

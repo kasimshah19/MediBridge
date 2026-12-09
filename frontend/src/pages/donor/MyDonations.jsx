@@ -50,6 +50,7 @@ export default function MyDonations() {
   const [counts, setCounts] = useState({});
   const [pagination, setPagination] = useState({ page: 1, limit: 10, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   // Delete draft confirmation modal
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -58,6 +59,7 @@ export default function MyDonations() {
   const fetchDonations = async (page = 1) => {
     try {
       setLoading(true);
+      setError(null);
       const res = await getMyDonations({
         status: activeTab,
         search: debouncedSearch,
@@ -71,7 +73,9 @@ export default function MyDonations() {
         setCounts(res.data.counts || {});
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to fetch donations.');
+      const msg = err.response?.data?.message || 'Failed to fetch donations.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -186,6 +190,26 @@ export default function MyDonations() {
         <Card className="p-12 flex flex-col items-center gap-2">
           <Spinner size="md" />
           <p className="text-xs text-[#737373]">Loading donations</p>
+        </Card>
+      ) : error ? (
+        <Card role="alert" className="p-8 text-center space-y-3 border-[#B91C1C]/20 bg-[#FEF2F2]/60">
+          <div className="w-10 h-10 rounded-xl bg-white border border-[#B91C1C]/20 text-[#B91C1C] flex items-center justify-center mx-auto">
+            <AlertOctagon size={18} strokeWidth={1.5} />
+          </div>
+          <div className="space-y-1 max-w-md mx-auto">
+            <h2 className="text-sm font-medium text-[#991B1B]">Unable to load donations</h2>
+            <p className="text-xs text-[#7F1D1D]">{error}</p>
+          </div>
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => fetchDonations(pagination.page || 1)}
+            >
+              Retry
+            </Button>
+          </div>
         </Card>
       ) : donations.length === 0 ? (
         <Card className="p-8">

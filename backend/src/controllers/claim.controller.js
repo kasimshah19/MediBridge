@@ -112,7 +112,8 @@ export const cancelClaim = asyncHandler(async (req, res) => {
  * @route GET /api/claims/my
  */
 export const getMyClaims = asyncHandler(async (req, res) => {
-  const { tab = 'all', status, page = 1, limit = 10 } = req.query;
+  const querySource = req.validatedQuery || req.query;
+  const { tab = 'all', status, page = 1, limit = 10 } = querySource;
   const isDonor = req.user.role === ROLES.DONOR;
   const isNgo = req.user.role === ROLES.NGO;
 
@@ -169,7 +170,7 @@ export const getMyClaims = asyncHandler(async (req, res) => {
     }
   }
 
-  if (status && !tab) {
+  if (status && status !== 'all' && (!tab || tab === 'all')) {
     query.status = status;
   }
 

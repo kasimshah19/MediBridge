@@ -83,11 +83,12 @@ export const createRequirement = asyncHandler(async (req, res) => {
  */
 export const getMyRequirements = asyncHandler(async (req, res) => {
   const org = req.organization;
-  const { status, urgency, page = 1, limit = 10 } = req.query;
+  const querySource = req.validatedQuery || req.query;
+  const { status, urgency, page = 1, limit = 10 } = querySource;
 
   const query = { organizationId: org._id };
-  if (status) query.status = status;
-  if (urgency) query.urgency = urgency;
+  if (status && status !== 'all') query.status = status;
+  if (urgency && urgency !== 'all') query.urgency = urgency;
 
   const pageNum = parseInt(page, 10) || 1;
   const limitNum = Math.min(parseInt(limit, 10) || 10, 50);

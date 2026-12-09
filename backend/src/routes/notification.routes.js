@@ -7,12 +7,14 @@ import {
   clearReadNotifications,
 } from '../controllers/notification.controller.js';
 import { protect } from '../middleware/auth.middleware.js';
+import { validate } from '../middleware/validate.middleware.js';
+import { notificationsQuerySchema } from '../validators/listQuery.validator.js';
 
 const router = Router();
 
 router.use(protect);
 
-router.get('/', getNotifications);
+router.get('/', validate(notificationsQuerySchema, 'query'), getNotifications);
 router.patch('/read-all', markAllAsRead);
 router.delete('/', clearReadNotifications);
 router.patch('/:id/read', markAsRead);

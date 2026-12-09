@@ -198,6 +198,7 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | `npm test`     | Run tests with Jest             |
 | `npm run seed:admin` | Seed initial administrator account |
 | `npm run list:collections` | List initialized MongoDB collections |
+| `npm run qa:my-donations -- <email>` | Print a donor's donations (`code, status, itemCount, createdAt`) from DB (safe diagnostic, no secrets) |
 
 ### Frontend
 
@@ -269,12 +270,34 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 - `POST /me/submit` — Submit organization for administrative review
 
 ### Admin (`/api/admin` — Role: `admin`)
-- `GET /overview` — Real dashboard metrics (pending/verified orgs, pending pharmacists, donors, users)
+- `GET /overview` — Real dashboard metrics (pending/verified orgs, pending/approved pharmacists, waiting donations, donors, users)
+- `GET /donations` & `GET /donations/:id` — Read-only, PII-redacted oversight list & detail drawer payload of all donations (items, statusHistory, custody timeline; no donor phone, email, address line1/pincode, or coordinates)
 - `GET /organizations` — Paginated organization list with live status counts & search
 - `GET /organizations/:id` — Full organization details with documents and review history
 - `PATCH /organizations/:id/review` — Verify or reject organization (min 10 char note on reject)
 - `GET /users` — Paginated user verification queue (pharmacists)
 - `PATCH /users/:id/review` — Approve or reject pharmacist applicant
+
+---
+
+## 🔒 Who Sees a Donation and When
+
+Every donation follows strict role- and state-based visibility rules with privacy redaction enforced on the server:
+
+| Donation Status | Donor (Owner) | Other Donors | Pending Pharmacist | Approved Pharmacist | Unverified NGO | Verified NGO (Within Radius) | Verified NGO (Outside / Unmatched) | Admin |
+|---|---|---|---|---|---|---|---|---|
+| `draft` | Yes (full details, editable) | No (404) | No (403/404) | No (404) | No (403) | No | No | List count / oversight only |
+| `screening_rejected` | Yes (full details) | No (404) | No (403/404) | No (404) | No (403) | No | No | Yes (redacted: no phone/email/street/coords) |
+| `under_verification` | Yes (full details) | No (404) | No (403) | Yes (queue + review; no phone/street/coords) | No (403) | No | No | Yes (redacted) |
+| `more_info_required` | Yes (full details + clarify) | No (404) | No (403) | Yes (`Needs info` tab; no phone/street/coords) | No (403) | No | No | Yes (redacted) |
+| `approved` | Yes (full details + nearby NGOs) | No (404) | No (403) | Optional read (no phone/street/coords) | No (403) | Yes (`Find Medicines`, ~1 km approximate location, city & score only) | Excluded by `$geoNear` radius | Yes (redacted) |
+| `matched` / `handed_over` / `completed` | Yes (full details + matched NGO handover) | No (404) | No (403) | Audit read only (no phone/street/coords) | No (403) | Only **the matched NGO** sees claims/transfers & accepted handover pin; others excluded | No (excluded / 403) | Yes (redacted on `/admin/donations`) |
+
+**Strict Privacy Rules:**
+- **Pharmacists** never receive donor phone numbers, email addresses, street address lines, pincodes, or map coordinates.
+- **Unmatched NGOs** browsing `/api/ngo/available` see only rounded (~1 km) approximate coordinates and city for `approved`, unreserved items within radius.
+- **Matched NGOs** unlock pickup address/pin & transfer details strictly after mutual claim acceptance (`ACCEPTED`).
+- **Administrators** on `/admin/donations` inspect donation codes, donor first name + city, items, status history, and custody events without exposing donor phone, email, exact address, or coordinates.
 
 ### Notifications (`/api/notifications` — All authenticated users)
 - `GET /` — Fetch recent notifications and unread count

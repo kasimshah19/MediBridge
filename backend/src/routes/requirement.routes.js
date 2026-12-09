@@ -7,6 +7,7 @@ import {
   updateRequirementSchema,
   closeRequirementSchema,
 } from '../validators/matching.validator.js';
+import { myRequirementsQuerySchema } from '../validators/listQuery.validator.js';
 import {
   createRequirement,
   getMyRequirements,
@@ -25,7 +26,13 @@ router.post(
   createRequirement
 );
 
-router.get('/my', authenticate, requireVerifiedNgo, getMyRequirements);
+router.get(
+  '/my',
+  authenticate,
+  requireVerifiedNgo,
+  validate(myRequirementsQuerySchema, 'query'),
+  getMyRequirements
+);
 
 router.get('/:id', authenticate, getRequirementById);
 

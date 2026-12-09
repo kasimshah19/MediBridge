@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ArrowRight,
   Activity,
+  AlertTriangle,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import Card from '../../components/ui/Card';
@@ -63,6 +64,32 @@ export default function AdminDashboard() {
           </div>
         }
       />
+
+      {overview?.donationsAwaitingVerification > 0 && overview?.approvedPharmacists === 0 && (
+        <div
+          role="alert"
+          className="p-4 sm:p-5 rounded-xl bg-[#FFFBEB] border border-[#B45309]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-lg bg-white border border-[#B45309]/25 text-[#B45309] flex items-center justify-center shrink-0">
+              <AlertTriangle size={18} strokeWidth={1.5} />
+            </div>
+            <div>
+              <h3 className="text-sm font-medium text-[#92400E]">
+                {overview.donationsAwaitingVerification} donation{overview.donationsAwaitingVerification > 1 ? 's' : ''} waiting but no approved pharmacist
+              </h3>
+              <p className="text-xs text-[#92400E]/90 mt-0.5">
+                Approve a licensed pharmacist so submitted donations can be verified and released to NGOs.
+              </p>
+            </div>
+          </div>
+          <Link to="/admin/pharmacists" className="shrink-0">
+            <Button variant="primary" size="sm">
+              Review pharmacists
+            </Button>
+          </Link>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         <Link to="/admin/verification" className="block">

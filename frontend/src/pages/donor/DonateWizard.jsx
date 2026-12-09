@@ -741,6 +741,12 @@ export default function DonateWizard() {
             <span>Reference {submitResult.donationCode}</span>
           </div>
 
+          {!isScreeningRejected && (
+            <p className="text-xs text-[#525252] max-w-lg mx-auto mt-3">
+              <strong className="font-medium text-[#171717]">What happens next:</strong> A licensed pharmacist will verify your donation, then nearby verified NGOs can request it.
+            </p>
+          )}
+
           {/* Breakdown of items */}
           <div className="mt-8 text-left space-y-3">
             <h4 className="text-xs font-medium text-[#737373]">

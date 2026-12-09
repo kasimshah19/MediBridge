@@ -90,6 +90,7 @@ const AdminReportsPage = lazyWithRetry(() => import('../pages/admin/AdminReports
 const AdminUsersPage = lazyWithRetry(() => import('../pages/admin/AdminUsersPage'));
 const AdminOrganizations = lazyWithRetry(() => import('../pages/admin/AdminOrganizations'));
 const AdminPharmacists = lazyWithRetry(() => import('../pages/admin/AdminPharmacists'));
+const AdminDonations = lazyWithRetry(() => import('../pages/admin/AdminDonations'));
 const AdminExpiry = lazyWithRetry(() => import('../pages/admin/AdminExpiry'));
 const AdminVerification = lazyWithRetry(() => import('../pages/admin/AdminVerification'));
 const AdminMatching = lazyWithRetry(() => import('../pages/admin/AdminMatching'));
@@ -184,6 +185,7 @@ export default function AppRoutes() {
               <Route path="/admin/users" element={<AdminUsersPage />} />
               <Route path="/admin/organizations" element={<AdminOrganizations />} />
               <Route path="/admin/pharmacists" element={<AdminPharmacists />} />
+              <Route path="/admin/donations" element={<AdminDonations />} />
               <Route path="/admin/verification" element={<AdminVerification />} />
               <Route path="/admin/expiry" element={<AdminExpiry />} />
               <Route path="/admin/matching" element={<AdminMatching />} />

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Package,
@@ -28,33 +28,57 @@ import { getMyAuditLogs } from '../../api/user.api';
 export default function DonorDashboard() {
   const { user } = useAuth();
   const [summary, setSummary] = useState(null);
+  const [summaryError, setSummaryError] = useState(null);
   const [recentDonations, setRecentDonations] = useState([]);
+  const [listError, setListError] = useState(null);
   const [urgentExpiryItems, setUrgentExpiryItems] = useState([]);
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [sumRes, donRes, logsRes, expiryRes] = await Promise.all([
-          getMyDonationsSummary().catch(() => null),
-          getMyDonations({ limit: 5 }).catch(() => null),
-          getMyAuditLogs().catch(() => null),
-          getExpiryItems({ sort: 'expiryDate', order: 'asc', limit: 3 }).catch(() => null),
-        ]);
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setSummaryError(null);
+      setListError(null);
 
-        if (sumRes?.data) setSummary(sumRes.data);
-        if (donRes?.data?.donations) setRecentDonations(donRes.data.donations);
-        if (logsRes?.data?.logs) setLogs(logsRes.data.logs);
-        if (expiryRes?.data?.items) setUrgentExpiryItems(expiryRes.data.items);
-      } finally {
-        setLoading(false);
+      const [sumRes, donRes, logsRes, expiryRes] = await Promise.allSettled([
+        getMyDonationsSummary(),
+        getMyDonations({ limit: 5 }),
+        getMyAuditLogs(),
+        getExpiryItems({ sort: 'expiryDate', order: 'asc', limit: 3 }),
+      ]);
+
+      if (sumRes.status === 'fulfilled' && sumRes.value?.data) {
+        setSummary(sumRes.value.data);
+      } else if (sumRes.status === 'rejected') {
+        setSummaryError(
+          sumRes.reason?.response?.data?.message || 'Donation totals could not be loaded.'
+        );
       }
-    };
 
-    fetchData();
+      if (donRes.status === 'fulfilled' && donRes.value?.data?.donations) {
+        setRecentDonations(donRes.value.data.donations);
+      } else if (donRes.status === 'rejected') {
+        setRecentDonations([]);
+        setListError(
+          donRes.reason?.response?.data?.message || 'Recent donations could not be loaded.'
+        );
+      }
+
+      if (logsRes.status === 'fulfilled' && logsRes.value?.data?.logs) {
+        setLogs(logsRes.value.data.logs);
+      }
+      if (expiryRes.status === 'fulfilled' && expiryRes.value?.data?.items) {
+        setUrgentExpiryItems(expiryRes.value.data.items);
+      }
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   return (
     <div className="space-y-6">
@@ -78,7 +102,14 @@ export default function DonorDashboard() {
         }
       />
 
-      {!loading && !summary && <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Donation totals could not be loaded. Refresh the page to try again.</p>}
+      {!loading && summaryError && (
+        <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 flex items-center justify-between gap-3">
+          <span>{summaryError}</span>
+          <Button type="button" variant="outline" size="xs" onClick={fetchData}>
+            Retry
+          </Button>
+        </div>
+      )}
       {summary?.needsResponse > 0 && (
         <div className="bg-[#FFFBEB] border border-[#B45309]/25 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -170,6 +201,14 @@ export default function DonorDashboard() {
               <div className="p-8 flex flex-col items-center gap-2">
                 <Spinner size="md" />
                 <p className="text-xs text-[#737373]">Loading donations</p>
+              </div>
+            ) : listError ? (
+              <div role="alert" className="rounded-xl border border-[#B91C1C]/20 bg-[#FEF2F2]/60 p-6 text-center space-y-3">
+                <p className="text-sm font-medium text-[#991B1B]">Unable to load recent donations</p>
+                <p className="text-xs text-[#7F1D1D]">{listError}</p>
+                <Button type="button" variant="outline" size="sm" onClick={fetchData}>
+                  Retry
+                </Button>
               </div>
             ) : recentDonations.length === 0 ? (
               <EmptyState

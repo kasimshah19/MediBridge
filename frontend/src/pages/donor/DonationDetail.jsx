@@ -433,6 +433,13 @@ export default function DonationDetail() {
       </div>
 
       <DonationTimeline donation={donation} />
+
+      {['submitted', 'under_verification', 'more_info_required'].includes(donation.status) && (
+        <div className="rounded-xl bg-[#F0FDFA] border border-[#0F766E]/20 px-4 py-3 text-xs text-[#115E59]">
+          <strong className="font-medium">What happens next:</strong> A licensed pharmacist will verify it, then nearby verified NGOs can request it.
+        </div>
+      )}
+
       {/* Main Grid: Details + Items vs. Status Timeline */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column (8 cols): Items list & Pickup */}

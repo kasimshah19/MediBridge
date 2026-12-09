@@ -15,12 +15,31 @@ const validate = (schema, source = 'body') => (req, _res, next) => {
       field: e.path.join('.'),
       message: e.message,
     }));
+    const first = errors[0];
+    const detail = first
+      ? `Validation failed: ${first.field ? `${first.field} — ` : ''}${first.message}`
+      : 'Validation failed';
 
-    return next(new ApiError(400, 'Validation failed', errors));
+    return next(new ApiError(400, detail, errors));
   }
 
-  // Replace the source data with parsed (and transformed) data
-  req[source] = result.data;
+  // Replace the source data with parsed (and transformed) data.
+  // Guard read-only req.query getters in Express 5+.
+  if (source === 'query') {
+    req.validatedQuery = result.data;
+    try {
+      req.query = result.data;
+    } catch {
+      Object.defineProperty(req, 'query', {
+        value: result.data,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
+    }
+  } else {
+    req[source] = result.data;
+  }
   next();
 };
 

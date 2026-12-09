@@ -200,10 +200,11 @@ export const createDraftDonation = async (req, res, next) => {
 export const getMyDonations = async (req, res, next) => {
   try {
     const donorId = req.user._id;
-    const { status, search, page = 1, limit = 10 } = req.query;
+    const querySource = req.validatedQuery || req.query;
+    const { status, search, page = 1, limit = 10 } = querySource;
 
-    const pageNum = Math.max(1, parseInt(page, 10));
-    const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10)));
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10) || 10));
     const skip = (pageNum - 1) * limitNum;
 
     const filter = { donorId };
@@ -211,13 +212,36 @@ export const getMyDonations = async (req, res, next) => {
     if (status && status !== 'all') {
       if (status === 'rejected') {
         filter.status = { $in: [DONATION_STATUS.SCREENING_REJECTED, DONATION_STATUS.REJECTED] };
+      } else if (status === 'approved') {
+        filter.status = {
+          $in: [
+            DONATION_STATUS.APPROVED,
+            DONATION_STATUS.MATCHED,
+            DONATION_STATUS.HANDED_OVER,
+            DONATION_STATUS.COMPLETED,
+          ],
+        };
+      } else if (status === 'needs_response') {
+        filter.status = DONATION_STATUS.MORE_INFO_REQUIRED;
+      } else if (status === 'active') {
+        filter.status = {
+          $in: [
+            DONATION_STATUS.SUBMITTED,
+            DONATION_STATUS.UNDER_VERIFICATION,
+            DONATION_STATUS.MORE_INFO_REQUIRED,
+            DONATION_STATUS.APPROVED,
+            DONATION_STATUS.MATCHED,
+            DONATION_STATUS.HANDED_OVER,
+          ],
+        };
       } else {
         filter.status = status;
       }
     }
 
-    if (search && search.trim()) {
-      const searchRegex = new RegExp(search.trim(), 'i');
+    if (search && String(search).trim()) {
+      const escaped = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const searchRegex = new RegExp(escaped, 'i');
       // Search by donationCode OR matching medicine name
       const matchingMeds = await Medicine.find({
         donorId,
@@ -400,7 +424,7 @@ export const getDonationById = async (req, res, next) => {
       throw new ApiError(404, 'Donation record not found.');
     }
 
-    // Authorization: Owner, Admin, or Approved Pharmacist
+    // Authorization: Owner, Admin, or Approved Pharmacist (visibility & PII rules)
     const isOwner = donation.donorId.equals(req.user._id);
     const isAdmin = req.user.role === ROLES.ADMIN;
     const isApprovedPharmacist =
@@ -411,11 +435,33 @@ export const getDonationById = async (req, res, next) => {
       throw new ApiError(404, 'Donation record not found.');
     }
 
+    // Pharmacists must never view drafts or auto screening_rejected donations
+    if (
+      isApprovedPharmacist &&
+      !isOwner &&
+      !isAdmin &&
+      [DONATION_STATUS.DRAFT, DONATION_STATUS.SCREENING_REJECTED].includes(donation.status)
+    ) {
+      throw new ApiError(404, 'Donation record not found.');
+    }
+
     const now = new Date();
     const donationObj = donation.toObject ? donation.toObject() : { ...donation };
     if (Array.isArray(donationObj.items)) {
       const decorated = donationObj.items.map((item) => decorateMedicine(item, now));
       donationObj.items = await attachDonorSafeVerification(decorated);
+    }
+
+    // Pharmacists must never receive donor phone, exact address, or coordinates
+    if (isApprovedPharmacist && !isOwner && !isAdmin) {
+      delete donationObj.contactPhone;
+      delete donationObj.location;
+      donationObj.pickupAddress = {
+        city: donationObj.pickupAddress?.city || '',
+        state: donationObj.pickupAddress?.state || '',
+        ...(donationObj.pickupAddress?.district ? { district: donationObj.pickupAddress.district } : {}),
+      };
+      delete donationObj.claims;
     }
 
     // Attach claims for owner or admin

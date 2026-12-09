@@ -21,8 +21,8 @@ export const getNotifications = asyncHandler(async (req, res) => {
     query.isRead = true;
   }
 
-  // Support filtering by notification type
-  if (req.query.type) {
+  // Support filtering by notification type ('all' treated as no filter)
+  if (req.query.type && req.query.type !== 'all') {
     query.type = req.query.type;
   }
 

@@ -1075,9 +1075,9 @@ export const getVerificationQueue = async ({
     });
   }
 
-  // Filter by priority if requested
+  // Filter by priority if requested ('all' treated as no filter)
   let filteredCards = cards;
-  if (priority) {
+  if (priority && priority !== 'all') {
     filteredCards = cards.filter(
       (c) => c.mostUrgentItem && c.mostUrgentItem.effectivePriority === priority
     );
@@ -1119,6 +1119,13 @@ export const getVerificationDonationDetail = async ({ donationId, pharmacistId }
     });
 
   if (!donation) {
+    throw new ApiError(404, 'Donation record not found.');
+  }
+
+  // Pharmacists must never see drafts or auto-screening-rejected donations
+  if (
+    [DONATION_STATUS.DRAFT, DONATION_STATUS.SCREENING_REJECTED].includes(donation.status)
+  ) {
     throw new ApiError(404, 'Donation record not found.');
   }
 
@@ -1283,7 +1290,7 @@ export const getPharmacistHistory = async ({
 
   const query = { pharmacistId };
 
-  if (decision) {
+  if (decision && decision !== 'all') {
     query.decision = decision;
   }
 
@@ -1357,7 +1364,7 @@ export const getAdminVerificationLog = async ({
 
   const query = {};
 
-  if (decision) query.decision = decision;
+  if (decision && decision !== 'all') query.decision = decision;
   if (pharmacistId) query.pharmacistId = pharmacistId;
 
   if (from || to) {
