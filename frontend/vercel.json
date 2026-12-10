@@ -28,6 +28,13 @@
       ]
     },
     {
+      "source": "/ocr-sw\\.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache" },
+        { "key": "Content-Type", "value": "application/javascript; charset=utf-8" }
+      ]
+    },
+    {
       "source": "/ocr/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
@@ -50,7 +57,7 @@
       "destination": "https://medibridge-5n0o.onrender.com/api/:path*"
     },
     {
-      "source": "/((?!assets/|ocr/|api/|favicon\\.svg|og-image\\.svg|robots\\.txt|sitemap\\.xml).*)",
+      "source": "/((?!assets/|ocr/|ocr-sw\\.js|api/|favicon\\.svg|og-image\\.svg|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
   ]

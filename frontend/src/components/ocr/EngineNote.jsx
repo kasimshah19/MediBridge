@@ -1,47 +1,52 @@
-import { Lock, Cloud, Wifi } from 'lucide-react';
+import { Lock, Wifi, Edit3 } from 'lucide-react';
+import Button from '../ui/Button';
 
 /**
- * Displays honest accuracy disclaimer, bandwidth note, and active engine privacy footer.
+ * Displays the first-use offline cache notice, slow/metered connection guidance,
+ * and on-device privacy assurance.
  */
-export default function EngineNote({ engine = 'device', saveData = false }) {
+export default function EngineNote({
+  saveData = false,
+  isSlowConnection = false,
+  onEnterManually = null,
+}) {
+  const showBandwidthWarning = saveData || isSlowConnection;
+
   return (
     <div className="space-y-2 text-xs">
-      {engine === 'device' && (
-        <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600">
-          <Wifi size={14} className="text-slate-500 mt-0.5 flex-shrink-0" />
-          <div className="space-y-0.5">
-            <p>
-              The reader downloads a small one-time file (about 3 MB) and is then cached on your device.
-            </p>
-            {saveData && (
-              <p className="font-medium text-amber-700">
-                Data Saver mode is enabled on your connection; initial reader download may take a little longer.
-              </p>
-            )}
-          </div>
+      <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600">
+        <Wifi size={14} className="text-slate-500 mt-0.5 flex-shrink-0" />
+        <div className="space-y-1 flex-1">
+          <p>
+            The reader downloads a small one-time file (a few MB) and is then cached on your device.
+          </p>
+          {showBandwidthWarning && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-amber-800">
+              <span className="font-medium">
+                {saveData
+                  ? 'Data Saver mode is enabled on your connection; you may prefer manual entry.'
+                  : 'Slow connection detected; the initial download may take a moment.'}
+              </span>
+              {typeof onEnterManually === 'function' && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={onEnterManually}
+                  className="min-h-[36px] border-amber-300 text-amber-900 hover:bg-amber-50"
+                >
+                  <Edit3 size={13} />
+                  Enter manually
+                </Button>
+              )}
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
-      <div
-        className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs ${
-          engine === 'gemini'
-            ? 'bg-sky-50/70 border-sky-200 text-sky-900'
-            : 'bg-teal-50/60 border-teal-200 text-teal-900'
-        }`}
-      >
-        {engine === 'gemini' ? (
-          <>
-            <Cloud size={14} className="text-sky-700 flex-shrink-0" />
-            <span>
-              Read by Gemini · Photo sent securely to MediBridge server for Google Gemini extraction (EXIF/GPS stripped, never stored).
-            </span>
-          </>
-        ) : (
-          <>
-            <Lock size={14} className="text-teal-700 flex-shrink-0" />
-            <span>Scanned on your device. Your photo is not uploaded for reading.</span>
-          </>
-        )}
+      <div className="flex items-center gap-2 px-3 py-2 rounded-lg border text-xs bg-teal-50/60 border-teal-200 text-teal-900">
+        <Lock size={14} className="text-teal-700 flex-shrink-0" />
+        <span>Scanned on your device. Your photo is not uploaded for reading.</span>
       </div>
     </div>
   );

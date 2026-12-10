@@ -60,7 +60,7 @@ import { getPublicConfig } from '../../api/public.api';
 
 const OcrScanPanel = lazy(() => import('../../components/ocr/OcrScanPanel'));
 
-const isScanSourced = (src) => src === 'scan_device' || src === 'scan_gemini';
+const isScanSourced = (src) => src === 'scan_device';
 
 const MEDICINE_TYPES = [
   { id: 'tablet', label: 'Tablet' },
@@ -187,8 +187,8 @@ export default function DonateWizard() {
     maxItems: 10,
     maxPhotos: 4,
     ocr: {
+      engines: ['device'],
       geminiAvailable: false,
-      dailyLimitPerUser: 10,
     },
   });
 
@@ -254,7 +254,7 @@ export default function DonateWizard() {
             minShelfLifeDays: res.data.minShelfLifeDays || 90,
             maxItems: res.data.maxItems || 10,
             maxPhotos: res.data.maxPhotos || 4,
-            ocr: res.data.ocr || { geminiAvailable: false, dailyLimitPerUser: 10 },
+            ocr: res.data.ocr || { engines: ['device'], geminiAvailable: false },
           });
         }
       })
@@ -539,11 +539,10 @@ export default function DonateWizard() {
     expiryDate,
     manufacturingDate,
     batchNumber,
-    engine,
     attachFile,
   }) => {
     const idx = ocrScanner.itemIndex;
-    const scanSource = engine === 'gemini' ? 'scan_gemini' : 'scan_device';
+    const scanSource = 'scan_device';
     const targetKey = items[idx]?._id || items[idx]?._tempId;
 
     setItems((prev) => {

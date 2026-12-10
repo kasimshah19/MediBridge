@@ -603,11 +603,10 @@ export const REMEMBER_ME_DAYS = 30;
 export const SESSION_TOKEN_HOURS = 24;
 export const REMEMBER_RENEW_THRESHOLD_DAYS = 15;
 
-// AI Vision Screening field provenance
+// AI Vision Screening field provenance (on-device OCR only in this release)
 export const FIELD_SOURCES = {
   MANUAL: 'manual',
   SCAN_DEVICE: 'scan_device',
-  SCAN_GEMINI: 'scan_gemini',
   SCAN_EDITED: 'scan_edited',
 };
 

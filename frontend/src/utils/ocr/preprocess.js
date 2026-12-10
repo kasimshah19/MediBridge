@@ -186,9 +186,19 @@ export function binarizeOtsu(grayRgba, invert = false) {
 }
 
 function makeCanvas(width, height) {
+  if (typeof OffscreenCanvas !== 'undefined') {
+    return new OffscreenCanvas(width, height);
+  }
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
+  return canvas;
+}
+
+async function canvasToTesseractInput(canvas) {
+  if (typeof OffscreenCanvas !== 'undefined' && canvas instanceof OffscreenCanvas && typeof canvas.convertToBlob === 'function') {
+    return canvas.convertToBlob({ type: 'image/png' });
+  }
   return canvas;
 }
 
@@ -201,13 +211,13 @@ function rgbaToCanvas(rgba, width, height) {
   return canvas;
 }
 
-export function rotateCanvas90(sourceCanvas) {
+export async function rotateCanvas90(sourceCanvas) {
   const canvas = makeCanvas(sourceCanvas.height, sourceCanvas.width);
   const ctx = canvas.getContext('2d');
   ctx.translate(canvas.width / 2, canvas.height / 2);
   ctx.rotate(Math.PI / 2);
   ctx.drawImage(sourceCanvas, -sourceCanvas.width / 2, -sourceCanvas.height / 2);
-  return canvas;
+  return canvasToTesseractInput(canvas);
 }
 
 async function decodeImageSource(source) {
@@ -268,12 +278,17 @@ export async function prepareOcrVariants(source, options = {}) {
     const bin = binarizeOtsu(sharpened, false);
     const inv = binarizeOtsu(sharpened, true);
 
+    const grayscaleCanvas = rgbaToCanvas(sharpened, target.width, target.height);
+    const binarizedCanvas = rgbaToCanvas(bin, target.width, target.height);
+    const invertedCanvas = rgbaToCanvas(inv, target.width, target.height);
+
     return {
       width: target.width,
       height: target.height,
-      grayscaleCanvas: rgbaToCanvas(sharpened, target.width, target.height),
-      binarizedCanvas: rgbaToCanvas(bin, target.width, target.height),
-      invertedCanvas: rgbaToCanvas(inv, target.width, target.height),
+      rawGrayscaleCanvas: grayscaleCanvas,
+      grayscaleCanvas: await canvasToTesseractInput(grayscaleCanvas),
+      binarizedCanvas: await canvasToTesseractInput(binarizedCanvas),
+      invertedCanvas: await canvasToTesseractInput(invertedCanvas),
     };
   } finally {
     decoded.cleanup();

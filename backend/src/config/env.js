@@ -107,16 +107,29 @@ const envSchema = z.object({
   NOTIFICATION_RETENTION_DAYS: z.string().default('90').transform(Number),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 
-  // AI Vision Screening / Optional Gemini OCR (OFF by default)
+  // Future optional Gemini OCR (NOT USED YET, reserved for a future optional feature)
   OCR_GEMINI_ENABLED: z
     .string()
+    .optional()
     .default('false')
     .transform((val) => val === 'true'),
-  GEMINI_API_KEY: z.string().trim().default(''),
-  GEMINI_MODEL: z.string().trim().default(''),
-  OCR_GEMINI_DAILY_LIMIT_PER_USER: z.string().default('10').transform(Number),
-  OCR_GEMINI_DAILY_LIMIT_GLOBAL: z.string().default('200').transform(Number),
-  OCR_GEMINI_TIMEOUT_MS: z.string().default('20000').transform(Number),
+  GEMINI_API_KEY: z.string().trim().optional().default(''),
+  GEMINI_MODEL: z.string().trim().optional().default(''),
+  OCR_GEMINI_DAILY_LIMIT_PER_USER: z
+    .string()
+    .optional()
+    .default('10')
+    .transform((val) => (val ? Number(val) : 10)),
+  OCR_GEMINI_DAILY_LIMIT_GLOBAL: z
+    .string()
+    .optional()
+    .default('200')
+    .transform((val) => (val ? Number(val) : 200)),
+  OCR_GEMINI_TIMEOUT_MS: z
+    .string()
+    .optional()
+    .default('20000')
+    .transform((val) => (val ? Number(val) : 20000)),
 });
 
 const parsed = envSchema.safeParse(process.env);

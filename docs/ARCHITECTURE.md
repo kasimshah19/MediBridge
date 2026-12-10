@@ -200,19 +200,15 @@ flowchart TD
 
 ---
 
-## 6. AI Vision Screening (On-Device OCR & Optional Gemini Upgrade)
+## 6. AI Vision Screening (On-Device OCR & Engine Registry)
+
+All packaging OCR runs **100% locally in the browser** via `src/utils/ocr/engines/` (currently registering **only** `"device"`, powered by `Tesseract.js` in a lazy Web Worker with self-hosted `/ocr/` assets). A future `"gemini"` cloud engine placeholder is documented in `docs/GEMINI_FUTURE.md` and `src/utils/ocr/engines/geminiEngine.placeholder.md` (`geminiAvailable: false` hardcoded on `GET /api/public/config`).
 
 ```mermaid
 flowchart LR
-    Photo["Donor Packaging Photo\n(Camera / Gallery / Step 2 Blob)"] --> Choice{"Reading Engine"}
-    Choice -- "Default (Free, Private)" --> Preproc["Client Canvas Preprocess\n(EXIF orient, <=1600px, Otsu, Invert, Crop)"]
-    Preproc --> Worker["Lazy Tesseract.js Web Worker\n(/ocr/ worker, WASM, eng.traineddata.gz)"]
-    Worker --> Parser["parseMedicineText()\n(MFG/EXP/Batch + O/0 I/1 alternatives)"]
-    Choice -- "Optional Opt-In + Consent\n(OCR_GEMINI_ENABLED=true)" --> Express["POST /api/ocr/gemini\n(Donor JWT + Consent + Quota)"]
-    Express --> SharpMem["Sharp In-Memory Sanitizer\n(Strip EXIF/GPS, <=1600px JPEG)"]
-    SharpMem --> GeminiAPI["Gemini REST Vision\n(No-store, Prompt-injection guard)"]
-    GeminiAPI --> ServerCheck["Zod + Plausibility Window Validation"]
+    Photo["Donor Packaging Photo\n(Camera / Gallery / Step 2 Blob)"] --> Preproc["Client Preprocessing\n(OffscreenCanvas, EXIF orient, <=1600px, Otsu, Invert, Crop)"]
+    Preproc --> Registry["useOcrEngine + Engine Registry\n(Active: 'device' Tesseract Worker using /ocr/)"]
+    Registry --> Parser["parseMedicineText()\n(MFG/EXP/Batch + O/0 I/1 alternatives)"]
     Parser --> Confirm["OcrResultCard -> Donor Confirms\n(Overwrite prompt + fieldSources tracking)"]
-    ServerCheck --> Confirm
     Confirm --> Pharm["Pharmacist Verification UI\n('Prefilled by scan' chip; human review stays final)"]
 ```

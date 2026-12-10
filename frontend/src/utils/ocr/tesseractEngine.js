@@ -42,9 +42,48 @@ export async function terminateOcrWorker() {
   }
 }
 
+let swRegistrationPromise = null;
+
+async function ensureOcrServiceWorker() {
+  if (
+    typeof window === 'undefined' ||
+    !('serviceWorker' in navigator) ||
+    !window.isSecureContext
+  ) {
+    return;
+  }
+  if (!swRegistrationPromise) {
+    swRegistrationPromise = navigator.serviceWorker
+      .register('/ocr-sw.js', { scope: '/' })
+      .then(async () => {
+        await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((resolve) => setTimeout(resolve, 1500)),
+        ]);
+        if (!navigator.serviceWorker.controller) {
+          await new Promise((resolve) => {
+            const timer = setTimeout(resolve, 600);
+            navigator.serviceWorker.addEventListener(
+              'controllerchange',
+              () => {
+                clearTimeout(timer);
+                resolve();
+              },
+              { once: true }
+            );
+          });
+        }
+      })
+      .catch(() => {});
+  }
+  await swRegistrationPromise;
+}
+
 async function getOrCreateWorker(onProgress) {
   sharedProgressCb = onProgress || null;
   if (sharedWorker) return sharedWorker;
+
+  await ensureOcrServiceWorker();
 
   const { createWorker } = await import('tesseract.js');
   const origin =
@@ -56,6 +95,7 @@ async function getOrCreateWorker(onProgress) {
     workerPath: `${origin}/ocr/worker.min.js`,
     corePath: `${origin}/ocr`,
     langPath: `${origin}/ocr`,
+    gzip: true,
     cacheMethod: 'write',
     logger: (m) => {
       if (sharedProgressCb) {
@@ -197,7 +237,9 @@ export async function runOnDeviceOcr(file, options = {}) {
         !timedOut &&
         p2 !== null
       ) {
-        const rotated = rotateCanvas90(variants.grayscaleCanvas);
+        const rotated = await rotateCanvas90(
+          variants.rawGrayscaleCanvas || variants.grayscaleCanvas
+        );
         await runPass(rotated, 11, '');
       }
     }

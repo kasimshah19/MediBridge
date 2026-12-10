@@ -5,22 +5,18 @@ import OcrScanPanel from '../components/ocr/OcrScanPanel';
 import ItemReviewCard from '../components/verification/ItemReviewCard';
 import DonateWizard from '../pages/donor/DonateWizard';
 import * as tesseractEngine from '../utils/ocr/tesseractEngine';
-import * as ocrApi from '../api/ocr.api';
+import { OCR_ENGINES, getAvailableEngines } from '../utils/ocr/engines';
 import * as donationApi from '../api/donation.api';
-
-vi.mock('../context/AuthContext', () => ({
-  useAuth: () => ({
-    user: { _id: 'u1', name: 'Test Donor', role: 'donor', phone: '9876543210' },
-  }),
-}));
 
 vi.mock('../utils/ocr/tesseractEngine', () => ({
   runOnDeviceOcr: vi.fn(),
   terminateOcrWorker: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock('../api/ocr.api', () => ({
-  scanMedicineWithGemini: vi.fn(),
+vi.mock('../context/AuthContext', () => ({
+  useAuth: () => ({
+    user: { _id: 'u1', name: 'Test Donor', role: 'donor', phone: '9876543210' },
+  }),
 }));
 
 vi.mock('../api/donation.api', () => ({
@@ -39,7 +35,7 @@ vi.mock('../api/public.api', () => ({
       minShelfLifeDays: 90,
       maxItems: 10,
       maxPhotos: 4,
-      ocr: { geminiAvailable: false, dailyLimitPerUser: 10 },
+      ocr: { engines: ['device'], geminiAvailable: false },
     },
   }),
 }));
@@ -52,79 +48,82 @@ if (typeof URL.createObjectURL !== 'function') {
 const makeMockFile = (name = 'strip.jpg') =>
   new File([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], name, { type: 'image/jpeg' });
 
-describe('OCR UI Components', () => {
+describe('OCR UI Components & Engine Registry', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  it('hides Gemini option when geminiAvailable is false and keeps privacy footer local', () => {
-    render(
-      <MemoryRouter>
-        <OcrScanPanel
-          open
-          onClose={vi.fn()}
-          onApply={vi.fn()}
-          initialFile={makeMockFile()}
-          config={{ ocr: { geminiAvailable: false } }}
-        />
-      </MemoryRouter>
-    );
-
-    expect(screen.queryByText(/Use Gemini \(more accurate\)/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/Scanned on your device\. Your photo is not uploaded for reading\./i)).toBeInTheDocument();
-  });
-
-  it('gates Gemini behind unchecked explicit consent checkbox and updates privacy footer when selected', () => {
-    render(
-      <MemoryRouter>
-        <OcrScanPanel
-          open
-          onClose={vi.fn()}
-          onApply={vi.fn()}
-          initialFile={makeMockFile()}
-          config={{ ocr: { geminiAvailable: true, dailyLimitPerUser: 10 } }}
-        />
-      </MemoryRouter>
-    );
-
-    const geminiRadio = screen.getByRole('radio', { name: /Use Gemini \(more accurate\)/i });
-    fireEvent.click(geminiRadio);
-
-    expect(
-      screen.getByText(/Read by Gemini · Photo sent securely to MediBridge server/i)
-    ).toBeInTheDocument();
-
-    const scanBtn = screen.getByRole('button', { name: /Read with Gemini/i });
-    expect(scanBtn).toBeDisabled();
-
-    const consentBox = screen.getByRole('checkbox', {
-      name: /My photo will be sent to Google's Gemini service/i,
+    Object.defineProperty(navigator, 'connection', {
+      configurable: true,
+      value: { saveData: false, effectiveType: '4g' },
     });
-    expect(consentBox).not.toBeChecked();
-    fireEvent.click(consentBox);
-    expect(scanBtn).toBeEnabled();
   });
 
-  it('cancels an active on-device scan and terminates the Tesseract worker', async () => {
+  it('engine registry contains ONLY the free on-device engine and renders zero Gemini controls/text', () => {
+    expect(OCR_ENGINES.map((e) => e.id)).toEqual(['device']);
+    expect(getAvailableEngines({ ocr: { geminiAvailable: true } }).map((e) => e.id)).toEqual([
+      'device',
+    ]);
+
+    const { container } = render(
+      <MemoryRouter>
+        <OcrScanPanel
+          open
+          onClose={vi.fn()}
+          onApply={vi.fn()}
+          initialFile={makeMockFile()}
+          config={{ ocr: { engines: ['device'], geminiAvailable: true } }}
+        />
+      </MemoryRouter>
+    );
+
+    expect(container.textContent).not.toMatch(/gemini/i);
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Scanned on your device\. Your photo is not uploaded for reading\./i)
+    ).toBeInTheDocument();
+  });
+
+  it('warns on Data Saver / slow connection and lets donor choose manual entry', () => {
+    const onClose = vi.fn();
+    Object.defineProperty(navigator, 'connection', {
+      configurable: true,
+      value: { saveData: true, effectiveType: '2g' },
+    });
+
+    render(
+      <MemoryRouter>
+        <OcrScanPanel
+          open
+          onClose={onClose}
+          onApply={vi.fn()}
+          initialFile={makeMockFile()}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(/Data Saver mode is enabled/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Enter manually/i }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('terminates Tesseract worker when Cancel is clicked and when scanner closes/unmounts', async () => {
     tesseractEngine.runOnDeviceOcr.mockImplementation(
       (_file, { signal }) =>
         new Promise((_resolve, reject) => {
           signal.addEventListener('abort', () => {
-            const err = new Error('OCR_CANCELLED');
-            err.name = 'AbortError';
+            const err = new Error('Scan cancelled');
+            err.code = 'OCR_CANCELLED';
             reject(err);
           });
         })
     );
 
-    render(
+    const { unmount } = render(
       <MemoryRouter>
         <OcrScanPanel
           open
           onClose={vi.fn()}
           onApply={vi.fn()}
           initialFile={makeMockFile()}
-          config={{ ocr: { geminiAvailable: false } }}
         />
       </MemoryRouter>
     );
@@ -136,9 +135,12 @@ describe('OCR UI Components', () => {
     await waitFor(() => {
       expect(tesseractEngine.terminateOcrWorker).toHaveBeenCalled();
     });
+
+    unmount();
+    expect(tesseractEngine.terminateOcrWorker).toHaveBeenCalledTimes(2);
   });
 
-  it('prompts before overwriting typed fields and supports alternative batch candidates & raw text toggle', async () => {
+  it('prompts before overwriting typed fields, lets user pick O/0 batch alternative, and shows raw text', async () => {
     const onApply = vi.fn();
     tesseractEngine.runOnDeviceOcr.mockResolvedValue({
       engine: 'device',
@@ -171,23 +173,17 @@ describe('OCR UI Components', () => {
           onApply={onApply}
           initialFile={makeMockFile()}
           existingValues={{ batchNumber: 'TYPED-99', expiryDate: '2028-01' }}
-          config={{ ocr: { geminiAvailable: false } }}
         />
       </MemoryRouter>
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Read text/i }));
-
     await screen.findByText(/Suggested medicine details/i);
 
-    // Choose alternative batch candidate
     fireEvent.click(screen.getByRole('radio', { name: 'BO123' }));
-
-    // Collapsible raw text check
     fireEvent.click(screen.getByRole('button', { name: /Show raw text/i }));
     expect(screen.getByText(/BATCH NO\. BO123/i)).toBeInTheDocument();
 
-    // Clicking Use these values triggers overwrite confirmation dialog
     fireEvent.click(screen.getByRole('button', { name: /Use these values/i }));
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
     expect(onApply).not.toHaveBeenCalled();
@@ -203,59 +199,16 @@ describe('OCR UI Components', () => {
     );
   });
 
-  it('offers fallback to free on-device reader when Gemini fails', async () => {
-    ocrApi.scanMedicineWithGemini.mockRejectedValue({
-      response: { data: { message: 'Cloud vision unavailable' } },
-    });
-    tesseractEngine.runOnDeviceOcr.mockResolvedValue({
-      engine: 'device',
-      rawText: 'EXP 04/2028 DEV-44',
-      parsed: {
-        expiry: {
-          best: { value: '2028-04', confidence: 0.85, band: 'high' },
-          candidates: [{ value: '2028-04', confidence: 0.85, band: 'high' }],
-        },
-        manufacturing: { best: null, candidates: [] },
-        batch: {
-          best: { value: 'DEV-44', confidence: 0.85, band: 'high' },
-          candidates: [{ value: 'DEV-44', confidence: 0.85, band: 'high' }],
-        },
-        warnings: [],
-      },
-    });
-
-    render(
-      <MemoryRouter>
-        <OcrScanPanel
-          open
-          onClose={vi.fn()}
-          onApply={vi.fn()}
-          initialFile={makeMockFile()}
-          config={{ ocr: { geminiAvailable: true } }}
-        />
-      </MemoryRouter>
-    );
-
-    fireEvent.click(screen.getByRole('radio', { name: /Use Gemini \(more accurate\)/i }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /My photo will be sent to Google's Gemini service/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Read with Gemini/i }));
-
-    const fallbackBtn = await screen.findByRole('button', {
-      name: /Use free on-device reader instead/i,
-    });
-    fireEvent.click(fallbackBtn);
-
-    await screen.findByText('DEV-44');
-    expect(tesseractEngine.runOnDeviceOcr).toHaveBeenCalled();
-  });
-
-  it('shows camera denied fallback guidance when camera permission is denied', async () => {
+  it('shows clear manual fallback when OCR fails or times out and on camera denied', async () => {
     Object.defineProperty(navigator, 'permissions', {
       configurable: true,
       value: {
         query: vi.fn().mockResolvedValue({ state: 'denied' }),
       },
     });
+    tesseractEngine.runOnDeviceOcr.mockRejectedValue(
+      new Error('Reading took too long (40s timeout).')
+    );
 
     render(
       <MemoryRouter>
@@ -263,17 +216,23 @@ describe('OCR UI Components', () => {
           open
           onClose={vi.fn()}
           onApply={vi.fn()}
-          config={{ ocr: { geminiAvailable: false } }}
         />
       </MemoryRouter>
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Take photo/i }));
     await screen.findByText(/Camera permission was denied/i);
+
+    const galleryInput = screen.getByTestId('ocr-gallery-input');
+    fireEvent.change(galleryInput, { target: { files: [makeMockFile('blur.jpg')] } });
+    fireEvent.click(screen.getByRole('button', { name: /Read text/i }));
+
+    await screen.findByText(/40s timeout/i);
+    expect(screen.getByRole('button', { name: /Enter manually/i })).toBeInTheDocument();
   });
 
-  it('displays "Prefilled by scan" badge with tooltip on pharmacist ItemReviewCard when scan-sourced', () => {
-    render(
+  it('displays "Prefilled by scan" badge only for scan_device on pharmacist ItemReviewCard', () => {
+    const { rerender } = render(
       <ItemReviewCard
         donationId="don1"
         item={{
@@ -287,7 +246,7 @@ describe('OCR UI Components', () => {
           status: 'pending',
           fieldSources: {
             batch: 'scan_device',
-            expiry: 'scan_gemini',
+            expiry: 'scan_device',
             manufacturing: 'manual',
           },
           photos: [],
@@ -303,9 +262,35 @@ describe('OCR UI Components', () => {
       'title',
       'Compare with the photo carefully; automated reading can be wrong'
     );
+
+    rerender(
+      <ItemReviewCard
+        donationId="don1"
+        item={{
+          _id: 'med1',
+          name: 'Paracetamol 650',
+          batchNumber: 'PC-2026',
+          expiryDate: '2028-06-30',
+          quantity: 5,
+          unit: 'strip',
+          packagingCondition: 'sealed',
+          status: 'pending',
+          fieldSources: {
+            batch: 'scan_edited',
+            expiry: 'manual',
+            manufacturing: 'manual',
+          },
+          photos: [],
+        }}
+        isClaimedByMe={false}
+        onDecisionSuccess={vi.fn()}
+      />
+    );
+
+    expect(screen.queryByText('Prefilled by scan')).not.toBeInTheDocument();
   });
 
-  it('DonateWizard shows "Filled by scan, please verify" chip, clears it on edit, and uploads queued photo on Next Step', async () => {
+  it('DonateWizard shows "Filled by scan, please verify" chip, clears it on edit, and uploads queued photo after autosave', async () => {
     window.scrollTo = vi.fn();
     tesseractEngine.runOnDeviceOcr.mockResolvedValue({
       engine: 'device',
@@ -349,15 +334,14 @@ describe('OCR UI Components', () => {
     await screen.findByText(/Suggested medicine details/i);
     fireEvent.click(screen.getByRole('button', { name: /Use these values/i }));
 
-    // Two scan chips appear (batch & expiry)
     expect(screen.getAllByText('Filled by scan, please verify').length).toBe(2);
 
-    // Edit batch manually -> only expiry keeps "Filled by scan" chip
     fireEvent.change(screen.getByPlaceholderText('e.g. Augmentin 625 Duo, Dolo 650'), {
       target: { value: 'Dolo 650' },
     });
-    const batchInput = screen.getByPlaceholderText('e.g. B240987');
-    fireEvent.change(batchInput, { target: { value: 'WIZ409EDITED' } });
+    fireEvent.change(screen.getByPlaceholderText('e.g. B240987'), {
+      target: { value: 'WIZ409EDITED' },
+    });
     expect(screen.getAllByText('Filled by scan, please verify').length).toBe(1);
 
     fireEvent.click(screen.getByRole('button', { name: /Next Step/i }));

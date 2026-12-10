@@ -100,30 +100,22 @@ export default function OcrResultCard({
   };
 
   return (
-    <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-4">
+    <div
+      className="p-4 rounded-xl border border-slate-200 bg-white space-y-4"
+      aria-live="polite"
+    >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h4 className="text-sm font-semibold text-slate-900">
             {hasAnySuggestion ? 'Suggested medicine details' : 'No clear details found'}
           </h4>
           <p className="text-xs text-slate-500 mt-0.5">
-            Automated reading can misread embossed foil or curved strips. Please compare carefully with the packaging.
+            OCR can misread curved strips, embossed foil, or tiny print. Verify carefully against packaging.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          {result.engine === 'gemini' && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-50 text-sky-800 border border-sky-200">
-              Read by Gemini
-            </span>
-          )}
-          {typeof result.confidence === 'string' ? (
-            <OcrConfidenceChip band={result.confidence} />
-          ) : (
-            <OcrConfidenceChip
-              confidence={Math.max(result.expiryConfidence || 0, result.batchConfidence || 0)}
-            />
-          )}
-        </div>
+        <OcrConfidenceChip
+          confidence={Math.max(result.expiryConfidence || 0, result.batchConfidence || 0)}
+        />
       </div>
 
       {!hasAnySuggestion && (

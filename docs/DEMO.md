@@ -40,6 +40,11 @@ flowchart LR
 4. **Download Printable Labels**:
    - Click **Download Medicine Labels (PDF)** to view the 2x4 printable sticker sheet with batch details and QR placeholders.
 
+#### Demo Tips (On-Device Packaging OCR)
+- **What scans well:** Flat medicine strips or flat printed cartons in bright indirect light where the **EXP / MFG / BATCH** stamp fills the frame (cropping tightly around the printed code area helps even more).
+- **What scans poorly:** Curved amber bottles, glossy flash glare over foil, inkless embossed crimps, or tiny low-contrast text.
+- **Suggested live demo step:** Try scanning one clear strip photo first (`"Scan from photo"`), then show one difficult/blank photo returning no clear match so the donor manually corrects/enters the fields — demonstrating that OCR is strictly an assistive helper and never overrides human or pharmacist screening.
+
 ---
 
 ### Persona 2: The Licensed Pharmacist (Quality & Expiry Verification)

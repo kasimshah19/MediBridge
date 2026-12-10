@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default [
-  { ignores: ['dist', 'dist-e2e', 'node_modules', 'coverage', 'public/ocr'] },
+  { ignores: ['dist', 'dist-e2e', 'node_modules', 'coverage', 'public/ocr', 'public/ocr-sw.js'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {

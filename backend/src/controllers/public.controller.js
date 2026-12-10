@@ -110,10 +110,9 @@ export const getPublicConfig = asyncHandler(async (_req, res) => {
         handoverAutoCancelDays: env.HANDOVER_AUTO_CANCEL_DAYS || 14,
         rememberMeDays: env.REMEMBER_ME_DAYS || 30,
         ocr: {
-          geminiAvailable: Boolean(
-            env.OCR_GEMINI_ENABLED && env.GEMINI_API_KEY && env.GEMINI_MODEL
-          ),
-          dailyLimitPerUser: env.OCR_GEMINI_DAILY_LIMIT_PER_USER,
+          engines: ['device'],
+          // Flip only when the Gemini engine is implemented
+          geminiAvailable: false,
         },
       },
       'Public platform configuration retrieved successfully.'

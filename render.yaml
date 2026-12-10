@@ -47,10 +47,11 @@ services:
         value: "10"
       - key: HANDOVER_SCAN_HOLD_MINUTES
         value: "10"
+      # AI Vision Screening — NOT USED YET, reserved for a future optional feature
       - key: OCR_GEMINI_ENABLED
         value: "false"
       - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+        value: ""
       - key: OCR_GEMINI_DAILY_LIMIT_PER_USER
         value: "10"
       - key: OCR_GEMINI_DAILY_LIMIT_GLOBAL

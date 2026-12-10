@@ -136,8 +136,7 @@ export default function ItemReviewCard({
                 <span className="font-mono font-medium text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">
                   Batch: {item.batchNumber || '—'}
                 </span>
-                {(item.fieldSources?.batch === 'scan_device' ||
-                  item.fieldSources?.batch === 'scan_gemini') && (
+                {item.fieldSources?.batch === 'scan_device' && (
                   <span
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200"
                     title="Compare with the photo carefully; automated reading can be wrong"
@@ -209,8 +208,7 @@ export default function ItemReviewCard({
                 <div>
                   <p className="font-semibold text-slate-900 flex items-center gap-2 flex-wrap">
                     <span>Expiry: {formattedExpiry}</span>
-                    {(item.fieldSources?.expiry === 'scan_device' ||
-                      item.fieldSources?.expiry === 'scan_gemini') && (
+                    {item.fieldSources?.expiry === 'scan_device' && (
                       <span
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200"
                         title="Compare with the photo carefully; automated reading can be wrong"
