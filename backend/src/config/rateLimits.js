@@ -115,6 +115,19 @@ export const analyticsLimiter = createLimiter({
   customMessage: 'Analytics query rate limit reached. Please slow down your requests.',
 });
 
+// Admin Risk Monitor queries & review actions
+export const riskLimiter = createLimiter({
+  windowMs: 60 * 1000,
+  max: isProd ? 120 : 500,
+  customMessage: 'Risk monitor query rate limit reached. Please slow down your requests.',
+});
+
+export const riskActionLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: isProd ? 60 : 300,
+  customMessage: 'Too many risk review/recompute requests. Please wait a few minutes.',
+});
+
 export default {
   globalLimiter,
   authLimiter,
@@ -129,4 +142,6 @@ export default {
   geocodeLimiter,
   reportLimiter,
   analyticsLimiter,
+  riskLimiter,
+  riskActionLimiter,
 };

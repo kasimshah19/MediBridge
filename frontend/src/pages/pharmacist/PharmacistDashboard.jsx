@@ -184,7 +184,7 @@ export default function PharmacistDashboard() {
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <StatCard
           title="Approved by me"
           value={summary?.approvedByMe ?? '—'}
@@ -200,6 +200,14 @@ export default function PharmacistDashboard() {
           value={Number.isFinite(summary?.avgReviewHoursLast30Days) ? `${summary.avgReviewHoursLast30Days}h` : '—'}
           description="Submission to decision"
         />
+        <Link to="/pharmacist/verification?risk=flagged" className="block">
+          <StatCard
+            title="Flagged in queue"
+            value={summary?.flaggedInQueue ?? '—'}
+            description="Automated attention hints"
+            className="h-full hover:border-neutral-900/20 transition-colors"
+          />
+        </Link>
       </div>
 
       <Card className="p-6">

@@ -35,6 +35,7 @@ import {
   REQUEST_STATUS,
   TRANSFER_STATUS,
   MEDICINE_STATUS,
+  RISK_LEVELS,
 } from '../config/constants.js';
 
 /**
@@ -405,6 +406,7 @@ export const getOverview = asyncHandler(async (_req, res) => {
     oldestDonation,
     donationsAwaitingMatch,
     pendingClaims,
+    highRiskAwaitingReview,
   ] = await Promise.all([
     Organization.countDocuments({ verificationStatus: ORG_STATUS.PENDING }),
     Organization.countDocuments({ verificationStatus: ORG_STATUS.VERIFIED }),
@@ -422,6 +424,10 @@ export const getOverview = asyncHandler(async (_req, res) => {
       .select('submittedAt'),
     Donation.countDocuments({ status: DONATION_STATUS.APPROVED }),
     Claim.countDocuments({ status: CLAIM_STATUS.PENDING }),
+    Donation.countDocuments({
+      'riskAssessment.level': RISK_LEVELS.HIGH,
+      'riskReview.decision': { $in: [null, undefined] },
+    }),
   ]);
 
   const oldestWaitingHours =
@@ -444,6 +450,7 @@ export const getOverview = asyncHandler(async (_req, res) => {
         oldestWaitingHours,
         donationsAwaitingMatch,
         pendingClaims,
+        highRiskAwaitingReview,
       },
       'Admin overview retrieved successfully.'
     )

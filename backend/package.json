@@ -15,6 +15,7 @@
     "verify:phase6": "node src/scripts/verifyPhase6.js",
     "custody:verify": "node src/scripts/verifyCustody.js",
     "backfill:phase7": "node src/scripts/backfillPhase7.js",
+    "backfill:phash": "node src/scripts/backfillPhash.js",
     "storage:migrate": "node src/scripts/migrateStorage.js",
     "storage:orphans": "node src/scripts/cleanupOrphanFiles.js",
     "security:check": "node src/scripts/securityCheck.js",

@@ -13,6 +13,7 @@ import {
   NOTIFICATION_TYPES,
   ROLES,
   CUSTODY_EVENT_TYPES,
+  RISK_LEVELS,
 } from '../config/constants.js';
 import env from '../config/env.js';
 import ApiError from '../utils/ApiError.js';
@@ -23,6 +24,8 @@ import User from '../models/User.js';
 import Notification from '../models/Notification.js';
 import recordAuditLog from './audit.service.js';
 import { recordEvent } from './custody.service.js';
+import { assessAndSaveDonationRisk } from './risk.service.js';
+import { stripRiskAndHashFields } from '../utils/phash.js';
 import {
   sendVerificationDecisionEmail,
   sendVerificationMoreInfoEmail,
@@ -739,6 +742,13 @@ export const respondToMoreInfo = async ({
 
   await donation.save();
 
+  // Fail-safe risk recomputation after donor clarification
+  await assessAndSaveDonationRisk({
+    donationId: donation._id,
+    trigger: 'submit',
+    actorId: donorId,
+  });
+
   // Audit
   await recordAuditLog({
     userId: donorId,
@@ -766,8 +776,8 @@ export const respondToMoreInfo = async ({
   }
 
   return {
-    donation,
-    medicine,
+    donation: stripRiskAndHashFields(donation),
+    medicine: stripRiskAndHashFields(medicine),
   };
 };
 
@@ -893,6 +903,14 @@ export const getPharmacistSummary = async (pharmacistId) => {
     ),
   }));
 
+  // 8. Flagged donations needing extra attention in queue
+  const flaggedInQueue = await Donation.countDocuments({
+    status: {
+      $in: [DONATION_STATUS.UNDER_VERIFICATION, DONATION_STATUS.MORE_INFO_REQUIRED],
+    },
+    'riskAssessment.level': { $in: [RISK_LEVELS.MEDIUM, RISK_LEVELS.HIGH] },
+  });
+
   return {
     awaitingReview: awaitingReviewCount,
     inReviewByMe: inReviewByMeCount,
@@ -901,6 +919,7 @@ export const getPharmacistSummary = async (pharmacistId) => {
     approvedByMe: approvedByMeCount,
     rejectedByMe: rejectedByMeCount,
     criticalExpiryInQueue,
+    flaggedInQueue,
     avgReviewHoursLast30Days,
     activeClaims: activeClaimsFormatted,
   };
@@ -913,6 +932,7 @@ export const getPharmacistSummary = async (pharmacistId) => {
 export const getVerificationQueue = async ({
   tab = 'awaiting',
   priority = null,
+  risk = 'all',
   search = '',
   sort = 'oldest',
   page = 1,
@@ -951,8 +971,13 @@ export const getVerificationQueue = async ({
     baseQuery.donationCode = new RegExp(search.trim(), 'i');
   }
 
+  // Filter for flagged donations needing extra attention (medium/high risk)
+  if (risk === 'flagged') {
+    baseQuery['riskAssessment.level'] = { $in: [RISK_LEVELS.MEDIUM, RISK_LEVELS.HIGH] };
+  }
+
   // Count tabs for badge counts
-  const [awaitingCount, mineCount, needsInfoCount, allCount] = await Promise.all([
+  const [awaitingCount, mineCount, needsInfoCount, allCount, flaggedCount] = await Promise.all([
     Donation.countDocuments({
       status: DONATION_STATUS.UNDER_VERIFICATION,
       $or: [
@@ -974,16 +999,29 @@ export const getVerificationQueue = async ({
         $in: [DONATION_STATUS.UNDER_VERIFICATION, DONATION_STATUS.MORE_INFO_REQUIRED],
       },
     }),
+    Donation.countDocuments({
+      status: {
+        $in: [DONATION_STATUS.UNDER_VERIFICATION, DONATION_STATUS.MORE_INFO_REQUIRED],
+      },
+      'riskAssessment.level': { $in: [RISK_LEVELS.MEDIUM, RISK_LEVELS.HIGH] },
+    }),
   ]);
 
   // Sorting
   let sortCriteria = { submittedAt: 1 }; // oldest first
   if (sort === 'newest') {
     sortCriteria = { submittedAt: -1 };
+  } else if (sort === 'risk_first') {
+    sortCriteria = { 'riskAssessment.score': -1, submittedAt: 1 };
+  }
+
+  let queueQuery = Donation.find(baseQuery);
+  if (typeof queueQuery?.select === 'function') {
+    queueQuery = queueQuery.select('+riskAssessment');
   }
 
   const [donations, total] = await Promise.all([
-    Donation.find(baseQuery)
+    queueQuery
       .populate('donorId', 'firstName name city')
       .populate('review.claimedBy', 'firstName name')
       .populate({
@@ -1049,6 +1087,9 @@ export const getVerificationQueue = async ({
       ? Math.max(0, Math.floor((now.getTime() - new Date(submittedAt).getTime()) / 3600000))
       : 0;
 
+    const riskLevel = donation.riskAssessment?.level || RISK_LEVELS.LOW;
+    const isRiskFlagged = riskLevel === RISK_LEVELS.MEDIUM || riskLevel === RISK_LEVELS.HIGH;
+
     return {
       donationId: donation._id,
       donationCode: donation.donationCode,
@@ -1063,6 +1104,11 @@ export const getVerificationQueue = async ({
       mostUrgentItem,
       claim: claimData,
       status: donation.status,
+      // Pharmacists only receive level + boolean flag (no score, no evidence, no donor details)
+      risk: {
+        level: riskLevel,
+        flagged: isRiskFlagged,
+      },
     };
   });
 
@@ -1096,6 +1142,7 @@ export const getVerificationQueue = async ({
       mine: mineCount,
       needs_info: needsInfoCount,
       all: allCount,
+      flagged: flaggedCount,
     },
   };
 };
@@ -1107,7 +1154,12 @@ export const getVerificationQueue = async ({
 export const getVerificationDonationDetail = async ({ donationId, pharmacistId }) => {
   const now = new Date();
 
-  const donation = await Donation.findById(donationId)
+  let detailQuery = Donation.findById(donationId);
+  if (typeof detailQuery?.select === 'function') {
+    detailQuery = detailQuery.select('+riskAssessment');
+  }
+
+  const donation = await detailQuery
     .populate('donorId', 'firstName name city')
     .populate('review.claimedBy', 'firstName name')
     .populate({
@@ -1251,6 +1303,18 @@ export const getVerificationDonationDetail = async ({ donationId, pharmacistId }
     };
   });
 
+  const rawRiskLevel = donation.riskAssessment?.level;
+  const pharmacistRisk =
+    rawRiskLevel === RISK_LEVELS.MEDIUM || rawRiskLevel === RISK_LEVELS.HIGH
+      ? {
+          level: rawRiskLevel,
+          signals: (donation.riskAssessment.signals || []).map((s) => ({
+            code: s.code,
+            message: s.message,
+          })),
+        }
+      : null;
+
   return {
     donation: {
       _id: donation._id,
@@ -1267,6 +1331,7 @@ export const getVerificationDonationDetail = async ({ donationId, pharmacistId }
       claim: claimInfo,
       isClaimedByMe,
       isReadOnly: !isClaimedByMe,
+      risk: pharmacistRisk,
       items: formattedItems,
     },
   };

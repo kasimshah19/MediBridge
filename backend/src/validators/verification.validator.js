@@ -55,10 +55,14 @@ export const queueQuerySchema = z.object({
     emptyToUndefined,
     z.enum(['all', 'normal', 'medium', 'high', 'critical']).optional()
   ),
+  risk: z.preprocess(
+    emptyToUndefined,
+    z.enum(['all', 'flagged']).optional().default('all')
+  ),
   search: optionalSearch(60),
   sort: z.preprocess(
     emptyToUndefined,
-    z.enum(['oldest', 'expiry_soonest', 'newest']).optional().default('oldest')
+    z.enum(['oldest', 'expiry_soonest', 'newest', 'risk_first']).optional().default('oldest')
   ),
   page: coercePage(1),
   limit: coerceLimit(10, 50),

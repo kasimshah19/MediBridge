@@ -102,7 +102,7 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
         <Link to="/admin/verification" className="block">
           <StatCard
             title="Awaiting verification"
@@ -148,6 +148,15 @@ export default function AdminDashboard() {
             title="Critical expiring"
             value={expirySummary?.critical ?? '—'}
             description="≤ 30 days remaining"
+            className="h-full hover:border-neutral-900/20 transition-colors"
+          />
+        </Link>
+
+        <Link to="/admin/risk" className="block">
+          <StatCard
+            title="High-risk to review"
+            value={overview?.highRiskAwaitingReview ?? '—'}
+            description="Flagged donations awaiting check"
             className="h-full hover:border-neutral-900/20 transition-colors"
           />
         </Link>

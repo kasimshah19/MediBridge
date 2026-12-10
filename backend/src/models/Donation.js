@@ -1,5 +1,42 @@
 import mongoose from 'mongoose';
-import { DONATION_STATUS, DONATION_STATUS_ARRAY } from '../config/constants.js';
+import {
+  DONATION_STATUS,
+  DONATION_STATUS_ARRAY,
+  RISK_LEVELS_ARRAY,
+  RISK_REVIEW_DECISIONS_ARRAY,
+} from '../config/constants.js';
+
+const riskSignalSchema = new mongoose.Schema(
+  {
+    code: { type: String, required: true },
+    points: { type: Number, required: true, min: 0 },
+    message: { type: String, required: true },
+    evidence: { type: mongoose.Schema.Types.Mixed, default: {} },
+  },
+  { _id: false }
+);
+
+const riskAssessmentSchema = new mongoose.Schema(
+  {
+    score: { type: Number, required: true, min: 0, max: 100 },
+    level: { type: String, enum: RISK_LEVELS_ARRAY, required: true },
+    signals: { type: [riskSignalSchema], default: [] },
+    computedAt: { type: Date, default: Date.now },
+    modelVersion: { type: Number, default: 1 },
+    insufficientData: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
+const riskReviewEntrySchema = new mongoose.Schema(
+  {
+    decision: { type: String, enum: RISK_REVIEW_DECISIONS_ARRAY, required: true },
+    note: { type: String, trim: true, maxlength: 500, required: true },
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    reviewedAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
 
 const donationSchema = new mongoose.Schema(
   {
@@ -133,6 +170,22 @@ const donationSchema = new mongoose.Schema(
         default: null,
       },
     },
+    // Internal heuristic risk assessment (NEVER serialized in donor/NGO/public responses)
+    riskAssessment: {
+      type: riskAssessmentSchema,
+      default: null,
+      select: false,
+    },
+    riskReview: {
+      type: riskReviewEntrySchema,
+      default: null,
+      select: false,
+    },
+    riskReviewHistory: {
+      type: [riskReviewEntrySchema],
+      default: [],
+      select: false,
+    },
   },
   {
     timestamps: true,
@@ -141,6 +194,9 @@ const donationSchema = new mongoose.Schema(
 
 donationSchema.index({ location: '2dsphere' });
 donationSchema.index({ status: 1, submittedAt: 1 });
+donationSchema.index({ 'riskAssessment.level': 1, submittedAt: -1 });
+donationSchema.index({ 'riskReview.decision': 1 });
+donationSchema.index({ donorId: 1, status: 1, submittedAt: -1 });
 
 const Donation = mongoose.models.Donation || mongoose.model('Donation', donationSchema);
 

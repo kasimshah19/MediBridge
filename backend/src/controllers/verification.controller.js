@@ -14,10 +14,12 @@ export const getSummary = asyncHandler(async (req, res) => {
  * 2. GET /api/verification/queue - Paginated donation cards for the verification queue.
  */
 export const getQueue = asyncHandler(async (req, res) => {
-  const { tab, priority, search, sort, page, limit } = req.query;
+  const querySource = req.validatedQuery || req.query;
+  const { tab, priority, risk, search, sort, page, limit } = querySource;
   const result = await verificationService.getVerificationQueue({
     tab,
     priority,
+    risk,
     search,
     sort,
     page,

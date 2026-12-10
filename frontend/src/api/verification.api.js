@@ -15,6 +15,7 @@ export const getVerificationQueue = async (params = {}) => {
   const query = new URLSearchParams();
   if (params.tab) query.append('tab', params.tab);
   if (params.priority) query.append('priority', params.priority);
+  if (params.risk) query.append('risk', params.risk);
   if (params.search) query.append('search', params.search);
   if (params.sort) query.append('sort', params.sort);
   if (params.page) query.append('page', params.page);

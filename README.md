@@ -185,6 +185,12 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | `OCR_GEMINI_DAILY_LIMIT_PER_USER` | No | *(NOT USED YET, reserved for a future optional feature)* Planned cap (`10`) |
 | `OCR_GEMINI_DAILY_LIMIT_GLOBAL` | No | *(NOT USED YET, reserved for a future optional feature)* Planned global cap (`200`) |
 | `OCR_GEMINI_TIMEOUT_MS` | No | *(NOT USED YET, reserved for a future optional feature)* Planned timeout ms (`20000`) |
+| `RISK_ENABLED` | No | Enable rule-based donation risk scoring (`true`) |
+| `RISK_LEVEL_MEDIUM` / `RISK_LEVEL_HIGH` | No | Score cutoffs (0–100 scale): medium (`30`) and high (`60`) |
+| `RISK_MODEL_VERSION` | No | Stored version tag attached to each assessment (`1`) |
+| `RISK_LOOKBACK_DAYS` / `RISK_PHOTO_LOOKBACK_DAYS` | No | Activity lookback windows in days (`30` / `180`) |
+| `RISK_PHASH_MAX_DISTANCE` | No | Maximum 64-bit dHash Hamming distance for photo similarity (`5`) |
+| `RISK_*` thresholds | No | Signal tuning thresholds (`VELOCITY_24H_MED=3`, `VELOCITY_24H_HIGH=5`, `VELOCITY_7D_MED=8`, `REJECTION_MIN_ITEMS=5`, `REJECTION_RATIO_MED=0.5`, `REJECTION_RATIO_HIGH=0.75`, `RESTRICTED_MED=2`, `RESTRICTED_HIGH=4`, `CONTROLLED_WEIGHT=1.5`, `NEW_ACCT_24H_ITEMS=5`, `NEW_ACCT_24H_QTY=100`, `NEW_ACCT_7D_ITEMS=8`, `SHARED_BATCH_DONORS_MED=3`, `SHARED_BATCH_DONORS_HIGH=5`, `SHARED_BATCH_DAYS=14`, `PHARM_REJECTIONS_MED=3`, `MAX_NORMAL_QUANTITY=60`) |
 | `SMTP_USER`    | No       | SMTP username                           |
 | `SMTP_PASS`    | No       | SMTP password                           |
 
@@ -209,6 +215,24 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 - **Privacy & Offline Support:** Scanning runs locally and uploads a photo to MediBridge **only** if the donor keeps `"Also use this photo as the medicine photo"` ticked. After the first scan downloads and caches `eng.traineddata.gz` (~2.8 MB) in IndexedDB, scanning works offline.
 - **Accuracy Limits & Human-in-the-Loop:** Automated OCR can misread curved blisters, embossed inkless stamps, flash glare, or tiny print. AI only **suggests** `expiryDate`, optional `manufacturingDate`, and `batchNumber`; donors must confirm every value (with overwrite confirmation prompts if manually entered), server-side auto-screening and pharmacist review remain unchanged, and `fieldSources` (`manual | scan_device | scan_edited`) marks unedited scan values with `"Prefilled by scan"`.
 - **Disabled Future Cloud Placeholder:** An engine registry abstraction (`frontend/src/utils/ocr/engines/`) and disabled env placeholders exist cleanly for future expansion, **not** implemented or active today (`GET /api/public/config` returns `ocr.geminiAvailable: false`). See [`docs/GEMINI_FUTURE.md`](docs/GEMINI_FUTURE.md) and [`docs/DEMO.md`](docs/DEMO.md).
+
+#### Smart Fraud Detection (risk scoring)
+
+MediBridge computes an explainable, 100% free rule-based heuristic **risk score** (`0–100`: `low < 30`, `medium 30–59`, `high >= 60`) on donation submit and donor clarification responses using MongoDB indexed queries and `sharp` 64-bit difference hashes (dHash). **Flag only, never act:** risk scoring never blocks accounts, never rejects items, never modifies statuses or auto-screening rules, and never blocks submission if scoring fails (`riskAssessment = null`).
+
+| Signal Code | Rule & Default Threshold | Points |
+| --- | --- | --- |
+| `HIGH_SUBMISSION_VELOCITY` | `>= 3` submissions in 24h (+15) or `>= 5` in 24h (+25); `>= 8` in 7d (+20), non-draft/non-cancelled (`RISK_VELOCITY_24H_MED`, `RISK_VELOCITY_24H_HIGH`, `RISK_VELOCITY_7D_MED`) | +15 / +20 / +25 |
+| `REPEATED_SCREENING_REJECTIONS` | `>= 5` lookback items (`RISK_REJECTION_MIN_ITEMS`) & auto-rejection ratio `>= 0.50` (+15) or `>= 0.75` (+25) (`RISK_REJECTION_RATIO_MED`, `RISK_REJECTION_RATIO_HIGH`) | +15 / +25 |
+| `RESTRICTED_ITEM_ATTEMPTS` | Weighted count (`RISK_CONTROLLED_WEIGHT=1.5` controlled + injections/cold-chain) `>= 2` (+15) or `>= 4` (+30) (`RISK_RESTRICTED_MED`, `RISK_RESTRICTED_HIGH`) | +15 / +30 |
+| `NEW_ACCOUNT_LARGE_DONATION` | Account `< 24h` & `>= 5` items or `>= 100` qty (+15); `< 7d` & `>= 8` items (+10) (`RISK_NEW_ACCT_24H_ITEMS`, `RISK_NEW_ACCT_24H_QTY`, `RISK_NEW_ACCT_7D_ITEMS`) | +10 / +15 |
+| `DUPLICATE_PHOTO_CROSS_ACCOUNT` | Photo dHash within `<= 5` bits (`RISK_PHASH_MAX_DISTANCE`) of another donor's active upload in 180d (+30 first match, +10 for `>= 2` donations, cap 40) | +30 / +40 |
+| `DUPLICATE_PHOTO_SAME_DONOR` | Photo dHash within `<= 5` bits reused across different medicine names or batches (+10) | +10 |
+| `SHARED_BATCH_PATTERN` | Same name + batch + expiry month across `>= 3` (+10) or `>= 5` (+20) distinct donors in 14d (`RISK_SHARED_BATCH_DONORS_MED`, `RISK_SHARED_BATCH_DONORS_HIGH`, `RISK_SHARED_BATCH_DAYS`) | +10 / +20 |
+| `PHARMACIST_COUNTERFEIT_HISTORY` | Prior counterfeit rejection (`+25`, `>= 2` items `+35`) or `>= 3` pharmacist rejections (`RISK_PHARM_REJECTIONS_MED`) in lookback (+10) | +10 / +25 / +35 |
+| `UNUSUAL_QUANTITY` | Single item qty `> 60` (`RISK_MAX_NORMAL_QUANTITY`) | +10 |
+
+- **Limitations & Privacy:** Heuristic scores are automated attention hints—not proof of wrongdoing—and can produce both false positives (e.g., community drives, shared common manufacturing lots) and false negatives. Because the system starts with small dataset sizes, thresholds are calibrated starting values intended for empirical tuning via `RISK_*` env variables rather than a frozen ML model. Personal attributes (name, city, gender, religion, IP, phone) are never evaluated; donors, NGOs, and public routes never receive risk data; pharmacists see only risk level badges and neutral hints. Admins review flags on `/admin/risk` (`Cleared`, `Concern confirmed`, `Escalated`) with a mandatory audit note (`PATCH /api/admin/risk/donations/:id/review`).
 
 #### Authentication
 
@@ -238,6 +262,7 @@ MediBridge issues signed JWTs stored in the `httpOnly` `mb_token` cookie (with `
 | `npm run seed:admin` | Seed initial administrator account |
 | `npm run list:collections` | List initialized MongoDB collections |
 | `npm run qa:my-donations -- <email>` | Print a donor's donations (`code, status, itemCount, createdAt`) from DB (safe diagnostic, no secrets) |
+| `npm run backfill:phash` | Idempotently compute 64-bit dHash fingerprints for historical medicine photos |
 
 ### Frontend
 

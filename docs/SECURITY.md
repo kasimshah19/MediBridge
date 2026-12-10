@@ -70,3 +70,14 @@ Configured via `helmet` and custom Express middleware in `src/app.js`:
 - **Parameter Pollution (`hpp`)**: Prevents array parameter pollution attacks.
 - **NoSQL Injection (`express-mongo-sanitize`)**: Strips `$` and `.` from request bodies and query parameters.
 - **Centralized Structured Logging (`pino`)**: Automatically masks sensitive headers (`Authorization`, `Cookie`) and request bodies containing `password`, `token`, or `secret`.
+
+---
+
+## 5. Smart Fraud Detection Data Exposure & Fairness Controls
+
+- **Projection Isolation (`select: false` + Deep Sanitization):** `Donation.riskAssessment`, `Donation.riskReview`, `Donation.riskReviewHistory`, `Medicine.photos.phash`, and `Medicine.photos.phashChunks` are all marked `select: false` at the Mongoose schema level and stripped defensively by `stripRiskAndHashFields()` on donor endpoints.
+- **Role-Based Disclosure:**
+  - **Public / Donor / NGO routes & `/api/public/config`:** Zero exposure of risk scores, signals, flags, or perceptual hashes.
+  - **Pharmacist queue & detail (`/api/verification/*`):** Queue exposes `{ level, flagged }`; detail exposes only `{ level, signals: [{ code, message }] }` with neutral wording (never raw points, numeric evidence about other donors, user IDs, or hashes).
+  - **Admin monitor (`/api/admin/risk/*`):** Restricted via `authorizeRoles(ROLES.ADMIN)` with full breakdown, donor history aggregates, recompute, and human review notes logged to `AuditLog`.
+- **Fairness & Non-Automation:** Rules evaluate only platform activity and perceptual image hashes—never name, city, religion, gender, phone, IP, or device traits—and never auto-block users or alter verification outcomes.

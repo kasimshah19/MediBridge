@@ -122,3 +122,18 @@ flowchart LR
    - Select **Platform Summary (PDF)** and click **Generate Report**.
    - Download the official A4 vector PDF featuring executive KPI tables, drawn vector trend charts, funnel conversions, and statutory compliance disclaimers.
    - Select **Donations**, **Verifications**, or **Handovers** and export as high-speed streamed CSV.
+
+
+---
+
+### 2-Minute Demo: Smart Fraud Detection & Risk Monitor
+
+1. **Create a Normal vs. Flagged Donation:**
+   - Donor A submits a single standard medicine donation with a clear strip photo -> enters pharmacist queue unflagged (`low` risk).
+   - Donor B submits 3 rapid donations in a row with an unusually high unit quantity (`120` strips) and uploads a visually matching copy of Donor A's strip photo -> flagged `high` risk (`DUPLICATE_PHOTO_CROSS_ACCOUNT` + `HIGH_SUBMISSION_VELOCITY` + `UNUSUAL_QUANTITY`), yet the submission still succeeds normally into `under_verification` with Donor B's account staying active.
+2. **Pharmacist Triage (`/pharmacist/verification`):**
+   - Click **Needs extra attention** (or choose sort **Risk First**) to filter flagged cards showing the neutral `High risk` badge.
+   - Open the flagged donation -> point out the calm **Why this was flagged** hint panel and disclaimer (*"This is an automated hint, not a finding."*), with zero cross-donor identities or numeric scores exposed to the pharmacist.
+3. **Admin Review & Clear (`/admin/risk`):**
+   - Open **Risk monitor** from the Admin sidebar (or the `High-risk to review` card on `/admin/dashboard`).
+   - Show the 30-day top-signal bar chart, click **Inspect**, review the score breakdown and donor history, and record a decision (`Cleared — looks normal`) with a 10+ character audit note, pointing out that automated risk hints never suspend or reject automatically.

@@ -36,7 +36,17 @@ import {
 import { runJobSchema } from '../validators/expiry.validator.js';
 import { claimCancelSchema } from '../validators/matching.validator.js';
 import { adminDonationsQuerySchema, adminListQuerySchema } from '../validators/listQuery.validator.js';
+import { adminRiskListQuerySchema, adminRiskReviewSchema } from '../validators/risk.validator.js';
 import { getAdminJobRuns, runAdminExpiryCheck } from '../controllers/expiry.controller.js';
+import { riskLimiter, riskActionLimiter } from '../config/rateLimits.js';
+import {
+  getRiskSummary,
+  getRiskDonations,
+  getRiskDonationDetail,
+  reviewRiskDonation,
+  recomputeRiskDonation,
+  getDonorRiskHistory,
+} from '../controllers/adminRisk.controller.js';
 import { ROLES } from '../config/constants.js';
 
 const router = Router();
@@ -86,5 +96,14 @@ router.get('/transfers/summary', getAdminTransfersSummary);
 router.get('/transfers', validate(adminListQuerySchema, 'query'), getAdminTransfers);
 router.get('/custody/:medicineId', getAdminCustodyTrace);
 router.post('/custody/verify', verifyAllCustodyChains);
+
+// Smart Fraud Detection — Admin Risk Monitor
+router.get('/risk/summary', riskLimiter, getRiskSummary);
+router.get('/risk/donations', riskLimiter, validate(adminRiskListQuerySchema, 'query'), getRiskDonations);
+router.get('/risk/donations/:id', riskLimiter, getRiskDonationDetail);
+router.patch('/risk/donations/:id/review', riskActionLimiter, validate(adminRiskReviewSchema), reviewRiskDonation);
+router.post('/risk/donations/:id/review', riskActionLimiter, validate(adminRiskReviewSchema), reviewRiskDonation);
+router.post('/risk/donations/:id/recompute', riskActionLimiter, recomputeRiskDonation);
+router.get('/risk/donors/:donorId', riskLimiter, getDonorRiskHistory);
 
 export default router;

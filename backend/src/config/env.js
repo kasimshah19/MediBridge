@@ -130,6 +130,36 @@ const envSchema = z.object({
     .optional()
     .default('20000')
     .transform((val) => (val ? Number(val) : 20000)),
+
+  // Smart Fraud Detection (Rule-based Risk Scoring, fail-safe heuristic flags only)
+  RISK_ENABLED: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  RISK_LEVEL_MEDIUM: z.string().optional().default('30').transform(Number),
+  RISK_LEVEL_HIGH: z.string().optional().default('60').transform(Number),
+  RISK_MODEL_VERSION: z.string().optional().default('1').transform(Number),
+  RISK_LOOKBACK_DAYS: z.string().optional().default('30').transform(Number),
+  RISK_PHOTO_LOOKBACK_DAYS: z.string().optional().default('180').transform(Number),
+  RISK_PHASH_MAX_DISTANCE: z.string().optional().default('5').transform(Number),
+  RISK_VELOCITY_24H_MED: z.string().optional().default('3').transform(Number),
+  RISK_VELOCITY_24H_HIGH: z.string().optional().default('5').transform(Number),
+  RISK_VELOCITY_7D_MED: z.string().optional().default('8').transform(Number),
+  RISK_REJECTION_MIN_ITEMS: z.string().optional().default('5').transform(Number),
+  RISK_REJECTION_RATIO_MED: z.string().optional().default('0.5').transform(Number),
+  RISK_REJECTION_RATIO_HIGH: z.string().optional().default('0.75').transform(Number),
+  RISK_RESTRICTED_MED: z.string().optional().default('2').transform(Number),
+  RISK_RESTRICTED_HIGH: z.string().optional().default('4').transform(Number),
+  RISK_CONTROLLED_WEIGHT: z.string().optional().default('1.5').transform(Number),
+  RISK_NEW_ACCT_24H_ITEMS: z.string().optional().default('5').transform(Number),
+  RISK_NEW_ACCT_24H_QTY: z.string().optional().default('100').transform(Number),
+  RISK_NEW_ACCT_7D_ITEMS: z.string().optional().default('8').transform(Number),
+  RISK_SHARED_BATCH_DONORS_MED: z.string().optional().default('3').transform(Number),
+  RISK_SHARED_BATCH_DONORS_HIGH: z.string().optional().default('5').transform(Number),
+  RISK_SHARED_BATCH_DAYS: z.string().optional().default('14').transform(Number),
+  RISK_PHARM_REJECTIONS_MED: z.string().optional().default('3').transform(Number),
+  RISK_MAX_NORMAL_QUANTITY: z.string().optional().default('60').transform(Number),
 });
 
 const parsed = envSchema.safeParse(process.env);

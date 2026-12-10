@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ClipboardCheck,
   Search,
@@ -23,6 +23,7 @@ import Skeleton from '../../components/ui/Skeleton';
 import PriorityChip from '../../components/common/PriorityChip';
 import ExpiryCountdown from '../../components/common/ExpiryCountdown';
 import StatusBadge from '../../components/common/StatusBadge';
+import RiskBadge from '../../components/risk/RiskBadge';
 import { ReviewQueueArtwork } from '../../components/illustrations/EditorialArtwork';
 
 const TABS = [
@@ -36,6 +37,7 @@ const SORT_OPTIONS = [
   { value: 'oldest', label: 'Oldest First (FIFO)' },
   { value: 'expiry_soonest', label: 'Expiry Soonest (Critical First)' },
   { value: 'newest', label: 'Newest First' },
+  { value: 'risk_first', label: 'Risk First (Flagged)' },
 ];
 
 const PRIORITY_OPTIONS = [
@@ -48,21 +50,24 @@ const PRIORITY_OPTIONS = [
 
 export default function VerificationQueue() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-  const [activeTab, setActiveTab] = useState('awaiting');
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'awaiting');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [sortBy, setSortBy] = useState('oldest');
   const [priorityFilter, setPriorityFilter] = useState('');
+  const [riskFilter, setRiskFilter] = useState(searchParams.get('risk') === 'flagged' ? 'flagged' : 'all');
   const [page, setPage] = useState(1);
 
   const [queue, setQueue] = useState([]);
-  const [counts, setCounts] = useState({ awaiting: 0, mine: 0, needs_info: 0, all: 0 });
+  const [counts, setCounts] = useState({ awaiting: 0, mine: 0, needs_info: 0, all: 0, flagged: 0 });
   const [pagination, setPagination] = useState({ totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const isUnfilteredQueue = activeTab === 'awaiting' && !search && !debouncedSearch && !priorityFilter;
+  const isUnfilteredQueue =
+    activeTab === 'awaiting' && !search && !debouncedSearch && !priorityFilter && riskFilter !== 'flagged';
 
   // Debounce search
   useEffect(() => {
@@ -84,6 +89,7 @@ export default function VerificationQueue() {
         const res = await getVerificationQueue({
           tab: activeTab,
           priority: priorityFilter || undefined,
+          risk: riskFilter !== 'all' ? riskFilter : undefined,
           search: debouncedSearch || undefined,
           sort: sortBy,
           page,
@@ -92,7 +98,7 @@ export default function VerificationQueue() {
 
         if (active) {
           setQueue(res.data?.queue || []);
-          setCounts(res.data?.counts || { awaiting: 0, mine: 0, needs_info: 0, all: 0 });
+          setCounts(res.data?.counts || { awaiting: 0, mine: 0, needs_info: 0, all: 0, flagged: 0 });
           setPagination(res.data?.pagination || { totalPages: 1, total: 0 });
         }
       } catch (err) {
@@ -107,7 +113,7 @@ export default function VerificationQueue() {
     return () => {
       active = false;
     };
-  }, [activeTab, debouncedSearch, sortBy, priorityFilter, page, refreshKey]);
+  }, [activeTab, debouncedSearch, sortBy, priorityFilter, riskFilter, page, refreshKey]);
 
   return (
     <div className="space-y-6">
@@ -210,6 +216,31 @@ export default function VerificationQueue() {
             </select>
           </div>
         </div>
+
+        <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            aria-pressed={riskFilter === 'flagged'}
+            onClick={() => {
+              setRiskFilter((prev) => (prev === 'flagged' ? 'all' : 'flagged'));
+              setPage(1);
+            }}
+            className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-medium inline-flex items-center gap-2 transition-colors ${
+              riskFilter === 'flagged'
+                ? 'bg-amber-50 border-amber-300 text-amber-900'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            <ShieldAlert size={14} className="text-amber-700" aria-hidden="true" />
+            <span>Needs extra attention</span>
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900">
+              {counts.flagged ?? 0}
+            </span>
+          </button>
+          <span className="text-[11px] text-slate-500">
+            Risk flags are automated hints — check packaging, batch and expiry as usual.
+          </span>
+        </div>
       </Card>
 
       {/* Queue Content */}
@@ -237,6 +268,7 @@ export default function VerificationQueue() {
             onAction={() => {
               setSearch('');
               setPriorityFilter('');
+              setRiskFilter('all');
               setActiveTab('awaiting');
               setPage(1);
               setRefreshKey(key => key + 1);
@@ -263,6 +295,7 @@ export default function VerificationQueue() {
                       {card.donationCode}
                     </span>
                     <StatusBadge status={card.status} size="sm" />
+                    <RiskBadge level={card.risk?.level} compact />
 
                     {/* Waiting time pill */}
                     <span

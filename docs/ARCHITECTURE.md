@@ -212,3 +212,12 @@ flowchart LR
     Parser --> Confirm["OcrResultCard -> Donor Confirms\n(Overwrite prompt + fieldSources tracking)"]
     Confirm --> Pharm["Pharmacist Verification UI\n('Prefilled by scan' chip; human review stays final)"]
 ```
+
+---
+
+## 7. Smart Fraud Detection & Perceptual dHash Lookup
+
+On donation submission and clarification responses, `assessAndSaveDonationRisk()` computes an explainable heuristic risk score (`0–100`) using purely activity-based signals stored inside `Donation.riskAssessment` (`select: false`).
+
+- **64-bit Perceptual dHash & Chunk Index:** During `saveMedicinePhoto()`, `sharp` converts images to grayscale `9x8`, checks luminance variance (`>= 4` to skip blank/flat images), and derives a 64-bit horizontal gradient hash (`phash`, 16 hex chars) plus four 16-bit indexed chunks (`phashChunks` of 4 hex chars each). Candidate lookup queries `{ 'photos.phashChunks': { $in: chunks } }` via an index and filters in JavaScript by exact Hamming distance (`<= 5`). By the pigeonhole principle, splitting 64 bits into 4 chunks guarantees at least one shared chunk for Hamming distance `<= 3` (near-exact resizes/compressions); extreme shifts of 4–5 bits spread across all 4 chunks are a deliberate, zero-cost scalability trade-off vs. full collection scans.
+- **Fail-Safe Boundary:** Risk scoring wraps all DB lookups in a defensive `try/catch`; failures log only `donationCode` and store `riskAssessment = null` without ever blocking submissions or changing `status`.

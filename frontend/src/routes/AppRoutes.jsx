@@ -86,6 +86,7 @@ const NgoHandoverDetailPage = lazyWithRetry(() => import('../pages/ngo/NgoHandov
 // Admin pages (Analytics uses Recharts + Google Maps density layer)
 const AdminDashboard = lazyWithRetry(() => import('../pages/admin/AdminDashboard'));
 const AdminAnalyticsPage = lazyWithRetry(() => import('../pages/admin/AdminAnalyticsPage'));
+const AdminRiskPage = lazyWithRetry(() => import('../pages/admin/AdminRiskPage'));
 const AdminReportsPage = lazyWithRetry(() => import('../pages/admin/AdminReportsPage'));
 const AdminUsersPage = lazyWithRetry(() => import('../pages/admin/AdminUsersPage'));
 const AdminOrganizations = lazyWithRetry(() => import('../pages/admin/AdminOrganizations'));
@@ -181,6 +182,8 @@ export default function AppRoutes() {
             <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
+              <Route path="/admin/risk" element={<AdminRiskPage />} />
+              <Route path="/admin/risk/:donationId" element={<AdminRiskPage />} />
               <Route path="/admin/reports" element={<AdminReportsPage />} />
               <Route path="/admin/users" element={<AdminUsersPage />} />
               <Route path="/admin/organizations" element={<AdminOrganizations />} />

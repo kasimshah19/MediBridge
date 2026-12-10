@@ -23,6 +23,8 @@ import StatusBadge from '../../components/common/StatusBadge';
 import ClaimBanner from '../../components/verification/ClaimBanner';
 import ItemReviewCard from '../../components/verification/ItemReviewCard';
 import VerificationPanel from '../../components/verification/VerificationPanel';
+import RiskBadge from '../../components/risk/RiskBadge';
+import RiskSignalList from '../../components/risk/RiskSignalList';
 
 export default function VerificationDetail() {
   const { donationId } = useParams();
@@ -182,6 +184,7 @@ export default function VerificationDetail() {
               {donation.donationCode}
             </h1>
             <StatusBadge status={donation.status} size="sm" />
+            <RiskBadge level={donation.risk?.level} compact />
             <span className="text-xs text-slate-500 font-medium flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-full">
               <Clock size={12} />
               Waiting {donation.waitingHours || 0}h
@@ -210,6 +213,15 @@ export default function VerificationDetail() {
         onRelease={handleRelease}
         loading={claimLoading}
       />
+
+      {donation.risk?.signals?.length > 0 && (
+        <RiskSignalList
+          level={donation.risk.level}
+          signals={donation.risk.signals}
+          showScoreDetails={false}
+          title="Why this was flagged"
+        />
+      )}
 
       {/* Two Column Layout: Items on Left, VerificationPanel on Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

@@ -52,6 +52,16 @@ export default function Privacy() {
             The photo is uploaded to MediBridge only if you choose to keep it as the medicine photo for your donation. An optional cloud extraction engine is prepared as a disabled placeholder for a future update and is currently off.
           </p>
         </section>
+
+        <section className="space-y-2">
+          <h2 className="text-lg font-medium text-[#171717]">6. Automated safety &amp; fraud screening hints</h2>
+          <p>
+            To protect medicine recipients and prevent reuse of previously rejected or stock packaging images, MediBridge computes a compact numeric perceptual image fingerprint (a 64-bit visual hash) from uploaded medicine packaging photos and evaluates transparent, activity-based heuristics (such as submission frequency, prior screening results, and quantity patterns).
+          </p>
+          <p>
+            Risk signals never evaluate protected personal attributes and never suspend, block, or reject any account or donation automatically. Any flagged item receives normal human review by licensed pharmacists and platform administrators.
+          </p>
+        </section>
       </div>
     </div>
   );

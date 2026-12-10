@@ -62,6 +62,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
   if (user.role === 'admin') {
     roleNav.push(
       { name: 'Analytics', path: '/admin/analytics', icon: BarChart3, active: location.pathname.startsWith('/admin/analytics') },
+      { name: 'Risk monitor', path: '/admin/risk', icon: ShieldAlert, active: location.pathname.startsWith('/admin/risk') },
       { name: 'Reports', path: '/admin/reports', icon: FileSpreadsheet, active: location.pathname.startsWith('/admin/reports') },
       { name: 'Users', path: '/admin/users', icon: Users, active: location.pathname.startsWith('/admin/users') },
       { name: 'Organizations', path: '/admin/organizations', icon: Building2, active: location.pathname.startsWith('/admin/organizations') },

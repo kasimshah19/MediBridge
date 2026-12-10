@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import mongoose from 'mongoose';
 import sharp from 'sharp';
 import env from '../config/env.js';
+import { computeDHashFromBuffer } from '../utils/phash.js';
 
 // Base directory for local uploads
 const UPLOADS_BASE_DIR = path.resolve('uploads', 'org-docs');
@@ -266,6 +267,9 @@ export const saveMedicinePhoto = async (donationId, itemId, file) => {
     file.mimetype
   );
 
+  // Compute perceptual dHash safely (never blocks photo upload if computation skips/fails)
+  const { phash, phashChunks } = await computeDHashFromBuffer(processedBuffer);
+
   const ext = mimeType === 'image/jpeg' ? '.jpg' : path.extname(file.originalname).toLowerCase();
   const randomPrefix = crypto.randomBytes(16).toString('hex');
   const storedName = `${Date.now()}-${randomPrefix}${ext}`;
@@ -293,6 +297,8 @@ export const saveMedicinePhoto = async (donationId, itemId, file) => {
       originalName: file.originalname,
       mimeType,
       size,
+      phash,
+      phashChunks,
     };
   }
 
@@ -306,6 +312,8 @@ export const saveMedicinePhoto = async (donationId, itemId, file) => {
     originalName: file.originalname,
     mimeType,
     size,
+    phash,
+    phashChunks,
   };
 };
 

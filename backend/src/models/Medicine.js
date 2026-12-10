@@ -24,6 +24,8 @@ const photoSchema = new mongoose.Schema(
     mimeType: { type: String, required: true },
     size: { type: Number, required: true },
     uploadedAt: { type: Date, default: Date.now },
+    phash: { type: String, default: null, select: false },
+    phashChunks: { type: [String], default: [], select: false },
   },
   { _id: true }
 );
@@ -296,10 +298,13 @@ medicineSchema.pre('save', function () {
   }
 });
 
-// Compound index for duplicate detection
+// Compound index for duplicate detection & risk lookups
 medicineSchema.index({ donorId: 1, nameLower: 1, batchNumber: 1, expiryDate: 1 });
+medicineSchema.index({ donorId: 1, createdAt: -1 });
 medicineSchema.index({ status: 1, expiryDate: 1 });
 medicineSchema.index({ priority: 1, status: 1 });
+medicineSchema.index({ 'photos.phashChunks': 1, donorId: 1 });
+medicineSchema.index({ nameLower: 1, batchNumber: 1, expiryDate: 1, createdAt: -1 });
 
 const Medicine = mongoose.models.Medicine || mongoose.model('Medicine', medicineSchema);
 

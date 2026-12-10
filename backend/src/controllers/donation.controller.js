@@ -31,6 +31,8 @@ import {
 } from '../services/geo.service.js';
 import { recordEvent, isDbConnected } from '../services/custody.service.js';
 import { generateLabelsPdf } from '../services/pdf.service.js';
+import { assessAndSaveDonationRisk } from '../services/risk.service.js';
+import { stripRiskAndHashFields } from '../utils/phash.js';
 
 /**
  * Helper to attach donor-safe verification summary to medicine items.
@@ -277,7 +279,7 @@ export const getMyDonations = async (req, res, next) => {
           const decorated = dObj.items.map((item) => decorateMedicine(item, now));
           dObj.items = await attachDonorSafeVerification(decorated);
         }
-        return dObj;
+        return stripRiskAndHashFields(dObj);
       })
     );
 
@@ -476,7 +478,9 @@ export const getDonationById = async (req, res, next) => {
       donationObj.claims = claims;
     }
 
-    return res.status(200).json(new ApiResponse(200, donationObj, 'Donation retrieved successfully.'));
+    return res
+      .status(200)
+      .json(new ApiResponse(200, stripRiskAndHashFields(donationObj), 'Donation retrieved successfully.'));
   } catch (error) {
     next(error);
   }
@@ -749,6 +753,8 @@ export const uploadItemPhoto = async (req, res, next) => {
       mimeType: saved.mimeType,
       size: saved.size,
       uploadedAt: new Date(),
+      phash: saved.phash || null,
+      phashChunks: Array.isArray(saved.phashChunks) ? saved.phashChunks : [],
     });
 
     await medicine.save();
@@ -1121,12 +1127,19 @@ export const submitDonation = async (req, res, next) => {
 
     await donation.save();
 
+    // Fail-safe risk scoring (flags only; never modifies statuses, never blocks submission)
+    await assessAndSaveDonationRisk({
+      donationId: donation._id,
+      trigger: 'submit',
+      actorId: donorId,
+    });
+
     const resultDonation = await Donation.findById(donation._id).populate('items');
 
     return res.status(200).json(
       new ApiResponse(
         200,
-        resultDonation,
+        stripRiskAndHashFields(resultDonation),
         passedCount > 0
           ? 'Donation submitted successfully and queued for pharmacist inspection.'
           : 'Donation screening completed. All items failed safety acceptance checks.'

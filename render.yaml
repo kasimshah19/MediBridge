@@ -60,6 +60,23 @@ services:
         value: "20000"
       - key: GEMINI_API_KEY
         sync: false
+      # Smart Fraud Detection (Rule-based Risk Scoring; flag only)
+      - key: RISK_ENABLED
+        value: "true"
+      - key: RISK_LEVEL_MEDIUM
+        value: "30"
+      - key: RISK_LEVEL_HIGH
+        value: "60"
+      - key: RISK_MODEL_VERSION
+        value: "1"
+      - key: RISK_LOOKBACK_DAYS
+        value: "30"
+      - key: RISK_PHOTO_LOOKBACK_DAYS
+        value: "180"
+      - key: RISK_PHASH_MAX_DISTANCE
+        value: "5"
+      - key: RISK_MAX_NORMAL_QUANTITY
+        value: "60"
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET
