@@ -18,6 +18,7 @@ export default defineConfig({
           'google-maps': ['@vis.gl/react-google-maps', '@googlemaps/markerclusterer'],
           motion: ['framer-motion'],
           qr: ['html5-qrcode', 'qrcode.react'],
+          ocr: ['tesseract.js'],
         },
       },
     },

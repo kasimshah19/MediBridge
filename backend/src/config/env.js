@@ -106,6 +106,17 @@ const envSchema = z.object({
   // Data Retention & Logging
   NOTIFICATION_RETENTION_DAYS: z.string().default('90').transform(Number),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+
+  // AI Vision Screening / Optional Gemini OCR (OFF by default)
+  OCR_GEMINI_ENABLED: z
+    .string()
+    .default('false')
+    .transform((val) => val === 'true'),
+  GEMINI_API_KEY: z.string().trim().default(''),
+  GEMINI_MODEL: z.string().trim().default(''),
+  OCR_GEMINI_DAILY_LIMIT_PER_USER: z.string().default('10').transform(Number),
+  OCR_GEMINI_DAILY_LIMIT_GLOBAL: z.string().default('200').transform(Number),
+  OCR_GEMINI_TIMEOUT_MS: z.string().default('20000').transform(Number),
 });
 
 const parsed = envSchema.safeParse(process.env);

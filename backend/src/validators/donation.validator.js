@@ -4,6 +4,7 @@ import {
   PACKAGING_CONDITION_ARRAY,
   STORAGE_CONDITION_ARRAY,
   MEDICINE_UNIT_ARRAY,
+  FIELD_SOURCES_ARRAY,
 } from '../config/constants.js';
 
 const indiaPhoneRegex = /^[6-9]\d{9}$/;
@@ -25,6 +26,13 @@ const medicineItemSchema = z.object({
   storageCondition: z.enum(STORAGE_CONDITION_ARRAY).default('room_temperature'),
   storageHistory: z.string().max(300).optional().default(''),
   isPrescriptionOnly: z.boolean().optional().default(false),
+  fieldSources: z
+    .object({
+      expiry: z.enum(FIELD_SOURCES_ARRAY).optional().default('manual'),
+      manufacturing: z.enum(FIELD_SOURCES_ARRAY).optional().default('manual'),
+      batch: z.enum(FIELD_SOURCES_ARRAY).optional().default('manual'),
+    })
+    .optional(),
 });
 
 export const createDonationSchema = z.object({

@@ -20,6 +20,7 @@ import notificationRoutes from './notification.routes.js';
 import geocodeRoutes from './geocode.routes.js';
 import publicRoutes from './public.routes.js';
 import expiryRoutes from './expiry.routes.js';
+import ocrRoutes from './ocr.routes.js';
 import internalRoutes from './internal.routes.js';
 
 const router = Router();
@@ -47,6 +48,7 @@ router.use('/notifications', notificationRoutes);
 router.use('/geocode', geocodeRoutes);
 router.use('/public', publicRoutes);
 router.use('/expiry', expiryRoutes);
+router.use('/ocr', ocrRoutes);
 router.use('/internal', internalRoutes);
 
 export default router;

@@ -178,6 +178,13 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | `SMTP_PORT`    | No       | SMTP server port                        |
 | `GEO_RADII_KM` | No       | Comma-separated allowed radii in km (default: `5,10,20,50,100,150,200,300,400,500`; an existing value set on Render overrides this default) |
 | `DEFAULT_RADIUS_KM` | No  | Default nearby search radius in km (default: `10`) |
+| `LOG_LEVEL`    | No       | Pino log level (`info`)                 |
+| `OCR_GEMINI_ENABLED` | No | Enables optional server-side Gemini Vision endpoint (`false` by default — free on-device OCR always works without it) |
+| `GEMINI_API_KEY` | No     | Optional Google Gemini API key (only needed when `OCR_GEMINI_ENABLED=true`) |
+| `GEMINI_MODEL` | No       | Configurable Gemini model string (`.env.example` sets `gemini-2.5-flash`) |
+| `OCR_GEMINI_DAILY_LIMIT_PER_USER` | No | Daily cloud OCR scan cap per donor (default: `10`) |
+| `OCR_GEMINI_DAILY_LIMIT_GLOBAL` | No | Global daily cloud OCR scan cap across platform (default: `200`) |
+| `OCR_GEMINI_TIMEOUT_MS` | No | Abort timeout for Gemini API calls in ms (default: `20000`) |
 | `SMTP_USER`    | No       | SMTP username                           |
 | `SMTP_PASS`    | No       | SMTP password                           |
 
@@ -195,6 +202,13 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 - **Backend Nominatim Proxy (`/api/geocode/search`, `/api/geocode/reverse`)**: Place search and reverse geocoding run through the authenticated backend proxy using OpenStreetMap Nominatim (`format=jsonv2`, `addressdetails=1`, `accept-language=en`, `zoom=18` with `zoom=16` settlement fallback and bounded <=15 km missing-pincode lookup). Respects Nominatim usage policy: explicit `User-Agent` header, 1 request/second throttle, 10-minute coordinate cache (4 decimals), per-user rate limit, and debounced client queries.
 - **Covered Map Surfaces**: Donor Donate Wizard Step 3 & 4, Donation Detail preview & nearby panel, Nearby Organizations (`/donor/nearby`), NGO Onboarding Step 2 & 4 & Status preview, Find Medicines (`/ngo/find`, ~1 km approximate markers), Handover Details Drawer (`"Get directions"` link + exact pin after acceptance), Admin Organizations review drawer, Admin Matching map, and Admin Analytics geographic density circles.
 - **Optional Future Google Maps Upgrade**: If you later set both `VITE_GOOGLE_MAPS_API_KEY` and `VITE_GOOGLE_MAPS_MAP_ID` (requires a Google Cloud billing account), the Switch wrappers automatically upgrade map views using a single lazy `GoogleMapHost` (`libraries: ['places', 'marker', 'geometry']`, session tokens, `IntersectionObserver`). Restrict any Google key by HTTP referrers and APIs (`Maps JavaScript API`, `Places API (New)`, `Geocoding API`) with daily quotas and billing alerts. If a configured Google key fails (`gm_authFailure` or script load error), MediBridge automatically falls back to Leaflet with a non-blocking `"Showing the backup map"` notice.
+
+#### AI Vision Screening (On-Device OCR Default + Optional Gemini Upgrade)
+
+- **100% Free On-Device Reader (`Tesseract.js`)**: In **Donate Medicines -> Step 1** (`"Scan from photo"`) and **Step 2** (`"Read details"`), MediBridge runs `Tesseract.js` inside a dedicated browser Web Worker using self-hosted assets under `frontend/public/ocr/` (generated automatically via `npm run ocr:assets`, `postinstall`, and `prebuild` — zero third-party CDNs, zero API keys, zero network egress). Pre-processing uses contrast-stretched grayscale, sharpening, Otsu binarization, inversion for foil stamps, optional 90-degree rotation, and manual crop selection before running `parseMedicineText()`.
+- **Human-in-the-Loop Guarantees**: AI only **suggests** `expiryDate`, optional `manufacturingDate`, and `batchNumber`. The donor confirms every field before submission (with an explicit overwrite confirmation dialog if fields already contain manual input), automated server-side screening (minimum 90-day shelf life) and licensed pharmacist verification remain mandatory, and `fieldSources` (`manual | scan_device | scan_gemini | scan_edited`) records field provenance so pharmacists see a `"Prefilled by scan"` chip on unedited scanned values.
+- **Optional Server-Side Gemini Upgrade (`OFF` by default)**: The app is 100% functional without Gemini. To enable the optional cloud upgrade, obtain a free API key from **Google AI Studio** (`https://aistudio.google.com`), set `OCR_GEMINI_ENABLED=true`, `GEMINI_API_KEY=<key>`, and `GEMINI_MODEL=gemini-2.5-flash` on Render (keep `OCR_GEMINI_ENABLED=false` otherwise). Uploaded photos are EXIF/GPS-stripped and resized (`<= 1600px`) in memory with `sharp`, rate-limited in MongoDB (`ocrusage`, default `OCR_GEMINI_DAILY_LIMIT_PER_USER=10` and `OCR_GEMINI_DAILY_LIMIT_GLOBAL=200` for cost control), never written to disk or GridFS, validated against plausibility windows, and automatically fall back to the on-device reader on failure.
+- **Demo Tips (Best Lighting & Foil Handling)**: Lay blister strips flat in bright indirect daylight without harsh flash glare, keep the printed stamp parallel to the frame filling most of the view, flatten curved or crimped foil edges, and use the `"Crop text area"` selector around dark metallic stamps when available.
 
 #### Authentication
 
@@ -232,6 +246,7 @@ MediBridge issues signed JWTs stored in the `httpOnly` `mb_token` cookie (with `
 | `npm run dev`  | Start Vite dev server           |
 | `npm run build` | Build for production           |
 | `npm run preview` | Preview production build     |
+| `npm run ocr:assets` | Copy self-hosted Tesseract worker, WASM core & `eng.traineddata.gz` into `frontend/public/ocr/` |
 
 ---
 

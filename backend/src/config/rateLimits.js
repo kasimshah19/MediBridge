@@ -115,6 +115,15 @@ export const analyticsLimiter = createLimiter({
   customMessage: 'Analytics query rate limit reached. Please slow down your requests.',
 });
 
+// Optional server-side Gemini OCR scans: strict burst limit
+export const ocrGeminiLimiter = createLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: isProd ? 20 : 100,
+  keyGenerator: (req) => (req.user?._id ? `user:${req.user._id}` : String(req.ip)),
+  validate: { default: false },
+  customMessage: 'Too many cloud OCR requests. Please use the free on-device reader or try again later.',
+});
+
 export default {
   globalLimiter,
   authLimiter,
@@ -129,4 +138,5 @@ export default {
   geocodeLimiter,
   reportLimiter,
   analyticsLimiter,
+  ocrGeminiLimiter,
 };

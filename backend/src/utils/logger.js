@@ -10,12 +10,17 @@ const redactOptions = {
   paths: [
     'req.headers.authorization',
     'req.headers.cookie',
+    'req.headers["x-goog-api-key"]',
     'res.headers["set-cookie"]',
     '*.password',
     '*.token',
     '*.secret',
     '*.phone',
     '*.email',
+    '*.apiKey',
+    '*.geminiApiKey',
+    '*.GEMINI_API_KEY',
+    '*.x-goog-api-key',
   ],
   remove: true,
 };

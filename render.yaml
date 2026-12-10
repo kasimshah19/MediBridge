@@ -47,6 +47,18 @@ services:
         value: "10"
       - key: HANDOVER_SCAN_HOLD_MINUTES
         value: "10"
+      - key: OCR_GEMINI_ENABLED
+        value: "false"
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: OCR_GEMINI_DAILY_LIMIT_PER_USER
+        value: "10"
+      - key: OCR_GEMINI_DAILY_LIMIT_GLOBAL
+        value: "200"
+      - key: OCR_GEMINI_TIMEOUT_MS
+        value: "20000"
+      - key: GEMINI_API_KEY
+        sync: false
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET

@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default [
-  { ignores: ['dist', 'dist-e2e', 'node_modules', 'coverage'] },
+  { ignores: ['dist', 'dist-e2e', 'node_modules', 'coverage', 'public/ocr'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
@@ -32,6 +32,12 @@ export default [
       'react/no-unescaped-entities': 'off',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+    },
+  },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: globals.node,
     },
   },
   {

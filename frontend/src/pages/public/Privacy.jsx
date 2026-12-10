@@ -42,6 +42,16 @@ export default function Privacy() {
             We use httpOnly cookies (<code className="custody-stamp text-xs bg-[#F4F4F5] px-1.5 py-0.5 rounded">mb_token</code>) to manage authenticated sessions. No third-party ad tracking is used.
           </p>
         </section>
+
+        <section className="space-y-2">
+          <h2 className="text-lg font-medium text-[#171717]">5. Camera &amp; AI vision screening (OCR)</h2>
+          <p>
+            When you use &ldquo;Scan from photo&rdquo; during a donation, the default on-device text reader (Tesseract.js) runs entirely inside your browser on your own device. Images scanned with the on-device reader never leave your browser and are never sent to any external AI provider.
+          </p>
+          <p>
+            An optional Cloud Vision upgrade (powered by Google Gemini) is disabled by default and appears only when enabled by the server administrator. Even when available, it runs only if you explicitly choose it and check the consent box before scanning. When used, EXIF and GPS metadata are stripped in memory on the MediBridge server before forwarding a resized preview, and MediBridge never stores the scanned image, raw OCR text, or your API key. Note that Google&apos;s Gemini API free-tier service terms may allow provider review for product improvement unless a paid billing tier applies — please verify Google&apos;s current Gemini API terms before enabling or opting into cloud extraction.
+          </p>
+        </section>
       </div>
     </div>
   );

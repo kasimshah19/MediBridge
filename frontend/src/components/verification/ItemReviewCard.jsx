@@ -136,6 +136,15 @@ export default function ItemReviewCard({
                 <span className="font-mono font-medium text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">
                   Batch: {item.batchNumber || '—'}
                 </span>
+                {(item.fieldSources?.batch === 'scan_device' ||
+                  item.fieldSources?.batch === 'scan_gemini') && (
+                  <span
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200"
+                    title="Compare with the photo carefully; automated reading can be wrong"
+                  >
+                    Prefilled by scan
+                  </span>
+                )}
                 <span>•</span>
                 <span>
                   Qty: <strong>{item.quantity}</strong> {item.unit}
@@ -198,8 +207,17 @@ export default function ItemReviewCard({
                   <Calendar size={16} />
                 </div>
                 <div>
-                  <p className="font-semibold text-slate-900">
-                    Expiry: {formattedExpiry}
+                  <p className="font-semibold text-slate-900 flex items-center gap-2 flex-wrap">
+                    <span>Expiry: {formattedExpiry}</span>
+                    {(item.fieldSources?.expiry === 'scan_device' ||
+                      item.fieldSources?.expiry === 'scan_gemini') && (
+                      <span
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200"
+                        title="Compare with the photo carefully; automated reading can be wrong"
+                      >
+                        Prefilled by scan
+                      </span>
+                    )}
                   </p>
                   <p className="text-slate-500">
                     Calculated shelf life remaining from Asia/Kolkata reference

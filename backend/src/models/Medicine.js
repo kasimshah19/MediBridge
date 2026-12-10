@@ -13,6 +13,8 @@ import {
   PRIORITY_LEVELS,
   PRIORITY_LEVELS_ARRAY,
   REJECTION_SOURCES_ARRAY,
+  FIELD_SOURCES,
+  FIELD_SOURCES_ARRAY,
 } from '../config/constants.js';
 
 const photoSchema = new mongoose.Schema(
@@ -129,6 +131,31 @@ const medicineSchema = new mongoose.Schema(
     isPrescriptionOnly: {
       type: Boolean,
       default: false,
+    },
+    fieldSources: {
+      type: {
+        expiry: {
+          type: String,
+          enum: FIELD_SOURCES_ARRAY,
+          default: FIELD_SOURCES.MANUAL,
+        },
+        manufacturing: {
+          type: String,
+          enum: FIELD_SOURCES_ARRAY,
+          default: FIELD_SOURCES.MANUAL,
+        },
+        batch: {
+          type: String,
+          enum: FIELD_SOURCES_ARRAY,
+          default: FIELD_SOURCES.MANUAL,
+        },
+      },
+      default: () => ({
+        expiry: FIELD_SOURCES.MANUAL,
+        manufacturing: FIELD_SOURCES.MANUAL,
+        batch: FIELD_SOURCES.MANUAL,
+      }),
+      _id: false,
     },
     photos: [photoSchema],
     priority: {

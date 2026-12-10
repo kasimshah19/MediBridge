@@ -23,9 +23,16 @@ export default function MonthYearPicker({
   error = null,
   label = 'Expiry date (MM/YYYY)',
   required = false,
+  minYear,
+  maxYear,
 }) {
   const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: 11 }, (_, i) => currentYear + i);
+  const startYear = Number.isInteger(minYear) ? minYear : currentYear;
+  const endYear = Number.isInteger(maxYear) ? maxYear : currentYear + 10;
+  const years = Array.from(
+    { length: Math.max(1, endYear - startYear + 1) },
+    (_, i) => startYear + i
+  );
 
   let initialMonth = '';
   let initialYear = '';
@@ -52,15 +59,24 @@ export default function MonthYearPicker({
   const [year, setYear] = useState(initialYear);
 
   useEffect(() => {
-    if (value) {
-      if (typeof value === 'string' && /^\d{4}-\d{2}/.test(value)) {
-        const [y, m] = value.split('-');
-        setYear(y);
-        setMonth(m.slice(0, 2));
-      } else if (typeof value === 'string' && /^\d{1,2}\/\d{4}$/.test(value)) {
-        const [m, y] = value.split('/');
-        setYear(y);
-        setMonth(m.padStart(2, '0'));
+    if (!value) {
+      setMonth('');
+      setYear('');
+      return;
+    }
+    if (typeof value === 'string' && /^\d{4}-\d{2}/.test(value)) {
+      const [y, m] = value.split('-');
+      setYear(y);
+      setMonth(m.slice(0, 2));
+    } else if (typeof value === 'string' && /^\d{1,2}\/\d{4}$/.test(value)) {
+      const [m, y] = value.split('/');
+      setYear(y);
+      setMonth(m.padStart(2, '0'));
+    } else {
+      const d = new Date(value);
+      if (!isNaN(d.getTime())) {
+        setYear(String(d.getFullYear()));
+        setMonth(String(d.getMonth() + 1).padStart(2, '0'));
       }
     }
   }, [value]);

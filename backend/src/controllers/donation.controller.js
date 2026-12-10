@@ -168,6 +168,7 @@ export const createDraftDonation = async (req, res, next) => {
         storageCondition: item.storageCondition,
         storageHistory: item.storageHistory || '',
         isPrescriptionOnly: Boolean(item.isPrescriptionOnly),
+        ...(item.fieldSources ? { fieldSources: item.fieldSources } : {}),
         priority,
         status: MEDICINE_STATUS.PENDING,
         photos: [],
@@ -606,6 +607,7 @@ export const updateDraftDonation = async (req, res, next) => {
               storageCondition: item.storageCondition,
               storageHistory: item.storageHistory || '',
               isPrescriptionOnly: Boolean(item.isPrescriptionOnly),
+              ...(item.fieldSources ? { fieldSources: item.fieldSources } : {}),
               priority,
             },
             { new: true }
@@ -630,6 +632,7 @@ export const updateDraftDonation = async (req, res, next) => {
             storageCondition: item.storageCondition,
             storageHistory: item.storageHistory || '',
             isPrescriptionOnly: Boolean(item.isPrescriptionOnly),
+            ...(item.fieldSources ? { fieldSources: item.fieldSources } : {}),
             priority,
             status: MEDICINE_STATUS.PENDING,
             photos: [],

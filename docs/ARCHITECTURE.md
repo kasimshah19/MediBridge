@@ -197,3 +197,22 @@ flowchart TD
 | **Pharmacist** | Browse unclaimed verification queue, lock claims (1-hr TTL), review medicine photos, request clarification, approve/reject with reason codes, view issued QR passport. | Receives donor first name, city, state, and pincode only; **phone number, email, and exact street address are strictly stripped**. |
 | **NGO** | Post medicine requirements, browse geo-matched medicine pool within radius, reserve matched medicines (48-hr hold), verify handover passes, submit 4-point physical reception checklist, download handover receipts. | Receives donor contact coordinates only upon confirmed handover pass validation. |
 | **Admin** | Access Executive Analytics Dashboard, inspect aggregated timeseries and funnel metrics, generate PDF/CSV audit reports, manage user accounts (suspend, reactivate, block), view system audit logs with masked IPs. | Never exposed to unmasked IP addresses, plain text passwords, or private cryptographic secrets. |
+
+---
+
+## 6. AI Vision Screening (On-Device OCR & Optional Gemini Upgrade)
+
+```mermaid
+flowchart LR
+    Photo["Donor Packaging Photo\n(Camera / Gallery / Step 2 Blob)"] --> Choice{"Reading Engine"}
+    Choice -- "Default (Free, Private)" --> Preproc["Client Canvas Preprocess\n(EXIF orient, <=1600px, Otsu, Invert, Crop)"]
+    Preproc --> Worker["Lazy Tesseract.js Web Worker\n(/ocr/ worker, WASM, eng.traineddata.gz)"]
+    Worker --> Parser["parseMedicineText()\n(MFG/EXP/Batch + O/0 I/1 alternatives)"]
+    Choice -- "Optional Opt-In + Consent\n(OCR_GEMINI_ENABLED=true)" --> Express["POST /api/ocr/gemini\n(Donor JWT + Consent + Quota)"]
+    Express --> SharpMem["Sharp In-Memory Sanitizer\n(Strip EXIF/GPS, <=1600px JPEG)"]
+    SharpMem --> GeminiAPI["Gemini REST Vision\n(No-store, Prompt-injection guard)"]
+    GeminiAPI --> ServerCheck["Zod + Plausibility Window Validation"]
+    Parser --> Confirm["OcrResultCard -> Donor Confirms\n(Overwrite prompt + fieldSources tracking)"]
+    ServerCheck --> Confirm
+    Confirm --> Pharm["Pharmacist Verification UI\n('Prefilled by scan' chip; human review stays final)"]
+```

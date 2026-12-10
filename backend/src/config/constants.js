@@ -602,3 +602,13 @@ export const AUDIT_ACTIONS_ARRAY = Object.values(AUDIT_ACTIONS);
 export const REMEMBER_ME_DAYS = 30;
 export const SESSION_TOKEN_HOURS = 24;
 export const REMEMBER_RENEW_THRESHOLD_DAYS = 15;
+
+// AI Vision Screening field provenance
+export const FIELD_SOURCES = {
+  MANUAL: 'manual',
+  SCAN_DEVICE: 'scan_device',
+  SCAN_GEMINI: 'scan_gemini',
+  SCAN_EDITED: 'scan_edited',
+};
+
+export const FIELD_SOURCES_ARRAY = Object.values(FIELD_SOURCES);

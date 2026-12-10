@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useDropzone } from 'react-dropzone';
 import {
   Pill,
   Camera,
+  ScanText,
   MapPin,
   CheckSquare,
   Plus,
@@ -56,6 +57,10 @@ import {
   submitDonation,
 } from '../../api/donation.api';
 import { getPublicConfig } from '../../api/public.api';
+
+const OcrScanPanel = lazy(() => import('../../components/ocr/OcrScanPanel'));
+
+const isScanSourced = (src) => src === 'scan_device' || src === 'scan_gemini';
 
 const MEDICINE_TYPES = [
   { id: 'tablet', label: 'Tablet' },
@@ -156,6 +161,11 @@ function createDefaultItem() {
     storageCondition: 'room_temperature',
     storageHistory: '',
     isPrescriptionOnly: false,
+    fieldSources: {
+      expiry: 'manual',
+      manufacturing: 'manual',
+      batch: 'manual',
+    },
     photos: [],
   };
 }
@@ -176,11 +186,24 @@ export default function DonateWizard() {
     minShelfLifeDays: 90,
     maxItems: 10,
     maxPhotos: 4,
+    ocr: {
+      geminiAvailable: false,
+      dailyLimitPerUser: 10,
+    },
   });
 
   // Step 1: Medicines list
   const [items, setItems] = useState([createDefaultItem()]);
   const [expandedIndex, setExpandedIndex] = useState(0);
+
+  // OCR Scanner state & queued photos to attach on draft save
+  const [ocrScanner, setOcrScanner] = useState({
+    open: false,
+    itemIndex: 0,
+    initialFile: null,
+    allowAttach: true,
+  });
+  const [pendingScanFiles, setPendingScanFiles] = useState({});
 
   // Step 2: Photos metadata and local blob cache
   // itemPhotosMap: { [itemId]: [{ _id, originalName, size, blobUrl, uploading }] }
@@ -231,6 +254,7 @@ export default function DonateWizard() {
             minShelfLifeDays: res.data.minShelfLifeDays || 90,
             maxItems: res.data.maxItems || 10,
             maxPhotos: res.data.maxPhotos || 4,
+            ocr: res.data.ocr || { geminiAvailable: false, dailyLimitPerUser: 10 },
           });
         }
       })
@@ -463,11 +487,120 @@ export default function DonateWizard() {
   };
 
   const handleItemFieldChange = (index, field, value) => {
+    const fieldToSourceKey = {
+      expiryDate: 'expiry',
+      manufacturingDate: 'manufacturing',
+      batchNumber: 'batch',
+    };
+    const sourceKey = fieldToSourceKey[field];
+
     setItems((prev) => {
       const copy = [...prev];
-      copy[index] = { ...copy[index], [field]: value };
+      const current = copy[index];
+      const nextSources = {
+        ...(current.fieldSources || { expiry: 'manual', manufacturing: 'manual', batch: 'manual' }),
+      };
+      if (sourceKey && isScanSourced(nextSources[sourceKey])) {
+        nextSources[sourceKey] = 'scan_edited';
+      }
+      copy[index] = {
+        ...current,
+        [field]: value,
+        ...(sourceKey ? { fieldSources: nextSources } : {}),
+      };
       return copy;
     });
+  };
+
+  const handleOpenOcrForItem = (itemIndex, initialFile = null, allowAttach = true) => {
+    setOcrScanner({
+      open: true,
+      itemIndex,
+      initialFile,
+      allowAttach,
+    });
+  };
+
+  const handleReadUploadedPhoto = async (itemIdx, photo, blobUrl) => {
+    if (!blobUrl) return;
+    try {
+      const response = await fetch(blobUrl);
+      const blob = await response.blob();
+      const file = new File([blob], photo.originalName || 'medicine-photo.jpg', {
+        type: photo.mimeType || blob.type || 'image/jpeg',
+      });
+      handleOpenOcrForItem(itemIdx, file, false);
+    } catch {
+      toast.error('Could not load photo into reader.');
+    }
+  };
+
+  const handleOcrApply = async ({
+    expiryDate,
+    manufacturingDate,
+    batchNumber,
+    engine,
+    attachFile,
+  }) => {
+    const idx = ocrScanner.itemIndex;
+    const scanSource = engine === 'gemini' ? 'scan_gemini' : 'scan_device';
+    const targetKey = items[idx]?._id || items[idx]?._tempId;
+
+    setItems((prev) => {
+      const copy = [...prev];
+      const current = copy[idx];
+      if (!current) return prev;
+      const nextSources = {
+        ...(current.fieldSources || { expiry: 'manual', manufacturing: 'manual', batch: 'manual' }),
+      };
+      const updates = {};
+      if (expiryDate) {
+        updates.expiryDate = expiryDate;
+        nextSources.expiry = scanSource;
+      }
+      if (manufacturingDate) {
+        updates.manufacturingDate = manufacturingDate;
+        nextSources.manufacturing = scanSource;
+      }
+      if (batchNumber) {
+        updates.batchNumber = batchNumber.toUpperCase();
+        nextSources.batch = scanSource;
+      }
+      copy[idx] = {
+        ...current,
+        ...updates,
+        fieldSources: nextSources,
+      };
+      return copy;
+    });
+
+    if (attachFile && targetKey) {
+      const targetItem = items[idx];
+      if (draftId && targetItem?._id && (targetItem.photos || []).length < config.maxPhotos) {
+        try {
+          const uploadRes = await uploadItemPhoto(draftId, targetItem._id, attachFile);
+          const newPhoto = uploadRes.data;
+          setItems((prev) => {
+            const copy = [...prev];
+            if (copy[idx]) {
+              copy[idx] = {
+                ...copy[idx],
+                photos: [...(copy[idx].photos || []), newPhoto],
+              };
+            }
+            return copy;
+          });
+          const blobUrl = await getItemPhotoBlob(draftId, targetItem._id, newPhoto._id);
+          setPhotoBlobMap((prev) => ({ ...prev, [newPhoto._id]: blobUrl }));
+        } catch {
+          setPendingScanFiles((prev) => ({ ...prev, [targetKey]: attachFile }));
+        }
+      } else {
+        setPendingScanFiles((prev) => ({ ...prev, [targetKey]: attachFile }));
+      }
+    }
+
+    toast.success('Scanned values suggested. Please verify every field against the packaging.');
   };
 
   // Autosave Draft
@@ -511,6 +644,7 @@ export default function DonateWizard() {
           storageCondition: i.storageCondition,
           storageHistory: i.storageHistory?.trim() || '',
           isPrescriptionOnly: Boolean(i.isPrescriptionOnly),
+          ...(i.fieldSources ? { fieldSources: i.fieldSources } : {}),
         })),
         pickupAddress: {
           line1: pickupAddress.line1?.trim() || 'Address Pending',
@@ -532,11 +666,17 @@ export default function DonateWizard() {
         notes,
       };
 
+      const prevKeys = items.map((i) => i._id || i._tempId);
+      let savedDonationId = draftId;
+      let savedItems = items;
+
       if (!draftId) {
         const res = await createDraftDonation(payload);
         const created = res.data;
+        savedDonationId = created._id;
         setDraftId(created._id);
         if (created.items) {
+          savedItems = created.items;
           setItems(created.items);
         }
         toast.success('Donation draft autosaved!');
@@ -544,8 +684,51 @@ export default function DonateWizard() {
         const res = await updateDraftDonation(draftId, payload);
         const updated = res.data;
         if (updated.items) {
+          savedItems = updated.items;
           setItems(updated.items);
         }
+      }
+
+      // Upload any pending scan photos captured in Step 1 now that donation + item IDs exist
+      const keysToClear = [];
+      for (let idx = 0; idx < savedItems.length; idx++) {
+        const savedItem = savedItems[idx];
+        const prevKey = prevKeys[idx];
+        const queuedFile = pendingScanFiles[prevKey] || pendingScanFiles[savedItem?._id];
+        if (
+          queuedFile &&
+          savedDonationId &&
+          savedItem?._id &&
+          (savedItem.photos || []).length < config.maxPhotos
+        ) {
+          try {
+            const upRes = await uploadItemPhoto(savedDonationId, savedItem._id, queuedFile);
+            const uploadedPhoto = upRes.data;
+            const blobUrl = await getItemPhotoBlob(savedDonationId, savedItem._id, uploadedPhoto._id);
+            setPhotoBlobMap((prev) => ({ ...prev, [uploadedPhoto._id]: blobUrl }));
+            setItems((prev) => {
+              const copy = [...prev];
+              if (copy[idx]) {
+                copy[idx] = {
+                  ...copy[idx],
+                  photos: [...(copy[idx].photos || []), uploadedPhoto],
+                };
+              }
+              return copy;
+            });
+            if (prevKey) keysToClear.push(prevKey);
+            if (savedItem._id) keysToClear.push(savedItem._id);
+          } catch {
+            // Keep failed file queued or user can upload in Step 2
+          }
+        }
+      }
+      if (keysToClear.length > 0) {
+        setPendingScanFiles((prev) => {
+          const next = { ...prev };
+          for (const k of keysToClear) delete next[k];
+          return next;
+        });
       }
       return true;
     } catch (err) {
@@ -1046,26 +1229,78 @@ export default function DonateWizard() {
                       </div>
 
                       {/* Manufacturer, Batch & Expiry */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div className="p-3 rounded-xl bg-teal-50/60 border border-teal-200/80 flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-xs text-teal-900">
+                          <span className="font-semibold flex items-center gap-1.5">
+                            <ScanText size={14} className="text-teal-700" />
+                            Autofill batch &amp; dates from packaging photo
+                          </span>
+                          <p className="text-[11px] text-teal-800 mt-0.5">
+                            Runs free on your device. Suggestions never skip pharmacist review.
+                            {pendingScanFiles[item._id || item._tempId] &&
+                              ' (Scan photo queued to attach automatically in Step 2.)'}
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleOpenOcrForItem(index, null, true)}
+                          className="min-h-[44px] border-teal-600 text-teal-800 hover:bg-teal-100/70"
+                        >
+                          <Camera size={15} />
+                          Scan from photo
+                        </Button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <Input
                           label="Manufacturer (Optional)"
                           placeholder="e.g. Sun Pharma, Cipla"
                           value={item.manufacturer}
                           onChange={(e) => handleItemFieldChange(index, 'manufacturer', e.target.value)}
                         />
-                        <Input
-                          label="Batch Number"
-                          placeholder="e.g. B240987"
-                          value={item.batchNumber}
-                          onChange={(e) => handleItemFieldChange(index, 'batchNumber', e.target.value.toUpperCase())}
-                          required
-                        />
-                        <MonthYearPicker
-                          label="Expiration (MM/YYYY)"
-                          value={item.expiryDate}
-                          onChange={(val) => handleItemFieldChange(index, 'expiryDate', val)}
-                          required
-                        />
+                        <div className="space-y-1">
+                          <Input
+                            label="Batch Number"
+                            placeholder="e.g. B240987"
+                            value={item.batchNumber}
+                            onChange={(e) => handleItemFieldChange(index, 'batchNumber', e.target.value.toUpperCase())}
+                            required
+                          />
+                          {isScanSourced(item.fieldSources?.batch) && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                              Filled by scan, please verify
+                            </span>
+                          )}
+                        </div>
+                        <div className="space-y-1">
+                          <MonthYearPicker
+                            label="Expiration (MM/YYYY)"
+                            value={item.expiryDate}
+                            onChange={(val) => handleItemFieldChange(index, 'expiryDate', val)}
+                            required
+                          />
+                          {isScanSourced(item.fieldSources?.expiry) && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                              Filled by scan, please verify
+                            </span>
+                          )}
+                        </div>
+                        <div className="space-y-1">
+                          <MonthYearPicker
+                            label="Mfg Date (Optional)"
+                            value={item.manufacturingDate || ''}
+                            onChange={(val) => handleItemFieldChange(index, 'manufacturingDate', val)}
+                            minYear={new Date().getFullYear() - 8}
+                            maxYear={new Date().getFullYear()}
+                          />
+                          {isScanSourced(item.fieldSources?.manufacturing) && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                              Filled by scan, please verify
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       {/* Quantity, Unit & Units Per Pack */}
@@ -1288,22 +1523,33 @@ export default function DonateWizard() {
                         )}
 
                         {/* Overlay Actions */}
-                        <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                        <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex flex-wrap items-center justify-center gap-1.5 p-1">
                           {blobUrl && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setLightboxState({
-                                  isOpen: true,
-                                  src: blobUrl,
-                                  title: `${item.name} - ${photo.originalName}`,
-                                })
-                              }
-                              className="p-1.5 rounded-full bg-white/90 text-slate-800 hover:bg-white"
-                              title="View photo"
-                            >
-                              <Eye size={13} />
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleReadUploadedPhoto(itemIdx, photo, blobUrl)}
+                                className="px-2 py-1 rounded-full bg-teal-600 text-white text-[11px] font-medium hover:bg-teal-700 inline-flex items-center gap-1"
+                                title="Read details from this photo"
+                              >
+                                <ScanText size={12} />
+                                Read details
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setLightboxState({
+                                    isOpen: true,
+                                    src: blobUrl,
+                                    title: `${item.name} - ${photo.originalName}`,
+                                  })
+                                }
+                                className="p-1.5 rounded-full bg-white/90 text-slate-800 hover:bg-white"
+                                title="View photo"
+                              >
+                                <Eye size={13} />
+                              </button>
+                            </>
                           )}
                           <button
                             type="button"
@@ -1783,6 +2029,35 @@ export default function DonateWizard() {
         src={lightboxState.src}
         title={lightboxState.title}
       />
+
+      {/* Lazy-loaded OCR scanner modal (loads tesseract.js only when opened) */}
+      {ocrScanner.open && (
+        <Suspense fallback={null}>
+          <OcrScanPanel
+            open={ocrScanner.open}
+            onClose={() =>
+              setOcrScanner((prev) => ({
+                ...prev,
+                open: false,
+                initialFile: null,
+              }))
+            }
+            onApply={handleOcrApply}
+            existingValues={{
+              expiryDate: items[ocrScanner.itemIndex]?.expiryDate || '',
+              manufacturingDate: items[ocrScanner.itemIndex]?.manufacturingDate || '',
+              batchNumber: items[ocrScanner.itemIndex]?.batchNumber || '',
+            }}
+            config={config}
+            initialFile={ocrScanner.initialFile}
+            allowAttachAsMedicinePhoto={ocrScanner.allowAttach}
+            itemLabel={
+              items[ocrScanner.itemIndex]?.name?.trim() ||
+              `Item #${ocrScanner.itemIndex + 1}`
+            }
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
