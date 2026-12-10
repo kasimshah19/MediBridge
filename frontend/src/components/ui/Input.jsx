@@ -23,7 +23,7 @@ const Input = forwardRef(
           aria-invalid={error ? true : undefined}
           aria-describedby={error || helperText ? `${inputId}-message` : undefined}
           className={cn(
-            'w-full h-10 px-3 rounded-lg border bg-white text-[#171717] placeholder:text-[#737373] text-sm transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
+            'w-full h-10 px-3 rounded-lg border bg-white text-[#171717] placeholder:text-text-muted text-sm transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
             'focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15',
             error
               ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
@@ -33,7 +33,7 @@ const Input = forwardRef(
           {...props}
         />
         {helperText && !error && (
-          <p id={`${inputId}-message`} className="mt-1.5 text-xs text-[#737373] leading-relaxed">{helperText}</p>
+          <p id={`${inputId}-message`} className="mt-1.5 text-xs text-text-muted leading-relaxed">{helperText}</p>
         )}
         {error && (
           <p id={`${inputId}-message`} className="mt-1.5 text-xs text-[#DC2626] font-normal leading-relaxed">{error}</p>

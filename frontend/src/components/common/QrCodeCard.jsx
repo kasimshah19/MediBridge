@@ -39,17 +39,17 @@ export const QrCodeCard = ({
         </div>
 
         <h4 className="font-medium text-[#171717] text-sm truncate">{medicine.name}</h4>
-        <p className="text-xs text-[#737373] custody-stamp mt-0.5 truncate">{medicineId}</p>
+        <p className="text-xs text-text-muted custody-stamp mt-0.5 truncate">{medicineId}</p>
 
         <div className="grid grid-cols-2 gap-2 text-left text-xs bg-[#FAFAFA] p-2.5 rounded-lg border border-neutral-900/8 mt-3">
           <div>
-            <span className="text-[#737373] block text-xs">Batch</span>
+            <span className="text-text-muted block text-xs">Batch</span>
             <span className="custody-stamp font-medium text-[#171717] truncate block">
               {medicine.batchNumber || 'N/A'}
             </span>
           </div>
           <div>
-            <span className="text-[#737373] block text-xs">Expiry</span>
+            <span className="text-text-muted block text-xs">Expiry</span>
             <span className="custody-stamp font-medium text-[#171717] truncate block">
               {medicine.expiryDate
                 ? new Date(medicine.expiryDate).toLocaleDateString('en-IN', {

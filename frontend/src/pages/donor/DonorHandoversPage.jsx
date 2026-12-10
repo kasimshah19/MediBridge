@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import RequestError from '../../components/ui/RequestError';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -10,21 +11,28 @@ import { Package, Clock, ArrowRight, QrCode, CheckCircle, Search } from 'lucide-
 
 export const DonorHandoversPage = () => {
   const [transfers, setTransfers] = useState([]);
+  const requestSequence = useRef(0);
+  useEffect(() => () => { requestSequence.current += 1; }, []);
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
 
   const fetchTransfers = async () => {
+    const request = ++requestSequence.current;
     try {
       setLoading(true);
+    setError(null);
       const res = await getMyTransfers({
         status: statusFilter === 'all' ? undefined : statusFilter,
       });
+      if (request !== requestSequence.current) return;
       setTransfers(res?.data?.transfers || []);
     } catch (err) {
-      console.error('Failed to fetch donor transfers:', err);
+      if (request !== requestSequence.current) return;
+      setError(err.response?.data?.message || 'The request failed. Please try again.');
     } finally {
-      setLoading(false);
+      if (request === requestSequence.current) setLoading(false);
     }
   };
 
@@ -64,7 +72,7 @@ export const DonorHandoversPage = () => {
                 onClick={() => setStatusFilter(tab)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg capitalize transition-colors ${
                   statusFilter === tab
-                    ? 'bg-teal-600 text-white shadow-xs'
+                    ? 'bg-primary-700 text-white shadow-xs'
                     : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
               >
@@ -74,7 +82,7 @@ export const DonorHandoversPage = () => {
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-text-muted absolute left-3 top-2.5" />
             <input
               type="text"
               placeholder="Search by code or NGO..."
@@ -88,9 +96,11 @@ export const DonorHandoversPage = () => {
         {/* Content */}
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center">
-            <Spinner size="lg" className="text-teal-600 mb-3" />
+            <Spinner size="lg" className="text-primary-700 mb-3" />
             <p className="text-sm font-medium text-slate-500">Loading handovers...</p>
           </div>
+        ) : error ? (
+          <RequestError title="Unable to load handovers" message={error} onRetry={fetchTransfers} />
         ) : filteredTransfers.length === 0 ? (
           <EmptyState
             icon={Package}

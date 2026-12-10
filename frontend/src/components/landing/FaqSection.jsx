@@ -40,7 +40,7 @@ export default function FaqSection() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-xl mx-auto mb-12">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold tracking-normal mb-3">
-            <HelpCircle size={14} className="text-teal-600" />
+            <HelpCircle size={14} className="text-primary-700" />
             <span>Got Questions?</span>
           </div>
           <h2 className="text-3xl font-semibold text-text-heading tracking-tight">

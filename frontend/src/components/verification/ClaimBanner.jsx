@@ -139,7 +139,7 @@ export default function ClaimBanner({
         size="sm"
         onClick={onClaim}
         isLoading={loading}
-        className="self-end sm:self-center text-xs bg-teal-600 hover:bg-teal-700 text-white shadow-sm"
+        className="self-end sm:self-center text-xs bg-primary-700 hover:bg-primary-800 text-white shadow-sm"
       >
         <Play size={13} className="mr-1.5 fill-current" />
         Start Review

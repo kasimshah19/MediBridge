@@ -93,7 +93,7 @@ export default function MonthYearPicker({
     <div className="w-full">
       {label && (
         <label className="flex items-center gap-1.5 text-[13px] font-medium text-[#171717] mb-1.5">
-          <Calendar size={16} strokeWidth={1.5} className="text-[#737373]" />
+          <Calendar size={16} strokeWidth={1.5} className="text-text-muted" />
           <span>{label}</span>
           {required && <span className="text-[#DC2626]">*</span>}
         </label>

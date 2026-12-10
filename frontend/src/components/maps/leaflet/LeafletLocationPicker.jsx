@@ -354,7 +354,7 @@ export default function LeafletLocationPicker({
                 if (suggestions.length > 0) setSearchOpen(true);
               }}
               placeholder="e.g. Dondaicha 425408, Andheri West, Dhule..."
-              className="w-full min-h-[44px] pl-9 pr-11 py-2 text-xs rounded-xl bg-white border border-neutral-900/15 text-[#171717] placeholder:text-[#737373] outline-none focus-visible:border-[#0F766E] focus-visible:ring-2 focus-visible:ring-[#0F766E]/25 disabled:bg-neutral-100"
+              className="w-full min-h-[44px] pl-9 pr-11 py-2 text-xs rounded-xl bg-white border border-neutral-900/15 text-[#171717] placeholder:text-text-muted outline-none focus-visible:border-[#0F766E] focus-visible:ring-2 focus-visible:ring-[#0F766E]/25 disabled:bg-neutral-100"
             />
             {searching && (
               <Loader2

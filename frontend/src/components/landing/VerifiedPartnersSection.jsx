@@ -91,7 +91,7 @@ export default function VerifiedPartnersSection() {
                       {org.type === 'charitable_clinic' ? 'Charitable Clinic' : 'Non-Profit NGO'}
                     </Badge>
                     <div className="flex items-center gap-1 text-xs text-text-muted">
-                      <MapPin size={13} className="text-teal-600" />
+                      <MapPin size={13} className="text-primary-700" />
                       <span>{org.city}{org.state ? `, ${org.state}` : ''}</span>
                     </div>
                   </div>
@@ -119,7 +119,7 @@ export default function VerifiedPartnersSection() {
                     <Stethoscope size={14} />
                     <span>Verified Dispenser</span>
                   </div>
-                  <span className="text-xs text-emerald-600 font-semibold">Active Member</span>
+                  <span className="text-xs text-emerald-700 font-semibold">Active Member</span>
                 </div>
               </div>
             ))}

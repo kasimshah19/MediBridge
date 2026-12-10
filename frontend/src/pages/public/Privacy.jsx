@@ -5,7 +5,7 @@ export default function Privacy() {
         <h1 className="text-3xl sm:text-4xl font-medium text-[#171717] tracking-[-0.015em]">
           Privacy policy
         </h1>
-        <p className="text-xs text-[#737373] custody-stamp">
+        <p className="text-xs text-text-muted custody-stamp">
           Updated November 2026 · Academic demonstration
         </p>
       </div>

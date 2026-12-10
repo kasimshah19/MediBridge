@@ -40,7 +40,7 @@ const SORT_OPTIONS = [
 
 const PRIORITY_OPTIONS = [
   { value: '', label: 'All Priorities' },
-  { value: 'critical', label: 'Critical (â‰¤30d)' },
+  { value: 'critical', label: 'Critical (≤30d)' },
   { value: 'high', label: 'High (31-90d)' },
   { value: 'medium', label: 'Medium (91-180d)' },
   { value: 'normal', label: 'Normal (>180d)' },
@@ -161,7 +161,7 @@ export default function VerificationQueue() {
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
           {/* Search Input */}
           <div className="sm:col-span-5 relative">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" />
             <input
               type="text"
               value={search}
@@ -283,7 +283,7 @@ export default function VerificationQueue() {
                     <span>
                       Donor: <strong className="text-slate-700">{card.donor?.firstName}</strong> ({card.donor?.city})
                     </span>
-                    <span>â€¢</span>
+                    <span>•</span>
                     <span>
                       Items: <strong>{card.itemCount}</strong> total ({card.pendingItemCount} pending)
                     </span>
@@ -292,7 +292,7 @@ export default function VerificationQueue() {
                   {/* Most urgent item display */}
                   {card.mostUrgentItem && (
                     <div className="flex items-center gap-2 pt-1 flex-wrap">
-                      <span className="text-xs text-slate-400">Most Urgent:</span>
+                      <span className="text-xs text-text-muted">Most Urgent:</span>
                       <span className="text-xs font-semibold text-slate-800">
                         {card.mostUrgentItem.name}
                       </span>
@@ -315,7 +315,7 @@ export default function VerificationQueue() {
                     >
                       {card.claim.claimedByMe ? (
                         <>
-                          <UserCheck size={14} className="text-teal-600" />
+                          <UserCheck size={14} className="text-primary-700" />
                           <span>Reserved for you</span>
                         </>
                       ) : (
@@ -326,7 +326,7 @@ export default function VerificationQueue() {
                       )}
                     </div>
                   ) : (
-                    <span className="text-xs text-slate-400 flex items-center gap-1">
+                    <span className="text-xs text-text-muted flex items-center gap-1">
                       <Clock size={13} />
                       Unclaimed
                     </span>
@@ -335,7 +335,7 @@ export default function VerificationQueue() {
                   <Button
                     size="sm"
                     onClick={() => navigate(`/pharmacist/verification/${card.donationId}`)}
-                    className="w-full sm:w-auto text-xs bg-teal-600 hover:bg-teal-700 text-white font-semibold"
+                    className="w-full sm:w-auto text-xs bg-primary-700 hover:bg-primary-800 text-white font-semibold"
                   >
                     <span>Inspect & Review</span>
                     <ArrowRight size={13} className="ml-1.5" />

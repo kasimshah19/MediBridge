@@ -29,10 +29,15 @@
   --color-secondary-800: #18181B;
   --color-secondary-900: #09090B;
 
+  /* Readable metadata and semantic ink on white and subtle slate surfaces. */
+  --color-slate-500: #526075;
+  --color-rose-600: #BE123C;
+  --color-sky-600: #0369A1;
+
   /* Semantic (toned for clinical legibility) */
   --color-warning: #B45309;
   --color-danger: #DC2626;
-  --color-success: #16A34A;
+  --color-success: #15803D;
 
   /* Neutral Graphite & Warm Paper Surfaces */
   --color-bg-app: #FAFAFA;
@@ -44,7 +49,7 @@
   /* Text Roles (Graphite Light Ramp) */
   --color-text-heading: #171717;
   --color-text-body: #525252;
-  --color-text-muted: #737373;
+  --color-text-muted: #626262;
 
   --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -114,4 +119,21 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Operational matrices become labelled records at phone widths. Table semantics and
+   header associations remain in the DOM; desktop and tablet keep the matrix. */
+.record-table:focus-visible { outline: 2px solid var(--color-primary-700); outline-offset: 2px; }
+@media (max-width: 767px) {
+  .record-table { overflow: visible; }
+  .record-table table, .record-table tbody { display: block; width: 100%; }
+  .record-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .record-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 16px; position: relative; }
+  .record-table tbody td { display: block; min-width: 0; max-width: none; padding: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .record-table td[data-label]::before { content: attr(data-label); display: block; color: var(--color-text-muted); font: 400 11px/1.4 var(--font-body); margin-bottom: 4px; }
+  .record-table td:first-child, .record-table td[data-record-action] { grid-column: 1 / -1; }
+  .record-table td[data-record-action]::before { display: none; }
+  .record-table td[data-record-action] > div { justify-content: flex-start; flex-wrap: wrap; }
+  .donation-records tr:has(td[data-record-action]) td:first-child { padding-right: 88px; }
+  .donation-records td[data-record-action] { position: absolute; top: 16px; right: 16px; }
 }

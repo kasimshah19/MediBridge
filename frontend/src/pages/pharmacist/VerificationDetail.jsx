@@ -151,7 +151,7 @@ export default function VerificationDetail() {
       {successToast && (
         <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-center justify-between shadow-xs animate-fade-in">
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={16} className="text-emerald-600 flex-shrink-0" />
+            <CheckCircle2 size={16} className="text-emerald-700 flex-shrink-0" />
             <span>{successToast}</span>
           </div>
           <button
@@ -189,13 +189,13 @@ export default function VerificationDetail() {
           </div>
           <p className="text-xs text-slate-500 mt-1">
             Submitted by <strong className="text-slate-700">{donation.donor?.firstName}</strong> in{' '}
-            <strong className="text-slate-700">{donation.donor?.city}</strong> â€¢ {items.length} declared medicine{items.length === 1 ? '' : 's'}
+            <strong className="text-slate-700">{donation.donor?.city}</strong> • {items.length} declared medicine{items.length === 1 ? '' : 's'}
           </p>
         </div>
 
         {/* Declarations confirmation pill */}
         <div className="flex items-center gap-2 bg-teal-50 border border-teal-200/80 px-3 py-1.5 rounded-xl text-xs text-teal-900">
-          <ShieldCheck size={16} className="text-teal-600 flex-shrink-0" />
+          <ShieldCheck size={16} className="text-primary-700 flex-shrink-0" />
           <span>Donor confirmed sealed packaging & non-controlled status</span>
         </div>
       </div>
@@ -240,15 +240,15 @@ export default function VerificationDetail() {
         {/* Right Column: Sticky Verification Decision Panel */}
         <div className="lg:col-span-5 lg:sticky lg:top-6 space-y-4">
           {isReviewComplete ? (
-            /* Review Complete Celebratory Box */
-            <div className="p-6 rounded-2xl bg-[#F0FDF4] border border-[#16A34A]/20 text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center mx-auto shadow-sm">
-                <Check size={26} strokeWidth={3} />
+            /* Saved review outcomes: completion does not imply every item was approved. */
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 text-center space-y-4">
+              <div className="w-10 h-10 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center mx-auto shadow-sm">
+                <ClipboardList size={22} strokeWidth={1.5} />
               </div>
 
               <div>
                 <h3 className="text-base sm:text-lg font-semibold text-slate-900">
-                  Clinical Review Complete
+                  Review decisions recorded
                 </h3>
                 <p className="text-xs text-slate-600 mt-1 max-w-xs mx-auto leading-relaxed">
                   All items in donation <strong>{donation.donationCode}</strong> have been evaluated and recorded.
@@ -273,7 +273,7 @@ export default function VerificationDetail() {
 
               <Button
                 onClick={() => navigate('/pharmacist/verification')}
-                className="w-full text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-xs"
+                className="w-full text-xs font-semibold bg-primary-700 hover:bg-primary-800 text-white shadow-xs"
               >
                 Return to Verification Queue
               </Button>

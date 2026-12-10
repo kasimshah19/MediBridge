@@ -99,7 +99,7 @@ export const CustodyTimeline = ({
           <span className="text-xs font-semibold text-slate-700">
             Immutable SHA-256 Ledger
           </span>
-          <span className="text-xs text-slate-400">({events.length} event{events.length === 1 ? '' : 's'})</span>
+          <span className="text-xs text-text-muted">({events.length} event{events.length === 1 ? '' : 's'})</span>
         </div>
         <IntegrityBadge valid={chainValid} />
       </div>
@@ -152,17 +152,17 @@ export const CustodyTimeline = ({
                     </span>
                   </div>
 
-                  <span className="text-xs text-[#737373] custody-stamp">{dateStr} IST</span>
+                  <span className="text-xs text-text-muted custody-stamp">{dateStr} IST</span>
                 </div>
 
                 {/* Cryptographic Hash Trail */}
                 <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs custody-stamp text-[#525252] bg-[#FAFAFA] p-2 rounded-lg border border-neutral-900/8">
-                  <span className="text-[#737373]">prev:</span>
+                  <span className="text-text-muted">prev:</span>
                   <span className="text-[#171717] bg-white px-1.5 py-0.5 rounded border border-neutral-900/8">
                     {prevHashShort}
                   </span>
-                  <ArrowRight className="w-3 h-3 text-[#737373]" strokeWidth={1.5} />
-                  <span className="text-[#737373]">hash:</span>
+                  <ArrowRight className="w-3 h-3 text-text-muted" strokeWidth={1.5} />
+                  <span className="text-text-muted">hash:</span>
                   <span className="text-[#0F766E] font-medium bg-white px-1.5 py-0.5 rounded border border-[#0F766E]/20">
                     {hashShort}
                   </span>
@@ -174,7 +174,7 @@ export const CustodyTimeline = ({
                     <button
                       type="button"
                       onClick={() => toggleExpand(ev.seq)}
-                      className="text-xs text-teal-600 hover:text-teal-700 font-medium inline-flex items-center gap-1 focus:outline-none"
+                      className="text-xs text-primary-700 hover:text-teal-700 font-medium inline-flex items-center gap-1 focus:outline-none"
                     >
                       <span>{isExpanded ? 'Hide Event Details' : 'View Verified Details'}</span>
                       {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}

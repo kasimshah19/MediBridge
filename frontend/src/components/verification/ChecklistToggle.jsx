@@ -50,7 +50,7 @@ export default function ChecklistToggle({ values = {}, onChange, disabled = fals
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <ShieldCheck size={18} className={allChecked ? 'text-emerald-600' : 'text-teal-600'} />
+          <ShieldCheck size={18} className={allChecked ? 'text-emerald-700' : 'text-primary-700'} />
           <span className="text-xs sm:text-sm font-semibold text-slate-900">
             Clinical Verification Checklist
           </span>
@@ -104,7 +104,7 @@ export default function ChecklistToggle({ values = {}, onChange, disabled = fals
                 }}
                 className={`flex-shrink-0 mt-0.5 w-5 h-5 rounded flex items-center justify-center transition-colors ${
                   isChecked
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-emerald-700 text-white'
                     : 'border-2 border-slate-300 hover:border-teal-500 bg-white'
                 }`}
               >

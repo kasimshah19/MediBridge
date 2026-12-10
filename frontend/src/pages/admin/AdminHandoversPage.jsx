@@ -147,7 +147,7 @@ export const AdminHandoversPage = () => {
         {/* Summary Stat Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <Card className="p-4 border border-slate-200 bg-white">
-            <span className="text-xs font-semibold  text-slate-400 block">
+            <span className="text-xs font-semibold  text-text-muted block">
               Total Transfers
             </span>
             <div className="text-2xl font-medium text-slate-800 mt-1">
@@ -156,7 +156,7 @@ export const AdminHandoversPage = () => {
           </Card>
 
           <Card className="p-4 border border-slate-200 bg-white">
-            <span className="text-xs font-semibold  text-teal-600 block">
+            <span className="text-xs font-semibold  text-primary-700 block">
               Scheduled
             </span>
             <div className="text-2xl font-medium text-teal-700 mt-1">
@@ -165,7 +165,7 @@ export const AdminHandoversPage = () => {
           </Card>
 
           <Card className="p-4 border border-slate-200 bg-white">
-            <span className="text-xs font-semibold  text-emerald-600 block">
+            <span className="text-xs font-semibold  text-emerald-700 block">
               Completed
             </span>
             <div className="text-2xl font-medium text-emerald-700 mt-1">
@@ -196,7 +196,7 @@ export const AdminHandoversPage = () => {
                     onClick={() => setStatusFilter(tab)}
                     className={`px-3 py-1.5 text-xs font-semibold rounded-lg capitalize transition-colors ${
                       statusFilter === tab
-                        ? 'bg-teal-600 text-white shadow-xs'
+                        ? 'bg-primary-700 text-white shadow-xs'
                         : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                     }`}
                   >
@@ -212,7 +212,7 @@ export const AdminHandoversPage = () => {
                 }}
                 className="relative w-full sm:w-72"
               >
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                <Search className="w-4 h-4 text-text-muted absolute left-3 top-2.5" />
                 <input
                   type="text"
                   placeholder="Search code, NGO, donor..."
@@ -227,7 +227,7 @@ export const AdminHandoversPage = () => {
             <Card className="border border-slate-200 bg-white overflow-hidden shadow-xs">
               {transfersLoading ? (
                 <div className="py-20 flex flex-col items-center justify-center">
-                  <Spinner size="lg" className="text-teal-600 mb-3" />
+                  <Spinner size="lg" className="text-primary-700 mb-3" />
                   <p className="text-sm font-medium text-slate-500">Loading transfers...</p>
                 </div>
               ) : transfers.length === 0 ? (
@@ -237,8 +237,8 @@ export const AdminHandoversPage = () => {
                   description="No transfers matched the current filter criteria."
                 />
               ) : (
-                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
-                  <table className="w-full text-left text-xs">
+                <div className="record-table overflow-x-auto" role="region" aria-label="Transfer records" tabIndex={0}>
+                  <table role="table" className="w-full text-left text-xs">
                     <thead className="bg-slate-50 text-slate-500 font-semibold  border-b border-slate-200">
                       <tr>
                         <th className="py-3 px-4">Transfer Code</th>
@@ -253,26 +253,26 @@ export const AdminHandoversPage = () => {
                     <tbody className="divide-y divide-slate-100">
                       {transfers.map((tr) => (
                         <tr key={tr._id} className="hover:bg-slate-50/70 transition-colors">
-                          <td className="py-3 px-4 font-mono font-semibold text-teal-800">
+                          <td data-label="Transfer" className="py-3 px-4 font-mono font-semibold text-teal-800">
                             {tr.transferCode}
                           </td>
-                          <td className="py-3 px-4">
+                          <td data-label="Receiving NGO" className="py-3 px-4">
                             <div className="font-semibold text-slate-900">{tr.organizationId?.name || 'NGO'}</div>
-                            <div className="text-xs text-slate-400">{tr.organizationId?.city}, {tr.organizationId?.state}</div>
+                            <div className="text-xs text-text-muted">{tr.organizationId?.city}, {tr.organizationId?.state}</div>
                           </td>
-                          <td className="py-3 px-4 text-slate-700">
+                          <td data-label="Donor" className="py-3 px-4 text-slate-700">
                             {tr.donorId?.name || 'Donor'}
                           </td>
-                          <td className="py-3 px-4 text-center font-semibold text-slate-800">
+                          <td data-label="Items" className="py-3 px-4 text-center font-semibold text-slate-800">
                             {tr.items?.length || 0}
                           </td>
-                          <td className="py-3 px-4">
+                          <td data-label="Status" className="py-3 px-4">
                             <TransferStatusBadge status={tr.status} />
                           </td>
-                          <td className="py-3 px-4 text-slate-500">
+                          <td data-label="Created" className="py-3 px-4 text-slate-500">
                             {new Date(tr.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}
                           </td>
-                          <td className="py-3 px-4 text-right">
+                          <td data-label="Action" data-record-action="true" className="py-3 px-4 text-right">
                             <Button
                               variant="ghost"
                               size="sm"
@@ -338,7 +338,7 @@ export const AdminHandoversPage = () => {
                   }`}
                 >
                   {verificationResult.brokenChainsCount === 0 ? (
-                    <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    <CheckCircle className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
                   ) : (
                     <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
                   )}
@@ -359,7 +359,7 @@ export const AdminHandoversPage = () => {
 
             {/* Quick Medicine Trace Lookup */}
             <Card className="p-5 border border-slate-200 bg-white">
-              <h3 className="text-xs font-semibold text-slate-400  mb-3">
+              <h3 className="text-xs font-semibold text-text-muted  mb-3">
                 Inspect Specific Medicine Chain
               </h3>
               <form
@@ -416,7 +416,7 @@ export const AdminHandoversPage = () => {
                       <div>
                         <div className="font-semibold text-slate-900">{it.snapshot?.name}</div>
                         <div className="text-xs text-slate-500 font-mono">
-                          {it.medicineCode} â€¢ Batch: {it.snapshot?.batchNumber}
+                          {it.medicineCode} • Batch: {it.snapshot?.batchNumber}
                         </div>
                         <div className="text-xs text-slate-600 mt-1">
                           Offered: {it.snapshot?.quantity} {it.snapshot?.unit} | Received: {it.receivedQuantity ? `${it.receivedQuantity} ${it.snapshot?.unit}` : '-'}
@@ -463,7 +463,7 @@ export const AdminHandoversPage = () => {
         >
           {custodyTraceLoading ? (
             <div className="py-20 flex flex-col items-center justify-center">
-              <Spinner size="lg" className="text-teal-600 mb-2" />
+              <Spinner size="lg" className="text-primary-700 mb-2" />
               <p className="text-xs text-slate-500">Loading immutable trace...</p>
             </div>
           ) : selectedMedicineTrace ? (

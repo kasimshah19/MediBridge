@@ -207,7 +207,7 @@ export default function Profile() {
   const getActionIcon = (action) => {
     switch (action) {
       case 'LOGIN_SUCCESS':
-        return <LogIn size={14} className="text-emerald-600" />;
+        return <LogIn size={14} className="text-emerald-700" />;
       case 'LOGIN_FAILED':
         return <Shield size={14} className="text-rose-600" />;
       case 'LOGOUT':
@@ -216,9 +216,9 @@ export default function Profile() {
       case 'PASSWORD_RESET_DONE':
         return <KeyRound size={14} className="text-sky-600" />;
       case 'PROFILE_UPDATED':
-        return <UserCheck size={14} className="text-teal-600" />;
+        return <UserCheck size={14} className="text-primary-700" />;
       default:
-        return <Activity size={14} className="text-primary-600" />;
+        return <Activity size={14} className="text-primary-700" />;
     }
   };
 
@@ -261,7 +261,7 @@ export default function Profile() {
               )}
             </div>
 
-            <p className="text-xs text-[#737373] flex items-center justify-center sm:justify-start gap-2">
+            <p className="text-xs text-text-muted flex items-center justify-center sm:justify-start gap-2">
               <span className="inline-flex items-center gap-1.5">
                 <Mail size={13} strokeWidth={1.5} />
                 <span>{user?.email}</span>
@@ -346,7 +346,7 @@ export default function Profile() {
                   type="email"
                   disabled
                   value={user?.email || ''}
-                  className="w-full h-10 px-3 rounded-lg border border-neutral-900/8 bg-[#F4F4F5] text-sm text-[#737373] cursor-not-allowed"
+                  className="w-full h-10 px-3 rounded-lg border border-neutral-900/8 bg-[#F4F4F5] text-sm text-text-muted cursor-not-allowed"
                 />
               </div>
             </div>
@@ -546,7 +546,7 @@ export default function Profile() {
           <h3 className="text-base font-medium text-[#171717] mb-1">
             Change password
           </h3>
-          <p className="text-xs text-[#737373] mb-6">
+          <p className="text-xs text-text-muted mb-6">
             Use at least 8 characters with uppercase, lowercase, and a number
           </p>
 
@@ -617,7 +617,7 @@ export default function Profile() {
               <h3 className="text-base font-medium text-[#171717]">
                 Security and activity log
               </h3>
-              <p className="text-xs text-[#737373] mt-0.5">
+              <p className="text-xs text-text-muted mt-0.5">
                 Last 20 recorded account actions
               </p>
             </div>
@@ -627,7 +627,7 @@ export default function Profile() {
           {logsLoading ? (
             <div className="py-12 flex flex-col items-center justify-center gap-2">
               <Spinner size="md" />
-              <p className="text-xs text-[#737373]">Loading audit logs</p>
+              <p className="text-xs text-text-muted">Loading audit logs</p>
             </div>
           ) : logs.length === 0 ? (
             <EmptyState
@@ -647,13 +647,13 @@ export default function Profile() {
                       <p className="text-xs font-medium text-[#171717] custody-stamp">
                         {log.action}
                       </p>
-                      <p className="text-xs text-[#737373]">
+                      <p className="text-xs text-text-muted">
                         IP: {log.ip || 'Local'} · Agent:{' '}
                         {log.userAgent ? log.userAgent.split(' ')[0] : 'System'}
                       </p>
                     </div>
                   </div>
-                  <div className="text-right text-xs text-[#737373] custody-stamp shrink-0">
+                  <div className="text-right text-xs text-text-muted custody-stamp shrink-0">
                     <div className="flex items-center gap-1 justify-end">
                       <Clock size={12} strokeWidth={1.5} />
                       <span>{new Date(log.createdAt).toLocaleTimeString()}</span>

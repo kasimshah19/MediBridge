@@ -35,12 +35,12 @@ const Select = forwardRef(
           >
             {children}
           </select>
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#737373]">
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-text-muted">
             <ChevronDown size={16} strokeWidth={1.5} />
           </div>
         </div>
         {helperText && !error && (
-          <p id={`${selectId}-message`} className="mt-1.5 text-xs text-[#737373] leading-relaxed">{helperText}</p>
+          <p id={`${selectId}-message`} className="mt-1.5 text-xs text-text-muted leading-relaxed">{helperText}</p>
         )}
         {error && (
           <p id={`${selectId}-message`} className="mt-1.5 text-xs text-[#DC2626] font-normal leading-relaxed">{error}</p>

@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
+import { useReducedMotion } from 'framer-motion';
 
 /**
  * Custom hook for smooth count-up number animation.
  */
 export function useCountUp(targetNumber = 0, durationMs = 1500) {
+  const reducedMotion = useReducedMotion();
+  const target = parseInt(targetNumber, 10) || 0;
   const [count, setCount] = useState(0);
 
   useEffect(() => {
+    if (reducedMotion) return;
     let start = 0;
     const end = parseInt(targetNumber, 10) || 0;
     if (end === 0) {
@@ -31,9 +35,9 @@ export function useCountUp(targetNumber = 0, durationMs = 1500) {
     }, frameRate);
 
     return () => clearInterval(timer);
-  }, [targetNumber, durationMs]);
+  }, [targetNumber, durationMs, reducedMotion]);
 
-  return count;
+  return reducedMotion ? target : count;
 }
 
 export default useCountUp;

@@ -150,7 +150,7 @@ export default function AdminPharmacists() {
       {/* Search Toolbar */}
       <Card className="p-4 bg-white shadow-soft">
         <div className="relative max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" size={16} />
           <input
             type="text"
             value={search}
@@ -194,7 +194,7 @@ export default function AdminPharmacists() {
                   <tr key={item._id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="px-5 py-4">
                       <p className="font-semibold text-text-heading text-sm">{item.name}</p>
-                      <p className="text-text-muted text-xs">{item.email} â€¢ {item.phone}</p>
+                      <p className="text-text-muted text-xs">{item.email} • {item.phone}</p>
                     </td>
                     <td className="px-5 py-4 font-mono font-semibold text-teal-800">
                       {item.pharmacistProfile?.licenseNumber || 'N/A'}

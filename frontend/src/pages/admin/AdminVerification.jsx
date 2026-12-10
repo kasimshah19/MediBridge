@@ -113,7 +113,7 @@ export default function AdminVerification() {
       {toastMessage && (
         <div className="p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 text-xs sm:text-sm flex items-center justify-between shadow-xs">
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={16} className="text-teal-600" />
+            <CheckCircle2 size={16} className="text-primary-700" />
             <span>{toastMessage}</span>
           </div>
           <button
@@ -157,7 +157,7 @@ export default function AdminVerification() {
         />
         <StatCard
           title="Oldest Waiting Time"
-          value={summary?.oldestWaitingHours !== undefined ? `${summary.oldestWaitingHours}h` : 'â€”'}
+          value={summary?.oldestWaitingHours !== undefined ? `${summary.oldestWaitingHours}h` : '—'}
           description="Longest unverified donation"
           color="warning"
         />
@@ -169,7 +169,7 @@ export default function AdminVerification() {
         />
         <StatCard
           title="30-Day Approval Rate"
-          value={summary?.approvalRate30Days !== undefined ? `${summary.approvalRate30Days}%` : 'â€”'}
+          value={summary?.approvalRate30Days !== undefined ? `${summary.approvalRate30Days}%` : '—'}
           description="Approved vs rejected medicines"
           color="primary"
         />
@@ -179,16 +179,16 @@ export default function AdminVerification() {
       <Card className="p-5 bg-white border border-slate-200 shadow-soft space-y-3">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <Clock size={16} className="text-teal-600" />
+            <Clock size={16} className="text-primary-700" />
             <h3 className="text-sm font-semibold text-slate-900">
               Active Pharmacist Claims in Progress ({activeClaims.length})
             </h3>
           </div>
-          <span className="text-xs text-slate-400">Lock TTL: 60 minutes</span>
+          <span className="text-xs text-text-muted">Lock TTL: 60 minutes</span>
         </div>
 
         {activeClaims.length === 0 ? (
-          <p className="text-xs text-slate-400 italic py-2">
+          <p className="text-xs text-text-muted italic py-2">
             No active claim locks held right now. Pharmacists can claim donations from the queue.
           </p>
         ) : (
@@ -209,8 +209,8 @@ export default function AdminVerification() {
                   </div>
                   <p className="text-slate-600 mt-1">
                     Claimed by: <strong>{claim.pharmacist?.name}</strong>{' '}
-                    {claim.pharmacist?.pharmacyName ? `(${claim.pharmacist.pharmacyName})` : ''} â€¢{' '}
-                    <span className="text-slate-400">{claim.pharmacist?.email}</span>
+                    {claim.pharmacist?.pharmacyName ? `(${claim.pharmacist.pharmacyName})` : ''} •{' '}
+                    <span className="text-text-muted">{claim.pharmacist?.email}</span>
                   </p>
                 </div>
 
@@ -233,7 +233,7 @@ export default function AdminVerification() {
       <Card className="p-4 bg-white border border-slate-200 shadow-xs">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
           <div className="sm:col-span-5 relative">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" />
             <input
               type="text"
               value={search}
@@ -262,6 +262,7 @@ export default function AdminVerification() {
 
           <div className="sm:col-span-4 flex items-center gap-2">
             <input
+              aria-label="From date"
               type="date"
               value={fromDate}
               onChange={(e) => {
@@ -270,8 +271,9 @@ export default function AdminVerification() {
               }}
               className="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 text-slate-600 focus:bg-white"
             />
-            <span className="text-slate-400 text-xs">to</span>
+            <span className="text-text-muted text-xs">to</span>
             <input
+              aria-label="To date"
               type="date"
               value={toDate}
               onChange={(e) => {
@@ -318,7 +320,7 @@ export default function AdminVerification() {
                   <tr key={rec._id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="py-3 px-4">
                       <div className="font-semibold text-slate-900">{rec.medicineName}</div>
-                      <span className="font-mono text-xs text-slate-400">
+                      <span className="font-mono text-xs text-text-muted">
                         Batch: {rec.batchNumber}
                       </span>
                     </td>
@@ -329,7 +331,7 @@ export default function AdminVerification() {
 
                     <td className="py-3 px-4">
                       <div className="font-semibold text-slate-800">{rec.pharmacist?.name}</div>
-                      <span className="text-xs text-slate-400 block truncate">
+                      <span className="text-xs text-text-muted block truncate">
                         {rec.pharmacist?.pharmacyName || rec.pharmacist?.email}
                       </span>
                     </td>
@@ -345,7 +347,7 @@ export default function AdminVerification() {
                           {rec.reason}
                         </p>
                       ) : (
-                        <span className="text-slate-400">â€”</span>
+                        <span className="text-text-muted">—</span>
                       )}
                     </td>
 
@@ -411,9 +413,9 @@ export default function AdminVerification() {
                 <DecisionChip decision={selectedRecord.decision} size="sm" />
               </div>
               <p className="font-mono text-slate-500">
-                Batch: {selectedRecord.batchNumber} â€¢ Donation: {selectedRecord.donationCode} â€¢ Round {selectedRecord.round}
+                Batch: {selectedRecord.batchNumber} • Donation: {selectedRecord.donationCode} • Round {selectedRecord.round}
               </p>
-              <p className="text-slate-400 text-xs">
+              <p className="text-text-muted text-xs">
                 Verified on {new Date(selectedRecord.verifiedAt).toLocaleString('en-IN')}
               </p>
             </div>
@@ -424,7 +426,7 @@ export default function AdminVerification() {
               <p className="font-medium text-slate-800">{selectedRecord.pharmacist?.name}</p>
               <p className="text-slate-500">{selectedRecord.pharmacist?.email}</p>
               <p className="text-slate-500">
-                {selectedRecord.pharmacist?.pharmacyName} â€¢ License #{selectedRecord.pharmacist?.licenseNumber || 'Active'}
+                {selectedRecord.pharmacist?.pharmacyName} • License #{selectedRecord.pharmacist?.licenseNumber || 'Active'}
               </p>
             </div>
 
@@ -436,13 +438,13 @@ export default function AdminVerification() {
                   Object.entries(selectedRecord.checklist).map(([k, v]) => (
                     <div key={k} className="flex items-center justify-between py-1 border-b border-slate-100 last:border-0">
                       <span className="capitalize">{k.replace(/([A-Z])/g, ' $1')}</span>
-                      <span className={v ? 'text-emerald-700 font-semibold' : 'text-slate-400 font-medium'}>
-                        {v ? 'Passed âœ“' : 'Not verified'}
+                      <span className={v ? 'text-emerald-700 font-semibold' : 'text-text-muted font-medium'}>
+                        {v ? 'Passed ✓' : 'Not verified'}
                       </span>
                     </div>
                   ))
                 ) : (
-                  <p className="text-slate-400 italic">No checklist recorded.</p>
+                  <p className="text-text-muted italic">No checklist recorded.</p>
                 )}
               </div>
             </div>

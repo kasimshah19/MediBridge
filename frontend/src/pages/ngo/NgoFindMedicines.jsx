@@ -1,3 +1,4 @@
+import RequestError from '../../components/ui/RequestError';
 import { useState, useEffect, useRef } from 'react';
 import {
   Search,
@@ -39,6 +40,9 @@ export default function NgoFindMedicines() {
     configuredRadii.length > 0 ? Math.max(...configuredRadii) : (config?.maxRadiusKm || 500);
   const setRadiusKm = setSelectedRadiusKm;
   const [search, setSearch] = useState('');
+  const requestSequence = useRef(0);
+  useEffect(() => () => { requestSequence.current += 1; }, []);
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState([]);
   const [total, setTotal] = useState(0);
@@ -66,19 +70,23 @@ export default function NgoFindMedicines() {
   }, [radiusKm, search]);
 
   const fetchAvailable = async () => {
+    const request = ++requestSequence.current;
     setLoading(true);
+    setError(null);
     try {
       const res = await getAvailableMedicines({
         radiusKm,
         search: search.trim() || undefined,
         limit: 20,
       });
+      if (request !== requestSequence.current) return;
       setResults(res.data?.donations || []);
       setTotal(res.data?.total || 0);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to search available medicines.');
+      if (request !== requestSequence.current) return;
+      setError(err.response?.data?.message || 'The request failed. Please try again.');
     } finally {
-      setLoading(false);
+      if (request === requestSequence.current) setLoading(false);
     }
   };
 
@@ -142,7 +150,7 @@ export default function NgoFindMedicines() {
   };
 
   // Prepare Map markers with rounded approximate coordinates (~1 km grid; never exact)
-  const mapMarkers = results.map((d) => ({
+  const mapMarkers = (error || loading ? [] : results).map((d) => ({
     id: d._id,
     lat: d.location?.lat,
     lng: d.location?.lng,
@@ -175,7 +183,7 @@ export default function NgoFindMedicines() {
       {/* Search & Radius Info */}
       <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center gap-3">
         <div className="relative flex-1 w-full">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search by medicine name, generic name, or therapeutic class..."
@@ -185,7 +193,7 @@ export default function NgoFindMedicines() {
           />
         </div>
         <div className="flex items-center gap-2 text-xs text-slate-500 w-full sm:w-auto justify-end px-2">
-          <MapPin className="w-3.5 h-3.5 text-teal-600" />
+          <MapPin className="w-3.5 h-3.5 text-primary-700" />
           <span>Radius: <strong>{radiusKm} km</strong></span>
         </div>
       </div>
@@ -200,7 +208,7 @@ export default function NgoFindMedicines() {
           }`}
         >
           <ListIcon size={14} />
-          <span>List ({total})</span>
+          <span>List ({loading || error ? '—' : total})</span>
         </button>
         <button
           type="button"
@@ -269,15 +277,17 @@ export default function NgoFindMedicines() {
           }`}
         >
           <div className="flex items-center justify-between text-xs text-slate-500 px-1 font-semibold ">
-            <span>Available Donations ({total})</span>
+            <span>Available Donations ({loading || error ? '—' : total})</span>
             <span>Ranked by Matching Score</span>
           </div>
 
           {loading ? (
-            <div className="py-24 flex flex-col items-center justify-center gap-2 text-slate-400">
+            <div className="py-24 flex flex-col items-center justify-center gap-2 text-text-muted">
               <Spinner size="lg" />
               <span className="text-xs">Scanning verified inventory within {radiusKm} km...</span>
             </div>
+          ) : error ? (
+            <RequestError title="Unable to load available medicines" message={error} onRetry={fetchAvailable} />
           ) : results.length === 0 ? (
             (() => {
               const nextRadius = configuredRadii.find((r) => Number(r) > Number(radiusKm));
@@ -343,7 +353,7 @@ export default function NgoFindMedicines() {
                     <Button
                       size="sm"
                       variant="primary"
-                      className="bg-teal-600 hover:bg-teal-700 font-semibold"
+                      className="bg-primary-700 hover:bg-primary-800 font-semibold"
                       onClick={() => openRequestModal(d)}
                     >
                       Request Items
@@ -435,7 +445,7 @@ export default function NgoFindMedicines() {
                   </option>
                 ))}
               </select>
-              <span className="text-xs text-slate-400 block mt-1">
+              <span className="text-xs text-text-muted block mt-1">
                 If selected, accepting this claim will automatically credit fulfilled quantities toward this requirement.
               </span>
             </div>
@@ -453,7 +463,7 @@ export default function NgoFindMedicines() {
               onChange={(e) => setRequestMessage(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             />
-            <span className="text-xs text-slate-400 block text-right">
+            <span className="text-xs text-text-muted block text-right">
               {requestMessage.length}/300 characters
             </span>
           </div>
@@ -472,7 +482,7 @@ export default function NgoFindMedicines() {
               type="submit"
               variant="primary"
               size="sm"
-              className="bg-teal-600 hover:bg-teal-700"
+              className="bg-primary-700 hover:bg-primary-800"
               disabled={submittingClaim || selectedMedicineIds.length === 0}
             >
               {submittingClaim ? 'Submitting Request...' : 'Submit Claim Request'}

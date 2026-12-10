@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import RequestError from '../../components/ui/RequestError';
+import { useState, useEffect, useRef } from 'react';
 import {
   FilePlus,
   Search,
@@ -47,7 +48,7 @@ const NON_COMPLIANT_KEYWORDS = [
   {
     type: 'cold_chain',
     words: ['insulin', 'vaccine', 'vaccin', 'interferon', 'erythropoietin', 'botox', 'adalimumab'],
-    msg: 'Cold-chain items requiring 2-8Â°C refrigerated storage cannot be matched via standard logistics.',
+    msg: 'Cold-chain items requiring 2-8°C refrigerated storage cannot be matched via standard logistics.',
   },
   {
     type: 'injection',
@@ -59,6 +60,9 @@ const NON_COMPLIANT_KEYWORDS = [
 export default function NgoRequirements() {
   const [currentTab, setCurrentTab] = useState('open');
   const [requirements, setRequirements] = useState([]);
+  const requestSequence = useRef(0);
+  useEffect(() => () => { requestSequence.current += 1; }, []);
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
 
@@ -87,16 +91,20 @@ export default function NgoRequirements() {
   }, [currentTab]);
 
   const fetchRequirements = async () => {
+    const request = ++requestSequence.current;
     setLoading(true);
+    setError(null);
     try {
       const res = await getMyRequirements({
         status: currentTab === 'all' ? undefined : currentTab,
       });
+      if (request !== requestSequence.current) return;
       setRequirements(res.data?.requirements || []);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to load requirements.');
+      if (request !== requestSequence.current) return;
+      setError(err.response?.data?.message || 'The request failed. Please try again.');
     } finally {
-      setLoading(false);
+      if (request === requestSequence.current) setLoading(false);
     }
   };
 
@@ -233,7 +241,7 @@ export default function NgoRequirements() {
         <Button
           variant="primary"
           size="md"
-          className="bg-teal-600 hover:bg-teal-700 font-semibold flex items-center gap-2 self-start sm:self-auto"
+          className="bg-primary-700 hover:bg-primary-800 font-semibold flex items-center gap-2 self-start sm:self-auto"
           onClick={() => {
             setFormData({
               medicineName: '',
@@ -262,7 +270,7 @@ export default function NgoRequirements() {
               onClick={() => setCurrentTab(tab.key)}
               className={`py-2 px-3 sm:px-4 text-xs sm:text-sm font-semibold border-b-2 transition ${
                 currentTab === tab.key
-                  ? 'border-teal-600 text-teal-600'
+                  ? 'border-teal-600 text-primary-700'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -272,7 +280,7 @@ export default function NgoRequirements() {
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search requirements..."
@@ -285,11 +293,13 @@ export default function NgoRequirements() {
 
       {/* Main Grid */}
       {loading ? (
-        <div className="py-24 flex flex-col items-center justify-center gap-2 text-slate-400">
+        <div className="py-24 flex flex-col items-center justify-center gap-2 text-text-muted">
           <Spinner size="lg" />
           <span className="text-xs">Loading requirements...</span>
         </div>
-      ) : filtered.length === 0 ? (
+      ) : error ? (
+          <RequestError title="Unable to load requirements" message={error} onRetry={fetchRequirements} />
+        ) : filtered.length === 0 ? (
         <EmptyState
           icon={FilePlus}
           title="No Requirements Posted"
@@ -302,7 +312,7 @@ export default function NgoRequirements() {
             <Button
               size="sm"
               variant="primary"
-              className="bg-teal-600 hover:bg-teal-700"
+              className="bg-primary-700 hover:bg-primary-800"
               onClick={() => setCreateModalOpen(true)}
             >
               Post First Requirement
@@ -468,7 +478,7 @@ export default function NgoRequirements() {
               variant="primary"
               size="sm"
               disabled={submitting || Boolean(complianceWarning)}
-              className="bg-teal-600 hover:bg-teal-700"
+              className="bg-primary-700 hover:bg-primary-800"
             >
               {submitting ? 'Publishing...' : 'Publish Requirement'}
             </Button>
@@ -547,7 +557,7 @@ export default function NgoRequirements() {
               variant="primary"
               size="sm"
               disabled={submitting}
-              className="bg-teal-600 hover:bg-teal-700"
+              className="bg-primary-700 hover:bg-primary-800"
             >
               {submitting ? 'Saving...' : 'Save Changes'}
             </Button>

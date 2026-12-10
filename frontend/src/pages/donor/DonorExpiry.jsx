@@ -254,7 +254,7 @@ export default function DonorExpiry() {
               <div className="text-[28px] font-medium text-[#171717] leading-none tabular-nums">
                 {loading ? '—' : card.count}
               </div>
-              <div className="text-xs text-[#737373] custody-stamp mt-1.5">
+              <div className="text-xs text-text-muted custody-stamp mt-1.5">
                 {card.sub}
               </div>
             </button>
@@ -266,7 +266,7 @@ export default function DonorExpiry() {
       <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-primary-50 text-primary-600">
+            <span className="p-2 rounded-xl bg-primary-50 text-primary-700">
               <BarChart2 size={18} />
             </span>
             <div>
@@ -308,7 +308,7 @@ export default function DonorExpiry() {
             </ResponsiveContainer>
           </div>
         ) : (
-          <div className="py-12 text-center text-slate-400 text-xs">
+          <div className="py-12 text-center text-text-muted text-xs">
             <Calendar size={32} className="mx-auto mb-2 opacity-50 text-slate-300" />
             No active medicine shelf-life records available yet.
           </div>
@@ -351,14 +351,14 @@ export default function DonorExpiry() {
           <div className="relative flex-1">
             <Search
               size={16}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
             />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search by medicine name, generic name, batch, or donation code..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-400/40 focus:border-primary-500"
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-400/40 focus:border-primary-500"
             />
           </div>
 
@@ -406,13 +406,13 @@ export default function DonorExpiry() {
           </div>
         ) : items.length === 0 ? (
           <div className="py-12 px-4 text-center">
-            <div className="w-10 h-10 rounded-lg bg-[#F4F4F5] text-[#737373] border border-neutral-900/8 flex items-center justify-center mx-auto mb-3">
+            <div className="w-10 h-10 rounded-lg bg-[#F4F4F5] text-text-muted border border-neutral-900/8 flex items-center justify-center mx-auto mb-3">
               <Calendar size={18} strokeWidth={1.5} />
             </div>
             <h3 className="text-sm font-medium text-[#171717]">
               No tracked medicines found
             </h3>
-            <p className="text-xs text-[#737373] max-w-sm mx-auto mt-1 mb-5">
+            <p className="text-xs text-text-muted max-w-sm mx-auto mt-1 mb-5">
               {searchParam || priorityParam !== 'all' || statusParam !== 'all'
                 ? 'Clear your search or adjust status and priority filters.'
                 : 'Submit a donation to begin shelf-life tracking.'}
@@ -440,7 +440,7 @@ export default function DonorExpiry() {
             {/* Desktop Table View */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAFAFA] border-b border-neutral-900/8 text-[#737373] font-medium">
+                <thead className="bg-[#FAFAFA] border-b border-neutral-900/8 text-text-muted font-medium">
                   <tr>
                     <th className="py-3 px-4 font-medium">Medicine</th>
                     <th className="py-3 px-4 font-medium">Batch</th>
@@ -525,13 +525,13 @@ export default function DonorExpiry() {
                           {item.donationId ? (
                             <Link
                               to={`/donor/donations/${item.donationId}`}
-                              className="inline-flex items-center gap-1 font-semibold text-primary-600 hover:text-primary-700 hover:underline"
+                              className="inline-flex items-center gap-1 font-semibold text-primary-700 hover:text-primary-700 hover:underline"
                             >
                               <span>{item.donationCode || 'View'}</span>
                               <ExternalLink size={12} />
                             </Link>
                           ) : (
-                            <span className="text-slate-400">-</span>
+                            <span className="text-text-muted">-</span>
                           )}
                         </td>
                       </tr>
@@ -573,19 +573,19 @@ export default function DonorExpiry() {
 
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div>
-                        <span className="text-slate-400 block text-xs">Batch</span>
+                        <span className="text-text-muted block text-xs">Batch</span>
                         <span className="font-mono font-medium">{item.batchNumber}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-xs">Quantity</span>
+                        <span className="text-text-muted block text-xs">Quantity</span>
                         <span className="font-semibold">{item.quantity} {item.unit}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-xs">Expiry Month</span>
+                        <span className="text-text-muted block text-xs">Expiry Month</span>
                         <span className="font-medium">{expDateFormatted}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-xs">Status</span>
+                        <span className="text-text-muted block text-xs">Status</span>
                         <StatusBadge status={item.status} size="sm" />
                         {item.status === 'reserved' && (
                           <span className="block mt-1 text-xs font-semibold text-teal-800 bg-teal-50 px-1 py-0.5 rounded border border-teal-200/80 w-max">
@@ -611,7 +611,7 @@ export default function DonorExpiry() {
                       <div className="pt-2 border-t border-slate-100 flex justify-end">
                         <Link
                           to={`/donor/donations/${item.donationId}`}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary-700 hover:text-primary-700"
                         >
                           <span>Donation {item.donationCode || ''}</span>
                           <ExternalLink size={12} />

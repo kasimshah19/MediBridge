@@ -62,7 +62,7 @@ export default function AuthLayout({
       </div>
 
       {/* Right Column: Clean Form Card */}
-      <div className="flex-1 flex flex-col justify-start lg:justify-center items-center p-4 sm:p-8 lg:p-12 overflow-y-auto">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col justify-start lg:justify-center items-center p-4 sm:p-8 lg:p-12 overflow-y-auto outline-none">
         <div className="w-full max-w-md lg:my-auto">
           <div className="bg-white rounded-2xl p-6 sm:p-8 border border-neutral-900/10 shadow-soft">
             <div className="flex justify-center mb-5">
@@ -82,7 +82,7 @@ export default function AuthLayout({
 
             {children}
 
-            <div className="mt-8 pt-5 border-t border-neutral-900/8 text-center text-xs text-[#737373] leading-relaxed">
+            <div className="mt-8 pt-5 border-t border-neutral-900/8 text-center text-xs text-text-muted leading-relaxed">
               By proceeding, you agree to MediBridge&apos;s{' '}
               <Link to="/terms" className="text-[#0F766E] font-medium hover:underline">
                 Terms of Service
@@ -95,7 +95,7 @@ export default function AuthLayout({
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

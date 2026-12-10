@@ -369,19 +369,19 @@ export default function Home() {
             </div>
             <ul className="space-y-3 text-sm text-[#525252]">
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} strokeWidth={1.5} className="text-[#16A34A] shrink-0 mt-0.5" />
+                <CheckCircle2 size={16} strokeWidth={1.5} className="text-success shrink-0 mt-0.5" />
                 <span><strong className="font-medium text-[#171717]">Intact sealed packaging:</strong> Unopened blister strips, foil packs, and factory-sealed bottles.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} strokeWidth={1.5} className="text-[#16A34A] shrink-0 mt-0.5" />
+                <CheckCircle2 size={16} strokeWidth={1.5} className="text-success shrink-0 mt-0.5" />
                 <span><strong className="font-medium text-[#171717]">Minimum shelf life:</strong> At least 60 days remaining from submission date.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} strokeWidth={1.5} className="text-[#16A34A] shrink-0 mt-0.5" />
+                <CheckCircle2 size={16} strokeWidth={1.5} className="text-success shrink-0 mt-0.5" />
                 <span><strong className="font-medium text-[#171717]">Legible manufacturer markings:</strong> Clear batch number, manufacture date, and expiry date.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} strokeWidth={1.5} className="text-[#16A34A] shrink-0 mt-0.5" />
+                <CheckCircle2 size={16} strokeWidth={1.5} className="text-success shrink-0 mt-0.5" />
                 <span><strong className="font-medium text-[#171717]">Standard formulations:</strong> Tablets, capsules, sealed syrups, and unopened topical tubes.</span>
               </li>
             </ul>
@@ -446,7 +446,7 @@ export default function Home() {
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div>
                     <h3 className="text-base font-medium text-[#171717]">{partner.name}</h3>
-                    <p className="text-xs text-[#737373] flex items-center gap-1 mt-1">
+                    <p className="text-xs text-text-muted flex items-center gap-1 mt-1">
                       <MapPin size={13} strokeWidth={1.5} />
                       <span>{partner.city}, {partner.state}</span>
                     </p>

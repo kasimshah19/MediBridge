@@ -1,0 +1,206 @@
+[
+  {
+    "route": "/",
+    "violations": []
+  },
+  {
+    "route": "/for-ngos",
+    "violations": []
+  },
+  {
+    "route": "/about",
+    "violations": []
+  },
+  {
+    "route": "/terms",
+    "violations": []
+  },
+  {
+    "route": "/privacy",
+    "violations": []
+  },
+  {
+    "route": "/unauthorized",
+    "violations": []
+  },
+  {
+    "route": "/verify",
+    "violations": []
+  },
+  {
+    "route": "/verify/MED-202612-000041",
+    "violations": []
+  },
+  {
+    "route": "/login",
+    "violations": []
+  },
+  {
+    "route": "/register",
+    "violations": []
+  },
+  {
+    "route": "/forgot-password",
+    "violations": []
+  },
+  {
+    "route": "/reset-password/audit-token",
+    "violations": []
+  },
+  {
+    "route": "/approval-pending",
+    "violations": []
+  },
+  {
+    "route": "/profile",
+    "violations": []
+  },
+  {
+    "route": "/notifications",
+    "violations": []
+  },
+  {
+    "route": "/donor/dashboard",
+    "violations": []
+  },
+  {
+    "route": "/donor/donate",
+    "violations": []
+  },
+  {
+    "route": "/donor/donate/art-donation",
+    "violations": []
+  },
+  {
+    "route": "/donor/donations",
+    "violations": []
+  },
+  {
+    "route": "/donor/donations/art-donation",
+    "violations": []
+  },
+  {
+    "route": "/donor/expiry",
+    "violations": []
+  },
+  {
+    "route": "/donor/nearby",
+    "violations": []
+  },
+  {
+    "route": "/donor/matches",
+    "violations": []
+  },
+  {
+    "route": "/donor/handovers",
+    "violations": []
+  },
+  {
+    "route": "/donor/handovers/art-transfer",
+    "violations": []
+  },
+  {
+    "route": "/pharmacist/dashboard",
+    "violations": []
+  },
+  {
+    "route": "/pharmacist/verification",
+    "violations": []
+  },
+  {
+    "route": "/pharmacist/verification/art-donation",
+    "violations": []
+  },
+  {
+    "route": "/pharmacist/history",
+    "violations": []
+  },
+  {
+    "route": "/pharmacist/expiry",
+    "violations": []
+  },
+  {
+    "route": "/ngo/dashboard",
+    "violations": []
+  },
+  {
+    "route": "/ngo/onboarding",
+    "violations": []
+  },
+  {
+    "route": "/ngo/requirements",
+    "violations": []
+  },
+  {
+    "route": "/ngo/find",
+    "violations": []
+  },
+  {
+    "route": "/ngo/matches",
+    "violations": []
+  },
+  {
+    "route": "/ngo/handovers",
+    "violations": []
+  },
+  {
+    "route": "/ngo/handovers/art-transfer",
+    "violations": []
+  },
+  {
+    "route": "/ngo/handover/scan",
+    "violations": []
+  },
+  {
+    "route": "/admin/dashboard",
+    "violations": []
+  },
+  {
+    "route": "/admin/analytics",
+    "violations": []
+  },
+  {
+    "route": "/admin/reports",
+    "violations": []
+  },
+  {
+    "route": "/admin/users",
+    "violations": []
+  },
+  {
+    "route": "/admin/organizations",
+    "violations": []
+  },
+  {
+    "route": "/admin/pharmacists",
+    "violations": []
+  },
+  {
+    "route": "/admin/donations",
+    "violations": []
+  },
+  {
+    "route": "/admin/verification",
+    "violations": []
+  },
+  {
+    "route": "/admin/expiry",
+    "violations": []
+  },
+  {
+    "route": "/admin/matching",
+    "violations": []
+  },
+  {
+    "route": "/admin/handovers",
+    "violations": []
+  },
+  {
+    "route": "/admin/audit",
+    "violations": []
+  },
+  {
+    "route": "/audit-missing-route",
+    "violations": []
+  }
+]

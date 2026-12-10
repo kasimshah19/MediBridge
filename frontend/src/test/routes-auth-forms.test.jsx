@@ -170,9 +170,9 @@ describe('Section C.2 & C.3: Routes, Form Validations & Auth/Axios State', () =>
     );
 
     expect(await screen.findByText(/Create an account/i)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Medicine Donor/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Licensed Pharmacist/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /NGO or charitable clinic/i })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Medicine Donor/i })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /Licensed Pharmacist/i })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: /NGO or charitable clinic/i })).not.toBeChecked();
 
     // Advance to step 2 and verify password strength meter appears
     fireEvent.click(screen.getByRole('button', { name: /Continue as/i }));

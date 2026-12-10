@@ -1,0 +1,16 @@
+
+Running 9 tests using 1 worker
+
+(node:22716) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › specs\audit-fixes.spec.js:16:5 › Audit fixes at 360px › failed resources show an inline error and recover without losing filters (12.1s)
+  ok 2 [chromium] › specs\audit-fixes.spec.js:67:5 › Audit fixes at 360px › drawer contains focus and restores its opener (2.4s)
+  ok 3 [chromium] › specs\audit-fixes.spec.js:171:5 › Audit fixes at 360px › receipt summary reports the server outcome without blanket approval claims (5.7s)
+  ok 4 [chromium] › specs\audit-fixes.spec.js:16:5 › Audit fixes at 768px › failed resources show an inline error and recover without losing filters (11.6s)
+  ok 5 [chromium] › specs\audit-fixes.spec.js:67:5 › Audit fixes at 768px › drawer contains focus and restores its opener (2.6s)
+  ok 6 [chromium] › specs\audit-fixes.spec.js:171:5 › Audit fixes at 768px › receipt summary reports the server outcome without blanket approval claims (4.9s)
+  ok 7 [chromium] › specs\audit-fixes.spec.js:16:5 › Audit fixes at 1440px › failed resources show an inline error and recover without losing filters (11.7s)
+  ok 8 [chromium] › specs\audit-fixes.spec.js:67:5 › Audit fixes at 1440px › drawer contains focus and restores its opener (3.0s)
+  ok 9 [chromium] › specs\audit-fixes.spec.js:171:5 › Audit fixes at 1440px › receipt summary reports the server outcome without blanket approval claims (5.4s)
+
+  9 passed (1.0m)

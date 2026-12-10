@@ -39,7 +39,7 @@ export default function ItemSelectList({
           <button
             type="button"
             onClick={toggleAll}
-            className="text-xs font-medium text-teal-600 hover:text-teal-700 transition"
+            className="text-xs font-medium text-primary-700 hover:text-teal-700 transition"
           >
             {allSelected ? 'Deselect all' : 'Select all'}
           </button>
@@ -60,8 +60,8 @@ export default function ItemSelectList({
                   : 'border-slate-200 bg-white hover:bg-slate-50'
               } ${disabled ? 'opacity-60 cursor-not-allowed' : ''}`}
             >
-              <div className="mt-0.5 text-teal-600 flex-shrink-0">
-                {isSelected ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4 text-slate-400" />}
+              <div className="mt-0.5 text-primary-700 flex-shrink-0">
+                {isSelected ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4 text-text-muted" />}
               </div>
 
               <div className="flex-1 min-w-0">

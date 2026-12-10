@@ -205,7 +205,7 @@ export default function Register() {
           >
             {step === 2 ? <Check size={12} strokeWidth={2} /> : '1'}
           </span>
-          <span className={step === 1 ? 'font-medium text-[#171717]' : 'text-[#737373]'}>
+          <span className={step === 1 ? 'font-medium text-[#171717]' : 'text-text-muted'}>
             Select role
           </span>
         </div>
@@ -213,12 +213,12 @@ export default function Register() {
         <div className="flex items-center gap-2">
           <span
             className={`w-6 h-6 rounded-full flex items-center justify-center font-medium tabular-nums ${
-              step === 2 ? 'bg-[#0F766E] text-white' : 'bg-[#F4F4F5] text-[#737373]'
+              step === 2 ? 'bg-[#0F766E] text-white' : 'bg-[#F4F4F5] text-text-muted'
             }`}
           >
             2
           </span>
-          <span className={step === 2 ? 'font-medium text-[#171717]' : 'text-[#737373]'}>
+          <span className={step === 2 ? 'font-medium text-[#171717]' : 'text-text-muted'}>
             Account details
           </span>
         </div>
@@ -235,29 +235,33 @@ export default function Register() {
       {/* STEP 1: ROLE SELECTION CARDS */}
       {step === 1 && (
         <div className="space-y-3">
+        <fieldset className="space-y-3">
+          <legend className="sr-only">Choose your role</legend>
           {roleCards.map((card) => {
             const Icon = card.icon;
             const isSelected = selectedRole === card.id;
 
             return (
-              <div
+              <label
                 key={card.id}
-                onClick={() => handleRoleSelect(card.id)}
-                className={`p-4 rounded-xl border transition-[border-color,background-color] duration-150 cursor-pointer text-left flex items-start gap-3.5 relative ${
+                className={`p-4 rounded-xl border transition-[border-color,background-color] duration-150 cursor-pointer text-left flex items-start gap-3.5 relative focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#0F766E] ${
                   isSelected
                     ? 'border-[#0F766E] bg-[#F0FDFA]/50'
                     : 'border-neutral-900/10 hover:border-neutral-900/20 hover:bg-[#FAFAFA]'
                 }`}
               >
+                <input type="radio" name="account-role" value={card.id} checked={isSelected}
+                  onChange={() => handleRoleSelect(card.id)} aria-labelledby={`role-${card.id}`}
+                  aria-describedby={`role-${card.id}-description`} className="sr-only" />
                 <div className="p-2 rounded-lg bg-[#F4F4F5] border border-neutral-900/8 text-[#525252] shrink-0 mt-0.5">
-                  <Icon size={16} strokeWidth={1.5} className={isSelected ? 'text-[#0F766E]' : 'text-[#737373]'} />
+                  <Icon size={16} strokeWidth={1.5} className={isSelected ? 'text-[#0F766E]' : 'text-text-muted'} />
                 </div>
                 <div className="flex-1 min-w-0 pr-6">
-                  <h4 className="text-sm font-medium text-[#171717]">
+                  <span id={`role-${card.id}`} className="block text-sm font-medium text-[#171717]">
                     {card.title}
-                  </h4>
+                  </span>
                   <p className="text-xs font-medium text-[#0F766E] mt-0.5">{card.tagline}</p>
-                  <p className="text-xs text-[#525252] mt-1 leading-relaxed">{card.desc}</p>
+                  <span id={`role-${card.id}-description`} className="block text-xs text-[#525252] mt-1 leading-relaxed">{card.desc}</span>
                 </div>
 
                 <div className="absolute top-4 right-4">
@@ -271,10 +275,11 @@ export default function Register() {
                     {isSelected && <Check size={10} strokeWidth={2.5} />}
                   </div>
                 </div>
-              </div>
+              </label>
             );
           })}
 
+          </fieldset>
           <div className="pt-3">
             <Button
               type="button"
@@ -320,14 +325,14 @@ export default function Register() {
                 Full name
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
                   <User size={15} strokeWidth={1.5} />
                 </div>
                 <input
                   type="text"
                   {...register('name')}
                   placeholder="Dr. Sunita Rao"
-                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                     errors.name ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
                 />
@@ -340,14 +345,14 @@ export default function Register() {
                 Email address
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
                   <Mail size={15} strokeWidth={1.5} />
                 </div>
                 <input
                   type="email"
                   {...register('email')}
                   placeholder="user@example.com"
-                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                     errors.email ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
                 />
@@ -362,14 +367,14 @@ export default function Register() {
                 Mobile number
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
                   <Phone size={15} strokeWidth={1.5} />
                 </div>
                 <input
                   type="tel"
                   {...register('phone')}
                   placeholder="9876543210"
-                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                     errors.phone ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
                 />
@@ -382,14 +387,14 @@ export default function Register() {
                 City
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
                   <MapPin size={15} strokeWidth={1.5} />
                 </div>
                 <input
                   type="text"
                   {...register('city')}
                   placeholder="Pune"
-                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                     errors.city ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
                 />
@@ -489,21 +494,21 @@ export default function Register() {
                 Password
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
                   <Lock size={15} strokeWidth={1.5} />
                 </div>
                 <input
                   type={showPassword ? 'text' : 'password'}
                   {...register('password')}
                   placeholder="Minimum 8 characters"
-                  className={`w-full h-10 pl-9 pr-9 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                  className={`w-full h-10 pl-9 pr-9 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                     errors.password ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#737373] hover:text-[#171717]"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-muted hover:text-[#171717]"
                 >
                   {showPassword ? <EyeOff size={15} strokeWidth={1.5} /> : <Eye size={15} strokeWidth={1.5} />}
                 </button>
@@ -518,14 +523,14 @@ export default function Register() {
                 Confirm password
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
                   <Lock size={15} strokeWidth={1.5} />
                 </div>
                 <input
                   type={showPassword ? 'text' : 'password'}
                   {...register('confirmPassword')}
                   placeholder="Re-enter password"
-                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                  className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                     errors.confirmPassword ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
                 />
@@ -541,7 +546,7 @@ export default function Register() {
           {watchedPassword && (
             <div className="p-2.5 rounded-lg bg-[#FAFAFA] border border-neutral-900/8 space-y-1.5">
               <div className="flex justify-between text-xs">
-                <span className="text-[#737373]">Strength</span>
+                <span className="text-text-muted">Strength</span>
                 <span className="font-medium text-[#171717]">{strength.label}</span>
               </div>
               <div className="h-1 w-full bg-neutral-200 rounded-full overflow-hidden">
@@ -550,14 +555,14 @@ export default function Register() {
                   style={{ width: `${strength.percent}%` }}
                 />
               </div>
-              <div className="grid grid-cols-3 gap-1 text-xs text-[#737373] pt-0.5">
-                <span className={watchedPassword.length >= 8 ? 'text-[#16A34A]' : ''}>
+              <div className="grid grid-cols-3 gap-1 text-xs text-text-muted pt-0.5">
+                <span className={watchedPassword.length >= 8 ? 'text-success' : ''}>
                   8+ chars
                 </span>
-                <span className={/[A-Z]/.test(watchedPassword) ? 'text-[#16A34A]' : ''}>
+                <span className={/[A-Z]/.test(watchedPassword) ? 'text-success' : ''}>
                   1 uppercase
                 </span>
-                <span className={/[0-9]/.test(watchedPassword) ? 'text-[#16A34A]' : ''}>
+                <span className={/[0-9]/.test(watchedPassword) ? 'text-success' : ''}>
                   1 number
                 </span>
               </div>

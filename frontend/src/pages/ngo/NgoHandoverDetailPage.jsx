@@ -47,7 +47,7 @@ export const NgoHandoverDetailPage = () => {
   if (loading) {
     return (
       <div className="py-24 flex flex-col items-center justify-center">
-        <Spinner size="lg" className="text-teal-600 mb-3" />
+        <Spinner size="lg" className="text-primary-700 mb-3" />
         <p className="text-sm font-medium text-slate-500">Loading handover details...</p>
       </div>
     );
@@ -56,7 +56,7 @@ export const NgoHandoverDetailPage = () => {
   if (error || !transfer) {
     return (
       <div className="py-16 text-center max-w-md mx-auto">
-        <Package className="w-12 h-12 text-slate-400 mx-auto mb-3" />
+        <Package className="w-12 h-12 text-text-muted mx-auto mb-3" />
         <h2 className="text-lg font-semibold text-slate-800">Handover Not Found</h2>
         <p className="text-sm text-slate-500 mt-1 mb-6">{error || 'This handover record could not be loaded.'}</p>
         <Link to="/ngo/handovers">
@@ -120,7 +120,7 @@ export const NgoHandoverDetailPage = () => {
           {/* Donor Summary Card */}
           <Card className="p-5 border border-slate-200 bg-white">
             <div className="flex items-center gap-2 text-xs font-semibold text-teal-800  mb-3">
-              <Package className="w-4 h-4 text-teal-600" />
+              <Package className="w-4 h-4 text-primary-700" />
               <span>Donor & Origin Details</span>
             </div>
 
@@ -193,8 +193,8 @@ export const NgoHandoverDetailPage = () => {
             </span>
           </div>
 
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
-            <table className="w-full text-left text-xs">
+          <div className="record-table overflow-x-auto" role="region" aria-label="Medicine records" tabIndex={0}>
+            <table role="table" className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500 font-semibold  border-b border-slate-200">
                 <tr>
                   <th className="py-2.5 px-3">Medicine</th>
@@ -214,12 +214,12 @@ export const NgoHandoverDetailPage = () => {
 
                   return (
                     <tr key={item._id || idx} className="hover:bg-slate-50/50">
-                      <td className="py-3 px-3 font-medium text-slate-900">
+                      <td data-label="Medicine" className="py-3 px-3 font-medium text-slate-900">
                         <div>{snap.name}</div>
-                        <div className="font-mono text-xs text-slate-400">{item.medicineCode}</div>
+                        <div className="font-mono text-xs text-text-muted">{item.medicineCode}</div>
                       </td>
-                      <td className="py-3 px-3 font-mono text-slate-600">{snap.batchNumber}</td>
-                      <td className="py-3 px-3 text-slate-600">
+                      <td data-label="Batch" className="py-3 px-3 font-mono text-slate-600">{snap.batchNumber}</td>
+                      <td data-label="Expiry" className="py-3 px-3 text-slate-600">
                         {snap.expiryDate
                           ? new Date(snap.expiryDate).toLocaleDateString('en-IN', {
                               month: 'short',
@@ -227,13 +227,13 @@ export const NgoHandoverDetailPage = () => {
                             })
                           : 'N/A'}
                       </td>
-                      <td className="py-3 px-3 text-right text-slate-700 font-medium">
+                      <td data-label="Offered" className="py-3 px-3 text-right text-slate-700 font-medium">
                         {snap.quantity} {snap.unit}
                       </td>
-                      <td className="py-3 px-3 text-right font-semibold text-slate-800">
+                      <td data-label="Received" className="py-3 px-3 text-right font-semibold text-slate-800">
                         {item.receivedQuantity ? `${item.receivedQuantity} ${snap.unit}` : '-'}
                       </td>
-                      <td className="py-3 px-3">
+                      <td data-label="Status" className="py-3 px-3">
                         <span
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${
                             isReceived
@@ -249,14 +249,14 @@ export const NgoHandoverDetailPage = () => {
                           {item.status}
                         </span>
                       </td>
-                      <td className="py-3 px-3 text-slate-500">
+                      <td data-label="Label check" className="py-3 px-3 text-slate-500">
                         {item.labelVerified ? (
                           <span className="inline-flex items-center gap-1 text-emerald-700 text-xs font-semibold">
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>QR Verified</span>
                           </span>
                         ) : (
-                          <span className="text-xs text-slate-400">Manual Check</span>
+                          <span className="text-xs text-text-muted">Manual Check</span>
                         )}
                       </td>
                     </tr>

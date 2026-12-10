@@ -118,7 +118,7 @@ export default function ServerWakingBanner() {
               {message || 'Free hosting sleeps when idle. This takes up to a minute.'}
             </p>
           </div>
-          <div className="text-xs text-[#737373] custody-stamp">
+          <div className="text-xs text-text-muted custody-stamp">
             {timedOut
               ? 'Server took longer than expected to respond.'
               : `Checking API readiness (attempt ${attempt + 1})`}

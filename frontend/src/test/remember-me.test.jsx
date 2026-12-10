@@ -69,7 +69,7 @@ describe('Remember Me 30 Days Frontend Behaviour', () => {
       },
     });
 
-    render(
+    const firstLogin = render(
       <MemoryRouter initialEntries={['/login?next=%2Fdonor%2Fnearby']}>
         <AuthProvider>
           <Routes>
@@ -103,6 +103,11 @@ describe('Remember Me 30 Days Frontend Behaviour', () => {
         rememberMe: false,
       });
     });
+
+    // Finish and unmount the first login before testing a second form. Otherwise
+    // both roots briefly expose the same input IDs while the first redirect settles.
+    expect(await screen.findByText('Redirected Back After Login')).toBeInTheDocument();
+    firstLogin.unmount();
 
     // Re-render /login to test checked rememberMe -> rememberMe: true and safe ?next redirect
     mocks.getSession.mockResolvedValue({

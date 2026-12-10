@@ -1,0 +1,1335 @@
+{
+  "date": "2026-12-10",
+  "checkout": "be61f2a",
+  "scope": "Read-only frontend audit",
+  "viewports": [
+    360,
+    768,
+    1440
+  ],
+  "routeCount": 51,
+  "routeDatasetViews": 237,
+  "interactionStateViews": 62,
+  "coverage": [
+    {
+      "route": "/",
+      "component": "Home",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F07",
+        "F13",
+        "F14"
+      ],
+      "assessment": "See F07, F13, F14",
+      "blockers": []
+    },
+    {
+      "route": "/for-ngos",
+      "component": "ForNgos",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F13"
+      ],
+      "assessment": "See F13",
+      "blockers": []
+    },
+    {
+      "route": "/about",
+      "component": "About",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F13"
+      ],
+      "assessment": "See F13",
+      "blockers": []
+    },
+    {
+      "route": "/terms",
+      "component": "Terms",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F13"
+      ],
+      "assessment": "See F13",
+      "blockers": []
+    },
+    {
+      "route": "/privacy",
+      "component": "Privacy",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F13"
+      ],
+      "assessment": "See F13",
+      "blockers": []
+    },
+    {
+      "route": "/unauthorized",
+      "component": "Unauthorized",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [],
+      "findings": [],
+      "assessment": "No material route-specific finding in inspected states; retain current layout. Shared shell/style checks still apply.",
+      "blockers": []
+    },
+    {
+      "route": "/verify",
+      "component": "VerifyPage",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F09"
+      ],
+      "assessment": "See F09",
+      "blockers": []
+    },
+    {
+      "route": "/verify/:medicineId",
+      "component": "VerifyPage",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "sparse"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F09"
+      ],
+      "assessment": "See F09",
+      "blockers": []
+    },
+    {
+      "route": "/login",
+      "component": "Login",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [
+        "login-validation"
+      ],
+      "findings": [
+        "F09"
+      ],
+      "assessment": "See F09",
+      "blockers": []
+    },
+    {
+      "route": "/register",
+      "component": "Register",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [
+        "register-keyboard",
+        "register-validation"
+      ],
+      "findings": [
+        "F03",
+        "F09"
+      ],
+      "assessment": "See F03, F09",
+      "blockers": []
+    },
+    {
+      "route": "/forgot-password",
+      "component": "ForgotPassword",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [
+        "forgot-password-success"
+      ],
+      "findings": [
+        "F09"
+      ],
+      "assessment": "See F09",
+      "blockers": []
+    },
+    {
+      "route": "/reset-password/:token",
+      "component": "ResetPassword",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "sparse"
+      ],
+      "additionalStates": [
+        "reset-password-success"
+      ],
+      "findings": [
+        "F09"
+      ],
+      "assessment": "See F09",
+      "blockers": []
+    },
+    {
+      "route": "/approval-pending",
+      "component": "ApprovalPending",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [
+        "approval-rejected"
+      ],
+      "findings": [],
+      "assessment": "No material route-specific finding in inspected states; retain current layout. Shared shell/style checks still apply.",
+      "blockers": []
+    },
+    {
+      "route": "/profile",
+      "component": "Profile",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [
+        "profile-audit",
+        "profile-security"
+      ],
+      "findings": [],
+      "assessment": "No material route-specific finding in inspected states; retain current layout. Shared shell/style checks still apply.",
+      "blockers": []
+    },
+    {
+      "route": "/notifications",
+      "component": "NotificationsPage",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [
+        "notifications-error"
+      ],
+      "findings": [
+        "F02"
+      ],
+      "assessment": "See F02",
+      "blockers": []
+    },
+    {
+      "route": "/donor/dashboard",
+      "component": "DonorDashboard",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F11"
+      ],
+      "assessment": "See F11",
+      "blockers": []
+    },
+    {
+      "route": "/donor/donate",
+      "component": "DonateWizard",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F08"
+      ],
+      "assessment": "See F08",
+      "blockers": []
+    },
+    {
+      "route": "/donor/donate/:id",
+      "component": "DonateWizard",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "sparse"
+      ],
+      "additionalStates": [
+        "donation-location-step",
+        "donation-photo-step",
+        "donation-review-step",
+        "donation-success"
+      ],
+      "findings": [
+        "F08"
+      ],
+      "assessment": "See F08",
+      "blockers": []
+    },
+    {
+      "route": "/donor/donations",
+      "component": "MyDonations",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [
+        "donor-donations-error",
+        "donor-donations-filtered",
+        "donor-donations-loading"
+      ],
+      "findings": [
+        "F12"
+      ],
+      "assessment": "See F12",
+      "blockers": []
+    },
+    {
+      "route": "/donor/donations/:id",
+      "component": "DonationDetail",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "sparse"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F05"
+      ],
+      "assessment": "See F05",
+      "blockers": []
+    },
+    {
+      "route": "/donor/expiry",
+      "component": "DonorExpiry",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [],
+      "assessment": "No material route-specific finding in inspected states; retain current layout. Shared shell/style checks still apply.",
+      "blockers": []
+    },
+    {
+      "route": "/donor/nearby",
+      "component": "DonorNearby",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [
+        "donor-nearby-error"
+      ],
+      "findings": [
+        "F02"
+      ],
+      "assessment": "See F02",
+      "blockers": []
+    },
+    {
+      "route": "/donor/matches",
+      "component": "DonorMatches",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F08"
+      ],
+      "assessment": "See F08",
+      "blockers": []
+    },
+    {
+      "route": "/donor/handovers",
+      "component": "DonorHandoversPage",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [
+        "donor-handovers-error"
+      ],
+      "findings": [
+        "F02"
+      ],
+      "assessment": "See F02",
+      "blockers": []
+    },
+    {
+      "route": "/donor/handovers/:id",
+      "component": "DonorHandoverDetailPage",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "sparse"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F07"
+      ],
+      "assessment": "See F07",
+      "blockers": []
+    },
+    {
+      "route": "/pharmacist/dashboard",
+      "component": "PharmacistDashboard",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [
+        "pharmacist-dashboard-error"
+      ],
+      "findings": [
+        "F01",
+        "F11"
+      ],
+      "assessment": "See F01, F11",
+      "blockers": []
+    },
+    {
+      "route": "/pharmacist/verification",
+      "component": "VerificationQueue",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [
+        "pharmacist-verification-error",
+        "pharmacist-verification-loading",
+        "review-filtered"
+      ],
+      "findings": [
+        "F07",
+        "F08"
+      ],
+      "assessment": "See F07, F08",
+      "blockers": []
+    },
+    {
+      "route": "/pharmacist/verification/:donationId",
+      "component": "VerificationDetail",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "sparse"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F08"
+      ],
+      "assessment": "See F08",
+      "blockers": []
+    },
+    {
+      "route": "/pharmacist/history",
+      "component": "PharmacistHistory",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F06",
+        "F08"
+      ],
+      "assessment": "See F06, F08",
+      "blockers": []
+    },
+    {
+      "route": "/pharmacist/expiry",
+      "component": "PharmacistExpiry",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [],
+      "assessment": "No material route-specific finding in inspected states; retain current layout. Shared shell/style checks still apply.",
+      "blockers": []
+    },
+    {
+      "route": "/ngo/dashboard",
+      "component": "NgoDashboard",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [
+        "ngo-dashboard-error"
+      ],
+      "findings": [
+        "F02"
+      ],
+      "assessment": "See F02",
+      "blockers": []
+    },
+    {
+      "route": "/ngo/onboarding",
+      "component": "NgoOnboarding",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [
+        "ngo-onboarding-loading",
+        "ngo-onboarding-pending",
+        "ngo-onboarding-rejected"
+      ],
+      "findings": [],
+      "assessment": "No material route-specific finding in inspected states; retain current layout. Shared shell/style checks still apply.",
+      "blockers": []
+    },
+    {
+      "route": "/ngo/requirements",
+      "component": "NgoRequirements",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [
+        "ngo-requirements-error"
+      ],
+      "findings": [
+        "F02"
+      ],
+      "assessment": "See F02",
+      "blockers": []
+    },
+    {
+      "route": "/ngo/find",
+      "component": "NgoFindMedicines",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [
+        "ngo-find-error"
+      ],
+      "findings": [
+        "F02",
+        "F07"
+      ],
+      "assessment": "See F02, F07",
+      "blockers": []
+    },
+    {
+      "route": "/ngo/matches",
+      "component": "NgoMatches",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [],
+      "assessment": "No material route-specific finding in inspected states; retain current layout. Shared shell/style checks still apply.",
+      "blockers": []
+    },
+    {
+      "route": "/ngo/handovers",
+      "component": "NgoHandoversPage",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [],
+      "assessment": "No material route-specific finding in inspected states; retain current layout. Shared shell/style checks still apply.",
+      "blockers": []
+    },
+    {
+      "route": "/ngo/handovers/:id",
+      "component": "NgoHandoverDetailPage",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "sparse"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F06"
+      ],
+      "assessment": "See F06",
+      "blockers": []
+    },
+    {
+      "route": "/ngo/handover/scan",
+      "component": "NgoHandoverScanPage",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [],
+      "findings": [],
+      "assessment": "No material route-specific finding in inspected states; retain current layout. Shared shell/style checks still apply.",
+      "blockers": []
+    },
+    {
+      "route": "/admin/dashboard",
+      "component": "AdminDashboard",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [
+        "admin-dashboard-error"
+      ],
+      "findings": [
+        "F02",
+        "F11"
+      ],
+      "assessment": "See F02, F11",
+      "blockers": []
+    },
+    {
+      "route": "/admin/analytics",
+      "component": "AdminAnalyticsPage",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F07",
+        "F10"
+      ],
+      "assessment": "See F07, F10",
+      "blockers": []
+    },
+    {
+      "route": "/admin/reports",
+      "component": "AdminReportsPage",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F08"
+      ],
+      "assessment": "See F08",
+      "blockers": []
+    },
+    {
+      "route": "/admin/users",
+      "component": "AdminUsersPage",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F04",
+        "F06",
+        "F07"
+      ],
+      "assessment": "See F04, F06, F07",
+      "blockers": []
+    },
+    {
+      "route": "/admin/organizations",
+      "component": "AdminOrganizations",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F04"
+      ],
+      "assessment": "See F04",
+      "blockers": []
+    },
+    {
+      "route": "/admin/pharmacists",
+      "component": "AdminPharmacists",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F08"
+      ],
+      "assessment": "See F08",
+      "blockers": []
+    },
+    {
+      "route": "/admin/donations",
+      "component": "AdminDonations",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [
+        "admin-donation-drawer",
+        "admin-donations-loading"
+      ],
+      "findings": [
+        "F04",
+        "F06"
+      ],
+      "assessment": "See F04, F06",
+      "blockers": []
+    },
+    {
+      "route": "/admin/verification",
+      "component": "AdminVerification",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F08"
+      ],
+      "assessment": "See F08",
+      "blockers": []
+    },
+    {
+      "route": "/admin/expiry",
+      "component": "AdminExpiry",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [],
+      "assessment": "No material route-specific finding in inspected states; retain current layout. Shared shell/style checks still apply.",
+      "blockers": []
+    },
+    {
+      "route": "/admin/matching",
+      "component": "AdminMatching",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F06"
+      ],
+      "assessment": "See F06",
+      "blockers": []
+    },
+    {
+      "route": "/admin/handovers",
+      "component": "AdminHandoversPage",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [
+        "F04",
+        "F06"
+      ],
+      "assessment": "See F04, F06",
+      "blockers": []
+    },
+    {
+      "route": "/admin/audit",
+      "component": "AdminAuditPage",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty",
+        "rich"
+      ],
+      "additionalStates": [],
+      "findings": [],
+      "assessment": "No material route-specific finding in inspected states; retain current layout. Shared shell/style checks still apply.",
+      "blockers": []
+    },
+    {
+      "route": "*",
+      "component": "NotFound",
+      "widths": [
+        360,
+        768,
+        1440
+      ],
+      "datasetStates": [
+        "empty"
+      ],
+      "additionalStates": [],
+      "findings": [],
+      "assessment": "No material route-specific finding in inspected states; retain current layout. Shared shell/style checks still apply.",
+      "blockers": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "priority": "P1",
+      "title": "Keep the pharmacist dashboard alive after a failed request",
+      "routes": [
+        "/pharmacist/dashboard"
+      ],
+      "section": "Average review time / whole dashboard",
+      "state": "Injected HTTP 500; 360 and 1440 px",
+      "observed": "The entire workspace is replaced by the global error boundary: Cannot read properties of null (reading avgReviewHoursLast30Days).",
+      "cause": "The conditional summary?.avgReviewHoursLast30Days !== null passes when summary is null; the selected branch dereferences summary.",
+      "fix": "Guard the loaded summary and finite metric value. Add a persistent inline failure message and Retry, keeping the role navigation available.",
+      "files": "frontend/src/pages/pharmacist/PharmacistDashboard.jsx:186",
+      "acceptance": "A rejected summary request shows a local error without a runtime exception; Retry restores real metrics. Null, zero and numeric review times render distinctly.",
+      "screenshots": [
+        "pharmacist-dashboard-error-1440.jpg",
+        "pharmacist-dashboard-error-360.jpg"
+      ],
+      "basis": "Browser fixtures + source review"
+    },
+    {
+      "id": "F02",
+      "priority": "P1",
+      "title": "Separate failed requests from genuine empty work queues",
+      "routes": [
+        "/admin/dashboard",
+        "/ngo/dashboard",
+        "/donor/handovers",
+        "/ngo/requirements",
+        "/donor/nearby",
+        "/ngo/find",
+        "/notifications"
+      ],
+      "section": "Summary metrics, empty lists and search results",
+      "state": "Injected HTTP 500; 360 and 1440 px",
+      "observed": "Admin shows Queue clear, All organizations reviewed and zero metrics after failure. Other routes show No handovers/notifications, Post First Requirement, or Expand radius after data failed to load. Some show a transient toast, but the settled page still implies a successful empty result.",
+      "cause": "Catch paths retain null/empty initial data and then render the ordinary empty branch. Admin explicitly catches overview errors to null and uses ?? 0.",
+      "fix": "Use explicit loading/error/success-empty/success-data states per resource. Display inline Retry with retained filters; use an unknown metric dash on error. Suppress all-clear checks and first-use artwork until a successful empty response. Reuse the working donation-history and verification-queue error patterns.",
+      "files": "frontend/src/pages/admin/AdminDashboard.jsx:27; frontend/src/pages/ngo/NgoDashboard.jsx; frontend/src/pages/donor/DonorHandoversPage.jsx; frontend/src/pages/ngo/NgoRequirements.jsx; frontend/src/pages/donor/DonorNearby.jsx; frontend/src/pages/ngo/NgoFindMedicines.jsx; frontend/src/pages/user/NotificationsPage.jsx",
+      "acceptance": "For each affected route: HTTP 500 never reads as zero results or completed work; Retry works without resetting filters. A successful [] still shows the intended empty state. Partial dashboard failures identify only the failed section.",
+      "screenshots": [
+        "admin-dashboard-error-1440.jpg",
+        "ngo-requirements-error-360.jpg",
+        "notifications-error-1440.jpg",
+        "donor-donations-error-1440.jpg"
+      ],
+      "basis": "Browser fixtures + source review"
+    },
+    {
+      "id": "F03",
+      "priority": "P1",
+      "title": "Make registration role selection work from the keyboard",
+      "routes": [
+        "/register"
+      ],
+      "section": "Donor / pharmacist / NGO role cards",
+      "state": "Keyboard Tab traversal; 360 and 1440 px",
+      "observed": "Tab bypasses every role card and reaches Continue as donor. Mouse users can choose roles; keyboard users cannot reach those choices.",
+      "cause": "Clickable div elements have no native input, tab stop or key handling.",
+      "fix": "Use a fieldset and labelled native radio inputs styled as cards, with selected state and visible focus. Preserve existing role-specific fields and validation.",
+      "files": "frontend/src/pages/auth/Register.jsx:238",
+      "acceptance": "Tab reaches the role group; arrow keys select all three roles; Continue announces the selected role and opens its correct form.",
+      "screenshots": [
+        "register-keyboard-1440.jpg"
+      ],
+      "basis": "Browser fixtures + source review"
+    },
+    {
+      "id": "F04",
+      "priority": "P1",
+      "title": "Give shared drawers dialog semantics and focus containment",
+      "routes": [
+        "/admin/donations",
+        "/admin/users",
+        "/admin/organizations",
+        "/admin/handovers"
+      ],
+      "section": "Inspect/details drawer",
+      "state": "Opened by Inspect; keyboard; 360 and 1440 px",
+      "observed": "No dialog is exposed. Focus remains on the background Inspect button; ten subsequent Tabs traverse background Inspect buttons.",
+      "cause": "Drawer handles Escape and body overflow but has no initial focus, trap, aria-modal, accessible title relationship or restoration.",
+      "fix": "Reuse the existing Modal focus-management pattern in Drawer. Focus Close or its heading on entry, contain Tab/Shift+Tab, make background inert, and restore the exact opener on close. Keep the content independently scrollable. Audit every Drawer consumer.",
+      "files": "frontend/src/components/ui/Drawer.jsx:20; frontend/src/components/ui/Modal.jsx; frontend/src/components/matching/HandoverDetailsDrawer.jsx",
+      "acceptance": "One named modal dialog is announced; keyboard stays inside; Escape and Close restore the opener; background cannot be activated. Existing Modal is a useful reference and was not found to share this defect.",
+      "screenshots": [
+        "drawer-viewport-1440.jpg",
+        "drawer-viewport-360.jpg"
+      ],
+      "basis": "Browser fixtures + source review"
+    },
+    {
+      "id": "F05",
+      "priority": "P1",
+      "title": "Wrap medicine identities and statuses within the mobile detail card",
+      "routes": [
+        "/donor/donations/:id"
+      ],
+      "section": "Donated Medicines / item header",
+      "state": "One representative medicine; 360 px",
+      "observed": "The medicine card extends beyond the viewport and cuts status information. The main element has clientWidth 360 and scrollWidth 400 although document overflow checks pass. Header content measures 342 px inside a 244 px container.",
+      "cause": "A fixed horizontal flex relationship between the identity and badge group exceeds available card width; nested padding compounds the problem.",
+      "fix": "Apply min-width:0 to the identity, wrap or move badges below it, allow identifiers to break safely, and use smaller mobile card padding. Keep all status labels visible; do not mask the problem with overflow:hidden.",
+      "files": "frontend/src/pages/donor/DonationDetail.jsx:620; frontend/src/layouts/DashboardLayout.jsx",
+      "acceptance": "At 360 px the main needs no horizontal scroll; long medicine names and IDs plus two badges remain readable. Recheck 200% text size and tablet/desktop card alignment.",
+      "screenshots": [
+        "donor-donations-id-sparse-360.jpg"
+      ],
+      "basis": "Browser fixtures + source review"
+    },
+    {
+      "id": "F06",
+      "priority": "P2",
+      "title": "Expose row actions and the first record earlier on mobile",
+      "routes": [
+        "/admin/donations",
+        "/admin/users",
+        "/pharmacist/history",
+        "/admin/matching",
+        "/admin/handovers",
+        "/ngo/handovers/:id"
+      ],
+      "section": "Operational list headers, filters and tables",
+      "state": "Realistic dataset: 20 records (paginated); 360 px, compared with 768/1440",
+      "observed": "Admin donations stacks five metrics, four filters and Reset before the table; its first record is around the bottom of a 1000 px viewport. Inspect is horizontally offscreen. User management also hides action columns beyond the visible table edge. Handover manifests require horizontal reading.",
+      "cause": "Desktop table and filter composition is retained at narrow widths; all summary/filter controls have equal persistent weight.",
+      "fix": "Use compact mobile record summaries with identity, status and primary Inspect action visible; keep secondary fields in details. Follow MyDonations mobile cards. Put date filters behind a labelled More filters control and compress metric cells. Keep desktop tables, with an accessible named scroll region and a visible overflow cue where a matrix is necessary.",
+      "files": "frontend/src/pages/admin/AdminDonations.jsx; frontend/src/pages/admin/AdminUsersPage.jsx; frontend/src/pages/pharmacist/PharmacistHistory.jsx; frontend/src/pages/admin/AdminMatching.jsx; frontend/src/pages/admin/AdminHandoversPage.jsx",
+      "acceptance": "At 360x800 the first result and primary action are available without horizontal scrolling. Filter values/count remain obvious. Every table-only action is keyboard reachable at all widths.",
+      "screenshots": [
+        "admin-donations-rich-360.jpg",
+        "admin-users-rich-360.jpg",
+        "ngo-handovers-id-sparse-360.jpg"
+      ],
+      "basis": "Browser fixtures + source review"
+    },
+    {
+      "id": "F07",
+      "priority": "P2",
+      "title": "Restore contrast through shared semantic tokens",
+      "routes": [
+        "/",
+        "/admin/analytics",
+        "/donor/handovers/:id",
+        "/ngo/find",
+        "/admin/users",
+        "/pharmacist/verification"
+      ],
+      "section": "Muted metadata, teal actions, handover heading and footer",
+      "state": "Desktop axe WCAG checks + visual review; mobile comparison",
+      "observed": "Examples: white small text on #009689 is 3.66:1; slate-400 text on white is 2.63:1; footer green Online on paper is 3.04:1. The handover pass title is dark on teal rather than white (about 3.34:1).",
+      "cause": "Ad hoc Tailwind teal/slate values bypass the safer shared primary button; global heading color overrides inherited white text on the pass.",
+      "fix": "Use the established #0F766E primary action token, a darker muted-text token, and explicit on-dark heading styles. Retain amber/red/green meanings using accessible foreground/background pairs. Audit shared Card/StatCard descriptions and local overrides together.",
+      "files": "frontend/src/index.css:68; frontend/src/components/ui/Button.jsx; frontend/src/components/ui/StatCard.jsx; frontend/src/components/transfer/HandoverPassPanel.jsx; frontend/src/components/layout/Footer.jsx; frontend/src/pages/admin/AdminAnalyticsPage.jsx",
+      "acceptance": "Small text reaches 4.5:1, large text 3:1, and meaningful control boundaries 3:1. Re-run axe and manually inspect focus/hover/disabled and on-dark surfaces. Do not treat automated passes as full certification.",
+      "screenshots": [
+        "admin-analytics-rich-360.jpg",
+        "home-empty-1440.jpg"
+      ],
+      "basis": "Browser fixtures + source review"
+    },
+    {
+      "id": "F08",
+      "priority": "P2",
+      "title": "Repair visible UTF-8 copy corruption",
+      "routes": [
+        "/donor/donate",
+        "/donor/donate/:id",
+        "/donor/matches",
+        "/pharmacist/verification",
+        "/pharmacist/verification/:donationId",
+        "/pharmacist/history",
+        "/admin/reports",
+        "/admin/verification",
+        "/admin/pharmacists"
+      ],
+      "section": "Medicine metadata separators, storage temperature and report notes",
+      "state": "Empty/sparse/rich fixtures; all three widths",
+      "observed": "Fixed UI strings visibly contain â€¢, â€”, or Â°C. This is especially distracting in medicine and verification metadata.",
+      "cause": "Literal source strings were saved with double-encoded punctuation; this is not a font issue.",
+      "fix": "Correct UI-owned literals to UTF-8 bullets, em dashes and degree symbols; prefer small metadata layout elements over repeated separator strings. Preserve user-supplied names, codes and identifiers.",
+      "files": "frontend/src/pages/donor/DonateWizard.jsx; frontend/src/components/matching/ClaimCard.jsx; frontend/src/pages/pharmacist/VerificationDetail.jsx; frontend/src/pages/pharmacist/PharmacistHistory.jsx; frontend/src/pages/admin/AdminReportsPage.jsx; frontend/src/pages/admin/AdminPharmacists.jsx",
+      "acceptance": "No corrupted punctuation appears in fixed UI text across sparse and populated captures; temperature reads °C and metadata separation survives wrapping.",
+      "screenshots": [
+        "pharmacist-verification-donationId-sparse-360.jpg",
+        "admin-reports-empty-1440.jpg"
+      ],
+      "basis": "Browser fixtures + source review"
+    },
+    {
+      "id": "F09",
+      "priority": "P2",
+      "title": "Finish shared auth landmarks and field names",
+      "routes": [
+        "/login",
+        "/register",
+        "/forgot-password",
+        "/reset-password/:token",
+        "/verify",
+        "/verify/:medicineId"
+      ],
+      "section": "Skip navigation, password controls and medicine lookup",
+      "state": "Keyboard + DOM/axe inspection; desktop/mobile",
+      "observed": "AuthLayout has no main target for the application skip link. Reset-password labels are not associated with their inputs and its icon-only visibility toggles have no accessible names. Public medicine lookup has a placeholder without a persistent associated label.",
+      "cause": "The shared auth shell and these forms do not apply the landmark/label conventions used by newer controls.",
+      "fix": "Give the auth content a single main#main-content with a focus target. Connect labels through id/htmlFor; label every password toggle Show password/Hide password, including state. Add a visible medicine ID label and associated format hint; preserve validation and autocomplete.",
+      "files": "frontend/src/layouts/AuthLayout.jsx:14; frontend/src/pages/auth/ResetPassword.jsx:121; frontend/src/pages/public/VerifyPage.jsx:104",
+      "acceptance": "Skip link places focus in main; each input has a stable accessible name after typing; password toggle announces purpose/state. Keyboard can complete recovery and public verification without relying on placeholder text.",
+      "screenshots": [
+        "reset-password-token-sparse-360.jpg",
+        "verify-empty-360.jpg"
+      ],
+      "basis": "Browser fixtures + source review"
+    },
+    {
+      "id": "F10",
+      "priority": "P2",
+      "title": "Make the analytics filter bar and metrics subordinate to the trend",
+      "routes": [
+        "/admin/analytics"
+      ],
+      "section": "Sticky date/export controls and ten metric cards",
+      "state": "20-record fixture; 360 px compared with tablet/desktop",
+      "observed": "The sticky control panel occupies roughly 200 px and overlaps metric content while scrolling. Ten similar metric cards defer the main trend far down the page.",
+      "cause": "A tall desktop-style sticky toolbar and equal-weight metric grid are stacked together at mobile width.",
+      "fix": "Use a compact mobile date range row with an expandable filter/export section; avoid a tall sticky panel. Show four primary measures first and disclose secondary measures. Bring the existing donations trend before secondary breakdowns; keep desktop chart emphasis.",
+      "files": "frontend/src/pages/admin/AdminAnalyticsPage.jsx:229",
+      "acceptance": "At 360 px controls do not cover metric labels and occupy no more than about 120 px when collapsed; one primary trend is reached after the initial key metrics. Filters and export retain their current behavior.",
+      "screenshots": [
+        "admin-analytics-rich-360.jpg",
+        "admin-analytics-rich-1440.jpg"
+      ],
+      "basis": "Browser fixtures + source review"
+    },
+    {
+      "id": "F11",
+      "priority": "P3",
+      "title": "Compact successful empty panels instead of adding decoration",
+      "routes": [
+        "/admin/dashboard",
+        "/donor/dashboard",
+        "/pharmacist/dashboard"
+      ],
+      "section": "Inset queue cards and first-use grouping",
+      "state": "Successful zero records; 768/1440 px",
+      "observed": "Repeated inset empty boxes, large padding and duplicated borders make quiet dashboards feel unfinished. The donor already has a meaningful first-use illustration; adding artwork to every adjacent zero-data panel would amplify the emptiness.",
+      "cause": "EmptyState always uses p-8 and a dashed border even inside padded Card containers; the same visual treatment serves first-use and routine clear queues.",
+      "fix": "Add compact/inset presentation to EmptyState: 16–20 px padding, no nested dashed frame, concise status and adjacent next action. Keep one first-use focal block with explanation and action together; retain generous reading space on public copy/forms.",
+      "files": "frontend/src/components/ui/EmptyState.jsx:22; frontend/src/pages/admin/AdminDashboard.jsx; frontend/src/pages/donor/DonorDashboard.jsx; frontend/src/pages/pharmacist/PharmacistDashboard.jsx",
+      "acceptance": "Successful clear queues render compact status rows; first-use actions sit directly below explanation; populated layouts still handle 20 records. Error states remain distinct per F02.",
+      "screenshots": [
+        "admin-dashboard-empty-1440.jpg",
+        "donor-dashboard-empty-1440.jpg"
+      ],
+      "basis": "Browser fixtures + source review"
+    },
+    {
+      "id": "F12",
+      "priority": "P3",
+      "title": "Offer recovery from filtered-empty donation history",
+      "routes": [
+        "/donor/donations"
+      ],
+      "section": "No matching donations",
+      "state": "Search NO-MATCH with populated fixture; 360/1440 px",
+      "observed": "The empty result explains that nothing matches but still emphasizes submitting another donation.",
+      "cause": "The first-use action is reused for filtered results rather than recovering the existing list.",
+      "fix": "Make Clear search / Reset filters the immediate action in filtered-empty state. Reserve Submit donation and record artwork for genuinely empty history; preserve the primary New donation control.",
+      "files": "frontend/src/pages/donor/MyDonations.jsx",
+      "acceptance": "With a nonempty history and a no-match query, one action restores results without navigation; first-use still leads directly to donation submission.",
+      "screenshots": [
+        "donor-donations-filtered-360.jpg"
+      ],
+      "basis": "Browser fixtures + source review"
+    },
+    {
+      "id": "F13",
+      "priority": "P2",
+      "title": "Avoid asserting service health without checking it",
+      "routes": [
+        "/",
+        "/about",
+        "/for-ngos",
+        "/terms",
+        "/privacy"
+      ],
+      "section": "Footer Online / health link",
+      "state": "Local frontend runtime; desktop/mobile",
+      "observed": "Online is always displayed. Opening /api/health on the running Vite frontend returns HTTP 200 text/html containing the SPA, not a health response.",
+      "cause": "Footer hard-codes the status and uses a relative URL without a local API proxy. Production reverse-proxy behavior was not available to verify.",
+      "fix": "Remove the unsupported Online claim, or query the configured backend health endpoint and show checking/available/unavailable truthfully. Build the link from the existing API configuration; handle unknown health without implying a clinical workflow is operational.",
+      "files": "frontend/src/components/layout/Footer.jsx:23; frontend/vite.config.js",
+      "acceptance": "With backend unavailable status never says Online; health link returns the intended health JSON in local and deployed environments. Confirm deployment routing separately.",
+      "screenshots": [
+        "home-empty-1440.jpg"
+      ],
+      "basis": "Browser runtime + source review; deployment-dependent link behavior"
+    },
+    {
+      "id": "F14",
+      "priority": "P3",
+      "title": "Honor reduced motion in numeric count-up too",
+      "routes": [
+        "/"
+      ],
+      "section": "Public impact counters",
+      "state": "Source-confirmed gap; artwork reduced-motion browser checks",
+      "observed": "The illustration components preserve finished compositions in reduced-motion mode, but useCountUp starts a 60 fps interval from zero for 1200 ms without reading the preference. Counter timing was not separately instrumented in this audit.",
+      "cause": "CSS reduced-motion rules cannot stop React state updates driven by setInterval.",
+      "fix": "Read the existing reduced-motion hook and immediately return the target value when reduction is requested. Keep ordinary count-up short and avoid announcing every intermediate value.",
+      "files": "frontend/src/hooks/useCountUp.js:8; frontend/src/pages/public/Home.jsx:26",
+      "acceptance": "With reduce enabled the first loaded metric displays the final number and schedules no animation interval; normal mode settles once and leaves controls still.",
+      "screenshots": [],
+      "basis": "Source-only counter finding; reduced-motion artwork inspected in browser"
+    }
+  ],
+  "checks": {
+    "lint": {
+      "command": "npm run lint -- --format json --output-file ../.tmp/audit-2026-12-10/lint.json",
+      "exit": 0,
+      "errors": 0,
+      "warnings": 259
+    },
+    "tests": {
+      "command": "npm test",
+      "exit": 0,
+      "files": 7,
+      "testsPassed": 44
+    },
+    "build": {
+      "command": "npm run build",
+      "exit": 0,
+      "modules": 2753
+    }
+  }
+}

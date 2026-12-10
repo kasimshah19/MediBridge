@@ -24,7 +24,7 @@ export default function SafetyComplianceSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold tracking-normal mb-3">
-            <ShieldAlert size={14} className="text-teal-600" />
+            <ShieldAlert size={14} className="text-primary-700" />
             <span>Strict Safety Guidelines</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-semibold text-text-heading tracking-tight">
@@ -40,7 +40,7 @@ export default function SafetyComplianceSection() {
           {/* Column 1: What We Accept (Green) */}
           <div className="p-7 sm:p-8 rounded-2xl bg-emerald-50/40 border border-emerald-200/80 shadow-soft">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-xs">
                 <CheckCircle2 size={22} />
               </div>
               <div>
@@ -56,7 +56,7 @@ export default function SafetyComplianceSection() {
             <ul className="space-y-3.5">
               {acceptedItems.map((item, idx) => (
                 <li key={idx} className="flex items-start gap-3 text-xs sm:text-sm text-emerald-900">
-                  <CheckCircle2 size={18} className="text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 size={18} className="text-emerald-700 flex-shrink-0 mt-0.5" />
                   <span className="leading-relaxed font-medium">{item}</span>
                 </li>
               ))}

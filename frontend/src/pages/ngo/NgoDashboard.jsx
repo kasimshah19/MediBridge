@@ -7,7 +7,7 @@ import {
   CheckCircle2,
   ArrowRight,
 } from 'lucide-react';
-import toast from 'react-hot-toast';
+import RequestError from '../../components/ui/RequestError';
 import { useAuth } from '../../context/AuthContext';
 import { getNgoSummary } from '../../api/ngo.api';
 import Card from '../../components/ui/Card';
@@ -21,6 +21,7 @@ export default function NgoDashboard() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState(null);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     fetchSummary();
@@ -28,11 +29,12 @@ export default function NgoDashboard() {
 
   const fetchSummary = async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await getNgoSummary();
       setSummary(res.data);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to load NGO summary metrics.');
+      setError(err.response?.data?.message || 'Clinic summary could not be loaded.');
     } finally {
       setLoading(false);
     }
@@ -68,6 +70,8 @@ export default function NgoDashboard() {
         <div className="py-12 flex justify-center">
           <Spinner size="lg" />
         </div>
+      ) : error ? (
+        <RequestError title="Unable to load clinic summary" message={error} onRetry={fetchSummary} />
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
@@ -93,6 +97,7 @@ export default function NgoDashboard() {
         </div>
       )}
 
+      {!loading && !error && (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-6">
           <Card className="p-6 h-full flex flex-col justify-between gap-4">
@@ -115,15 +120,15 @@ export default function NgoDashboard() {
 
               <div className="bg-[#FAFAFA] rounded-xl p-4 border border-neutral-900/8 space-y-2">
                 <div className="flex items-center gap-2 text-xs text-[#525252]">
-                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#16A34A] shrink-0" />
+                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-success shrink-0" />
                   <span>Verified by licensed volunteer pharmacists</span>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-[#525252]">
-                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#16A34A] shrink-0" />
+                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-success shrink-0" />
                   <span>Automated screening and compliance checks passed</span>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-[#525252]">
-                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#16A34A] shrink-0" />
+                  <CheckCircle2 size={15} strokeWidth={1.5} className="text-success shrink-0" />
                   <span>Batch and expiry verification logged</span>
                 </div>
               </div>
@@ -162,7 +167,7 @@ export default function NgoDashboard() {
                         </span>
                         <ClaimStatusBadge status={claim.status} size="xs" />
                       </div>
-                      <p className="text-xs text-[#737373] mt-0.5">
+                      <p className="text-xs text-text-muted mt-0.5">
                         Donation {claim.donationId?.donationCode || ''} · {claim.donorId?.city || 'Local area'}
                       </p>
                     </div>
@@ -176,14 +181,15 @@ export default function NgoDashboard() {
                 ))}
               </div>
             ) : (
-              <div className="py-12 text-center text-xs text-[#737373]">
-                <HeartHandshake size={24} strokeWidth={1.5} className="text-[#737373] mx-auto mb-2" />
+              <div className="py-12 text-center text-xs text-text-muted">
+                <HeartHandshake size={24} strokeWidth={1.5} className="text-text-muted mx-auto mb-2" />
                 <span>No active claims or requests yet</span>
               </div>
             )}
           </Card>
         </div>
       </div>
+      )}
     </div>
   );
 }

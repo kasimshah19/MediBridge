@@ -13,7 +13,7 @@ const FILTER_ITEMS = [
   { key: 'critical', label: 'Critical', icon: AlertTriangle, activeClass: 'bg-rose-600 text-white border-rose-600' },
   { key: 'high', label: 'High', icon: AlertCircle, activeClass: 'bg-amber-600 text-white border-amber-600' },
   { key: 'medium', label: 'Medium', icon: Clock, activeClass: 'bg-sky-600 text-white border-sky-600' },
-  { key: 'normal', label: 'Normal', icon: ShieldCheck, activeClass: 'bg-emerald-600 text-white border-emerald-600' },
+  { key: 'normal', label: 'Normal', icon: ShieldCheck, activeClass: 'bg-emerald-700 text-white border-emerald-600' },
   { key: 'expired', label: 'Expired', icon: XCircle, activeClass: 'bg-slate-700 text-white border-slate-700' },
 ];
 
@@ -44,7 +44,7 @@ export default function PriorityFilterChips({
             onClick={() => onSelect(item.key)}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors duration-150 cursor-pointer ${
               isSelected
-                ? item.activeClass || 'bg-primary-600 text-white border-primary-600 shadow-sm'
+                ? item.activeClass || 'bg-primary-700 text-white border-primary-600 shadow-sm'
                 : 'bg-white text-slate-700 border-slate-200 hover:border-primary-300 hover:bg-slate-50'
             }`}
           >

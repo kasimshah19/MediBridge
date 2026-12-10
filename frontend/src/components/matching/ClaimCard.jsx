@@ -61,7 +61,7 @@ export default function ClaimCard({
     : claim.donorId?.name || 'Donor';
 
   const counterpartySub = isDonor
-    ? `${claim.organizationId?.type?.replace('_', ' ') || 'NGO'} â€¢ ${claim.organizationId?.city || ''}`
+    ? `${claim.organizationId?.type?.replace('_', ' ') || 'NGO'} • ${claim.organizationId?.city || ''}`
     : `${claim.donorId?.city || 'Local area'}`;
 
   return (
@@ -87,7 +87,7 @@ export default function ClaimCard({
       <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 flex-shrink-0">
-            {isDonor ? <Building2 className="w-5 h-5 text-blue-600" /> : <User className="w-5 h-5 text-teal-600" />}
+            {isDonor ? <Building2 className="w-5 h-5 text-blue-600" /> : <User className="w-5 h-5 text-primary-700" />}
           </div>
           <div>
             <h4 className="text-sm font-semibold text-slate-900">{counterpartyName}</h4>
@@ -97,7 +97,7 @@ export default function ClaimCard({
 
         {claim.donationId && (
           <div className="text-left sm:text-right text-xs">
-            <span className="text-slate-400 block text-xs font-medium">Donation Ref</span>
+            <span className="text-text-muted block text-xs font-medium">Donation Ref</span>
             <span className="font-mono font-semibold text-slate-700">
               {claim.donationId.donationCode || claim.donationId}
             </span>
@@ -199,7 +199,7 @@ export default function ClaimCard({
             <Button
               size="xs"
               variant="primary"
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-1.5"
+              className="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold flex items-center gap-1.5"
               onClick={() => onViewHandover(claim)}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -225,7 +225,7 @@ export default function ClaimCard({
                 <Button
                   size="xs"
                   variant="primary"
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold"
                   onClick={() => onAccept(claim)}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 mr-1" />

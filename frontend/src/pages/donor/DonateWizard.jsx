@@ -97,8 +97,8 @@ const PACKAGING_CONDITIONS = [
 ];
 
 const STORAGE_CONDITIONS = [
-  { id: 'room_temperature', label: 'Room Temperature (Clean & Dry, <25Â°C)' },
-  { id: 'refrigerated', label: 'Refrigerated (2Â°C - 8Â°C, Cold Chain)' },
+  { id: 'room_temperature', label: 'Room Temperature (Clean & Dry, <25°C)' },
+  { id: 'refrigerated', label: 'Refrigerated (2°C - 8°C, Cold Chain)' },
   { id: 'unknown', label: 'Unknown or Unmonitored Storage' },
   { id: 'exposed_heat_or_moisture', label: 'Exposed to Heat, Direct Sun, or Dampness' },
 ];
@@ -749,7 +749,7 @@ export default function DonateWizard() {
 
           {/* Breakdown of items */}
           <div className="mt-8 text-left space-y-3">
-            <h4 className="text-xs font-medium text-[#737373]">
+            <h4 className="text-xs font-medium text-text-muted">
               Screening breakdown ({submitResult.items?.length} items)
             </h4>
 
@@ -774,7 +774,7 @@ export default function DonateWizard() {
                           </span>
                         </div>
                         <p className="text-xs text-text-muted">
-                          Batch: {item.batchNumber} â€¢ Expiry: {new Date(item.expiryDate).toLocaleDateString()} â€¢ Qty: {item.quantity} {item.unit}
+                          Batch: {item.batchNumber} • Expiry: {new Date(item.expiryDate).toLocaleDateString()} • Qty: {item.quantity} {item.unit}
                         </p>
                       </div>
 
@@ -968,7 +968,7 @@ export default function DonateWizard() {
                           {item.name || 'Untitled Medicine Item'}
                         </p>
                         <p className="text-xs text-text-muted">
-                          Batch: {item.batchNumber || 'â€”'} â€¢ Qty: {item.quantity} {item.unit}
+                          Batch: {item.batchNumber || '—'} • Qty: {item.quantity} {item.unit}
                         </p>
                       </div>
                     </div>
@@ -987,7 +987,7 @@ export default function DonateWizard() {
                           handleDuplicateItem(index);
                         }}
                         title="Duplicate item"
-                        className="p-1.5 text-slate-400 hover:text-teal-700 rounded-lg hover:bg-slate-200/50"
+                        className="p-1.5 text-text-muted hover:text-teal-700 rounded-lg hover:bg-slate-200/50"
                       >
                         <Copy size={14} />
                       </button>
@@ -999,12 +999,12 @@ export default function DonateWizard() {
                             handleRemoveItem(index);
                           }}
                           title="Remove item"
-                          className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-slate-200/50"
+                          className="p-1.5 text-text-muted hover:text-rose-600 rounded-lg hover:bg-slate-200/50"
                         >
                           <Trash2 size={14} />
                         </button>
                       )}
-                      <div className="text-slate-400 pl-1">
+                      <div className="text-text-muted pl-1">
                         {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                       </div>
                     </div>
@@ -1204,7 +1204,7 @@ export default function DonateWizard() {
                               onChange={(e) =>
                                 handleItemFieldChange(index, 'isPrescriptionOnly', e.target.checked)
                               }
-                              className="rounded text-teal-600 focus:ring-teal-500 w-4 h-4"
+                              className="rounded text-primary-700 focus:ring-teal-500 w-4 h-4"
                             />
                             <span className="text-xs font-semibold text-text-heading">
                               Prescription Drug (Rx)
@@ -1245,7 +1245,7 @@ export default function DonateWizard() {
                       #{itemIdx + 1} {item.name}
                     </span>
                     <p className="text-xs text-text-muted">
-                      Batch: {item.batchNumber} â€¢ Photos: {item.photos?.length || 0} of {config.maxPhotos}
+                      Batch: {item.batchNumber} • Photos: {item.photos?.length || 0} of {config.maxPhotos}
                     </p>
                   </div>
                   {(item.photos?.length || 0) >= 1 ? (
@@ -1611,7 +1611,7 @@ export default function DonateWizard() {
                   onChange={(e) =>
                     setDeclarations((d) => ({ ...d, sealedAndUnused: e.target.checked }))
                   }
-                  className="rounded text-teal-600 focus:ring-teal-500 w-4 h-4 mt-0.5"
+                  className="rounded text-primary-700 focus:ring-teal-500 w-4 h-4 mt-0.5"
                 />
                 <span className="text-text-body leading-relaxed">
                   I confirm that all donated medicines are in their <strong>original, sealed, and unused blister strips or bottles</strong> with no broken seals.
@@ -1625,7 +1625,7 @@ export default function DonateWizard() {
                   onChange={(e) =>
                     setDeclarations((d) => ({ ...d, storedProperly: e.target.checked }))
                   }
-                  className="rounded text-teal-600 focus:ring-teal-500 w-4 h-4 mt-0.5"
+                  className="rounded text-primary-700 focus:ring-teal-500 w-4 h-4 mt-0.5"
                 />
                 <span className="text-text-body leading-relaxed">
                   I confirm that all items have been stored in <strong>clean, dry room-temperature conditions</strong> away from extreme heat, moisture, or direct sunlight.
@@ -1639,7 +1639,7 @@ export default function DonateWizard() {
                   onChange={(e) =>
                     setDeclarations((d) => ({ ...d, notControlled: e.target.checked }))
                   }
-                  className="rounded text-teal-600 focus:ring-teal-500 w-4 h-4 mt-0.5"
+                  className="rounded text-primary-700 focus:ring-teal-500 w-4 h-4 mt-0.5"
                 />
                 <span className="text-text-body leading-relaxed">
                   I confirm that none of these items are <strong>controlled, narcotic, habit-forming, or Schedule X pharmaceuticals</strong>.
@@ -1653,7 +1653,7 @@ export default function DonateWizard() {
                   onChange={(e) =>
                     setDeclarations((d) => ({ ...d, genuineInfo: e.target.checked }))
                   }
-                  className="rounded text-teal-600 focus:ring-teal-500 w-4 h-4 mt-0.5"
+                  className="rounded text-primary-700 focus:ring-teal-500 w-4 h-4 mt-0.5"
                 />
                 <span className="text-text-body leading-relaxed">
                   I certify that all details, batch numbers, and photographs submitted are <strong>genuine and accurate to the best of my knowledge</strong>.

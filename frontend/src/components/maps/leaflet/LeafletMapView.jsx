@@ -170,7 +170,7 @@ export default function LeafletMapView({
         )}
 
         {originPoint && (
-          <Marker position={[originPoint.lat, originPoint.lng]} icon={userIcon}>
+          <Marker position={[originPoint.lat, originPoint.lng]} icon={userIcon} title={originLabel || 'Search origin'} alt={originLabel || 'Search origin'}>
             <Popup>
               <div className="text-xs font-semibold text-neutral-900">{originLabel}</div>
             </Popup>
@@ -186,6 +186,8 @@ export default function LeafletMapView({
 
           return (
             <Marker
+              title={marker.label || 'Nearby location'}
+              alt={marker.label || 'Nearby location'}
               key={marker.id}
               position={[marker.lat, marker.lng]}
               icon={icon}

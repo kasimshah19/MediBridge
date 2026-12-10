@@ -293,7 +293,7 @@ export const NgoHandoverScanPage = () => {
           <div className="flex items-center gap-2">
             <span
               className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${
-                step >= 1 ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600'
+                step >= 1 ? 'bg-primary-700 text-white' : 'bg-slate-200 text-slate-600'
               }`}
             >
               1
@@ -301,7 +301,7 @@ export const NgoHandoverScanPage = () => {
             <div className="w-6 h-0.5 bg-slate-200" />
             <span
               className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${
-                step >= 2 ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600'
+                step >= 2 ? 'bg-primary-700 text-white' : 'bg-slate-200 text-slate-600'
               }`}
             >
               2
@@ -309,7 +309,7 @@ export const NgoHandoverScanPage = () => {
             <div className="w-6 h-0.5 bg-slate-200" />
             <span
               className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${
-                step === 3 ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600'
+                step === 3 ? 'bg-primary-700 text-white' : 'bg-slate-200 text-slate-600'
               }`}
             >
               3
@@ -370,10 +370,11 @@ export const NgoHandoverScanPage = () => {
             ) : (
               <div className="max-w-md mx-auto space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label htmlFor="handover-transfer-code" className="block text-xs font-semibold text-slate-700 mb-1">
                     Transfer Code (Optional if single match)
                   </label>
                   <input
+                    id="handover-transfer-code"
                     type="text"
                     placeholder="TRF-2026-000001"
                     value={transferCode}
@@ -383,10 +384,11 @@ export const NgoHandoverScanPage = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label htmlFor="handover-pass-code" className="block text-xs font-semibold text-slate-700 mb-1">
                     10-Character Handover Pass Code *
                   </label>
                   <ManualCodeInput
+                    id="handover-pass-code"
                     value={tokenInput}
                     onChange={setTokenInput}
                     onEnter={() => handlePerformLookup(transferCode, tokenInput)}
@@ -535,19 +537,19 @@ export const NgoHandoverScanPage = () => {
         {/* STEP 3: SUCCESS & RECEIPT */}
         {step === 3 && completedTransfer && (
           <Card className="p-8 border border-slate-200 bg-white text-center max-w-lg mx-auto shadow-md">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="w-9 h-9" />
+            <div className="w-12 h-12 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center mx-auto mb-4">
+              <FileText className="w-6 h-6" />
             </div>
 
-            <h2 className="text-2xl font-semibold text-slate-900">Handover Finalized!</h2>
+            <h2 className="text-2xl font-semibold text-slate-900">Receipt decisions recorded</h2>
             <p className="text-sm text-slate-600 mt-2 mb-6">
-              Transfer <strong className="font-mono text-slate-800">{completedTransfer.transferCode}</strong> has been successfully received and cryptographically sealed into the MediBridge chain of custody.
+              Transfer <strong className="font-mono text-slate-800">{completedTransfer.transferCode}</strong> has been updated with the receipt decisions below. Completed transfers can include rejected items; check each outcome in the receipt.
             </p>
 
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs space-y-2 mb-6 text-left">
               <div className="flex justify-between">
                 <span className="text-slate-500">Status:</span>
-                <span className="font-semibold text-emerald-700 capitalize">{completedTransfer.status}</span>
+                <span className="font-medium text-slate-800 capitalize">{completedTransfer.status?.replaceAll('_', ' ')}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Items Received:</span>
@@ -556,8 +558,12 @@ export const NgoHandoverScanPage = () => {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Ledger Hash Sealed:</span>
-                <span className="font-mono text-teal-700 font-semibold">SHA-256 VERIFIED</span>
+                <span className="text-slate-500">Items rejected:</span>
+                <span className="font-medium text-slate-800">{completedTransfer.items?.filter(item => item.status === 'rejected').length || 0}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Items pending:</span>
+                <span className="font-medium text-slate-800">{completedTransfer.items?.filter(item => item.status === 'pending').length || 0}</span>
               </div>
             </div>
 

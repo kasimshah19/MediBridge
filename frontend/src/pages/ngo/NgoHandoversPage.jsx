@@ -72,7 +72,7 @@ export const NgoHandoversPage = () => {
                 onClick={() => setStatusFilter(tab)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg capitalize transition-colors ${
                   statusFilter === tab
-                    ? 'bg-teal-600 text-white shadow-xs'
+                    ? 'bg-primary-700 text-white shadow-xs'
                     : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
               >
@@ -82,7 +82,7 @@ export const NgoHandoversPage = () => {
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-text-muted absolute left-3 top-2.5" />
             <input
               type="text"
               placeholder="Search code or donor..."
@@ -96,7 +96,7 @@ export const NgoHandoversPage = () => {
         {/* Content */}
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center">
-            <Spinner size="lg" className="text-teal-600 mb-3" />
+            <Spinner size="lg" className="text-primary-700 mb-3" />
             <p className="text-sm font-medium text-slate-500">Loading handovers...</p>
           </div>
         ) : filteredTransfers.length === 0 ? (

@@ -1,0 +1,30 @@
+[
+  {
+    "module": "be61f2a useCountUp",
+    "reducedMotion": true,
+    "samplesAtApproxMs": [
+      0,
+      300,
+      1500
+    ],
+    "samples": [
+      "5",
+      "23",
+      "84"
+    ]
+  },
+  {
+    "module": "current useCountUp",
+    "reducedMotion": true,
+    "samplesAtApproxMs": [
+      0,
+      300,
+      1500
+    ],
+    "samples": [
+      "84",
+      "84",
+      "84"
+    ]
+  }
+]

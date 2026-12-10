@@ -92,6 +92,8 @@ export const VerifyPage = () => {
         </div>
 
         <Card className="p-5 mb-8">
+          <label htmlFor="verify-medicine-id" className="block text-sm font-medium text-[#171717] mb-2">Medicine ID</label>
+          <p id="verify-id-hint" className="text-xs text-[#525252] mb-3">Enter the MED identifier printed on the package label</p>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -100,8 +102,10 @@ export const VerifyPage = () => {
             className="flex flex-col sm:flex-row gap-3"
           >
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#737373] absolute left-3 top-3" strokeWidth={1.5} />
+              <Search className="w-4 h-4 text-text-muted absolute left-3 top-3" strokeWidth={1.5} />
               <input
+                id="verify-medicine-id"
+                aria-describedby="verify-id-hint"
                 type="text"
                 placeholder="MED-2026-000001"
                 value={inputCode}
@@ -192,7 +196,7 @@ export const VerifyPage = () => {
             </div>
 
             <Card className="p-6">
-              <h3 className="text-xs font-medium text-[#737373] mb-4">
+              <h3 className="text-xs font-medium text-text-muted mb-4">
                 Product profile
               </h3>
 
@@ -209,7 +213,7 @@ export const VerifyPage = () => {
                   )}
 
                   <div className="mt-4 pt-4 border-t border-neutral-900/8 flex items-center gap-2 text-xs">
-                    <span className="text-[#737373]">Custody status:</span>
+                    <span className="text-text-muted">Custody status:</span>
                     <span className="font-medium text-[#0F766E] capitalize bg-[#F0FDFA] px-2 py-0.5 rounded-md border border-[#0F766E]/20">
                       {medicine.status}
                     </span>
@@ -217,7 +221,7 @@ export const VerifyPage = () => {
 
                   {medicine.currentHolder?.name && (
                     <div className="mt-2 flex items-center gap-1.5 text-xs text-[#525252]">
-                      <Building className="w-3.5 h-3.5 text-[#737373]" strokeWidth={1.5} />
+                      <Building className="w-3.5 h-3.5 text-text-muted" strokeWidth={1.5} />
                       <span>
                         Held by <strong className="font-medium text-[#171717]">{medicine.currentHolder.name}</strong>
                       </span>
@@ -227,14 +231,14 @@ export const VerifyPage = () => {
 
                 <div className="bg-[#FAFAFA] p-4 rounded-xl border border-neutral-900/8 grid grid-cols-2 gap-4 text-xs">
                   <div>
-                    <span className="text-[#737373] block">Batch number</span>
+                    <span className="text-text-muted block">Batch number</span>
                     <span className="custody-stamp font-medium text-[#171717] text-sm mt-0.5 block">
                       {medicine.batchNumber || 'N/A'}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-[#737373] block">Expiry date</span>
+                    <span className="text-text-muted block">Expiry date</span>
                     <span className="custody-stamp font-medium text-[#171717] text-sm mt-0.5 block">
                       {medicine.expiryDate
                         ? new Date(medicine.expiryDate).toLocaleDateString('en-IN', {
@@ -246,14 +250,14 @@ export const VerifyPage = () => {
                   </div>
 
                   <div>
-                    <span className="text-[#737373] block">Verified quantity</span>
+                    <span className="text-text-muted block">Verified quantity</span>
                     <span className="tabular-nums font-medium text-[#171717] mt-0.5 block">
                       {medicine.quantity} {medicine.unit}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-[#737373] block">QR passport issued</span>
+                    <span className="text-text-muted block">QR passport issued</span>
                     <span className="tabular-nums font-medium text-[#171717] mt-0.5 block">
                       {medicine.qrIssuedAt
                         ? new Date(medicine.qrIssuedAt).toLocaleDateString('en-IN', {
@@ -273,7 +277,7 @@ export const VerifyPage = () => {
                 <h3 className="text-base font-medium text-[#171717]">
                   Chain of custody
                 </h3>
-                <p className="text-xs text-[#737373] mt-0.5">
+                <p className="text-xs text-text-muted mt-0.5">
                   Logged from donor submission through pharmacist inspection and handover
                 </p>
               </div>

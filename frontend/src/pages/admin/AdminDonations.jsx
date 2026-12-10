@@ -48,6 +48,8 @@ export default function AdminDonations() {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
 
+  const [showDateFilters, setShowDateFilters] = useState(false);
+
   // Detail drawer state
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -112,7 +114,7 @@ export default function AdminDonations() {
       />
 
       {/* Quick counts */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-3">
         {[
           { label: 'All donations', key: 'all' },
           { label: 'Under verification', key: 'under_verification' },
@@ -120,8 +122,8 @@ export default function AdminDonations() {
           { label: 'Approved', key: 'approved' },
           { label: 'Completed', key: 'completed' },
         ].map((stat) => (
-          <Card key={stat.key} className="p-3.5">
-            <p className="text-[11px] font-medium text-[#737373]">{stat.label}</p>
+          <Card key={stat.key} className="p-2 sm:p-3">
+            <p className="text-[11px] font-medium text-text-muted">{stat.label}</p>
             <p className="text-xl font-semibold text-[#171717] mt-0.5 tabular-nums">
               {counts?.[stat.key] ?? 0}
             </p>
@@ -130,14 +132,14 @@ export default function AdminDonations() {
       </div>
 
       {/* Filter Bar */}
-      <Card className="p-4">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          <div className="md:col-span-4">
+      <Card className="p-3 sm:p-4">
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-3 items-end">
+          <div className="col-span-2 md:col-span-4">
             <label htmlFor="admin-donations-search" className="block text-[11px] font-medium text-[#525252] mb-1">
               Search donation code or donor first name
             </label>
             <div className="relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#737373]" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
               <input
                 id="admin-donations-search"
                 type="text"
@@ -167,6 +169,7 @@ export default function AdminDonations() {
             </select>
           </div>
 
+          <div id="admin-date-filters" className={`${showDateFilters ? 'contents' : 'hidden'} md:contents`}>
           <div className="md:col-span-2">
             <label htmlFor="admin-donations-from" className="block text-[11px] font-medium text-[#525252] mb-1">
               From date
@@ -193,12 +196,16 @@ export default function AdminDonations() {
             />
           </div>
 
-          <div className="md:col-span-1 flex justify-end">
+          </div>
+          <div className="flex flex-wrap gap-2 md:col-span-1 md:justify-end">
+            <Button type="button" variant="outline" size="sm" className="md:hidden" aria-expanded={showDateFilters} aria-controls="admin-date-filters" onClick={() => setShowDateFilters(value => !value)}>
+              {showDateFilters ? 'Hide dates' : `Dates${fromDate || toDate ? ' (active)' : ''}`}
+            </Button>
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="w-full h-9 text-xs"
+              className="h-9 text-xs"
               onClick={() => {
                 setStatusFilter('all');
                 setSearch('');
@@ -216,7 +223,7 @@ export default function AdminDonations() {
       {loading ? (
         <Card className="p-12 flex flex-col items-center gap-2">
           <Spinner size="md" />
-          <p className="text-xs text-[#737373]">Loading donations</p>
+          <p className="text-xs text-text-muted">Loading donations</p>
         </Card>
       ) : error ? (
         <Card role="alert" className="p-8 text-center space-y-3 border-[#B91C1C]/20 bg-[#FEF2F2]/60">
@@ -230,6 +237,7 @@ export default function AdminDonations() {
       ) : donations.length === 0 ? (
         <Card className="p-8">
           <EmptyState
+            variant="inset"
             icon={Package}
             title="No donations match these filters"
             description="Adjust status, search, or date filters to view other donations."
@@ -238,9 +246,9 @@ export default function AdminDonations() {
       ) : (
         <div className="space-y-4">
           <Card className="overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAFAFA] border-b border-neutral-900/8 text-[#737373]">
+            <div className="record-table donation-records overflow-x-auto" role="region" aria-label="Donation code records" tabIndex={0}>
+              <table role="table" className="w-full text-left text-xs">
+                <thead className="bg-[#FAFAFA] border-b border-neutral-900/8 text-text-muted">
                   <tr>
                     <th className="py-3 px-4 font-medium">Donation code</th>
                     <th className="py-3 px-4 font-medium">Donor</th>
@@ -254,20 +262,20 @@ export default function AdminDonations() {
                 <tbody className="divide-y divide-neutral-900/8">
                   {donations.map((d) => (
                     <tr key={d._id} className="hover:bg-[#FAFAFA] transition-colors">
-                      <td className="py-3 px-4 font-mono font-semibold text-[#0F766E]">
+                      <td data-label="Donation code" className="py-3 px-4 font-mono font-semibold text-[#0F766E]">
                         {d.donationCode || <span className="text-amber-700 italic">DRAFT</span>}
                       </td>
-                      <td className="py-3 px-4 text-[#171717]">
+                      <td data-label="Donor" className="py-3 px-4 text-[#171717]">
                         <span className="font-medium">{d.donorFirstName}</span>
-                        <span className="text-[#737373]"> · {d.donorCity || 'India'}</span>
+                        <span className="text-text-muted"> · {d.donorCity || 'India'}</span>
                       </td>
-                      <td className="py-3 px-4 tabular-nums text-[#525252]">
+                      <td data-label="Items" className="py-3 px-4 tabular-nums text-[#525252]">
                         {d.itemCount} item{d.itemCount === 1 ? '' : 's'}
                       </td>
-                      <td className="py-3 px-4">
+                      <td data-label="Status" className="py-3 px-4">
                         <StatusBadge status={d.status} size="xs" />
                       </td>
-                      <td className="py-3 px-4 text-[#525252] tabular-nums">
+                      <td data-label="Submitted" className="py-3 px-4 text-[#525252] tabular-nums">
                         {d.submittedAt
                           ? new Date(d.submittedAt).toLocaleDateString('en-IN', {
                               day: 'numeric',
@@ -276,7 +284,7 @@ export default function AdminDonations() {
                             })
                           : 'Not submitted'}
                       </td>
-                      <td className="py-3 px-4 text-[#525252] tabular-nums">
+                      <td data-label="Waiting" className="py-3 px-4 text-[#525252] tabular-nums">
                         {d.waitingHours > 0 ? (
                           <span className="inline-flex items-center gap-1 text-amber-700 font-medium">
                             <Clock size={12} />
@@ -286,7 +294,7 @@ export default function AdminDonations() {
                           '0h'
                         )}
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td data-label="Action" data-record-action="true" className="py-3 px-4 text-right">
                         <Button
                           type="button"
                           variant="outline"
@@ -350,7 +358,7 @@ export default function AdminDonations() {
         {detailLoading ? (
           <div className="py-12 flex flex-col items-center gap-2">
             <Spinner size="md" />
-            <p className="text-xs text-[#737373]">Loading donation details</p>
+            <p className="text-xs text-text-muted">Loading donation details</p>
           </div>
         ) : detailError ? (
           <div role="alert" className="p-4 rounded-xl bg-[#FEF2F2] border border-[#B91C1C]/20 text-xs text-[#991B1B] space-y-2">
@@ -360,13 +368,13 @@ export default function AdminDonations() {
           <div className="space-y-6 text-xs">
             <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#FAFAFA] border border-neutral-900/8">
               <div>
-                <p className="text-[#737373]">Current status</p>
+                <p className="text-text-muted">Current status</p>
                 <div className="mt-1">
                   <StatusBadge status={selectedDetail.status} size="xs" />
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-[#737373]">Waiting time</p>
+                <p className="text-text-muted">Waiting time</p>
                 <p className="font-semibold text-[#171717] mt-1 tabular-nums">
                   {selectedDetail.waitingHours}h
                 </p>
@@ -387,7 +395,7 @@ export default function AdminDonations() {
                   >
                     <div>
                       <p className="font-medium text-[#171717]">{item.name}</p>
-                      <p className="text-[#737373] mt-0.5">
+                      <p className="text-text-muted mt-0.5">
                         Batch {item.batchNumber} · Qty {item.quantity} {item.unit}
                       </p>
                     </div>
@@ -411,7 +419,7 @@ export default function AdminDonations() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <StatusBadge status={entry.status} size="xs" />
-                      <span className="text-[#737373] tabular-nums">
+                      <span className="text-text-muted tabular-nums">
                         {entry.at ? new Date(entry.at).toLocaleString('en-IN') : ''}
                       </span>
                     </div>
@@ -428,7 +436,7 @@ export default function AdminDonations() {
                 Custody timeline ({selectedDetail.custodyTimeline?.length || 0})
               </h4>
               {(!selectedDetail.custodyTimeline || selectedDetail.custodyTimeline.length === 0) ? (
-                <p className="text-[#737373] p-3 rounded-xl bg-[#FAFAFA] border border-neutral-900/8">
+                <p className="text-text-muted p-3 rounded-xl bg-[#FAFAFA] border border-neutral-900/8">
                   No custody chain events recorded yet.
                 </p>
               ) : (
@@ -442,7 +450,7 @@ export default function AdminDonations() {
                         <span className="font-mono font-semibold text-[#0F766E]">
                           #{ev.seq} {ev.type}
                         </span>
-                        <span className="text-[#737373] tabular-nums">
+                        <span className="text-text-muted tabular-nums">
                           {ev.at ? new Date(ev.at).toLocaleString('en-IN') : ''}
                         </span>
                       </div>

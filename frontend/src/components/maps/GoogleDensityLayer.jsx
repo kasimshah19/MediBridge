@@ -175,7 +175,7 @@ export default function GoogleDensityLayer({
               title={`${org.name || 'Organization'}${org.city ? ` (${org.city})` : ''}`}
             >
               <span
-                className="block w-3 h-3 rounded-full bg-emerald-600 border-2 border-white shadow-sm"
+                className="block w-3 h-3 rounded-full bg-emerald-700 border-2 border-white shadow-sm"
                 aria-hidden="true"
               />
             </AdvancedMarker>

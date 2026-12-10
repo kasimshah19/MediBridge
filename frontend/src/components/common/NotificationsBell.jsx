@@ -167,10 +167,10 @@ export default function NotificationsBell() {
 
           <div className="overflow-y-auto divide-y divide-neutral-900/8 flex-1">
             {notifications.length === 0 ? (
-              <div className="p-8 text-center text-[#737373]">
-                <Bell size={24} strokeWidth={1.5} className="mx-auto mb-2 text-[#737373]" />
+              <div className="p-8 text-center text-text-muted">
+                <Bell size={24} strokeWidth={1.5} className="mx-auto mb-2 text-text-muted" />
                 <p className="text-[13px] font-medium text-[#171717]">No notifications</p>
-                <p className="text-xs text-[#737373] mt-0.5">
+                <p className="text-xs text-text-muted mt-0.5">
                   Updates from reviews and handovers appear here
                 </p>
               </div>
@@ -191,7 +191,7 @@ export default function NotificationsBell() {
                     ) : notif.type === 'verification_approved' ||
                       notif.type === 'handover_qr_scanned' ||
                       notif.type === 'handover_completed' ? (
-                      <span className="p-1 rounded-md bg-[#F0FDF4] text-[#16A34A] block">
+                      <span className="p-1 rounded-md bg-[#F0FDF4] text-success block">
                         <CheckCircle2 size={14} strokeWidth={1.5} />
                       </span>
                     ) : notif.type === 'verification_more_info' ||
@@ -224,7 +224,7 @@ export default function NotificationsBell() {
                     <p className="text-xs text-[#525252] mt-0.5 leading-relaxed line-clamp-2">
                       {notif.message}
                     </p>
-                    <div className="flex items-center gap-2 mt-1.5 text-xs text-[#737373]">
+                    <div className="flex items-center gap-2 mt-1.5 text-xs text-text-muted">
                       <Clock size={12} strokeWidth={1.5} />
                       <span>{formatRelativeTime(notif.createdAt)}</span>
                       {notif.link && (

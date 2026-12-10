@@ -20,7 +20,7 @@ export default function ConfirmDialog({
       case 'warning':
         return <AlertTriangle size={18} strokeWidth={1.5} className="text-[#B45309]" />;
       case 'success':
-        return <CheckCircle2 size={18} strokeWidth={1.5} className="text-[#16A34A]" />;
+        return <CheckCircle2 size={18} strokeWidth={1.5} className="text-success" />;
       default:
         return <HelpCircle size={18} strokeWidth={1.5} className="text-[#525252]" />;
     }

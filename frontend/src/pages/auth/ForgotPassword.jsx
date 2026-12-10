@@ -62,14 +62,14 @@ export default function ForgotPassword() {
               Registered email address
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
                 <Mail size={16} strokeWidth={1.5} />
               </div>
               <input
                 type="email"
                 {...register('email')}
                 placeholder="you@organization.org"
-                className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                   errors.email ? 'border-[#DC2626]' : 'border-neutral-900/12 hover:border-neutral-900/25'
                 }`}
               />
@@ -104,7 +104,7 @@ export default function ForgotPassword() {
         </form>
       ) : (
         <div className="text-center py-4 space-y-4">
-          <div className="w-12 h-12 rounded-xl bg-[#F0FDF4] text-[#16A34A] border border-[#16A34A]/20 flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-xl bg-[#F0FDF4] text-success border border-[#16A34A]/20 flex items-center justify-center mx-auto">
             <CheckCircle2 size={22} strokeWidth={1.5} />
           </div>
 
@@ -117,7 +117,7 @@ export default function ForgotPassword() {
             </p>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#FAFAFA] border border-neutral-900/8 text-xs text-[#737373]">
+          <div className="p-3 rounded-lg bg-[#FAFAFA] border border-neutral-900/8 text-xs text-text-muted">
             The link expires in <strong className="font-medium text-[#171717]">15 minutes</strong>.
           </div>
 

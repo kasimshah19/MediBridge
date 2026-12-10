@@ -210,7 +210,7 @@ export default function AdminOrganizations() {
       {/* Filter Toolbar */}
       <Card className="p-4 bg-white shadow-soft flex flex-col sm:flex-row gap-3 items-center justify-between">
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" size={16} />
           <input
             type="text"
             value={search}
@@ -221,7 +221,7 @@ export default function AdminOrganizations() {
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <Filter size={16} className="text-slate-400" />
+          <Filter size={16} className="text-text-muted" />
           <select
             aria-label="Filter organizations by type"
             value={selectedType}
@@ -400,7 +400,7 @@ export default function AdminOrganizations() {
           setDetailOrg(null);
         }}
         title={detailOrg?.name || 'Organization Inspection'}
-        subtitle={detailOrg ? `Category: ${detailOrg.type?.replace('_', ' ').toUpperCase()} â€¢ Reg No: ${detailOrg.registrationNumber}` : ''}
+        subtitle={detailOrg ? `Category: ${detailOrg.type?.replace('_', ' ').toUpperCase()} • Reg No: ${detailOrg.registrationNumber}` : ''}
         width="max-w-2xl"
       >
         {loadingDetail || !detailOrg ? (
@@ -543,7 +543,7 @@ export default function AdminOrganizations() {
                         <div>
                           <p className="text-xs font-semibold text-text-heading">{doc.originalName}</p>
                           <p className="text-xs text-text-muted capitalize">
-                            {doc.type.replace(/_/g, ' ')} â€¢ {(doc.size / 1024).toFixed(1)} KB
+                            {doc.type.replace(/_/g, ' ')} • {(doc.size / 1024).toFixed(1)} KB
                           </p>
                         </div>
                       </div>

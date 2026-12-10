@@ -1,0 +1,16 @@
+{
+  "integratedOnto": "4b02f84",
+  "preservedUpstreamCommits": 6,
+  "frontendTestsPassed": 66,
+  "frontendTestFiles": 12,
+  "testCommand": "npm test -- --maxWorkers=1",
+  "lintErrors": 0,
+  "lintWarnings": 260,
+  "productionBuildPassed": true,
+  "focusedBrowserChecksPassed": 9,
+  "browserWidths": [
+    360,
+    768,
+    1440
+  ]
+}

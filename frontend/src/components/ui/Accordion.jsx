@@ -29,7 +29,7 @@ export default function Accordion({ items = [], className }) {
                 size={16}
                 strokeWidth={1.5}
                 className={cn(
-                  'shrink-0 text-[#737373] transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                  'shrink-0 text-text-muted transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
                   isOpen && 'rotate-180 text-[#171717]'
                 )}
               />

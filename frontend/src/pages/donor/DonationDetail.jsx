@@ -485,7 +485,7 @@ export default function DonationDetail() {
                 <Button
                   size="sm"
                   variant="primary"
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-1.5 shrink-0"
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold flex items-center gap-1.5 shrink-0"
                   onClick={() => {
                     const acceptedClaim = donation.claims.find((c) => c.status === 'accepted');
                     if (acceptedClaim) {
@@ -527,7 +527,7 @@ export default function DonationDetail() {
                     {showNearbyPanel ? 'Hide Nearby Map' : 'Find a nearby organization'}
                   </Button>
                   <Link to="/donor/nearby">
-                    <Button size="sm" variant="primary" className="bg-teal-600 hover:bg-teal-700 font-semibold">
+                    <Button size="sm" variant="primary" className="bg-primary-700 hover:bg-primary-800 font-semibold">
                       Open Full Explorer
                     </Button>
                   </Link>
@@ -690,12 +690,12 @@ export default function DonationDetail() {
                     className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-3 text-xs"
                   >
                     {/* Header item */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-2">
+                    <div className="flex flex-col sm:flex-row sm:justify-between items-start gap-3 min-w-0">
+                      <div className="min-w-0 w-full">
+                        <div className="flex flex-wrap items-center gap-2 min-w-0 break-words">
                           <span className="font-semibold text-sm text-text-heading">{item.name}</span>
                           {item.medicineId && (
-                            <span className="font-mono text-xs font-semibold text-teal-800 bg-teal-100/60 px-2 py-0.5 rounded-full">
+                            <span className="font-mono text-xs font-semibold break-all max-w-full text-teal-800 bg-teal-100/60 px-2 py-0.5 rounded-full">
                               {item.medicineId}
                             </span>
                           )}
@@ -705,7 +705,7 @@ export default function DonationDetail() {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                         <PriorityChip
                           priority={item.priority || item.effectivePriority}
                           isExpired={item.isExpired}
@@ -718,13 +718,13 @@ export default function DonationDetail() {
                     {/* Metadata chips */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-text-muted">
                       <div>
-                        <span className="block text-xs font-semibold text-slate-400">
+                        <span className="block text-xs font-semibold text-text-muted">
                           Batch No.
                         </span>
-                        <span className="font-mono font-semibold text-slate-700">{item.batchNumber}</span>
+                        <span className="font-mono font-semibold text-slate-700 break-all">{item.batchNumber}</span>
                       </div>
                       <div>
-                        <span className="block text-xs font-semibold text-slate-400">
+                        <span className="block text-xs font-semibold text-text-muted">
                           Expiration & Shelf-Life
                         </span>
                         <div className="flex flex-col gap-1 mt-0.5">
@@ -743,7 +743,7 @@ export default function DonationDetail() {
                         </div>
                       </div>
                       <div>
-                        <span className="block text-xs font-semibold text-slate-400">
+                        <span className="block text-xs font-semibold text-text-muted">
                           Quantity
                         </span>
                         <span className="font-medium text-slate-700">
@@ -751,7 +751,7 @@ export default function DonationDetail() {
                         </span>
                       </div>
                       <div>
-                        <span className="block text-xs font-semibold text-slate-400">
+                        <span className="block text-xs font-semibold text-text-muted">
                           Condition
                         </span>
                         <span className="capitalize font-medium text-slate-700">
@@ -780,7 +780,7 @@ export default function DonationDetail() {
                         <div className="flex items-center gap-1.5 font-semibold mb-1">
                           {isPassed ? (
                             <>
-                              <CheckCircle2 size={13} className="text-emerald-600" />
+                              <CheckCircle2 size={13} className="text-emerald-700" />
                               <span>Automated Screening Passed</span>
                             </>
                           ) : (
@@ -816,7 +816,7 @@ export default function DonationDetail() {
                           <div className="flex items-center gap-1.5 font-semibold">
                             {item.verification.latestDecision === 'approved' && (
                               <>
-                                <CheckCircle2 size={15} className="text-emerald-600" />
+                                <CheckCircle2 size={15} className="text-emerald-700" />
                                 <span>Verified & Approved by Pharmacist</span>
                               </>
                             )}
@@ -836,7 +836,7 @@ export default function DonationDetail() {
 
                           <span className="text-xs font-semibold opacity-75">
                             {item.verification.pharmacist?.firstName && (
-                              <span>By Pharm. {item.verification.pharmacist.firstName} â€¢ </span>
+                              <span>By Pharm. {item.verification.pharmacist.firstName} • </span>
                             )}
                             {new Date(item.verification.decidedAt).toLocaleDateString('en-IN', {
                               month: 'short',
@@ -896,7 +896,7 @@ export default function DonationDetail() {
 
                         {item.verification.latestDecision === 'approved' && item.verification.checksPassedCount > 0 && (
                           <div className="pl-5 flex items-center gap-1.5 text-xs text-emerald-800 font-medium">
-                            <ShieldCheck size={13} className="text-emerald-600" />
+                            <ShieldCheck size={13} className="text-emerald-700" />
                             <span>{item.verification.checksPassedCount} of 6 safety points verified passed</span>
                           </div>
                         )}
@@ -915,7 +915,7 @@ export default function DonationDetail() {
                     {/* Photos Gallery */}
                     {item.photos && item.photos.length > 0 && (
                       <div className="pt-2">
-                        <p className="text-xs font-semibold  text-slate-400 mb-1.5 flex items-center gap-1">
+                        <p className="text-xs font-semibold  text-text-muted mb-1.5 flex items-center gap-1">
                           <Camera size={11} />
                           <span>Verification Photographs ({item.photos.length})</span>
                         </p>
@@ -980,7 +980,7 @@ export default function DonationDetail() {
                   variant="primary"
                   onClick={handleDownloadLabels}
                   disabled={downloadingLabels}
-                  className="bg-teal-600 hover:bg-teal-700 text-xs shrink-0 font-semibold"
+                  className="bg-primary-700 hover:bg-primary-800 text-xs shrink-0 font-semibold"
                 >
                   <Printer size={13} className="mr-1.5" />
                   <span>{downloadingLabels ? 'Generating...' : 'Print All Labels (PDF)'}</span>
@@ -1109,7 +1109,7 @@ export default function DonationDetail() {
             <div className="space-y-4 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
               {donation.statusHistory?.map((entry, idx) => (
                 <div key={idx} className="relative pl-7 text-xs">
-                  <span className="absolute left-1.5 top-1 -translate-x-1/2 w-3 h-3 rounded-full bg-teal-600 border-2 border-white shadow-xs" />
+                  <span className="absolute left-1.5 top-1 -translate-x-1/2 w-3 h-3 rounded-full bg-primary-700 border-2 border-white shadow-xs" />
                   <p className="font-semibold text-text-heading capitalize">
                     {entry.status?.replace(/_/g, ' ')}
                   </p>
@@ -1118,7 +1118,7 @@ export default function DonationDetail() {
                       {entry.note}
                     </p>
                   )}
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-text-muted mt-1">
                     {new Date(entry.at).toLocaleString('en-IN', {
                       month: 'short',
                       day: 'numeric',

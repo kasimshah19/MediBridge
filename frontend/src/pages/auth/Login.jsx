@@ -103,7 +103,7 @@ export default function Login() {
             Email address
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
               <Mail size={16} strokeWidth={1.5} />
             </div>
             <input
@@ -114,7 +114,7 @@ export default function Login() {
               aria-describedby={errors.email ? 'signin-email-error' : undefined}
               {...register('email')}
               placeholder="you@organization.org"
-              className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] transition-[border-color] duration-150 focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+              className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted transition-[border-color] duration-150 focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                 errors.email
                   ? 'border-[#DC2626]'
                   : 'border-neutral-900/12 hover:border-neutral-900/25'
@@ -140,7 +140,7 @@ export default function Login() {
             </Link>
           </div>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
               <Lock size={16} strokeWidth={1.5} />
             </div>
             <input
@@ -151,7 +151,7 @@ export default function Login() {
               aria-describedby={errors.password ? 'signin-password-error' : undefined}
               {...register('password')}
               placeholder="Password"
-              className={`w-full h-10 pl-9 pr-9 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] transition-[border-color] duration-150 focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+              className={`w-full h-10 pl-9 pr-9 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted transition-[border-color] duration-150 focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                 errors.password
                   ? 'border-[#DC2626]'
                   : 'border-neutral-900/12 hover:border-neutral-900/25'
@@ -160,7 +160,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#737373] hover:text-[#171717] transition-colors"
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-muted hover:text-[#171717] transition-colors"
               aria-label="Toggle password visibility"
             >
               {showPassword ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}

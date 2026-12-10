@@ -1,0 +1,151 @@
+{
+  "base": "be61f2a",
+  "date": "2026-12-10",
+  "findingStatus": [
+    {
+      "id": "F01",
+      "status": "Fixed",
+      "change": "Pharmacist summary and history settle independently; failed metrics are unknown rather than zero. Null average is safe; inline Retry keeps the queue available.",
+      "verification": "Summary-only HTTP 500, complete failure and recovery at all three widths; focused null/zero/history regression tests.",
+      "file": "frontend/src/pages/pharmacist/PharmacistDashboard.jsx"
+    },
+    {
+      "id": "F02",
+      "status": "Fixed",
+      "change": "Explicit loading, error, successful empty and loaded branches on all seven affected resources. Retry preserves query/tab/radius/page state; stale filtered responses are ignored. Admin expiry and overview errors are independent.",
+      "verification": "Failure/recovery on admin, pharmacist and NGO dashboards, donor handovers, requirements, nearby organizations, medicine search and notifications; loading/empty/sparse cases.",
+      "file": "frontend/src/components/ui/RequestError.jsx"
+    },
+    {
+      "id": "F03",
+      "status": "Fixed",
+      "change": "Role cards use a labelled native radio group with native arrow-key selection, checked state and visible focus. Existing role-specific form rules remain.",
+      "verification": "Donor → pharmacist → NGO with keyboard; Continue opens the NGO form at 360/768/1440.",
+      "file": "frontend/src/pages/auth/Register.jsx"
+    },
+    {
+      "id": "F04",
+      "status": "Fixed",
+      "change": "Drawer has a named modal dialog, initial focus, Tab containment, inert background, Escape handling and exact opener restoration; reduced motion removes the slide.",
+      "verification": "Tab/Shift+Tab loops, Escape, Close and restoration in browser at all widths; shared hook regression test.",
+      "file": "frontend/src/hooks/useDialogFocus.js"
+    },
+    {
+      "id": "F05",
+      "status": "Fixed",
+      "change": "Medicine identity can wrap independently from the badge group. Names use available width; codes break safely; badges remain visible.",
+      "verification": "360/768/1440 with a longer medicine-name stress fixture; no main overflow. At 360 px and 200% medicine-card text, clientWidth and scrollWidth both measure 278 px.",
+      "file": "frontend/src/pages/donor/DonationDetail.jsx"
+    },
+    {
+      "id": "F06",
+      "status": "Fixed",
+      "change": "Six operational tables become labelled record layouts below 768 px. Donation Inspect sits beside identity; user Inspect is visible before secondary account actions. Date filters can collapse on phones. Desktop/tablet retain named keyboard-scrollable tables.",
+      "verification": "20-record, sparse and empty layouts; mobile primary actions within first 800 px; no main overflow in the inspected operational routes.",
+      "file": "frontend/src/index.css"
+    },
+    {
+      "id": "F07",
+      "status": "Fixed",
+      "change": "Darker muted/metadata, primary and semantic foregrounds; accessible primary backgrounds; white handover heading; no opacity reduction on an actionable approval choice. Camera loading copy retains a light foreground.",
+      "verification": "Desktop axe WCAG A/AA sweep across all 51 routes: zero reported violations in the captured fixture states. Manual mobile visual review. Not formal certification.",
+      "file": "frontend/src/index.css"
+    },
+    {
+      "id": "F08",
+      "status": "Fixed",
+      "change": "Repaired corrupted fixed UI punctuation and degree symbols in 19 source files. Data from APIs is not transformed.",
+      "verification": "Source scan and populated browser review of medicine, review, report and matching copy.",
+      "file": "frontend/src/pages/donor/DonateWizard.jsx"
+    },
+    {
+      "id": "F09",
+      "status": "Fixed",
+      "change": "Auth content now supplies main#main-content. Reset labels, errors and visibility toggle are associated/named; medicine lookup and handover manual fields have persistent labels. Added names for pagination and map/QR controls found in the final sweep.",
+      "verification": "Keyboard skip-link target and form labels tested at all widths; 51-route axe sweep.",
+      "file": "frontend/src/layouts/AuthLayout.jsx"
+    },
+    {
+      "id": "F10",
+      "status": "Fixed",
+      "change": "Compact phone range selector and expandable controls replace the tall sticky toolbar. Four primary metrics precede the existing trend; secondary metrics follow it in a disclosure. Trend series controls wrap.",
+      "verification": "Trend order, year selection, controls expansion and no main overflow checked at 360/768/1440.",
+      "file": "frontend/src/pages/admin/AdminAnalyticsPage.jsx"
+    },
+    {
+      "id": "F11",
+      "status": "Fixed",
+      "change": "Inset empty states use compact icon/text rows without a nested dashed frame. Illustrated first-use states retain a vertical composition. Explanation and next action stay together.",
+      "verification": "Successful zero-record admin/pharmacist/donor panels reviewed; sparse and populated routes checked separately.",
+      "file": "frontend/src/components/ui/EmptyState.jsx"
+    },
+    {
+      "id": "F12",
+      "status": "Fixed",
+      "change": "Filtered-empty history offers Clear search or Reset filters. Clear search retains the status tab; Submit donation and artwork remain for first-use history.",
+      "verification": "No-match search → recovery at every width; successful first-use remains a separate branch.",
+      "file": "frontend/src/pages/donor/MyDonations.jsx"
+    },
+    {
+      "id": "F13",
+      "status": "Fixed",
+      "change": "Removed the unsupported Online claim and frontend-relative health link. No new status query or routing assumption is introduced.",
+      "verification": "Footer no longer exposes Online or /api/health at any checked width.",
+      "file": "frontend/src/components/layout/Footer.jsx"
+    },
+    {
+      "id": "F14",
+      "status": "Fixed",
+      "change": "useCountUp returns the target immediately and schedules no interval when reduced motion is requested. Ordinary count-up remains finite.",
+      "verification": "Regression test plus browser comparison of baseline/current hook under reduce: 5→23→84 versus 84→84→84.",
+      "file": "frontend/src/hooks/useCountUp.js"
+    }
+  ],
+  "widths": [
+    360,
+    768,
+    1440
+  ],
+  "lint": {
+    "command": "npm run lint -- --format json --output-file ../.tmp/audit-2026-12-10/lint-final.json",
+    "errors": 0,
+    "warnings": 258
+  },
+  "tests": {
+    "command": "npm test -- --maxWorkers=1",
+    "passed": true,
+    "files": 8,
+    "tests": 50
+  },
+  "browser": {
+    "command": "E2E_BASE_URL=http://127.0.0.1:5173 npx playwright test specs/audit-fixes.spec.js --project=chromium",
+    "passed": true,
+    "cases": 27,
+    "followupPolishPassed": true
+  },
+  "axe": {
+    "routes": 51,
+    "violations": 0
+  },
+  "build": {
+    "command": "npm run build",
+    "passed": true
+  },
+  "backendVerification": "Source reviewed transfer.service.js:595–608. No live backend integration, signature validation, permissions or real mutations verified.",
+  "postIntegration": {
+    "integratedOnto": "4b02f84",
+    "preservedUpstreamCommits": 6,
+    "frontendTestsPassed": 66,
+    "frontendTestFiles": 12,
+    "testCommand": "npm test -- --maxWorkers=1",
+    "lintErrors": 0,
+    "lintWarnings": 260,
+    "productionBuildPassed": true,
+    "focusedBrowserChecksPassed": 9,
+    "browserWidths": [
+      360,
+      768,
+      1440
+    ]
+  }
+}

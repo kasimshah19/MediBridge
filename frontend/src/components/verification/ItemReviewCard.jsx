@@ -102,7 +102,7 @@ export default function ItemReviewCard({
                   : item.status === 'more_info_required'
                   ? 'bg-amber-100 text-amber-800'
                   : isSelected
-                  ? 'bg-teal-600 text-white'
+                  ? 'bg-primary-700 text-white'
                   : 'bg-slate-100 text-slate-700'
               }`}
             >
@@ -134,13 +134,13 @@ export default function ItemReviewCard({
 
               <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-600 flex-wrap">
                 <span className="font-mono font-medium text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">
-                  Batch: {item.batchNumber || 'â€”'}
+                  Batch: {item.batchNumber || '—'}
                 </span>
-                <span>â€¢</span>
+                <span>•</span>
                 <span>
                   Qty: <strong>{item.quantity}</strong> {item.unit}
                 </span>
-                <span>â€¢</span>
+                <span>•</span>
                 <span className="capitalize">{item.packagingCondition}</span>
               </div>
             </div>
@@ -155,7 +155,7 @@ export default function ItemReviewCard({
 
             <button
               type="button"
-              className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+              className="p-1 rounded-lg text-text-muted hover:text-slate-600 hover:bg-slate-100 transition-colors"
               aria-label={isExpanded ? 'Collapse item details' : 'Expand item details'}
             >
               {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
@@ -167,7 +167,7 @@ export default function ItemReviewCard({
         {!isExpanded && (
           <div className="px-4 pb-3 pt-0 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100">
             <div className="flex items-center gap-2">
-              <Calendar size={13} className="text-slate-400" />
+              <Calendar size={13} className="text-text-muted" />
               <span>Expires {formattedExpiry}</span>
               <ExpiryCountdown daysLeft={item.daysLeft} isExpired={item.isExpired} />
             </div>
@@ -216,42 +216,42 @@ export default function ItemReviewCard({
             {/* Grid of Medical & Storage Attributes */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="text-slate-400 block text-xs">Dosage Form</span>
+                <span className="text-text-muted block text-xs">Dosage Form</span>
                 <span className="font-semibold text-slate-800 capitalize mt-0.5 block">
                   {item.medicineType || 'Tablet'}
                 </span>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="text-slate-400 block text-xs">Manufacturer</span>
+                <span className="text-text-muted block text-xs">Manufacturer</span>
                 <span className="font-semibold text-slate-800 mt-0.5 block truncate">
                   {item.manufacturer || 'Not declared'}
                 </span>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="text-slate-400 block text-xs">Units per Pack</span>
+                <span className="text-text-muted block text-xs">Units per Pack</span>
                 <span className="font-semibold text-slate-800 mt-0.5 block">
                   {item.unitsPerPack ? `${item.unitsPerPack} units` : 'Standard pack'}
                 </span>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="text-slate-400 block text-xs">Packaging Condition</span>
+                <span className="text-text-muted block text-xs">Packaging Condition</span>
                 <span className="font-semibold text-slate-800 capitalize mt-0.5 block">
                   {item.packagingCondition?.replace(/_/g, ' ') || 'Sealed'}
                 </span>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="text-slate-400 block text-xs">Declared Storage</span>
+                <span className="text-text-muted block text-xs">Declared Storage</span>
                 <span className="font-semibold text-slate-800 capitalize mt-0.5 block">
                   {item.storageCondition?.replace(/_/g, ' ') || 'Room temperature'}
                 </span>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="text-slate-400 block text-xs">Prescription Flag</span>
+                <span className="text-text-muted block text-xs">Prescription Flag</span>
                 <span className="font-semibold text-slate-800 mt-0.5 block">
                   {item.isPrescriptionOnly ? 'Requires Rx' : 'OTC / General'}
                 </span>
@@ -273,12 +273,12 @@ export default function ItemReviewCard({
             {item.screening && (
               <div className="text-xs">
                 <span className="font-semibold text-slate-700 block mb-1.5 flex items-center gap-1.5">
-                  <Sparkles size={14} className="text-teal-600" />
+                  <Sparkles size={14} className="text-primary-700" />
                   Automated Phase 3 Screening Result
                 </span>
                 {item.screening.status === 'passed' ? (
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium">
-                    <CheckCircle2 size={13} className="text-emerald-600" />
+                    <CheckCircle2 size={13} className="text-emerald-700" />
                     Passed all 10 automated pre-screening checks
                   </div>
                 ) : (
@@ -321,7 +321,7 @@ export default function ItemReviewCard({
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-slate-400">
+                          <div className="w-full h-full flex items-center justify-center text-text-muted">
                             <Camera size={20} className="" />
                           </div>
                         )}
@@ -333,7 +333,7 @@ export default function ItemReviewCard({
                   })}
                 </div>
               ) : (
-                <p className="text-xs text-slate-400 italic">No photographs uploaded for this item.</p>
+                <p className="text-xs text-text-muted italic">No photographs uploaded for this item.</p>
               )}
             </div>
 
@@ -356,7 +356,7 @@ export default function ItemReviewCard({
                           <span className="font-semibold text-slate-800">Round {v.round}</span>
                           <DecisionChip decision={v.decision} size="sm" />
                         </div>
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-text-muted">
                           {new Date(v.verifiedAt).toLocaleDateString('en-IN', {
                             day: 'numeric',
                             month: 'short',
@@ -419,7 +419,7 @@ export default function ItemReviewCard({
                 <Button
                   size="sm"
                   onClick={() => onSelect(item)}
-                  className="text-xs bg-teal-600 hover:bg-teal-700 text-white"
+                  className="text-xs bg-primary-700 hover:bg-primary-800 text-white"
                 >
                   Review Item in Verification Panel
                 </Button>

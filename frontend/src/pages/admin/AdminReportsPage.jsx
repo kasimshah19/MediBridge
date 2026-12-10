@@ -123,7 +123,7 @@ export default function AdminReportsPage() {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 flex items-center gap-2">
-              <FileSpreadsheet className="w-6 h-6 text-teal-600" />
+              <FileSpreadsheet className="w-6 h-6 text-primary-700" />
               <span>Compliance & Audit Reports</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -133,7 +133,7 @@ export default function AdminReportsPage() {
 
           {/* Date Selector */}
           <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs w-full md:w-auto">
-            <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
+            <Calendar className="w-4 h-4 text-text-muted shrink-0" />
             <input
               type="date"
               aria-label="Report start date"
@@ -141,7 +141,7 @@ export default function AdminReportsPage() {
               onChange={(e) => setDateRange((r) => ({ ...r, from: e.target.value }))}
               className="bg-transparent text-slate-700 outline-none"
             />
-            <span className="text-slate-400 font-medium">to</span>
+            <span className="text-text-muted font-medium">to</span>
             <input
               type="date"
               aria-label="Report end date"
@@ -162,7 +162,7 @@ export default function AdminReportsPage() {
           }`}
         >
           {statusMessage.type === 'success' ? (
-            <CheckCircle className="w-4 h-4 shrink-0 text-emerald-600" />
+            <CheckCircle className="w-4 h-4 shrink-0 text-emerald-700" />
           ) : (
             <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
           )}
@@ -182,7 +182,7 @@ export default function AdminReportsPage() {
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
-                    <IconComponent className="w-5 h-5 text-teal-600" />
+                    <IconComponent className="w-5 h-5 text-primary-700" />
                   </div>
                   <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold  ${rep.badgeColor}`}>
                     {rep.badge}
@@ -237,9 +237,9 @@ export default function AdminReportsPage() {
       {/* Policy and Safety Notice */}
       <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-500 space-y-1">
         <div className="font-semibold text-slate-700">Report Generation Limits & Privacy:</div>
-        <div>â€¢ PDF reports render up to 500 records. For comprehensive exports, use the streaming CSV option.</div>
-        <div>â€¢ CSV exports stream directly up to 5,000 records with UTF-8 BOM encoding and injection neutralization.</div>
-        <div>â€¢ Under privacy rules, phone numbers, emails, and exact street coordinates are permanently excluded from export datasets.</div>
+        <div>• PDF reports render up to 500 records. For comprehensive exports, use the streaming CSV option.</div>
+        <div>• CSV exports stream directly up to 5,000 records with UTF-8 BOM encoding and injection neutralization.</div>
+        <div>• Under privacy rules, phone numbers, emails, and exact street coordinates are permanently excluded from export datasets.</div>
       </div>
     </div>
   );

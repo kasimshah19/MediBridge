@@ -47,7 +47,7 @@ export default function RequirementCard({
         </div>
 
         <div className="text-right flex-shrink-0">
-          <span className="text-xs font-semibold  text-slate-400 block">Needed</span>
+          <span className="text-xs font-semibold  text-text-muted block">Needed</span>
           <span className="text-sm font-semibold text-slate-900">
             {requirement.quantityNeeded} {requirement.unit || 'units'}
           </span>
@@ -56,10 +56,10 @@ export default function RequirementCard({
 
       {showOrg && requirement.organizationId && (
         <div className="flex items-center gap-1.5 text-xs text-slate-600 mb-2.5">
-          <Building2 className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+          <Building2 className="w-3.5 h-3.5 text-text-muted flex-shrink-0" />
           <span className="font-medium truncate">{requirement.organizationId.name}</span>
           {requirement.organizationId.city && (
-            <span className="text-slate-400">({requirement.organizationId.city})</span>
+            <span className="text-text-muted">({requirement.organizationId.city})</span>
           )}
         </div>
       )}
@@ -74,13 +74,13 @@ export default function RequirementCard({
         <div className="flex items-center gap-3">
           {neededByDate && (
             <span className="inline-flex items-center gap-1 text-xs">
-              <Calendar className="w-3 h-3 text-slate-400" />
+              <Calendar className="w-3 h-3 text-text-muted" />
               Needed by: {neededByDate}
             </span>
           )}
           {requirement.fulfilledQuantity > 0 && (
             <span className="inline-flex items-center gap-1 text-xs text-emerald-700 font-medium">
-              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+              <CheckCircle2 className="w-3 h-3 text-emerald-700" />
               Fulfilled: {requirement.fulfilledQuantity} / {requirement.quantityNeeded}
             </span>
           )}

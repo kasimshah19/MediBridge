@@ -201,7 +201,7 @@ export default function DonorDashboard() {
             {loading ? (
               <div className="p-8 flex flex-col items-center gap-2">
                 <Spinner size="md" />
-                <p className="text-xs text-[#737373]">Loading donations</p>
+                <p className="text-xs text-text-muted">Loading donations</p>
               </div>
             ) : listError ? (
               <div role="alert" className="rounded-xl border border-[#B91C1C]/20 bg-[#FEF2F2]/60 p-6 text-center space-y-3">
@@ -213,6 +213,7 @@ export default function DonorDashboard() {
               </div>
             ) : recentDonations.length === 0 ? (
               <EmptyState
+            variant="inset"
                 icon={Package}
                 title="No donations yet"
                 illustration={summary?.total === 0 ? <DonationRecordArtwork /> : null}
@@ -243,7 +244,7 @@ export default function DonorDashboard() {
                       <p className="text-sm text-[#171717] font-medium truncate">
                         {don.items?.map((i) => i.name).join(', ') || 'No medicines added'}
                       </p>
-                      <div className="flex items-center gap-2 text-xs text-[#737373] mt-0.5 tabular-nums">
+                      <div className="flex items-center gap-2 text-xs text-text-muted mt-0.5 tabular-nums">
                         <span>{don.items?.length || 0} item(s)</span>
                         <span>·</span>
                         <span>{don.pickupAddress?.city || 'City pending'}</span>
@@ -329,7 +330,7 @@ export default function DonorDashboard() {
                 <Spinner size="sm" />
               </div>
             ) : urgentExpiryItems.length === 0 ? (
-              <p className="text-xs text-[#737373] text-center py-4">
+              <p className="text-xs text-text-muted text-center py-4">
                 No active medicines near expiration
               </p>
             ) : (
@@ -342,7 +343,7 @@ export default function DonorDashboard() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <p className="font-medium text-[#171717] truncate">{item.name}</p>
-                        <p className="text-xs text-[#737373] custody-stamp">
+                        <p className="text-xs text-text-muted custody-stamp">
                           Batch {item.batchNumber} · {item.quantity} {item.unit}
                         </p>
                       </div>
@@ -376,7 +377,7 @@ export default function DonorDashboard() {
                 <Spinner size="sm" />
               </div>
             ) : logs.length === 0 ? (
-              <p className="text-xs text-[#737373] text-center py-4">
+              <p className="text-xs text-text-muted text-center py-4">
                 No recent activity recorded
               </p>
             ) : (
@@ -388,7 +389,7 @@ export default function DonorDashboard() {
                       <p className="font-medium text-[#171717] truncate custody-stamp">
                         {log.action?.replace(/_/g, ' ')}
                       </p>
-                      <p className="text-xs text-[#737373] mt-0.5 tabular-nums">
+                      <p className="text-xs text-text-muted mt-0.5 tabular-nums">
                         {new Date(log.createdAt).toLocaleString('en-IN', {
                           month: 'short',
                           day: 'numeric',

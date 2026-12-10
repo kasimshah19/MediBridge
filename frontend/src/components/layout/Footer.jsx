@@ -19,15 +19,7 @@ export default function Footer() {
               <li><Link to="/#how-it-works" className="hover:text-[#171717] transition-colors">How it works</Link></li>
               <li><Link to="/verify" className="hover:text-[#171717] transition-colors">Verify medicine QR</Link></li>
               <li><Link to="/for-ngos" className="hover:text-[#171717] transition-colors">For NGOs and clinics</Link></li>
-              <li>
-                <a href="/api/health" target="_blank" rel="noopener noreferrer" className="hover:text-[#171717] transition-colors inline-flex items-center gap-2">
-                  <span>System status</span>
-                  <span className="inline-flex items-center gap-1 text-xs text-[#16A34A]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-                    Online
-                  </span>
-                </a>
-              </li>
+
               <li><Link to="/about" className="hover:text-[#171717] transition-colors">About</Link></li>
               <li><Link to="/register" className="hover:text-[#171717] transition-colors">Register</Link></li>
             </ul>
@@ -38,8 +30,8 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-[#525252]">
               <li><Link to="/terms" className="hover:text-[#171717] transition-colors">Terms of service</Link></li>
               <li><Link to="/privacy" className="hover:text-[#171717] transition-colors">Privacy policy</Link></li>
-              <li className="text-[#737373]">Sealed packaging only</li>
-              <li className="text-[#737373]">Minimum 60 days shelf life</li>
+              <li className="text-text-muted">Sealed packaging only</li>
+              <li className="text-text-muted">Minimum 60 days shelf life</li>
             </ul>
           </div>
         </div>
@@ -49,7 +41,7 @@ export default function Footer() {
             <strong className="font-medium text-[#171717]">Regulatory notice:</strong> MediBridge is an academic and technology demonstration platform. Medicines are redistributed only through licensed, verified institutions in line with applicable rules. Open strips, loose tablets, injections, narcotics, and cold-chain items are prohibited.
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-[#737373] gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-text-muted gap-4">
             <p>© {new Date().getFullYear()} MediBridge</p>
             <p>Pharmacist-verified healthcare redistribution</p>
           </div>

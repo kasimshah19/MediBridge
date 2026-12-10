@@ -55,14 +55,14 @@ export default function DashboardLayout() {
                   <p className="text-[13px] font-medium text-[#171717] leading-tight">
                     {user?.name}
                   </p>
-                  <p className="text-xs text-[#737373] capitalize leading-tight">
+                  <p className="text-xs text-text-muted capitalize leading-tight">
                     {user?.role}
                   </p>
                 </div>
                 <div className="w-7 h-7 rounded-lg bg-[#171717] text-white text-xs font-medium flex items-center justify-center shrink-0">
                   {user?.name?.charAt(0).toUpperCase()}
                 </div>
-                <ChevronDown size={14} strokeWidth={1.5} className="text-[#737373]" />
+                <ChevronDown size={14} strokeWidth={1.5} className="text-text-muted" />
               </button>
 
               {userDropdownOpen && (
@@ -76,14 +76,14 @@ export default function DashboardLayout() {
                       <p className="text-[13px] font-medium text-[#171717] truncate">
                         {user?.name}
                       </p>
-                      <p className="text-xs text-[#737373] truncate">{user?.email}</p>
+                      <p className="text-xs text-text-muted truncate">{user?.email}</p>
                     </div>
                     <Link
                       to="/profile"
                       onClick={() => setUserDropdownOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-[#525252] hover:bg-[#F4F4F5] hover:text-[#171717] transition-colors"
                     >
-                      <User size={16} strokeWidth={1.5} className="text-[#737373]" />
+                      <User size={16} strokeWidth={1.5} className="text-text-muted" />
                       <span>My profile</span>
                     </Link>
                     <button

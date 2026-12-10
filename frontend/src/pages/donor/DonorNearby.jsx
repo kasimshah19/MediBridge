@@ -1,3 +1,4 @@
+import RequestError from '../../components/ui/RequestError';
 import { useState, useEffect, useRef } from 'react';
 import {
   Building2,
@@ -51,6 +52,9 @@ export default function DonorNearby() {
   const maxRadius = configuredRadii.length > 0 ? Math.max(...configuredRadii) : (config?.maxRadiusKm || 500);
   const setRadiusKm = setSelectedRadiusKm;
   const [search, setSearch] = useState('');
+  const requestSequence = useRef(0);
+  useEffect(() => () => { requestSequence.current += 1; }, []);
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [organizations, setOrganizations] = useState([]);
   const [nearestOrg, setNearestOrg] = useState(null);
@@ -86,7 +90,9 @@ export default function DonorNearby() {
   }, [coords.lat, coords.lng, radiusKm, search]);
 
   const fetchNearby = async () => {
+    const request = ++requestSequence.current;
     setLoading(true);
+    setError(null);
     try {
       const res = await getNearbyOrganizations({
         lat: coords.lat,
@@ -95,14 +101,16 @@ export default function DonorNearby() {
         search: search.trim() || undefined,
         limit: 50,
       });
+      if (request !== requestSequence.current) return;
       const list = Array.isArray(res.data) ? res.data : res.data?.organizations || [];
       setOrganizations(list);
       setTotal(res.data?.total ?? list.length);
       setNearestOrg(res.data?.nearestOrganization || null);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to find nearby organizations.');
+      if (request !== requestSequence.current) return;
+      setError(err.response?.data?.message || 'The request failed. Please try again.');
     } finally {
-      setLoading(false);
+      if (request === requestSequence.current) setLoading(false);
     }
   };
 
@@ -154,7 +162,7 @@ export default function DonorNearby() {
   };
 
   // Markers for Google Maps explorer
-  const mapMarkers = organizations.map((org) => ({
+  const mapMarkers = (error || loading ? [] : organizations).map((org) => ({
     id: org._id,
     lat: org.location?.coordinates?.[1],
     lng: org.location?.coordinates?.[0],
@@ -228,7 +236,7 @@ export default function DonorNearby() {
           </div>
 
           <span className="text-xs text-slate-500 flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 text-teal-600" />
+            <MapPin className="w-3.5 h-3.5 text-primary-700" />
             <span>
               <strong>{originLabel}</strong> • {radiusKm} km
             </span>
@@ -258,7 +266,7 @@ export default function DonorNearby() {
         )}
 
         <div className="relative flex-1 w-full border-t border-slate-100 pt-2">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-[60%] -translate-y-1/2" />
+          <Search className="w-4 h-4 text-text-muted absolute left-3 top-[60%] -translate-y-1/2" />
           <input
             type="text"
             placeholder="Filter results by organization name or specialty..."
@@ -279,7 +287,7 @@ export default function DonorNearby() {
           }`}
         >
           <ListIcon size={14} />
-          <span>List ({total})</span>
+          <span>List ({loading || error ? '—' : total})</span>
         </button>
         <button
           type="button"
@@ -351,15 +359,17 @@ export default function DonorNearby() {
           }`}
         >
           <div className="flex items-center justify-between text-xs text-slate-500 px-1 font-semibold ">
-            <span>Verified Organizations ({total})</span>
+            <span>Verified Organizations ({loading || error ? '—' : total})</span>
             <span>Sorted by Distance</span>
           </div>
 
           {loading ? (
-            <div className="py-24 flex flex-col items-center justify-center gap-2 text-slate-400">
+            <div className="py-24 flex flex-col items-center justify-center gap-2 text-text-muted">
               <Spinner size="lg" />
               <span className="text-xs">Searching verified organizations within {radiusKm} km...</span>
             </div>
+          ) : error ? (
+            <RequestError title="Unable to load nearby organizations" message={error} onRetry={fetchNearby} />
           ) : organizations.length === 0 ? (
             (() => {
               const coveringRadius =
@@ -423,7 +433,7 @@ export default function DonorNearby() {
                     <Button
                       size="sm"
                       variant="primary"
-                      className="bg-teal-600 hover:bg-teal-700 font-semibold"
+                      className="bg-primary-700 hover:bg-primary-800 font-semibold"
                       onClick={(e) => {
                         e.stopPropagation();
                         openNgoDrawer(org);

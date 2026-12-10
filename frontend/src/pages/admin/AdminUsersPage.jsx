@@ -156,7 +156,7 @@ export default function AdminUsersPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 flex items-center gap-2">
-              <Users className="w-6 h-6 text-teal-600" />
+              <Users className="w-6 h-6 text-primary-700" />
               <span>Platform User Directory</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -165,7 +165,7 @@ export default function AdminUsersPage() {
           </div>
 
           <form onSubmit={handleSearchSubmit} className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search by name, email..."
@@ -205,8 +205,8 @@ export default function AdminUsersPage() {
 
       {/* Users Table */}
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
-          <table className="w-full text-left text-xs sm:text-sm">
+        <div className="record-table overflow-x-auto" role="region" aria-label="User records" tabIndex={0}>
+          <table role="table" className="w-full text-left text-xs sm:text-sm">
             <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100 text-xs ">
               <tr>
                 <th className="py-3.5 px-4">User</th>
@@ -226,7 +226,7 @@ export default function AdminUsersPage() {
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-12 text-slate-400">
+                  <td colSpan={6} className="text-center py-12 text-text-muted">
                     No users matching criteria found.
                   </td>
                 </tr>
@@ -238,20 +238,23 @@ export default function AdminUsersPage() {
                   return (
                     <tr key={u._id} className="hover:bg-slate-50/60 transition">
                       {/* Name & Email */}
-                      <td className="py-3.5 px-4">
-                        <div className="font-semibold text-slate-900">{u.name}</div>
+                      <td data-label="User" className="py-3.5 px-4">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-semibold text-slate-900">{u.name}</span>
+                          <button type="button" onClick={() => setSelectedUser(u)} className="md:hidden shrink-0 px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium focus-ring">Inspect</button>
+                        </div>
                         <div className="text-xs text-slate-500">{u.email}</div>
                       </td>
 
                       {/* Role */}
-                      <td className="py-3.5 px-4">
+                      <td data-label="Role" className="py-3.5 px-4">
                         <span className="capitalize font-medium text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full text-xs">
                           {u.role}
                         </span>
                       </td>
 
                       {/* Status */}
-                      <td className="py-3.5 px-4">
+                      <td data-label="Status" className="py-3.5 px-4">
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${
                             u.accountStatus === 'active'
@@ -266,42 +269,42 @@ export default function AdminUsersPage() {
                       </td>
 
                       {/* Role Activity */}
-                      <td className="py-3.5 px-4 text-xs">
+                      <td data-label="Activity" className="py-3.5 px-4 text-xs">
                         {u.role === 'donor' && (
                           <span className="text-slate-600 flex items-center gap-1">
-                            <Package className="w-3.5 h-3.5 text-slate-400" />
+                            <Package className="w-3.5 h-3.5 text-text-muted" />
                             {u.donationsCount || 0} donations
                           </span>
                         )}
                         {u.role === 'pharmacist' && (
                           <span className="text-slate-600 flex items-center gap-1">
-                            <Pill className="w-3.5 h-3.5 text-slate-400" />
+                            <Pill className="w-3.5 h-3.5 text-text-muted" />
                             {u.decisionsCount || 0} decisions
                           </span>
                         )}
                         {u.role === 'ngo' && (
                           <span className="text-slate-600 flex items-center gap-1">
-                            <Building2 className="w-3.5 h-3.5 text-slate-400" />
+                            <Building2 className="w-3.5 h-3.5 text-text-muted" />
                             {u.organizationName || 'Affiliated Clinic'}
                           </span>
                         )}
-                        {u.role === 'admin' && <span className="text-slate-400">System Admin</span>}
+                        {u.role === 'admin' && <span className="text-text-muted">System Admin</span>}
                       </td>
 
                       {/* Joined / Last Login */}
-                      <td className="py-3.5 px-4 text-xs text-slate-500">
+                      <td data-label="Joined / last login" className="py-3.5 px-4 text-xs text-slate-500">
                         <div>{formatDateIST(u.createdAt)}</div>
-                        <div className="text-xs text-slate-400">
+                        <div className="text-xs text-text-muted">
                           Login: {u.lastLoginAt ? formatDateIST(u.lastLoginAt) : 'Never'}
                         </div>
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3.5 px-4 text-right">
+                      <td data-label="Actions" data-record-action="true" className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => setSelectedUser(u)}
-                            className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition"
+                            className="hidden md:inline-flex p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition"
                             title="View Profile Details"
                           >
                             <Eye className="w-4 h-4" />
@@ -382,22 +385,22 @@ export default function AdminUsersPage() {
         {selectedUser && (
           <div className="space-y-5 text-sm">
             <div>
-              <span className="text-xs text-slate-400">Full Name</span>
+              <span className="text-xs text-text-muted">Full Name</span>
               <div className="font-semibold text-slate-900 text-base">{selectedUser.name}</div>
             </div>
 
             <div>
-              <span className="text-xs text-slate-400">Email Address</span>
+              <span className="text-xs text-text-muted">Email Address</span>
               <div className="text-slate-700 font-mono text-xs">{selectedUser.email}</div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <span className="text-xs text-slate-400">Role</span>
+                <span className="text-xs text-text-muted">Role</span>
                 <div className="font-semibold capitalize text-slate-800">{selectedUser.role}</div>
               </div>
               <div>
-                <span className="text-xs text-slate-400">Account Status</span>
+                <span className="text-xs text-text-muted">Account Status</span>
                 <div>
                   <span className="capitalize font-semibold text-slate-800">
                     {selectedUser.accountStatus}
@@ -426,7 +429,7 @@ export default function AdminUsersPage() {
               {loadingAudit ? (
                 <div className="py-3"><Spinner size="sm" /></div>
               ) : userAuditLogs.length === 0 ? (
-                <p className="text-xs text-slate-400">No recent audit entries recorded.</p>
+                <p className="text-xs text-text-muted">No recent audit entries recorded.</p>
               ) : (
                 <ul className="space-y-2 text-xs">
                   {userAuditLogs.map((log) => (
@@ -501,7 +504,7 @@ export default function AdminUsersPage() {
                     ? 'bg-red-600 hover:bg-red-700'
                     : statusDialog.action === 'suspend'
                     ? 'bg-amber-600 hover:bg-amber-700'
-                    : 'bg-emerald-600 hover:bg-emerald-700'
+                    : 'bg-emerald-700 hover:bg-emerald-800'
                 }`}
               >
                 {statusDialog.loading ? 'Updating...' : `Confirm ${statusDialog.action}`}

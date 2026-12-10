@@ -1,0 +1,171 @@
+
+> medibridge-frontend@0.1.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 2757 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                    1.21 kB │ gzip:   0.57 kB
+dist/assets/review-folder-D7Jwxsd0.webp           18.47 kB
+dist/assets/record-BOQT-Div.webp                  22.28 kB
+dist/assets/donor-goAaU6bB.webp                   26.57 kB
+dist/assets/seal-Chm56Ff4.webp                    28.09 kB
+dist/assets/parcel-yoQs_4Jx.webp                  29.28 kB
+dist/assets/inspection-1tZCHvit.webp              31.52 kB
+dist/assets/clinic-BeXAHPGO.webp                  36.78 kB
+dist/assets/pharmacy-shelf-7VCVnueN.webp          38.51 kB
+dist/assets/community-network-BYEBSUjl.webp       47.15 kB
+dist/assets/clinic-intake-1QLscuam.webp           66.77 kB
+dist/assets/leafletSetup-CIGW-MKW.css             15.61 kB │ gzip:   6.46 kB
+dist/assets/index-okj3e7b_.css                   109.04 kB │ gzip:  18.49 kB
+dist/assets/ngo.api-_1fXONWA.js                    0.17 kB │ gzip:   0.15 kB
+dist/assets/useDebounce-JHu6UU3M.js                0.20 kB │ gzip:   0.17 kB
+dist/assets/expiry.api-SlyDFXK9.js                 0.24 kB │ gzip:   0.17 kB
+dist/assets/check-DISQQDRj.js                      0.30 kB │ gzip:   0.25 kB
+dist/assets/chevron-up-DxbgKC2T.js                 0.30 kB │ gzip:   0.25 kB
+dist/assets/play-CREnyTd7.js                       0.31 kB │ gzip:   0.25 kB
+dist/assets/requirement.api-BIGC-Jh3.js            0.32 kB │ gzip:   0.20 kB
+dist/assets/navigation-gjL6FMoe.js                 0.32 kB │ gzip:   0.26 kB
+dist/assets/filter-DSxHw0S5.js                     0.33 kB │ gzip:   0.27 kB
+dist/assets/ban-BbQP9whP.js                        0.35 kB │ gzip:   0.27 kB
+dist/assets/circle-check-big-D4YCa6zY.js           0.37 kB │ gzip:   0.28 kB
+dist/assets/circle-plus-Cflk3MRm.js                0.38 kB │ gzip:   0.28 kB
+dist/assets/lock-DDWWx0T3.js                       0.38 kB │ gzip:   0.30 kB
+dist/assets/pill-CIS2L91a.js                       0.39 kB │ gzip:   0.29 kB
+dist/assets/mail-DovuPqVo.js                       0.39 kB │ gzip:   0.30 kB
+dist/assets/square-check-big-CaEI1xfB.js           0.40 kB │ gzip:   0.30 kB
+dist/assets/activity-B6qHuoBf.js                   0.41 kB │ gzip:   0.31 kB
+dist/assets/copy-Cic9LDxE.js                       0.41 kB │ gzip:   0.31 kB
+dist/assets/arrow-up-down-YfQTmrlX.js              0.42 kB │ gzip:   0.30 kB
+dist/assets/camera-GfpM8R6r.js                     0.42 kB │ gzip:   0.31 kB
+dist/assets/cloud-upload-aLjWnaI8.js               0.42 kB │ gzip:   0.31 kB
+dist/assets/usePublicConfig-kDy4zM4f.js            0.42 kB │ gzip:   0.30 kB
+dist/assets/user-check-CN8PHFOF.js                 0.43 kB │ gzip:   0.32 kB
+dist/assets/eye-C8YFK76h.js                        0.43 kB │ gzip:   0.31 kB
+dist/assets/calendar-DLLRYL4V.js                   0.43 kB │ gzip:   0.31 kB
+dist/assets/download-9wPrFfx5.js                   0.44 kB │ gzip:   0.32 kB
+dist/assets/shield-DIswPT0d.js                     0.45 kB │ gzip:   0.33 kB
+dist/assets/flame-D3t6CX0w.js                      0.45 kB │ gzip:   0.33 kB
+dist/assets/move-DzOsSGq5.js                       0.49 kB │ gzip:   0.31 kB
+dist/assets/file-badge-CQZqSNUR.js                 0.50 kB │ gzip:   0.34 kB
+dist/assets/calendar-x-C_Q23tir.js                 0.51 kB │ gzip:   0.34 kB
+dist/assets/format-BDDcuuOu.js                     0.52 kB │ gzip:   0.37 kB
+dist/assets/crosshair-DalVahi-.js                  0.53 kB │ gzip:   0.32 kB
+dist/assets/trash-2-Dp0pl2Qt.js                    0.53 kB │ gzip:   0.35 kB
+dist/assets/claim.api-CUNfYyPx.js                  0.55 kB │ gzip:   0.25 kB
+dist/assets/chevron-right-DMmQXNHh.js              0.56 kB │ gzip:   0.29 kB
+dist/assets/phone-BehMjROx.js                      0.57 kB │ gzip:   0.36 kB
+dist/assets/audit.api-DiEWLCxQ.js                  0.57 kB │ gzip:   0.39 kB
+dist/assets/PageHeader-BombZTds.js                 0.58 kB │ gzip:   0.35 kB
+dist/assets/DistanceBadge-BKT5I7cD.js              0.59 kB │ gzip:   0.41 kB
+dist/assets/layers-CItBPfKg.js                     0.59 kB │ gzip:   0.34 kB
+dist/assets/octagon-alert-CIvzIsW8.js              0.60 kB │ gzip:   0.35 kB
+dist/assets/eye-off-DOEqIrxE.js                    0.60 kB │ gzip:   0.38 kB
+dist/assets/transfer.api-CA1O9Q1D.js               0.62 kB │ gzip:   0.29 kB
+dist/assets/sparkles-DHE0ro-5.js                   0.68 kB │ gzip:   0.40 kB
+dist/assets/organization.api-VAcgUsJc.js           0.69 kB │ gzip:   0.35 kB
+dist/assets/building-CFblhtcQ.js                   0.72 kB │ gzip:   0.38 kB
+dist/assets/RequestError-CCHdo6ps.js               0.73 kB │ gzip:   0.43 kB
+dist/assets/TransferStatusBadge-Bv96E2Ym.js        0.77 kB │ gzip:   0.47 kB
+dist/assets/UrgencyChip-BOUY39as.js                0.87 kB │ gzip:   0.51 kB
+dist/assets/map-3nudz_Dp.js                        1.02 kB │ gzip:   0.46 kB
+dist/assets/MapViewSwitch-ClsZjhvH.js              1.06 kB │ gzip:   0.54 kB
+dist/assets/verification.api-Bfr2taKk.js           1.07 kB │ gzip:   0.40 kB
+dist/assets/ReceiptButton-DcqdsJSO.js              1.11 kB │ gzip:   0.68 kB
+dist/assets/Input-FEo6066e.js                      1.19 kB │ gzip:   0.65 kB
+dist/assets/PreviewSwitch-De6h1vev.js              1.21 kB │ gzip:   0.57 kB
+dist/assets/report.api-1fF1ufrK.js                 1.22 kB │ gzip:   0.77 kB
+dist/assets/donation.api-D5LjVxgS.js               1.29 kB │ gzip:   0.54 kB
+dist/assets/DecisionChip-BHmc_qFO.js               1.29 kB │ gzip:   0.60 kB
+dist/assets/TransferProgress-CPsACnsl.js           1.36 kB │ gzip:   0.71 kB
+dist/assets/ConfirmDialog-DmNNgM5E.js              1.46 kB │ gzip:   0.67 kB
+dist/assets/PriorityChip-sPRlCOtU.js               1.57 kB │ gzip:   0.78 kB
+dist/assets/admin.api-BUja7RFX.js                  1.64 kB │ gzip:   0.51 kB
+dist/assets/LocationPickerSwitch-D0Dy2ftG.js       1.69 kB │ gzip:   0.79 kB
+dist/assets/ClaimStatusBadge-DapiGBGt.js           1.75 kB │ gzip:   0.88 kB
+dist/assets/ExpiryCountdown-Iq_FXCfa.js            1.85 kB │ gzip:   0.90 kB
+dist/assets/Lightbox-WqhKHU8a.js                   2.03 kB │ gzip:   0.93 kB
+dist/assets/Modal-Lo0Ao0ql.js                      2.30 kB │ gzip:   1.12 kB
+dist/assets/GoogleStaticPreview-lnJr6vmS.js        2.32 kB │ gzip:   1.21 kB
+dist/assets/LeafletStaticPreview-CSedacS5.js       2.33 kB │ gzip:   1.19 kB
+dist/assets/StatusBadge-Cq6pATHf.js                2.39 kB │ gzip:   1.12 kB
+dist/assets/Terms-CH8FPnE7.js                      2.63 kB │ gzip:   1.07 kB
+dist/assets/DonationTimeline-CR_zO-6C.js           2.64 kB │ gzip:   1.25 kB
+dist/assets/MapSwitchShell-CFSa76h9.js             2.65 kB │ gzip:   1.26 kB
+dist/assets/LeafletDensityLayer-DO3T5b5K.js        2.66 kB │ gzip:   1.32 kB
+dist/assets/GoogleMapProvider-OE4QySsd.js          2.75 kB │ gzip:   1.28 kB
+dist/assets/Privacy-BgIIj_oV.js                    2.93 kB │ gzip:   1.26 kB
+dist/assets/Drawer-D58k1So6.js                     3.05 kB │ gzip:   1.47 kB
+dist/assets/AuthLayout-D9PYL1_v.js                 3.44 kB │ gzip:   1.27 kB
+dist/assets/ForgotPassword-B2k0zkKv.js             3.49 kB │ gzip:   1.51 kB
+dist/assets/QrScanner-_gCPjv1S.js                  3.66 kB │ gzip:   1.70 kB
+dist/assets/ApprovalPending-DSdbzmci.js            3.95 kB │ gzip:   1.22 kB
+dist/assets/ItemSelectList-ClQsc_yg.js             3.99 kB │ gzip:   1.70 kB
+dist/assets/About-JQDYYtP1.js                      4.17 kB │ gzip:   1.48 kB
+dist/assets/GoogleDensityLayer-X-f6SW_W.js         4.55 kB │ gzip:   1.99 kB
+dist/assets/LeafletMapView-v5fNZOmz.js             4.70 kB │ gzip:   2.21 kB
+dist/assets/PriorityLegendPopover-vIWTyK1W.js      5.12 kB │ gzip:   1.78 kB
+dist/assets/OfferNextStepsStepper-M0T9QFvs.js      5.39 kB │ gzip:   2.18 kB
+dist/assets/DonorHandoversPage-Cee7CbuU.js         5.53 kB │ gzip:   2.14 kB
+dist/assets/NgoHandoversPage-BH4g4liX.js           5.61 kB │ gzip:   2.06 kB
+dist/assets/NgoDashboard-D0_cPSvb.js               5.85 kB │ gzip:   1.98 kB
+dist/assets/ResetPassword-CiHdwOT7.js              6.10 kB │ gzip:   2.19 kB
+dist/assets/Login-Dd5ELNkM.js                      6.23 kB │ gzip:   2.30 kB
+dist/assets/ForNgos-Bp6XDjLs.js                    6.27 kB │ gzip:   2.01 kB
+dist/assets/PharmacistHistory-CUrtajcn.js          6.38 kB │ gzip:   2.20 kB
+dist/assets/CustodyTimeline-DSMBnILR.js            6.39 kB │ gzip:   2.42 kB
+dist/assets/AdminReportsPage-Btu38G9u.js           6.92 kB │ gzip:   2.56 kB
+dist/assets/NotificationsPage-1CNcoagQ.js          7.21 kB │ gzip:   2.37 kB
+dist/assets/PharmacistDashboard-DXWAaGGj.js        7.34 kB │ gzip:   2.47 kB
+dist/assets/AdminAuditPage-DykHO5Hw.js             7.42 kB │ gzip:   2.39 kB
+dist/assets/GoogleMapView-BfaOvfm7.js              7.79 kB │ gzip:   3.37 kB
+dist/assets/indiaGeo-g0beAmnr.js                   8.21 kB │ gzip:   3.02 kB
+dist/assets/PharmacistExpiry-CwstIf-u.js           8.31 kB │ gzip:   3.08 kB
+dist/assets/VerifyPage-DPQEZ-Jz.js                 8.35 kB │ gzip:   2.88 kB
+dist/assets/NgoHandoverDetailPage-mJzu1NZW.js      8.42 kB │ gzip:   2.50 kB
+dist/assets/AdminDashboard-DvhJ7if7.js             8.95 kB │ gzip:   2.47 kB
+dist/assets/leafletSetup-D0pq0Iqh.js               9.01 kB │ gzip:   6.06 kB
+dist/assets/VerificationQueue-B7QW5Rrb.js          9.08 kB │ gzip:   3.15 kB
+dist/assets/NgoMatches-BfmiMLrt.js                 9.24 kB │ gzip:   3.17 kB
+dist/assets/AdminPharmacists-BNIMfBpz.js           9.26 kB │ gzip:   3.00 kB
+dist/assets/ClaimCard-BnXL3y1S.js                  9.63 kB │ gzip:   3.19 kB
+dist/assets/GoogleLocationPicker-BN0LbUrQ.js       9.83 kB │ gzip:   4.00 kB
+dist/assets/DonorMatches-DQbfvXhw.js              10.00 kB │ gzip:   3.46 kB
+dist/assets/SelectedNgoDrawer-Ch9v43W_.js         10.06 kB │ gzip:   3.49 kB
+dist/assets/LeafletLocationPicker-D09G9d5T.js     10.69 kB │ gzip:   4.13 kB
+dist/assets/HandoverDetailsDrawer-N3L3LBGt.js     10.77 kB │ gzip:   2.90 kB
+dist/assets/MyDonations-BPXDDV62.js               11.73 kB │ gzip:   3.73 kB
+dist/assets/DonorDashboard-DksrmxTH.js            12.25 kB │ gzip:   3.48 kB
+dist/assets/DonorNearby-CdUhIe4F.js               12.32 kB │ gzip:   4.35 kB
+dist/assets/AdminHandoversPage-CTQSsNA7.js        12.50 kB │ gzip:   3.62 kB
+dist/assets/AdminUsersPage-DM6OWMnN.js            13.35 kB │ gzip:   4.05 kB
+dist/assets/AdminVerification-By6sbCh9.js         13.36 kB │ gzip:   4.06 kB
+dist/assets/NgoFindMedicines-BGq7SNUL.js          13.49 kB │ gzip:   4.81 kB
+dist/assets/AdminDonations-BDO3bu7H.js            13.50 kB │ gzip:   3.94 kB
+dist/assets/AdminMatching-D_A1bf7m.js             14.56 kB │ gzip:   4.31 kB
+dist/assets/NgoRequirements-M1YHZXaA.js           15.88 kB │ gzip:   4.30 kB
+dist/assets/AdminOrganizations-2Sjo01nM.js        16.66 kB │ gzip:   4.71 kB
+dist/assets/Register-j5ArJO6V.js                  17.23 kB │ gzip:   4.45 kB
+dist/assets/DonorExpiry-CXdTgGUY.js               18.18 kB │ gzip:   5.16 kB
+dist/assets/Stepper-B1EhNuH3.js                   19.25 kB │ gzip:   7.23 kB
+dist/assets/Profile-04VBHCf_.js                   19.93 kB │ gzip:   4.58 kB
+dist/assets/DonorHandoverDetailPage-imAcmiMV.js   23.50 kB │ gzip:   6.59 kB
+dist/assets/NgoHandoverScanPage-DtA5VtAX.js       24.29 kB │ gzip:   7.09 kB
+dist/assets/AdminExpiry-Cp_HXaNH.js               26.82 kB │ gzip:   6.84 kB
+dist/assets/NgoOnboarding-D_W7yCP1.js             29.38 kB │ gzip:   8.20 kB
+dist/assets/index.esm-CkUxat51.js                 34.63 kB │ gzip:  12.55 kB
+dist/assets/AdminAnalyticsPage-EV9U8B4r.js        35.18 kB │ gzip:   7.93 kB
+dist/assets/DonationDetail-wcSQi7bv.js            35.36 kB │ gzip:   9.90 kB
+dist/assets/VerificationDetail-DL787at4.js        37.40 kB │ gzip:   9.87 kB
+dist/assets/DonateWizard-ywmU2qJI.js              44.82 kB │ gzip:  13.04 kB
+dist/assets/types-B0i9yyl0.js                     55.28 kB │ gzip:  12.92 kB
+dist/assets/google-maps-CZN6Aj3h.js               68.02 kB │ gzip:  22.81 kB
+dist/assets/motion-DqSvGqN6.js                   131.00 kB │ gzip:  43.25 kB
+dist/assets/leaflet-maps-CB-D5AEi.js             155.68 kB │ gzip:  45.48 kB
+dist/assets/react-vendor-Dr3J-wyw.js             182.45 kB │ gzip:  60.14 kB
+dist/assets/index-CN8wSLlx.js                    209.76 kB │ gzip:  63.55 kB
+dist/assets/qr-Bx9IMN49.js                       351.57 kB │ gzip: 106.14 kB
+dist/assets/charts-DuwpQLcc.js                   406.67 kB │ gzip: 111.43 kB
+✓ built in 18.00s

@@ -14,7 +14,7 @@ export default function ProtectedRoute({ allowedRoles = [] }) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAFAFA]">
         <Spinner size="lg" />
-        <p className="text-xs text-[#737373] mt-3">Verifying authorization</p>
+        <p className="text-xs text-text-muted mt-3">Verifying authorization</p>
       </div>
     );
   }

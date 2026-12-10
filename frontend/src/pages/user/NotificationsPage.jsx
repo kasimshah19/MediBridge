@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import RequestError from '../../components/ui/RequestError';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bell,
@@ -23,6 +24,9 @@ export default function NotificationsPage() {
   const [notifications, setNotifications] = useState([]);
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [typeFilter, setTypeFilter] = useState('');
+  const requestSequence = useRef(0);
+  useEffect(() => () => { requestSequence.current += 1; }, []);
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
   const [total, setTotal] = useState(0);
@@ -30,22 +34,26 @@ export default function NotificationsPage() {
   const [totalPages, setTotalPages] = useState(1);
 
   const loadNotifications = async () => {
+    const request = ++requestSequence.current;
     try {
       setLoading(true);
+    setError(null);
       const res = await notificationApi.getNotifications({
         page,
         limit: 15,
         unreadOnly,
         type: typeFilter || undefined,
       });
+      if (request !== requestSequence.current) return;
       setNotifications(res.data.notifications || []);
       setUnreadCount(res.data.unreadCount || 0);
       setTotal(res.data.total || 0);
       setTotalPages(res.data.totalPages || 1);
     } catch (err) {
-      console.error('Failed to load notifications:', err);
+      if (request !== requestSequence.current) return;
+      setError(err.response?.data?.message || 'The request failed. Please try again.');
     } finally {
-      setLoading(false);
+      if (request === requestSequence.current) setLoading(false);
     }
   };
 
@@ -111,6 +119,7 @@ export default function NotificationsPage() {
           {unreadCount > 0 && (
             <button
               onClick={handleMarkAllAsRead}
+              disabled={loading || !!error}
               className="text-xs font-medium h-8 px-3 rounded-lg border border-neutral-900/10 bg-white text-[#171717] hover:bg-[#F4F4F5] transition-colors"
             >
               Mark all read
@@ -119,6 +128,7 @@ export default function NotificationsPage() {
 
           <button
             onClick={handleClearRead}
+            disabled={loading || !!error}
             className="text-xs font-medium h-8 px-3 rounded-lg border border-neutral-900/10 bg-white text-[#525252] hover:bg-[#F4F4F5] transition-colors"
           >
             Clear read
@@ -140,7 +150,7 @@ export default function NotificationsPage() {
                 : 'bg-white border border-neutral-900/10 text-[#525252] hover:text-[#171717]'
             }`}
           >
-            All ({total})
+            All ({loading || error ? '—' : total})
           </button>
           <button
             onClick={() => {
@@ -154,7 +164,7 @@ export default function NotificationsPage() {
             }`}
           >
             <span>Unread</span>
-            {unreadCount > 0 && (
+            {!loading && !error && unreadCount > 0 && (
               <span className="px-1.5 py-0.5 bg-[#0F766E] text-white text-xs rounded">
                 {unreadCount}
               </span>
@@ -188,9 +198,12 @@ export default function NotificationsPage() {
           <div className="p-12 flex justify-center">
             <Spinner size="md" />
           </div>
+        ) : error ? (
+          <RequestError title="Unable to load notifications" message={error} onRetry={loadNotifications} />
         ) : notifications.length === 0 ? (
           <div className="p-6">
             <EmptyState
+            variant="inset"
               title={unreadOnly ? 'No unread notifications' : 'No notifications'}
               description="Updates will appear here as donations and requests progress."
             />
@@ -208,7 +221,7 @@ export default function NotificationsPage() {
                   className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
                     !item.isRead
                       ? 'bg-[#0F766E] text-white'
-                      : 'bg-[#F4F4F5] text-[#737373]'
+                      : 'bg-[#F4F4F5] text-text-muted'
                   }`}
                 >
                   <Bell size={16} strokeWidth={1.5} />
@@ -222,7 +235,7 @@ export default function NotificationsPage() {
                     )}
                   </div>
                   <p className="text-sm text-[#525252] leading-relaxed">{item.message}</p>
-                  <div className="flex items-center gap-3 pt-1 text-xs text-[#737373]">
+                  <div className="flex items-center gap-3 pt-1 text-xs text-text-muted">
                     <span className="flex items-center gap-1 custody-stamp">
                       <Clock size={12} strokeWidth={1.5} />
                       {formatDateTimeIST(item.createdAt)}
@@ -247,7 +260,7 @@ export default function NotificationsPage() {
                 {!item.isRead && (
                   <button
                     onClick={() => handleMarkAsRead(item._id)}
-                    className="p-1.5 text-[#737373] hover:text-[#0F766E] rounded-lg hover:bg-[#F4F4F5] transition-colors"
+                    className="p-1.5 text-text-muted hover:text-[#0F766E] rounded-lg hover:bg-[#F4F4F5] transition-colors"
                     title="Mark as read"
                   >
                     <CheckCircle2 size={16} strokeWidth={1.5} />
@@ -255,7 +268,7 @@ export default function NotificationsPage() {
                 )}
                 <button
                   onClick={() => handleDelete(item._id)}
-                  className="p-1.5 text-[#737373] hover:text-[#DC2626] rounded-lg hover:bg-[#F4F4F5] transition-colors"
+                  className="p-1.5 text-text-muted hover:text-[#DC2626] rounded-lg hover:bg-[#F4F4F5] transition-colors"
                   title="Delete notification"
                 >
                   <Trash2 size={16} strokeWidth={1.5} />
@@ -267,7 +280,7 @@ export default function NotificationsPage() {
       </div>
 
       {totalPages > 1 && (
-        <div className="flex justify-between items-center text-xs text-[#737373] px-1">
+        <div className="flex justify-between items-center text-xs text-text-muted px-1">
           <span className="tabular-nums">
             Page {page} of {totalPages}
           </span>

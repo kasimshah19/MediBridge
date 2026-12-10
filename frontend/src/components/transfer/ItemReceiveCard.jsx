@@ -74,9 +74,9 @@ export const ItemReceiveCard = ({
             <span className="font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-700">
               {item.medicineCode || snapshot.name}
             </span>
-            <span>â€¢</span>
+            <span>•</span>
             <span>Batch: <strong className="text-slate-700">{snapshot.batchNumber}</strong></span>
-            <span>â€¢</span>
+            <span>•</span>
             <span>
               Exp:{' '}
               <strong className="text-slate-700">
@@ -88,7 +88,7 @@ export const ItemReceiveCard = ({
                   : 'N/A'}
               </strong>
             </span>
-            <span>â€¢</span>
+            <span>•</span>
             <span>Offered: <strong className="text-teal-700">{snapshot.quantity} {snapshot.unit}</strong></span>
           </div>
         </div>
@@ -100,7 +100,7 @@ export const ItemReceiveCard = ({
             onClick={() => handleDecisionChange('received')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 ${
               decision === 'received'
-                ? 'bg-teal-600 text-white shadow-sm'
+                ? 'bg-primary-700 text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -149,7 +149,7 @@ export const ItemReceiveCard = ({
                   type="checkbox"
                   checked={checklist.packagingIntact}
                   onChange={(e) => handleChecklistChange('packagingIntact', e.target.checked)}
-                  className="rounded text-teal-600 focus:ring-teal-500 w-4 h-4"
+                  className="rounded text-primary-700 focus:ring-teal-500 w-4 h-4"
                 />
                 <span className="text-slate-700 font-medium">1. Packaging intact & tamper-seal unbroken</span>
               </label>
@@ -159,7 +159,7 @@ export const ItemReceiveCard = ({
                   type="checkbox"
                   checked={checklist.batchMatches}
                   onChange={(e) => handleChecklistChange('batchMatches', e.target.checked)}
-                  className="rounded text-teal-600 focus:ring-teal-500 w-4 h-4"
+                  className="rounded text-primary-700 focus:ring-teal-500 w-4 h-4"
                 />
                 <span className="text-slate-700 font-medium">2. Batch number ({snapshot.batchNumber}) matches</span>
               </label>
@@ -169,7 +169,7 @@ export const ItemReceiveCard = ({
                   type="checkbox"
                   checked={checklist.expiryMatches}
                   onChange={(e) => handleChecklistChange('expiryMatches', e.target.checked)}
-                  className="rounded text-teal-600 focus:ring-teal-500 w-4 h-4"
+                  className="rounded text-primary-700 focus:ring-teal-500 w-4 h-4"
                 />
                 <span className="text-slate-700 font-medium">3. Expiry date matches label & not expired</span>
               </label>
@@ -179,7 +179,7 @@ export const ItemReceiveCard = ({
                   type="checkbox"
                   checked={checklist.quantityMatches}
                   onChange={(e) => handleChecklistChange('quantityMatches', e.target.checked)}
-                  className="rounded text-teal-600 focus:ring-teal-500 w-4 h-4"
+                  className="rounded text-primary-700 focus:ring-teal-500 w-4 h-4"
                 />
                 <span className="text-slate-700 font-medium">4. Quantity verified physically</span>
               </label>
@@ -231,7 +231,7 @@ export const ItemReceiveCard = ({
                   }
                   className="w-full text-sm pr-9 font-mono"
                 />
-                <QrCode className="w-4 h-4 text-slate-400 absolute right-3 top-3" />
+                <QrCode className="w-4 h-4 text-text-muted absolute right-3 top-3" />
               </div>
             </div>
           </div>

@@ -123,7 +123,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
           <Icon
             size={16}
             strokeWidth={1.5}
-            className={item.active ? 'text-[#0F766E]' : 'text-[#737373]'}
+            className={item.active ? 'text-[#0F766E]' : 'text-text-muted'}
           />
         </span>
         <span className="truncate">{item.name}</span>
@@ -152,7 +152,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
           </div>
 
           <div className="space-y-0.5">
-            <p className="text-xs font-medium text-[#737373] px-3 pt-2 pb-2">
+            <p className="text-xs font-medium text-text-muted px-3 pt-2 pb-2">
               Workspace
             </p>
             {primaryNav.map(renderLink)}
@@ -160,7 +160,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
 
           {roleNav.length > 0 && (
             <div className="space-y-0.5 mt-6">
-              <p className="text-xs font-medium text-[#737373] px-3 pb-2 capitalize">
+              <p className="text-xs font-medium text-text-muted px-3 pb-2 capitalize">
                 {user.role} tools
               </p>
               {roleNav.map(renderLink)}

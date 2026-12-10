@@ -50,7 +50,7 @@ export const DonorHandoverDetailPage = () => {
   if (loading) {
     return (
       <div className="py-24 flex flex-col items-center justify-center">
-        <Spinner size="lg" className="text-teal-600 mb-3" />
+        <Spinner size="lg" className="text-primary-700 mb-3" />
         <p className="text-sm font-medium text-slate-500">Loading handover details...</p>
       </div>
     );
@@ -59,7 +59,7 @@ export const DonorHandoverDetailPage = () => {
   if (error || !transfer) {
     return (
       <div className="py-16 text-center max-w-md mx-auto">
-        <Package className="w-12 h-12 text-slate-400 mx-auto mb-3" />
+        <Package className="w-12 h-12 text-text-muted mx-auto mb-3" />
         <h2 className="text-lg font-semibold text-slate-800">Handover Not Found</h2>
         <p className="text-sm text-slate-500 mt-1 mb-6">{error || 'This handover record could not be loaded.'}</p>
         <Link to="/donor/handovers">
@@ -125,7 +125,7 @@ export const DonorHandoverDetailPage = () => {
           {/* Receiving Organization Info */}
           <Card className="p-5 border border-slate-200 bg-white">
             <div className="flex items-center gap-2 text-xs font-semibold text-teal-800  mb-3">
-              <Building className="w-4 h-4 text-teal-600" />
+              <Building className="w-4 h-4 text-primary-700" />
               <span>Receiving NGO Entity</span>
             </div>
 
@@ -138,7 +138,7 @@ export const DonorHandoverDetailPage = () => {
 
             <div className="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-600">
               <div className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-text-muted shrink-0" />
                 <span>
                   {transfer.organizationId?.address}, {transfer.organizationId?.city},{' '}
                   {transfer.organizationId?.state} - {transfer.organizationId?.pincode}
@@ -146,13 +146,13 @@ export const DonorHandoverDetailPage = () => {
               </div>
               {transfer.organizationId?.phone && (
                 <div className="flex items-center gap-2">
-                  <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <Phone className="w-3.5 h-3.5 text-text-muted shrink-0" />
                   <span>{transfer.organizationId.phone}</span>
                 </div>
               )}
               {transfer.organizationId?.email && (
                 <div className="flex items-center gap-2">
-                  <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <Mail className="w-3.5 h-3.5 text-text-muted shrink-0" />
                   <span>{transfer.organizationId.email}</span>
                 </div>
               )}
@@ -171,7 +171,7 @@ export const DonorHandoverDetailPage = () => {
                 <span>Donation Reference:</span>
                 <Link
                   to={`/donor/donations/${transfer.donationId?._id}`}
-                  className="font-mono font-semibold text-teal-600 hover:underline"
+                  className="font-mono font-semibold text-primary-700 hover:underline"
                 >
                   {transfer.donationId?.donationCode || 'View Donation'}
                 </Link>
@@ -249,7 +249,7 @@ export const DonorHandoverDetailPage = () => {
                     <tr key={item._id || idx} className="hover:bg-slate-50/50">
                       <td className="py-3 px-3 font-medium text-slate-900">
                         <div>{snap.name}</div>
-                        <div className="font-mono text-xs text-slate-400">{item.medicineCode}</div>
+                        <div className="font-mono text-xs text-text-muted">{item.medicineCode}</div>
                       </td>
                       <td className="py-3 px-3 font-mono text-slate-600">{snap.batchNumber}</td>
                       <td className="py-3 px-3 text-slate-600">
@@ -289,7 +289,7 @@ export const DonorHandoverDetailPage = () => {
                             <span>QR Verified</span>
                           </span>
                         ) : (
-                          <span className="text-xs text-slate-400">Manual Check</span>
+                          <span className="text-xs text-text-muted">Manual Check</span>
                         )}
                       </td>
                     </tr>

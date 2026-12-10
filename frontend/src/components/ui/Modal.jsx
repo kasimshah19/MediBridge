@@ -87,7 +87,7 @@ export default function Modal({
               <h3 id={titleId} className="text-base font-medium text-[#171717]">{title}</h3>
               <button
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-[#737373] hover:text-[#171717] hover:bg-[#F4F4F5] transition-colors"
+                className="p-1.5 rounded-lg text-text-muted hover:text-[#171717] hover:bg-[#F4F4F5] transition-colors"
                 aria-label="Close modal"
               >
                 <X size={16} strokeWidth={1.5} />

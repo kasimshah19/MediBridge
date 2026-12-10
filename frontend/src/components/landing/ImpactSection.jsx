@@ -125,7 +125,7 @@ export default function ImpactSection() {
         {/* If All Counts Are Zero: Friendly Launch Message */}
         {!loading && !error && allZero && (
           <Card className="max-w-2xl mx-auto text-center p-8 bg-bg-paper border-teal-100 shadow-sm">
-            <div className="w-12 h-12 rounded-2xl bg-teal-600/15 text-teal-800 mx-auto flex items-center justify-center mb-4">
+            <div className="w-12 h-12 rounded-2xl bg-primary-700/15 text-teal-800 mx-auto flex items-center justify-center mb-4">
               <Sparkles size={24} />
             </div>
             <h3 className="text-lg font-semibold text-text-heading mb-1.5">

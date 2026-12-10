@@ -158,7 +158,7 @@ export default function PharmacistExpiry() {
           <StatCard
             title="Critical Shelf-Life"
             value={summary?.counts?.critical ?? 0}
-            description="â‰¤ 30 days remaining"
+            description="≤ 30 days remaining"
             color="danger"
           />
           <StatCard
@@ -187,12 +187,12 @@ export default function PharmacistExpiry() {
         <Card className="p-5 bg-white border border-slate-200/90 shadow-soft">
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
             <div className="flex items-center gap-2">
-              <BarChart2 size={16} className="text-teal-600" />
+              <BarChart2 size={16} className="text-primary-700" />
               <h3 className="text-sm font-semibold text-slate-900">
                 6-Month Expiry Forecast Distribution
               </h3>
             </div>
-            <span className="text-xs text-slate-400">Monthly breakdown</span>
+            <span className="text-xs text-text-muted">Monthly breakdown</span>
           </div>
 
           <div className="h-56 w-full">
@@ -209,7 +209,7 @@ export default function PharmacistExpiry() {
                     boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
                   }}
                 />
-                <Bar dataKey="critical" stackId="a" fill="#f43f5e" name="Critical (â‰¤30d)" />
+                <Bar dataKey="critical" stackId="a" fill="#f43f5e" name="Critical (≤30d)" />
                 <Bar dataKey="high" stackId="a" fill="#f59e0b" name="High (31-90d)" />
                 <Bar dataKey="medium" stackId="a" fill="#0ea5e9" name="Medium (91-180d)" />
                 <Bar dataKey="normal" stackId="a" fill="#10b981" name="Normal (>180d)" />
@@ -229,7 +229,7 @@ export default function PharmacistExpiry() {
 
         <form onSubmit={handleSearchSubmit} className="flex gap-2">
           <div className="relative flex-1">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
             <input
               type="text"
               value={searchInput}
@@ -279,14 +279,14 @@ export default function PharmacistExpiry() {
                     <td className="py-3 px-4 font-semibold text-slate-900">
                       <div>{item.name}</div>
                       {item.genericName && (
-                        <span className="text-xs text-slate-400 font-normal">
+                        <span className="text-xs text-text-muted font-normal">
                           {item.genericName}
                         </span>
                       )}
                     </td>
 
                     <td className="py-3 px-4 font-mono font-medium text-slate-700">
-                      {item.batchNumber || 'â€”'}
+                      {item.batchNumber || '—'}
                     </td>
 
                     <td className="py-3 px-4 whitespace-nowrap">

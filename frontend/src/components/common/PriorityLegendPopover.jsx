@@ -25,7 +25,7 @@ export default function PriorityLegendPopover() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-primary-600 transition-colors cursor-pointer font-medium"
+        className="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-primary-700 transition-colors cursor-pointer font-medium"
         aria-expanded={isOpen}
       >
         <HelpCircle size={14} />
@@ -39,7 +39,7 @@ export default function PriorityLegendPopover() {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+              className="p-1 rounded-md text-text-muted hover:text-slate-600 hover:bg-slate-100"
             >
               <X size={14} />
             </button>
@@ -83,7 +83,7 @@ export default function PriorityLegendPopover() {
             </div>
 
             <div className="flex items-start gap-2.5">
-              <span className="p-1 rounded-md bg-emerald-50 text-emerald-600 border border-emerald-200 shrink-0">
+              <span className="p-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
                 <ShieldCheck size={13} />
               </span>
               <div>
@@ -95,7 +95,7 @@ export default function PriorityLegendPopover() {
             </div>
           </div>
 
-          <p className="mt-3 pt-2 border-t border-slate-100 text-[11px] text-slate-400">
+          <p className="mt-3 pt-2 border-t border-slate-100 text-[11px] text-text-muted">
             Dates calculated relative to midnight Asia/Kolkata (IST).
           </p>
         </div>

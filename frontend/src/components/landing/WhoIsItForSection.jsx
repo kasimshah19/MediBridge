@@ -103,7 +103,7 @@ export default function WhoIsItForSection() {
                     </p>
                     {item.benefits.map((b, bIdx) => (
                       <div key={bIdx} className="flex items-start gap-2.5 text-xs text-text-body">
-                        <CheckCircle2 size={16} className="text-teal-600 flex-shrink-0 mt-0.5" />
+                        <CheckCircle2 size={16} className="text-primary-700 flex-shrink-0 mt-0.5" />
                         <span className="leading-relaxed">{b}</span>
                       </div>
                     ))}

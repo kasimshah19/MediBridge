@@ -59,16 +59,16 @@ export default function ApprovalPending() {
 
           <div className="p-4 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 text-left text-xs space-y-2 mb-6">
             <div className="flex justify-between py-1 border-b border-neutral-900/8">
-              <span className="text-[#737373]">Role</span>
+              <span className="text-text-muted">Role</span>
               <span className="font-medium text-[#171717] capitalize">{user?.role}</span>
             </div>
             <div className="flex justify-between py-1 border-b border-neutral-900/8">
-              <span className="text-[#737373]">Email</span>
+              <span className="text-text-muted">Email</span>
               <span className="font-medium text-[#171717]">{user?.email}</span>
             </div>
             {user?.pharmacistProfile?.licenseNumber && (
               <div className="flex justify-between py-1 border-b border-neutral-900/8">
-                <span className="text-[#737373]">License number</span>
+                <span className="text-text-muted">License number</span>
                 <span className="custody-stamp font-medium text-[#171717]">
                   {user.pharmacistProfile.licenseNumber}
                 </span>
@@ -76,7 +76,7 @@ export default function ApprovalPending() {
             )}
             {user?.ngoContact?.organizationName && (
               <div className="flex justify-between py-1">
-                <span className="text-[#737373]">Organization</span>
+                <span className="text-text-muted">Organization</span>
                 <span className="font-medium text-[#171717]">{user.ngoContact.organizationName}</span>
               </div>
             )}

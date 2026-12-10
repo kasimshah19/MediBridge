@@ -10,7 +10,7 @@ export default function NotFound() {
           <FileQuestion className="w-6 h-6" strokeWidth={1.5} />
         </div>
         <div className="space-y-1.5">
-          <span className="custody-stamp text-xs text-[#737373]">404</span>
+          <span className="custody-stamp text-xs text-text-muted">404</span>
           <h2 className="text-2xl font-medium text-[#171717]">Page not found</h2>
           <p className="text-sm text-[#525252] leading-relaxed">
             The requested page does not exist or has moved.

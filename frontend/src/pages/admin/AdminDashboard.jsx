@@ -12,6 +12,7 @@ import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
+import RequestError from '../../components/ui/RequestError';
 import PageHeader from '../../components/layout/PageHeader';
 import { getAdminOverview } from '../../api/admin.api';
 import { getExpirySummary } from '../../api/expiry.api';
@@ -22,23 +23,33 @@ export default function AdminDashboard() {
   const [expirySummary, setExpirySummary] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const [overviewError, setOverviewError] = useState(false);
+  const [expiryError, setExpiryError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => setAttempt(value => value + 1);
   useEffect(() => {
-    Promise.all([
-      getAdminOverview().catch(() => null),
-      getExpirySummary().catch(() => null),
-    ])
-      .then(([overviewRes, expiryRes]) => {
-        if (overviewRes?.data) setOverview(overviewRes.data);
-        if (expiryRes?.data) setExpirySummary(expiryRes.data);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+    let active = true;
+    setLoading(true);
+    setOverviewError(false);
+    setExpiryError(false);
+    Promise.allSettled([getAdminOverview(), getExpirySummary()]).then(([overviewRes, expiryRes]) => {
+      if (!active) return;
+      const overviewOk = overviewRes.status === 'fulfilled' && overviewRes.value?.data;
+      const expiryOk = expiryRes.status === 'fulfilled' && expiryRes.value?.data;
+      setOverview(overviewOk ? overviewRes.value.data : null);
+      setExpirySummary(expiryOk ? expiryRes.value.data : null);
+      setOverviewError(!overviewOk);
+      setExpiryError(!expiryOk);
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, [attempt]);
 
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
         <Spinner size="lg" />
-        <p className="text-xs text-[#737373]">Loading administration overview</p>
+        <p className="text-xs text-text-muted">Loading administration overview</p>
       </div>
     );
   }
@@ -95,11 +106,11 @@ export default function AdminDashboard() {
         <Link to="/admin/verification" className="block">
           <StatCard
             title="Awaiting verification"
-            value={overview?.donationsAwaitingVerification ?? 0}
+            value={overview?.donationsAwaitingVerification ?? '—'}
             description={
               overview?.oldestWaitingHours
                 ? `Oldest waiting ${overview.oldestWaitingHours}h`
-                : 'Queue clear'
+                : overview ? 'Queue clear' : 'Summary unavailable'
             }
             className="h-full hover:border-neutral-900/20 transition-colors"
           />
@@ -108,7 +119,7 @@ export default function AdminDashboard() {
         <Link to="/admin/organizations?status=pending" className="block">
           <StatCard
             title="Pending organizations"
-            value={overview?.pendingOrganizations ?? 0}
+            value={overview?.pendingOrganizations ?? '—'}
             description="Awaiting review"
             className="h-full hover:border-neutral-900/20 transition-colors"
           />
@@ -117,7 +128,7 @@ export default function AdminDashboard() {
         <Link to="/admin/organizations?status=verified" className="block">
           <StatCard
             title="Verified organizations"
-            value={overview?.verifiedOrganizations ?? 0}
+            value={overview?.verifiedOrganizations ?? '—'}
             description="Active clinics & NGOs"
             className="h-full hover:border-neutral-900/20 transition-colors"
           />
@@ -126,7 +137,7 @@ export default function AdminDashboard() {
         <Link to="/admin/pharmacists?status=pending" className="block">
           <StatCard
             title="Pending pharmacists"
-            value={overview?.pendingPharmacists ?? 0}
+            value={overview?.pendingPharmacists ?? '—'}
             description="License review"
             className="h-full hover:border-neutral-900/20 transition-colors"
           />
@@ -135,7 +146,7 @@ export default function AdminDashboard() {
         <Link to="/admin/expiry?priority=critical" className="block">
           <StatCard
             title="Critical expiring"
-            value={expirySummary?.critical ?? 0}
+            value={expirySummary?.critical ?? '—'}
             description="≤ 30 days remaining"
             className="h-full hover:border-neutral-900/20 transition-colors"
           />
@@ -143,11 +154,13 @@ export default function AdminDashboard() {
 
         <StatCard
           title="Total donors"
-          value={overview?.totalDonors ?? 0}
-          description={`From ${overview?.totalUsers ?? 0} users`}
+          value={overview?.totalDonors ?? '—'}
+          description={`From ${overview?.totalUsers ?? '—'} users`}
         />
       </div>
 
+      {expiryError && <RequestError title="Unable to load expiry summary" message="Expiry counts are unavailable." onRetry={retry} />}
+      {overviewError ? <RequestError title="Unable to load administration overview" message="Queue counts and review status are unavailable." onRetry={retry} /> : (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 space-y-6">
           <Card className="p-6 space-y-4">
@@ -184,6 +197,7 @@ export default function AdminDashboard() {
               </div>
             ) : (
               <EmptyState
+            variant="inset"
                 icon={CheckCircle2}
                 title="All organizations reviewed"
                 description="No organization profiles are pending review."
@@ -225,6 +239,7 @@ export default function AdminDashboard() {
               </div>
             ) : (
               <EmptyState
+            variant="inset"
                 icon={CheckCircle2}
                 title="All pharmacists reviewed"
                 description="No pharmacist accounts are pending review."
@@ -244,6 +259,7 @@ export default function AdminDashboard() {
 
             {!overview?.recentActivity || overview.recentActivity.length === 0 ? (
               <EmptyState
+            variant="inset"
                 icon={Activity}
                 title="No events recorded"
                 description="Platform activity will appear here."
@@ -259,7 +275,7 @@ export default function AdminDashboard() {
                       <span className="custody-stamp font-medium text-[#171717] truncate">
                         {log.action}
                       </span>
-                      <span className="custody-stamp text-xs text-[#737373] shrink-0">
+                      <span className="custody-stamp text-xs text-text-muted shrink-0">
                         {new Date(log.createdAt).toLocaleTimeString([], {
                           hour: '2-digit',
                           minute: '2-digit',
@@ -270,7 +286,7 @@ export default function AdminDashboard() {
                       {log.userId?.name || 'System'} ({log.userId?.role || 'system'})
                     </p>
                     {log.meta && Object.keys(log.meta).length > 0 && (
-                      <p className="custody-stamp text-xs text-[#737373] truncate">
+                      <p className="custody-stamp text-xs text-text-muted truncate">
                         {JSON.stringify(log.meta)}
                       </p>
                     )}
@@ -281,6 +297,7 @@ export default function AdminDashboard() {
           </Card>
         </div>
       </div>
+      )}
     </div>
   );
 }

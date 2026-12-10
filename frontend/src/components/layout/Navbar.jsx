@@ -85,12 +85,12 @@ export default function Navbar() {
                 >
                   <div className="text-right">
                     <p className="text-xs font-medium text-[#171717] leading-tight">{user.name}</p>
-                    <p className="text-xs text-[#737373] capitalize leading-tight">{user.role}</p>
+                    <p className="text-xs text-text-muted capitalize leading-tight">{user.role}</p>
                   </div>
                   <div className="w-7 h-7 rounded-md bg-[#171717] text-white text-xs font-medium flex items-center justify-center">
                     {user.name?.charAt(0).toUpperCase()}
                   </div>
-                  <ChevronDown size={14} strokeWidth={1.5} className="text-[#737373]" />
+                  <ChevronDown size={14} strokeWidth={1.5} className="text-text-muted" />
                 </button>
 
                 {dropdownOpen && (
@@ -102,14 +102,14 @@ export default function Navbar() {
                     <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-hover border border-neutral-900/10 p-1.5 z-40 space-y-0.5">
                       <div className="px-3 py-2 border-b border-neutral-900/8 mb-1">
                         <p className="text-[13px] font-medium text-[#171717] truncate">{user.name}</p>
-                        <p className="text-xs text-[#737373] truncate">{user.email}</p>
+                        <p className="text-xs text-text-muted truncate">{user.email}</p>
                       </div>
                       <Link
                         to={dashboardPath}
                         onClick={() => setDropdownOpen(false)}
                         className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-[#525252] hover:bg-[#F4F4F5] hover:text-[#171717] transition-colors"
                       >
-                        <LayoutDashboard size={16} strokeWidth={1.5} className="text-[#737373]" />
+                        <LayoutDashboard size={16} strokeWidth={1.5} className="text-text-muted" />
                         <span>Dashboard</span>
                       </Link>
                       <Link
@@ -117,7 +117,7 @@ export default function Navbar() {
                         onClick={() => setDropdownOpen(false)}
                         className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-[#525252] hover:bg-[#F4F4F5] hover:text-[#171717] transition-colors"
                       >
-                        <User size={16} strokeWidth={1.5} className="text-[#737373]" />
+                        <User size={16} strokeWidth={1.5} className="text-text-muted" />
                         <span>Profile & security</span>
                       </Link>
                       <button

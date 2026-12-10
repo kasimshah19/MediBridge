@@ -10,6 +10,7 @@ export const ManualCodeInput = ({
   placeholder = 'ABCDE-FGHIJ',
   disabled = false,
   className = '',
+  id,
 }) => {
   const handleChange = (e) => {
     const raw = e.target.value.toUpperCase().replace(/[^23456789ABCDEFGHJKLMNPQRSTUVWXYZ]/g, '');
@@ -30,6 +31,8 @@ export const ManualCodeInput = ({
   return (
     <div className={`relative ${className}`}>
       <input
+        id={id}
+        aria-label={id ? undefined : 'Handover pass code'}
         type="text"
         value={value}
         onChange={handleChange}

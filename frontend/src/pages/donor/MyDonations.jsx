@@ -174,7 +174,7 @@ export default function MyDonations() {
           </div>
 
           <div className="relative w-full md:w-64 shrink-0">
-            <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#737373]" />
+            <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
             <input
               type="text"
               placeholder="Search"
@@ -189,7 +189,7 @@ export default function MyDonations() {
       {loading ? (
         <Card className="p-12 flex flex-col items-center gap-2">
           <Spinner size="md" />
-          <p className="text-xs text-[#737373]">Loading donations</p>
+          <p className="text-xs text-text-muted">Loading donations</p>
         </Card>
       ) : error ? (
         <Card role="alert" className="p-8 text-center space-y-3 border-[#B91C1C]/20 bg-[#FEF2F2]/60">
@@ -214,6 +214,7 @@ export default function MyDonations() {
       ) : donations.length === 0 ? (
         <Card className="p-8">
           <EmptyState
+            variant="inset"
             icon={Package}
             illustration={!search && activeTab === 'all' ? <DonationRecordArtwork /> : null}
             title={search ? 'No matching donations' : activeTab === 'all' ? 'Your donation record starts here' : 'No donations in this tab'}
@@ -225,12 +226,18 @@ export default function MyDonations() {
                   : 'No donations recorded under this status.'
             }
             action={
+              search || activeTab !== 'all' ? (
+                <Button variant="outline" size="sm" onClick={() => { if (!search) setActiveTab('all'); setSearch(''); }}>
+                  {search ? 'Clear search' : 'Reset filters'}
+                </Button>
+              ) : (
               <Link to="/donor/donate">
                 <Button variant="outline" size="sm">
                   <PlusCircle size={14} strokeWidth={1.5} />
                   Submit donation
                 </Button>
               </Link>
+              )
             }
           />
         </Card>
@@ -238,7 +245,7 @@ export default function MyDonations() {
         <div className="space-y-4">
           <div className="hidden md:block bg-white rounded-xl border border-neutral-900/8 shadow-soft overflow-hidden">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAFAFA] border-b border-neutral-900/8 text-[#737373]">
+              <thead className="bg-[#FAFAFA] border-b border-neutral-900/8 text-text-muted">
                 <tr>
                   <th className="py-3 px-5 font-medium">Donation code</th>
                   <th className="py-3 px-5 font-medium">Medicines</th>
@@ -388,6 +395,7 @@ export default function MyDonations() {
                 <Button
                   variant="outline"
                   size="sm"
+                  aria-label="Previous page"
                   onClick={() => fetchDonations(pagination.page - 1)}
                   disabled={pagination.page <= 1}
                   className="px-2.5 py-1 text-xs"
@@ -397,6 +405,7 @@ export default function MyDonations() {
                 <Button
                   variant="outline"
                   size="sm"
+                  aria-label="Next page"
                   onClick={() => fetchDonations(pagination.page + 1)}
                   disabled={pagination.page >= pagination.totalPages}
                   className="px-2.5 py-1 text-xs"

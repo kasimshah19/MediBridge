@@ -39,7 +39,7 @@ export default function Stepper({ steps = [], currentStep = 1, onStepClick }) {
                     'w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium tabular-nums transition-colors duration-150 border',
                     isCompleted && 'bg-[#0F766E] border-[#0F766E] text-white',
                     isCurrent && 'bg-white border-[#0F766E] text-[#0F766E]',
-                    !isCompleted && !isCurrent && 'bg-white border-neutral-300 text-[#737373]'
+                    !isCompleted && !isCurrent && 'bg-white border-neutral-300 text-text-muted'
                   )}
                 >
                   {isCompleted ? <Check size={14} strokeWidth={2} /> : stepNumber}
@@ -47,7 +47,7 @@ export default function Stepper({ steps = [], currentStep = 1, onStepClick }) {
                 <span
                   className={cn(
                     'mt-2 text-xs hidden sm:block transition-colors',
-                    isCurrent ? 'text-[#171717] font-medium' : 'text-[#737373]'
+                    isCurrent ? 'text-[#171717] font-medium' : 'text-text-muted'
                   )}
                 >
                   {step.title}

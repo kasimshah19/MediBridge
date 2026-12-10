@@ -2,7 +2,7 @@ import { cn } from '../../utils/cn';
 import Card from './Card';
 
 /**
- * StatCard component â€” numbers-first display with tabular figures and optional comparison text.
+ * StatCard component — numbers-first display with tabular figures and optional comparison text.
  * Accepts both `label` and `title` props for caller compatibility.
  */
 export default function StatCard({
@@ -30,13 +30,13 @@ export default function StatCard({
         <p
           className={cn(
             'text-xs font-normal leading-4 break-words',
-            trendUp ? 'text-[#16A34A]' : 'text-[#DC2626]'
+            trendUp ? 'text-success' : 'text-[#DC2626]'
           )}
         >
           {trend}
         </p>
       ) : description ? (
-        <p className="text-xs font-normal text-[#737373] leading-4 break-words">{description}</p>
+        <p className="text-xs font-normal text-text-muted leading-4 break-words">{description}</p>
       ) : null}
     </Card>
   );

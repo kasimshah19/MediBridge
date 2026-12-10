@@ -7,7 +7,7 @@ export const IntegrityBadge = ({ valid = true, className = '', showLabel = true 
         title="Ledger verified: SHA-256 cryptographic chain intact"
         className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium bg-[#F0FDF4] text-[#15803D] border border-[#16A34A]/20 custody-stamp ${className}`}
       >
-        <ShieldCheck className="w-3.5 h-3.5 text-[#16A34A] shrink-0" strokeWidth={1.5} />
+        <ShieldCheck className="w-3.5 h-3.5 text-success shrink-0" strokeWidth={1.5} />
         {showLabel && <span>SHA-256 verified</span>}
       </span>
     );

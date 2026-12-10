@@ -82,7 +82,7 @@ export default function AdminAuditPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 flex items-center gap-2">
-              <ShieldAlert className="w-6 h-6 text-teal-600" />
+              <ShieldAlert className="w-6 h-6 text-primary-700" />
               <span>Immutable Audit Trail</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -105,7 +105,7 @@ export default function AdminAuditPage() {
         {/* Filter Bar */}
         <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
           <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-[200px]">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search action or actor..."
@@ -159,7 +159,7 @@ export default function AdminAuditPage() {
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center py-10 text-slate-400 font-sans">
+                  <td colSpan={5} className="text-center py-10 text-text-muted font-sans">
                     No audit records found matching criteria.
                   </td>
                 </tr>
@@ -174,7 +174,7 @@ export default function AdminAuditPage() {
                     <td className="py-3 px-4 text-slate-600 font-sans">
                       <div>{log.userId?.email || log.actorType || 'system'}</div>
                       {log.userId?.role && (
-                        <span className="text-xs text-slate-400 capitalize">
+                        <span className="text-xs text-text-muted capitalize">
                           {log.userId.role}
                         </span>
                       )}
@@ -188,7 +188,7 @@ export default function AdminAuditPage() {
                     <td className="py-3 px-4 text-right font-sans">
                       <button
                         onClick={() => setSelectedLog(log)}
-                        className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition"
+                        className="p-1.5 text-text-muted hover:text-slate-800 hover:bg-slate-100 rounded-lg transition"
                         title="View Audit Metadata"
                       >
                         <Eye className="w-4 h-4" />
@@ -236,28 +236,28 @@ export default function AdminAuditPage() {
         {selectedLog && (
           <div className="space-y-4 text-xs font-sans">
             <div>
-              <span className="text-slate-400 block text-xs">Action</span>
+              <span className="text-text-muted block text-xs">Action</span>
               <span className="font-semibold text-slate-900 text-sm">{selectedLog.action}</span>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <span className="text-slate-400 block text-xs">Actor Type</span>
+                <span className="text-text-muted block text-xs">Actor Type</span>
                 <span className="font-semibold text-slate-700 capitalize">{selectedLog.actorType || 'system'}</span>
               </div>
               <div>
-                <span className="text-slate-400 block text-xs">Origin IP (Masked)</span>
+                <span className="text-text-muted block text-xs">Origin IP (Masked)</span>
                 <span className="font-mono text-slate-700">{selectedLog.ip || 'N/A'}</span>
               </div>
             </div>
 
             <div>
-              <span className="text-slate-400 block text-xs">Recorded Timestamp</span>
+              <span className="text-text-muted block text-xs">Recorded Timestamp</span>
               <span className="text-slate-700">{formatDateTimeIST(selectedLog.createdAt)}</span>
             </div>
 
             <div>
-              <span className="text-slate-400 block text-xs mb-1">Metadata Payload</span>
+              <span className="text-text-muted block text-xs mb-1">Metadata Payload</span>
               <pre className="bg-slate-900 text-slate-200 p-3 rounded-xl overflow-x-auto text-xs font-mono leading-relaxed">
                 {JSON.stringify(selectedLog.meta || {}, null, 2)}
               </pre>

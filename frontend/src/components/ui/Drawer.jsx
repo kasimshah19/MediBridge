@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useRef, useId } from 'react';
+import useDialogFocus from '../../hooks/useDialogFocus';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
@@ -16,19 +17,11 @@ export default function Drawer({
   children,
   width = 'max-w-2xl',
 }) {
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) onClose();
-    };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  const panelRef = useRef(null);
+  const titleId = useId();
+  const subtitleId = useId();
+  const reducedMotion = useReducedMotion();
+  useDialogFocus(panelRef, isOpen, onClose);
 
   return (
     <AnimatePresence>
@@ -38,16 +31,22 @@ export default function Drawer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: EASE }}
+            transition={{ duration: reducedMotion ? 0 : 0.2, ease: EASE }}
             onClick={onClose}
             className="fixed inset-0 bg-neutral-950/35"
           />
 
           <motion.div
-            initial={{ x: '100%' }}
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            aria-describedby={subtitle ? subtitleId : undefined}
+            tabIndex={-1}
+            initial={reducedMotion ? false : { x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ duration: 0.32, ease: EASE }}
+            transition={{ duration: reducedMotion ? 0 : 0.32, ease: EASE }}
             className={cn(
               'relative z-10 w-full bg-white h-full shadow-hover flex flex-col min-w-0 border-l border-neutral-900/10',
               width
@@ -55,13 +54,13 @@ export default function Drawer({
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-900/8 bg-[#FAFAFA]">
               <div>
-                <h3 className="text-base font-medium text-[#171717]">{title}</h3>
-                {subtitle && <p className="text-xs text-[#737373] mt-0.5">{subtitle}</p>}
+                <h3 id={titleId} className="text-base font-medium text-[#171717]">{title}</h3>
+                {subtitle && <p id={subtitleId} className="text-xs text-text-muted mt-0.5">{subtitle}</p>}
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-[#737373] hover:text-[#171717] hover:bg-[#F4F4F5] transition-colors focus-ring"
+                className="p-1.5 rounded-lg text-text-muted hover:text-[#171717] hover:bg-[#F4F4F5] transition-colors focus-ring"
                 aria-label="Close drawer"
               >
                 <X size={16} strokeWidth={1.5} />

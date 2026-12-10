@@ -50,7 +50,7 @@ export const ReceiptButton = ({
         </>
       ) : (
         <>
-          <FileText className="w-4 h-4 text-teal-600" />
+          <FileText className="w-4 h-4 text-primary-700" />
           <span>{label}</span>
         </>
       )}

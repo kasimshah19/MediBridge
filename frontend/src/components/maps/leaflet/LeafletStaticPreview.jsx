@@ -70,7 +70,7 @@ export default function LeafletStaticPreview({
             className="mb-leaflet-map w-full h-full"
           >
             <TileLayer attribution={OSM_ATTRIBUTION} url={OSM_TILE_URL} />
-            <Marker position={[coords.lat, coords.lng]} icon={pinIcon} />
+            <Marker title={title} alt={title} keyboard={false} interactive={false} position={[coords.lat, coords.lng]} icon={pinIcon} />
           </MapContainer>
         ) : (
           <div className="w-full h-full flex items-center justify-center text-xs text-[#525252] gap-2">

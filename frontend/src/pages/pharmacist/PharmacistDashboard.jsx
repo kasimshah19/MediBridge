@@ -14,6 +14,7 @@ import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
 import Skeleton from '../../components/ui/Skeleton';
 import EmptyState from '../../components/ui/EmptyState';
+import RequestError from '../../components/ui/RequestError';
 import PageHeader from '../../components/layout/PageHeader';
 import DecisionChip from '../../components/verification/DecisionChip';
 
@@ -25,32 +26,43 @@ export default function PharmacistDashboard() {
   const [recentDecisions, setRecentDecisions] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const [summaryError, setSummaryError] = useState(null);
+  const [historyError, setHistoryError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => setAttempt(value => value + 1);
+
   useEffect(() => {
     let active = true;
 
     async function loadDashboardData() {
-      try {
-        const [sumRes, histRes] = await Promise.all([
-          getVerificationSummary(),
-          getVerificationHistory({ limit: 5 }),
-        ]);
-
-        if (active) {
-          setSummary(sumRes.data);
-          setRecentDecisions(histRes.data?.history || []);
-        }
-      } catch (err) {
-        console.error('Failed to load pharmacist dashboard:', err);
-      } finally {
-        if (active) setLoading(false);
+      setLoading(true);
+      setSummaryError(null);
+      setHistoryError(null);
+      const [sumResult, historyResult] = await Promise.allSettled([
+        getVerificationSummary(),
+        getVerificationHistory({ limit: 5 }),
+      ]);
+      if (!active) return;
+      if (sumResult.status === 'fulfilled' && sumResult.value?.data) {
+        setSummary(sumResult.value.data);
+      } else {
+        setSummary(null);
+        setSummaryError('Review summary could not be loaded. Your queue is still available.');
       }
+      if (historyResult.status === 'fulfilled' && historyResult.value?.data) {
+        setRecentDecisions(historyResult.value.data.history || []);
+      } else {
+        setRecentDecisions([]);
+        setHistoryError('Recent verification decisions could not be loaded.');
+      }
+      setLoading(false);
     }
 
     loadDashboardData();
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   if (loading) {
     return (
@@ -85,6 +97,8 @@ export default function PharmacistDashboard() {
           </Button>
         }
       />
+
+      {summaryError && <RequestError title="Unable to load review summary" message={summaryError} onRetry={retry} />}
 
       {summary?.criticalExpiryInQueue > 0 && (
         <div className="p-4 rounded-xl border border-[#DC2626]/20 bg-[#FEF2F2] text-[#991B1B] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -150,22 +164,22 @@ export default function PharmacistDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Awaiting review"
-          value={summary?.awaitingReview ?? 0}
+          value={summary?.awaitingReview ?? '—'}
           description="Unclaimed donations in queue"
         />
         <StatCard
           title="In review by me"
-          value={summary?.inReviewByMe ?? 0}
+          value={summary?.inReviewByMe ?? '—'}
           description="Currently reserved"
         />
         <StatCard
           title="Awaiting donor info"
-          value={summary?.awaitingDonorInfo ?? 0}
+          value={summary?.awaitingDonorInfo ?? '—'}
           description="Pending donor clarification"
         />
         <StatCard
           title="Decided today"
-          value={summary?.decidedToday ?? 0}
+          value={summary?.decidedToday ?? '—'}
           description="Reviews completed today"
         />
       </div>
@@ -173,17 +187,17 @@ export default function PharmacistDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatCard
           title="Approved by me"
-          value={summary?.approvedByMe ?? 0}
+          value={summary?.approvedByMe ?? '—'}
           description="Medicines cleared"
         />
         <StatCard
           title="Rejected by me"
-          value={summary?.rejectedByMe ?? 0}
+          value={summary?.rejectedByMe ?? '—'}
           description="Non-compliant items blocked"
         />
         <StatCard
           title="Avg turnaround (30d)"
-          value={summary?.avgReviewHoursLast30Days !== null ? `${summary.avgReviewHoursLast30Days}h` : '—'}
+          value={Number.isFinite(summary?.avgReviewHoursLast30Days) ? `${summary.avgReviewHoursLast30Days}h` : '—'}
           description="Submission to decision"
         />
       </div>
@@ -192,7 +206,7 @@ export default function PharmacistDashboard() {
         <div className="flex items-center justify-between pb-4 border-b border-neutral-900/8 mb-4">
           <div>
             <h3 className="text-base font-medium text-[#171717]">Recent verification decisions</h3>
-            <p className="text-xs text-[#737373] mt-0.5">Latest inspection records</p>
+            <p className="text-xs text-text-muted mt-0.5">Latest inspection records</p>
           </div>
           <Link
             to="/pharmacist/history"
@@ -203,8 +217,11 @@ export default function PharmacistDashboard() {
           </Link>
         </div>
 
-        {recentDecisions.length === 0 ? (
+        {historyError ? (
+          <RequestError title="Unable to load recent decisions" message={historyError} onRetry={retry} />
+        ) : recentDecisions.length === 0 ? (
           <EmptyState
+            variant="inset"
             icon={ClipboardCheck}
             title="No decisions recorded yet"
             description="Verified donations from the queue will appear in your decision log."
@@ -224,7 +241,7 @@ export default function PharmacistDashboard() {
                     <span className="custody-stamp text-[#525252] bg-[#F4F4F5] px-1.5 py-0.5 rounded text-xs">
                       {item.batchNumber}
                     </span>
-                    <span className="text-[#737373] custody-stamp text-xs">
+                    <span className="text-text-muted custody-stamp text-xs">
                       {item.donationCode}
                     </span>
                   </div>
@@ -237,7 +254,7 @@ export default function PharmacistDashboard() {
 
                 <div className="flex items-center gap-3 self-end sm:self-center shrink-0">
                   <DecisionChip decision={item.decision} size="sm" />
-                  <span className="text-[#737373] custody-stamp text-xs">
+                  <span className="text-text-muted custody-stamp text-xs">
                     {new Date(item.verifiedAt).toLocaleDateString('en-IN', {
                       day: 'numeric',
                       month: 'short',

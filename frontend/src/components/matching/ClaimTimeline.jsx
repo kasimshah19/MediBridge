@@ -22,7 +22,7 @@ export default function ClaimTimeline({ statusHistory = [], className = '' }) {
             <div
               className={`w-7 h-7 rounded-full flex items-center justify-center z-10 flex-shrink-0 border-2 transition-colors ${
                 isLatest
-                  ? 'bg-teal-600 border-teal-200 text-white shadow-sm ring-4 ring-teal-50'
+                  ? 'bg-primary-700 border-teal-200 text-white shadow-sm ring-4 ring-teal-50'
                   : 'bg-white border-slate-300 text-slate-500'
               }`}
             >
@@ -33,7 +33,7 @@ export default function ClaimTimeline({ statusHistory = [], className = '' }) {
             <div className="flex-1 bg-white border border-slate-200 rounded-lg p-3 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                 <ClaimStatusBadge status={item.status} size="xs" />
-                <span className="text-xs text-slate-400 font-medium">{formattedDate}</span>
+                <span className="text-xs text-text-muted font-medium">{formattedDate}</span>
               </div>
               {item.note && <p className="text-xs text-slate-600 mt-1 leading-relaxed">{item.note}</p>}
             </div>

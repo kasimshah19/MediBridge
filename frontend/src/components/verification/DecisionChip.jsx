@@ -6,7 +6,7 @@ const DECISION_CONFIGS = {
     label: 'Approved',
     bg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     icon: CheckCircle2,
-    iconColor: 'text-emerald-600',
+    iconColor: 'text-emerald-700',
   },
   rejected: {
     label: 'Rejected',

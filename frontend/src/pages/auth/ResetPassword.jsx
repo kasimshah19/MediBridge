@@ -98,7 +98,7 @@ export default function ResetPassword() {
 
       {isSuccess ? (
         <div className="text-center py-6 space-y-3">
-          <div className="w-12 h-12 rounded-xl bg-[#F0FDF4] text-[#16A34A] border border-[#16A34A]/20 flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-xl bg-[#F0FDF4] text-success border border-[#16A34A]/20 flex items-center justify-center mx-auto">
             <CheckCircle2 size={22} strokeWidth={1.5} />
           </div>
           <h4 className="text-base font-medium text-[#171717]">
@@ -118,38 +118,44 @@ export default function ResetPassword() {
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+            <label htmlFor="reset-password" className="block text-[13px] font-medium text-[#171717] mb-1.5">
               New password
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
                 <Lock size={16} strokeWidth={1.5} />
               </div>
               <input
                 type={showPassword ? 'text' : 'password'}
+                id="reset-password"
+                autoComplete="new-password"
+                aria-invalid={!!errors.password}
+                aria-describedby={errors.password ? "reset-password-error" : undefined}
                 {...register('password')}
                 placeholder="Minimum 8 characters"
-                className={`w-full h-10 pl-9 pr-9 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                className={`w-full h-10 pl-9 pr-9 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                   errors.password ? 'border-[#DC2626]' : 'border-neutral-900/12 hover:border-neutral-900/25'
                 }`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#737373] hover:text-[#171717]"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-muted hover:text-[#171717]"
               >
                 {showPassword ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
               </button>
             </div>
             {errors.password && (
-              <p className="mt-1 text-xs text-[#DC2626]">{errors.password.message}</p>
+              <p id="reset-password-error" role="alert" className="mt-1 text-xs text-[#DC2626]">{errors.password.message}</p>
             )}
           </div>
 
           {watchedPassword && (
             <div className="p-2.5 rounded-lg bg-[#FAFAFA] border border-neutral-900/8 space-y-1.5">
               <div className="flex justify-between text-xs">
-                <span className="text-[#737373]">Strength</span>
+                <span className="text-text-muted">Strength</span>
                 <span className="font-medium text-[#171717]">{strength.label}</span>
               </div>
               <div className="h-1 w-full bg-neutral-200 rounded-full overflow-hidden">
@@ -162,18 +168,22 @@ export default function ResetPassword() {
           )}
 
           <div>
-            <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
+            <label htmlFor="reset-confirmPassword" className="block text-[13px] font-medium text-[#171717] mb-1.5">
               Confirm new password
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#737373]">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
                 <Lock size={16} strokeWidth={1.5} />
               </div>
               <input
                 type={showPassword ? 'text' : 'password'}
+                id="reset-confirmPassword"
+                autoComplete="new-password"
+                aria-invalid={!!errors.confirmPassword}
+                aria-describedby={errors.confirmPassword ? "reset-confirmPassword-error" : undefined}
                 {...register('confirmPassword')}
                 placeholder="Re-enter new password"
-                className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                   errors.confirmPassword
                     ? 'border-[#DC2626]'
                     : 'border-neutral-900/12 hover:border-neutral-900/25'
@@ -181,7 +191,7 @@ export default function ResetPassword() {
               />
             </div>
             {errors.confirmPassword && (
-              <p className="mt-1 text-xs text-[#DC2626]">
+              <p id="reset-confirmPassword-error" role="alert" className="mt-1 text-xs text-[#DC2626]">
                 {errors.confirmPassword.message}
               </p>
             )}

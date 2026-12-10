@@ -482,7 +482,7 @@ export default function NgoOnboarding() {
           {/* Facility Map Preview */}
           {org.location?.coordinates && org.location.coordinates[0] !== 0 && (
             <div className="text-left space-y-2 pt-2">
-              <h4 className="text-xs font-medium text-[#737373]">Registered facility location</h4>
+              <h4 className="text-xs font-medium text-text-muted">Registered facility location</h4>
               <PreviewSwitch
                 value={{
                   lat: org.location.coordinates[1],
@@ -496,13 +496,13 @@ export default function NgoOnboarding() {
 
           {/* Timeline */}
           <div className="border-t border-neutral-900/8 pt-6 text-left space-y-4">
-            <h4 className="text-xs font-medium text-[#737373]">Application timeline</h4>
+            <h4 className="text-xs font-medium text-text-muted">Application timeline</h4>
             <div className="space-y-3">
               <div className="flex items-start gap-3">
                 <div className="w-2 h-2 rounded-full bg-[#0F766E] mt-1.5" />
                 <div className="text-xs">
                   <p className="font-medium text-[#171717]">Application submitted</p>
-                  <p className="text-[#737373] custody-stamp">
+                  <p className="text-text-muted custody-stamp">
                     {org.submittedAt ? new Date(org.submittedAt).toLocaleString() : 'Recently'}
                   </p>
                 </div>
@@ -517,7 +517,7 @@ export default function NgoOnboarding() {
                   <p className="font-medium text-[#171717]">
                     {isPending ? 'Under compliance review' : 'Review completed'}
                   </p>
-                  <p className="text-[#737373] custody-stamp">
+                  <p className="text-text-muted custody-stamp">
                     {org.reviewHistory && org.reviewHistory.length > 0
                       ? new Date(org.reviewHistory[org.reviewHistory.length - 1].at).toLocaleString()
                       : 'Pending admin review'}
@@ -562,7 +562,7 @@ export default function NgoOnboarding() {
         <Card className="p-6 sm:p-8 space-y-6">
           <div>
             <h3 className="text-lg font-medium text-[#171717]">Organization details</h3>
-            <p className="text-xs text-[#737373] mt-0.5">Select organization type and primary contact.</p>
+            <p className="text-xs text-text-muted mt-0.5">Select organization type and primary contact.</p>
           </div>
 
           <form className="space-y-5">
@@ -645,14 +645,14 @@ export default function NgoOnboarding() {
                 <label className="block text-[13px] font-medium text-[#171717]">
                   About organization and mission
                 </label>
-                <span className="text-xs text-[#737373] custody-stamp">{descriptionValue.length} / 500</span>
+                <span className="text-xs text-text-muted custody-stamp">{descriptionValue.length} / 500</span>
               </div>
               <textarea
                 rows={3}
                 maxLength={500}
                 {...register('description')}
                 placeholder="Briefly describe your patient community and healthcare programs"
-                className="w-full px-3 py-2 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
+                className="w-full px-3 py-2 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
               />
             </div>
 
@@ -723,7 +723,7 @@ export default function NgoOnboarding() {
           />
 
           <p className="text-xs text-text-muted flex items-center gap-1.5">
-            <MapPin size={13} className="text-teal-600" />
+            <MapPin size={13} className="text-primary-700" />
             <span>Drag the marker or click on the map to position your facility accurately.</span>
           </p>
 
@@ -957,12 +957,12 @@ export default function NgoOnboarding() {
               <p className="text-sm font-medium text-[#171717]">
                 {isDragActive ? 'Drop file here' : 'Click to select or drag and drop document'}
               </p>
-              <p className="text-xs text-[#737373] mt-1">PDF, JPG, or PNG (max 5 MB)</p>
+              <p className="text-xs text-text-muted mt-1">PDF, JPG, or PNG (max 5 MB)</p>
             </div>
 
             {uploadingDoc && (
               <div className="space-y-1">
-                <div className="flex justify-between text-xs text-[#737373]">
+                <div className="flex justify-between text-xs text-text-muted">
                   <span>Uploading document</span>
                   <span className="custody-stamp">{uploadProgress}%</span>
                 </div>
@@ -1140,7 +1140,7 @@ export default function NgoOnboarding() {
               id="consent"
               checked={consentGiven}
               onChange={(e) => setConsentGiven(e.target.checked)}
-              className="mt-0.5 rounded text-teal-600 focus:ring-teal-500 w-4 h-4 cursor-pointer"
+              className="mt-0.5 rounded text-primary-700 focus:ring-teal-500 w-4 h-4 cursor-pointer"
             />
             <label htmlFor="consent" className="text-xs text-teal-900 leading-relaxed cursor-pointer">
               I solemnly confirm that all submitted organization details and uploaded documents are genuine, authentic, and represent an active non-profit medical entity.

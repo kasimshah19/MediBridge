@@ -223,7 +223,7 @@ export default function DonorMatches() {
               onClick={() => handleTabChange(tab.key)}
               className={`flex items-center gap-2 py-3 px-3 sm:px-4 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition-colors ${
                 isActive
-                  ? 'border-teal-600 text-teal-600'
+                  ? 'border-teal-600 text-primary-700'
                   : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
               }`}
             >
@@ -238,7 +238,7 @@ export default function DonorMatches() {
       {loading ? (
         <div className="py-24 flex flex-col items-center justify-center gap-3">
           <Spinner size="lg" />
-          <span className="text-xs text-slate-400">Loading matches...</span>
+          <span className="text-xs text-text-muted">Loading matches...</span>
         </div>
       ) : loadError ? (
         <div className="rounded-xl border border-neutral-900/8 bg-white p-6 space-y-3">
@@ -328,7 +328,7 @@ export default function DonorMatches() {
               type="submit"
               variant="primary"
               size="sm"
-              className="bg-emerald-600 hover:bg-emerald-700"
+              className="bg-emerald-700 hover:bg-emerald-800"
               disabled={submittingAction}
             >
               {submittingAction ? 'Accepting...' : 'Confirm & Accept Match'}
@@ -362,7 +362,7 @@ export default function DonorMatches() {
               onChange={(e) => setDeclineReason(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
             />
-            <span className="text-xs text-slate-400 block text-right">
+            <span className="text-xs text-text-muted block text-right">
               {declineReason.length}/300 characters
             </span>
           </div>
@@ -415,7 +415,7 @@ export default function DonorMatches() {
               onChange={(e) => setCancelReason(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
             />
-            <span className="text-xs text-slate-400 block text-right">
+            <span className="text-xs text-text-muted block text-right">
               {cancelReason.length}/300 characters (min 10)
             </span>
           </div>

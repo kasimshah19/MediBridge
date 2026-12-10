@@ -376,7 +376,7 @@ export default function GoogleLocationPicker({
             <Search
               size={15}
               aria-hidden="true"
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#737373] pointer-events-none"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
             />
             <input
               id={inputId}

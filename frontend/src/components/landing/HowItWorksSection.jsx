@@ -66,7 +66,7 @@ export default function HowItWorksSection() {
                 >
                   {/* Step Number Bubble */}
                   <div className="flex items-center justify-between mb-5">
-                    <span className="text-xs font-black text-teal-600/70 tracking-widest uppercase">
+                    <span className="text-xs font-black text-primary-700/70 tracking-widest uppercase">
                       Step {item.step}
                     </span>
                     <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/60">

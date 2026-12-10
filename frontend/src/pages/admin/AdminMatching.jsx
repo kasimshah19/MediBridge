@@ -211,7 +211,7 @@ export default function AdminMatching() {
       {/* Summary StatCards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-xs font-semibold text-slate-400  block">
+          <span className="text-xs font-semibold text-text-muted  block">
             Total Claims
           </span>
           <p className="text-xl font-medium text-slate-900 font-mono mt-1">
@@ -220,7 +220,7 @@ export default function AdminMatching() {
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-xs font-semibold text-slate-400  block">
+          <span className="text-xs font-semibold text-text-muted  block">
             Pending Claims
           </span>
           <p className="text-xl font-medium text-amber-600 font-mono mt-1">
@@ -229,25 +229,25 @@ export default function AdminMatching() {
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-xs font-semibold text-slate-400  block">
+          <span className="text-xs font-semibold text-text-muted  block">
             Accepted Matches
           </span>
-          <p className="text-xl font-medium text-emerald-600 font-mono mt-1">
+          <p className="text-xl font-medium text-emerald-700 font-mono mt-1">
             {summaryLoading ? '...' : summary?.acceptedClaims || 0}
           </p>
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-xs font-semibold text-slate-400  block">
+          <span className="text-xs font-semibold text-text-muted  block">
             Awaiting Match
           </span>
-          <p className="text-xl font-medium text-teal-600 font-mono mt-1">
+          <p className="text-xl font-medium text-primary-700 font-mono mt-1">
             {summaryLoading ? '...' : summary?.donationsAwaitingMatch || 0}
           </p>
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-xs font-semibold text-slate-400  block">
+          <span className="text-xs font-semibold text-text-muted  block">
             Open Demands
           </span>
           <p className="text-xl font-medium text-blue-600 font-mono mt-1">
@@ -256,7 +256,7 @@ export default function AdminMatching() {
         </Card>
 
         <Card className="p-3.5 bg-white border border-slate-200">
-          <span className="text-xs font-semibold text-slate-400  block">
+          <span className="text-xs font-semibold text-text-muted  block">
             Avg Distance
           </span>
           <p className="text-xl font-medium text-slate-800 font-mono mt-1">
@@ -273,7 +273,7 @@ export default function AdminMatching() {
             onClick={() => setActiveTab(t.key)}
             className={`py-2.5 px-4 text-xs sm:text-sm font-semibold border-b-2 transition ${
               activeTab === t.key
-                ? 'border-teal-600 text-teal-600'
+                ? 'border-teal-600 text-primary-700'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -288,7 +288,7 @@ export default function AdminMatching() {
           {/* Filters Bar */}
           <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2 w-full sm:w-auto">
-              <Filter className="w-3.5 h-3.5 text-slate-400" />
+              <Filter className="w-3.5 h-3.5 text-text-muted" />
               <select
                 aria-label="Filter claims by status"
                 value={claimStatus}
@@ -310,7 +310,7 @@ export default function AdminMatching() {
             </div>
 
             <div className="relative w-full sm:w-72">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Search claim code (e.g. CLM-2026)..."
@@ -336,8 +336,8 @@ export default function AdminMatching() {
             />
           ) : (
             <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
-                <table className="w-full text-left text-xs">
+              <div className="record-table overflow-x-auto" role="region" aria-label="Claim records" tabIndex={0}>
+                <table role="table" className="w-full text-left text-xs">
                   <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold text-xs tracking-normal">
                     <tr>
                       <th className="py-3 px-4">Claim Code</th>
@@ -352,34 +352,34 @@ export default function AdminMatching() {
                   <tbody className="divide-y divide-slate-100">
                     {claims.map((c) => (
                       <tr key={c._id} className="hover:bg-slate-50/70 transition">
-                        <td className="py-3 px-4 font-mono font-semibold text-slate-900">
+                        <td data-label="Claim" className="py-3 px-4 font-mono font-semibold text-slate-900">
                           {c.claimCode}
                         </td>
-                        <td className="py-3 px-4 font-medium text-slate-800">
+                        <td data-label="Organization" className="py-3 px-4 font-medium text-slate-800">
                           {c.organizationId?.name || 'N/A'}
-                          <span className="text-xs text-slate-400 block font-normal">
+                          <span className="text-xs text-text-muted block font-normal">
                             {c.organizationId?.city}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-slate-700">
+                        <td data-label="Donor" className="py-3 px-4 text-slate-700">
                           {c.donorId?.name || 'Donor'}
-                          <span className="text-xs text-slate-400 block">
+                          <span className="text-xs text-text-muted block">
                             {c.donorId?.city}
                           </span>
                         </td>
-                        <td className="py-3 px-4">
+                        <td data-label="Distance" className="py-3 px-4">
                           <DistanceBadge distanceKm={c.distanceKm} />
                         </td>
-                        <td className="py-3 px-4">
+                        <td data-label="Status" className="py-3 px-4">
                           <ClaimStatusBadge status={c.status} size="xs" />
                         </td>
-                        <td className="py-3 px-4 text-slate-500">
+                        <td data-label="Created" className="py-3 px-4 text-slate-500">
                           {new Date(c.createdAt).toLocaleDateString('en-IN', {
                             dateStyle: 'medium',
                             timeZone: 'Asia/Kolkata',
                           })}
                         </td>
-                        <td className="py-3 px-4 text-right">
+                        <td data-label="Action" data-record-action="true" className="py-3 px-4 text-right">
                           {['pending', 'accepted'].includes(c.status) && (
                             <Button
                               size="xs"
@@ -406,7 +406,7 @@ export default function AdminMatching() {
         <div className="space-y-4">
           <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
             <div className="relative w-full sm:w-72">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Search medicine name..."
@@ -524,7 +524,7 @@ export default function AdminMatching() {
               onChange={(e) => setCancelReason(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
             />
-            <span className="text-xs text-slate-400 block text-right">
+            <span className="text-xs text-text-muted block text-right">
               {cancelReason.length}/300 characters (min 10)
             </span>
           </div>

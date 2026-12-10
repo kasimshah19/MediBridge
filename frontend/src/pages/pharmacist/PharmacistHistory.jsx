@@ -92,7 +92,7 @@ export default function PharmacistHistory() {
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
           {/* Search Input */}
           <div className="sm:col-span-4 relative">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" />
             <input
               type="text"
               value={search}
@@ -133,7 +133,7 @@ export default function PharmacistHistory() {
               className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 text-slate-600 focus:bg-white focus:outline-none"
               title="From date"
             />
-            <span className="text-slate-400 text-xs">to</span>
+            <span className="text-text-muted text-xs">to</span>
             <input
               type="date"
               value={toDate}
@@ -172,8 +172,8 @@ export default function PharmacistHistory() {
         </Card>
       ) : (
         <Card className="bg-white border border-slate-200 shadow-soft overflow-hidden">
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
-            <table className="w-full text-left border-collapse text-xs">
+          <div className="record-table overflow-x-auto" role="region" aria-label="Medicine records" tabIndex={0}>
+            <table role="table" className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500  text-xs font-semibold">
                   <th className="py-3 px-4">Medicine & Batch</th>
@@ -187,37 +187,37 @@ export default function PharmacistHistory() {
               <tbody className="divide-y divide-slate-100">
                 {history.map((record) => (
                   <tr key={record._id} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="py-3 px-4 font-semibold text-slate-900">
+                    <td data-label="Medicine" className="py-3 px-4 font-semibold text-slate-900">
                       <div>{record.medicineName}</div>
                       <span className="font-mono text-xs text-slate-500 font-normal">
                         Batch: {record.batchNumber}
                       </span>
                     </td>
 
-                    <td className="py-3 px-4 font-mono font-medium text-slate-700">
+                    <td data-label="Donation" className="py-3 px-4 font-mono font-medium text-slate-700">
                       {record.donationCode}
                     </td>
 
-                    <td className="py-3 px-4">
+                    <td data-label="Decision" className="py-3 px-4">
                       <DecisionChip decision={record.decision} size="sm" />
                     </td>
 
-                    <td className="py-3 px-4 max-w-xs">
+                    <td data-label="Reason" className="py-3 px-4 max-w-xs">
                       {record.reason ? (
                         <p className="text-slate-700 truncate" title={record.reason}>
                           {record.reasonLabel ? <strong>{record.reasonLabel}: </strong> : null}
                           {record.reason}
                         </p>
                       ) : (
-                        <span className="text-slate-400">â€”</span>
+                        <span className="text-text-muted">—</span>
                       )}
                     </td>
 
-                    <td className="py-3 px-4 text-slate-600 font-medium">
+                    <td data-label="Round" className="py-3 px-4 text-slate-600 font-medium">
                       Round {record.round}
                     </td>
 
-                    <td className="py-3 px-4 text-right text-slate-500 whitespace-nowrap">
+                    <td data-label="Verified" className="py-3 px-4 text-right text-slate-500 whitespace-nowrap">
                       {new Date(record.verifiedAt).toLocaleDateString('en-IN', {
                         day: 'numeric',
                         month: 'short',
