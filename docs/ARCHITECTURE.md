@@ -206,11 +206,11 @@ All packaging OCR runs **100% locally in the browser** via `src/utils/ocr/engine
 
 ```mermaid
 flowchart LR
-    Photo["Donor Packaging Photo\n(Camera / Gallery / Step 2 Blob)"] --> Preproc["Client Preprocessing\n(OffscreenCanvas, EXIF orient, <=1600px, Otsu, Invert, Crop)"]
-    Preproc --> Registry["useOcrEngine + Engine Registry\n(Active: 'device' Tesseract Worker using /ocr/)"]
-    Registry --> Parser["parseMedicineText()\n(MFG/EXP/Batch + O/0 I/1 alternatives)"]
-    Parser --> Confirm["OcrResultCard -> Donor Confirms\n(Overwrite prompt + fieldSources tracking)"]
-    Confirm --> Pharm["Pharmacist Verification UI\n('Prefilled by scan' chip; human review stays final)"]
+    Photo["Donor Packaging Photo(s)\n(Up to 3 Sides / Step 2 Blob)"] --> Preproc["Client Preprocessing\n(OffscreenCanvas, EXIF orient, <=1600px, Otsu, Invert, Crop)"]
+    Preproc --> Registry["useOcrEngine + Engine Registry\n(Active: 'device' Single Tesseract Worker using /ocr/)"]
+    Registry --> Parser["parseMedicineText() + mergeParsedMedicineResults()\n(Full Form, Generic List Fuzzy Match, Multi-Photo Boost)"]
+    Parser --> Confirm["OcrResultCard Review Table -> Donor Confirms\n(Per-field conflict prompt; qty & packaging manual only)"]
+    Confirm --> Pharm["Pharmacist Verification UI\n(Extended 'Prefilled by scan' chips; human review stays final)"]
 ```
 
 ---

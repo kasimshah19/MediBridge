@@ -18,7 +18,7 @@ async function buildStripPng(lines) {
     )
     .join('\n');
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="360"><rect width="100%" height="100%" fill="#ffffff"/>${textEls}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="${Math.max(460, 140 + lines.length * 85)}"><rect width="100%" height="100%" fill="#ffffff"/>${textEls}</svg>`;
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
 
@@ -93,28 +93,49 @@ test.describe('AI Vision Screening (On-Device Tesseract OCR Only)', () => {
     );
     expect(seriousViolations).toEqual([]);
 
-    // First scan (loads & caches self-hosted /ocr/ worker + eng.traineddata.gz into IndexedDB)
-    const stripPng = await buildStripPng([
-      'MFG. DATE: 09/2025',
+    // First scan: multi-photo box front + strip back (loads & caches self-hosted /ocr/ worker + eng.traineddata.gz)
+    const boxFrontPng = await buildStripPng([
+      'Dolo 650',
+      'Paracetamol Tablets IP 650 mg',
+      '15 Tablets',
+      'Mfd. by: ABC Pharma Ltd',
+    ]);
+    const stripBackPng = await buildStripPng([
+      'MFG. DATE: 08/2025',
       'EXP. DATE: 08/2028',
       'B.NO.: E2E409',
     ]);
     await page.getByTestId('ocr-gallery-input').setInputFiles({
-      name: 'paracetamol-strip.png',
+      name: 'box-front.png',
       mimeType: 'image/png',
-      buffer: stripPng,
+      buffer: boxFrontPng,
+    });
+    await page.getByRole('button', { name: /Add another side/i }).click();
+    await page.getByTestId('ocr-gallery-input').setInputFiles({
+      name: 'strip-back.png',
+      mimeType: 'image/png',
+      buffer: stripBackPng,
     });
 
     const scanStart = Date.now();
-    await page.getByRole('button', { name: /Read text/i }).click();
-    await expect(page.getByText(/Suggested medicine details/i)).toBeVisible({ timeout: 45000 });
-    console.info(`[E2E OCR] Cold on-device scan completed in ${Date.now() - scanStart}ms`);
+    await page.getByRole('button', { name: /Read all 2 photos/i }).click();
+    await expect(page.getByText(/Review detected packaging details/i)).toBeVisible({ timeout: 60000 });
+    console.info(`[E2E OCR] Multi-photo box+strip on-device scan completed in ${Date.now() - scanStart}ms`);
 
-    await expect(page.getByText('E2E409').first()).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Medicine Name', exact: true })).toHaveValue('Dolo 650');
+    await expect(page.getByRole('textbox', { name: 'Generic / Salt Composition', exact: true })).toHaveValue('Paracetamol');
+    await expect(page.getByRole('textbox', { name: 'Manufacturer', exact: true })).toHaveValue('ABC Pharma Ltd');
+    await expect(page.getByRole('textbox', { name: 'Batch / Lot Number', exact: true })).toHaveValue('E2E409');
     await expect(page.getByText('Aug 2028')).toBeVisible();
 
-    await page.getByRole('button', { name: /Use these values/i }).click();
+    await page.getByRole('button', { name: /Fill the form/i }).click();
     await expect(page.getByText('Filled by scan, please verify').first()).toBeVisible();
+    await expect(page.getByText(/Please enter: quantity, packaging condition/i)).toBeVisible();
+    await expect(page.getByPlaceholder('Enter count (e.g. 2)')).toHaveValue('');
+
+    // Complete quantity and packaging manually
+    await page.getByPlaceholder('Enter count (e.g. 2)').fill('3');
+    await page.getByRole('button', { name: /Sealed & Intact/i }).click();
 
     // Test offline capability AFTER first scan cached assets in IndexedDB
     await context.setOffline(true);
@@ -126,15 +147,14 @@ test.describe('AI Vision Screening (On-Device Tesseract OCR Only)', () => {
       buffer: offlineStripPng,
     });
     await page.getByRole('button', { name: /Read text/i }).click();
-    await expect(page.getByText('OFF77').first()).toBeVisible({ timeout: 45000 });
+    await expect(page.getByRole('textbox', { name: 'Batch / Lot Number', exact: true })).toHaveValue('OFF77', { timeout: 45000 });
     await page.getByRole('button', { name: /Enter manually/i }).click();
     await context.setOffline(false);
 
-    // Edit brand name & batch (chip clears on edited field) -> advance to Step 2 Photo Attached
-    await page.getByPlaceholder(/e.g. Augmentin 625 Duo/i).fill('Paracetamol E2E');
+    // Edit batch (chip clears for batch) -> advance to Step 2 Photo Attached with scan photos
     await page.getByPlaceholder('e.g. B240987').fill('E2E409X');
     await page.getByRole('button', { name: /Next Step/i }).first().click();
-    await expect(page.getByText('Photo Attached')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('Photo Attached')).toBeVisible({ timeout: 20000 });
 
     // Confirm zero external/CDN/Google requests throughout
     expect(scanExternalUrls).toEqual([]);
@@ -196,7 +216,7 @@ test.describe('AI Vision Screening (On-Device Tesseract OCR Only)', () => {
       });
       const t0 = Date.now();
       await page.getByRole('button', { name: /Read text/i }).click();
-      await expect(page.getByText(/Suggested medicine details/i)).toBeVisible({ timeout: 45000 });
+      await expect(page.getByText(/Review detected packaging details/i)).toBeVisible({ timeout: 45000 });
       console.info(`[E2E OCR 4x CPU Throttle] timeToFirstResult=${Date.now() - t0}ms`);
       await client.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     }

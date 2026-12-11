@@ -22,6 +22,15 @@ import DecisionChip from './DecisionChip';
 import Lightbox from '../ui/Lightbox';
 import Button from '../ui/Button';
 
+const ScanPrefilledBadge = () => (
+  <span
+    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200"
+    title="Compare with the photo carefully; automated reading can be wrong"
+  >
+    Prefilled by scan
+  </span>
+);
+
 export default function ItemReviewCard({
   item,
   donationId,
@@ -114,11 +123,13 @@ export default function ItemReviewCard({
                 <h4 className="text-sm sm:text-base font-semibold text-slate-900 leading-snug">
                   {item.name}
                 </h4>
+                {item.fieldSources?.name === 'scan_device' && <ScanPrefilledBadge />}
                 {item.isPrescriptionOnly && (
                   <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 ">
                     Rx Only
                   </span>
                 )}
+                {item.fieldSources?.isPrescriptionOnly === 'scan_device' && <ScanPrefilledBadge />}
                 {isSelected && (
                   <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
                     Reviewing now
@@ -127,8 +138,11 @@ export default function ItemReviewCard({
               </div>
 
               {item.genericName && (
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Generic: <span className="text-slate-700">{item.genericName}</span>
+                <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                  <span>
+                    Generic: <span className="text-slate-700">{item.genericName}</span>
+                  </span>
+                  {item.fieldSources?.genericName === 'scan_device' && <ScanPrefilledBadge />}
                 </p>
               )}
 
@@ -136,14 +150,7 @@ export default function ItemReviewCard({
                 <span className="font-mono font-medium text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">
                   Batch: {item.batchNumber || '—'}
                 </span>
-                {item.fieldSources?.batch === 'scan_device' && (
-                  <span
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200"
-                    title="Compare with the photo carefully; automated reading can be wrong"
-                  >
-                    Prefilled by scan
-                  </span>
-                )}
+                {item.fieldSources?.batch === 'scan_device' && <ScanPrefilledBadge />}
                 <span>•</span>
                 <span>
                   Qty: <strong>{item.quantity}</strong> {item.unit}
@@ -231,25 +238,28 @@ export default function ItemReviewCard({
 
             {/* Grid of Medical & Storage Attributes */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-              <div className="p-2.5 rounded-lg bg-white border border-slate-200">
+              <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
                 <span className="text-text-muted block text-xs">Dosage Form</span>
-                <span className="font-semibold text-slate-800 capitalize mt-0.5 block">
+                <span className="font-semibold text-slate-800 capitalize block">
                   {item.medicineType || 'Tablet'}
                 </span>
+                {item.fieldSources?.medicineType === 'scan_device' && <ScanPrefilledBadge />}
               </div>
 
-              <div className="p-2.5 rounded-lg bg-white border border-slate-200">
+              <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
                 <span className="text-text-muted block text-xs">Manufacturer</span>
-                <span className="font-semibold text-slate-800 mt-0.5 block truncate">
+                <span className="font-semibold text-slate-800 block truncate">
                   {item.manufacturer || 'Not declared'}
                 </span>
+                {item.fieldSources?.manufacturer === 'scan_device' && <ScanPrefilledBadge />}
               </div>
 
-              <div className="p-2.5 rounded-lg bg-white border border-slate-200">
+              <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
                 <span className="text-text-muted block text-xs">Units per Pack</span>
-                <span className="font-semibold text-slate-800 mt-0.5 block">
+                <span className="font-semibold text-slate-800 block">
                   {item.unitsPerPack ? `${item.unitsPerPack} units` : 'Standard pack'}
                 </span>
+                {item.fieldSources?.unitsPerPack === 'scan_device' && <ScanPrefilledBadge />}
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
@@ -259,18 +269,20 @@ export default function ItemReviewCard({
                 </span>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-white border border-slate-200">
+              <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
                 <span className="text-text-muted block text-xs">Declared Storage</span>
-                <span className="font-semibold text-slate-800 capitalize mt-0.5 block">
+                <span className="font-semibold text-slate-800 capitalize block">
                   {item.storageCondition?.replace(/_/g, ' ') || 'Room temperature'}
                 </span>
+                {item.fieldSources?.storageCondition === 'scan_device' && <ScanPrefilledBadge />}
               </div>
 
-              <div className="p-2.5 rounded-lg bg-white border border-slate-200">
+              <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
                 <span className="text-text-muted block text-xs">Prescription Flag</span>
-                <span className="font-semibold text-slate-800 mt-0.5 block">
+                <span className="font-semibold text-slate-800 block">
                   {item.isPrescriptionOnly ? 'Requires Rx' : 'OTC / General'}
                 </span>
+                {item.fieldSources?.isPrescriptionOnly === 'scan_device' && <ScanPrefilledBadge />}
               </div>
             </div>
 

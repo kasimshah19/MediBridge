@@ -142,6 +142,34 @@ const medicineSchema = new mongoose.Schema(
     },
     fieldSources: {
       type: {
+        name: {
+          type: String,
+          enum: FIELD_SOURCES_ARRAY,
+        },
+        genericName: {
+          type: String,
+          enum: FIELD_SOURCES_ARRAY,
+        },
+        manufacturer: {
+          type: String,
+          enum: FIELD_SOURCES_ARRAY,
+        },
+        medicineType: {
+          type: String,
+          enum: FIELD_SOURCES_ARRAY,
+        },
+        unitsPerPack: {
+          type: String,
+          enum: FIELD_SOURCES_ARRAY,
+        },
+        storageCondition: {
+          type: String,
+          enum: FIELD_SOURCES_ARRAY,
+        },
+        isPrescriptionOnly: {
+          type: String,
+          enum: FIELD_SOURCES_ARRAY,
+        },
         expiry: {
           type: String,
           enum: FIELD_SOURCES_ARRAY,

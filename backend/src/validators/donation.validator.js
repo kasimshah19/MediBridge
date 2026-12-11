@@ -28,10 +28,18 @@ const medicineItemSchema = z.object({
   isPrescriptionOnly: z.boolean().optional().default(false),
   fieldSources: z
     .object({
+      name: z.enum(FIELD_SOURCES_ARRAY).optional(),
+      genericName: z.enum(FIELD_SOURCES_ARRAY).optional(),
+      manufacturer: z.enum(FIELD_SOURCES_ARRAY).optional(),
+      medicineType: z.enum(FIELD_SOURCES_ARRAY).optional(),
+      unitsPerPack: z.enum(FIELD_SOURCES_ARRAY).optional(),
+      storageCondition: z.enum(FIELD_SOURCES_ARRAY).optional(),
+      isPrescriptionOnly: z.enum(FIELD_SOURCES_ARRAY).optional(),
       expiry: z.enum(FIELD_SOURCES_ARRAY).optional().default('manual'),
       manufacturing: z.enum(FIELD_SOURCES_ARRAY).optional().default('manual'),
       batch: z.enum(FIELD_SOURCES_ARRAY).optional().default('manual'),
     })
+    .strict()
     .optional(),
 });
 

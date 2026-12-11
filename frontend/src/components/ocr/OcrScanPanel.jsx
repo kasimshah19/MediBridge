@@ -6,6 +6,8 @@ import {
   XCircle,
   AlertCircle,
   Lightbulb,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import Button from '../ui/Button';
@@ -16,9 +18,11 @@ import OcrResultCard from './OcrResultCard';
 import { validateOcrImageFile } from '../../utils/ocr/preprocess';
 import { useOcrEngine } from '../../hooks/useOcrEngine';
 
+const MAX_SCAN_PHOTOS = 3;
+
 /**
  * On-device packaging photo scanner modal powered strictly by Tesseract.js Web Worker OCR.
- * Uses the OCR engine registry (currently "device" only).
+ * Supports up to 3 packaging sides (e.g., box front + strip back) merged sequentially.
  */
 export default function OcrScanPanel({
   open,
@@ -27,15 +31,16 @@ export default function OcrScanPanel({
   existingValues = {},
   config = {},
   initialFile = null,
+  initialFiles = null,
   allowAttachAsMedicinePhoto = true,
   itemLabel = 'medicine packaging',
 }) {
   const cameraInputRef = useRef(null);
   const galleryInputRef = useRef(null);
+  const appendSideRef = useRef(false);
 
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState('');
-  const [cropRect, setCropRect] = useState(null);
+  const [photoQueue, setPhotoQueue] = useState([]); // [{ id, file, url, crop, label }]
+  const [activeIndex, setActiveIndex] = useState(0);
   const [useAsMedicinePhoto, setUseAsMedicinePhoto] = useState(allowAttachAsMedicinePhoto);
   const [cameraFallbackNotice, setCameraFallbackNotice] = useState('');
 
@@ -59,54 +64,84 @@ export default function OcrScanPanel({
   const isSlowConnection =
     conn?.effectiveType === 'slow-2g' || conn?.effectiveType === '2g';
 
-  // Reset panel state cleanly & terminate any active worker on close
+  // Revoke any created object URLs cleanly on unmount/reset
+  const photoQueueRef = useRef([]);
+  photoQueueRef.current = photoQueue;
+
+  useEffect(() => {
+    return () => {
+      photoQueueRef.current.forEach((p) => {
+        if (p?.url) URL.revokeObjectURL(p.url);
+      });
+    };
+  }, []);
+
+  // Reset panel state cleanly & terminate active worker when closed
   useEffect(() => {
     if (!open) {
       reset();
       setCameraFallbackNotice('');
-      setCropRect(null);
-      setSelectedFile(null);
+      setPhotoQueue((prev) => {
+        prev.forEach((p) => {
+          if (p?.url) URL.revokeObjectURL(p.url);
+        });
+        return [];
+      });
+      setActiveIndex(0);
     }
   }, [open, reset]);
 
-  // Load initialFile when launched from Step 2 uploaded photo thumbnail
+  // Load initialFile / initialFiles when launched from Step 2 photo thumbnails
   useEffect(() => {
     if (!open) return;
-    if (initialFile) {
-      const check = validateOcrImageFile(initialFile);
-      if (!check.ok) {
-        setErrorMessage(check.error);
-        return;
+
+    const incoming = Array.isArray(initialFiles) && initialFiles.length > 0
+      ? initialFiles.slice(0, MAX_SCAN_PHOTOS)
+      : initialFile
+        ? [initialFile]
+        : [];
+
+    if (incoming.length > 0) {
+      const entries = [];
+      for (let i = 0; i < incoming.length; i++) {
+        const f = incoming[i]?.file || incoming[i];
+        const check = validateOcrImageFile(f);
+        if (!check.ok) {
+          setErrorMessage(check.error);
+          return;
+        }
+        entries.push({
+          id: `init_${Date.now()}_${i}`,
+          file: f,
+          url: URL.createObjectURL(f),
+          crop: null,
+          label: incoming[i]?.label || `Photo ${i + 1}`,
+        });
       }
-      setSelectedFile(initialFile);
+      setPhotoQueue((prev) => {
+        prev.forEach((p) => p?.url && URL.revokeObjectURL(p.url));
+        return entries;
+      });
+      setActiveIndex(0);
       setUseAsMedicinePhoto(false);
-      setCropRect(null);
       setScanResult(null);
       setErrorMessage('');
     } else {
-      setSelectedFile(null);
+      setPhotoQueue((prev) => {
+        prev.forEach((p) => p?.url && URL.revokeObjectURL(p.url));
+        return [];
+      });
+      setActiveIndex(0);
       setUseAsMedicinePhoto(allowAttachAsMedicinePhoto);
     }
-  }, [open, initialFile, allowAttachAsMedicinePhoto, setErrorMessage, setScanResult]);
-
-  // Create and revoke preview object URL cleanly
-  useEffect(() => {
-    if (!selectedFile) {
-      setPreviewUrl('');
-      return undefined;
-    }
-    const url = URL.createObjectURL(selectedFile);
-    setPreviewUrl(url);
-    return () => {
-      URL.revokeObjectURL(url);
-    };
-  }, [selectedFile]);
+  }, [open, initialFile, initialFiles, allowAttachAsMedicinePhoto, setErrorMessage, setScanResult]);
 
   const handleFileChosen = (e) => {
-    const file = e.target.files?.[0];
+    const files = Array.from(e.target.files || []);
     e.target.value = '';
-    if (!file) return;
+    if (files.length === 0) return;
 
+    const file = files[0];
     const validation = validateOcrImageFile(file);
     if (!validation.ok) {
       setErrorMessage(validation.error);
@@ -116,12 +151,63 @@ export default function OcrScanPanel({
     setErrorMessage('');
     setCameraFallbackNotice('');
     setScanResult(null);
-    setCropRect(null);
-    setSelectedFile(file);
-    setUseAsMedicinePhoto(allowAttachAsMedicinePhoto);
+
+    if (appendSideRef.current && photoQueue.length > 0 && photoQueue.length < MAX_SCAN_PHOTOS) {
+      const nextIdx = photoQueue.length;
+      const newEntry = {
+        id: `side_${Date.now()}_${nextIdx}`,
+        file,
+        url: URL.createObjectURL(file),
+        crop: null,
+        label: `Photo ${nextIdx + 1}`,
+      };
+      setPhotoQueue((prev) => [...prev, newEntry]);
+      setActiveIndex(nextIdx);
+    } else {
+      const firstEntry = {
+        id: `main_${Date.now()}`,
+        file,
+        url: URL.createObjectURL(file),
+        crop: null,
+        label: 'Photo 1',
+      };
+      setPhotoQueue((prev) => {
+        prev.forEach((p) => p?.url && URL.revokeObjectURL(p.url));
+        return [firstEntry];
+      });
+      setActiveIndex(0);
+      setUseAsMedicinePhoto(allowAttachAsMedicinePhoto);
+    }
+    appendSideRef.current = false;
+  };
+
+  const handleTriggerAddSide = () => {
+    if (photoQueue.length >= MAX_SCAN_PHOTOS) return;
+    appendSideRef.current = true;
+    galleryInputRef.current?.click();
+  };
+
+  const handleRemoveSide = (idx) => {
+    setScanResult(null);
+    setPhotoQueue((prev) => {
+      const target = prev[idx];
+      if (target?.url) URL.revokeObjectURL(target.url);
+      const next = prev
+        .filter((_, i) => i !== idx)
+        .map((p, newIdx) => ({ ...p, label: `Photo ${newIdx + 1}` }));
+      setActiveIndex((cur) => Math.max(0, Math.min(cur, next.length - 1)));
+      return next;
+    });
+  };
+
+  const handleCropChange = (newCrop) => {
+    setPhotoQueue((prev) =>
+      prev.map((p, idx) => (idx === activeIndex ? { ...p, crop: newCrop } : p))
+    );
   };
 
   const handleOpenCamera = async () => {
+    appendSideRef.current = false;
     setCameraFallbackNotice('');
     if (typeof navigator !== 'undefined' && navigator.permissions?.query) {
       try {
@@ -140,221 +226,262 @@ export default function OcrScanPanel({
   };
 
   const handleRunScan = () => {
-    runScan(selectedFile, { crop: cropRect });
+    if (photoQueue.length === 0) return;
+    runScan(
+      photoQueue.map((p) => ({
+        file: p.file,
+        crop: p.crop,
+        label: p.label,
+        thumbnailUrl: p.url,
+      }))
+    );
   };
 
   const handleApplySuggestion = (suggestion) => {
+    const filesToAttach =
+      allowAttachAsMedicinePhoto && useAsMedicinePhoto
+        ? photoQueue.map((p) => p.file).filter(Boolean)
+        : [];
     onApply({
-      expiryDate: suggestion.expiryDate || null,
-      manufacturingDate: suggestion.manufacturingDate || null,
-      batchNumber: suggestion.batchNumber || null,
-      engine: suggestion.engine || 'device',
-      attachFile:
-        allowAttachAsMedicinePhoto && useAsMedicinePhoto ? selectedFile : null,
+      ...suggestion,
+      attachFile: filesToAttach[0] || null,
+      attachFiles: filesToAttach,
     });
     onClose();
   };
 
+  const activePhoto = photoQueue[activeIndex] || null;
+
   return (
     <Modal
       isOpen={open}
-      onClose={() => {
-        cancelScan();
-        onClose();
-      }}
-      title={`Scan packaging details (${itemLabel})`}
-      maxWidth="max-w-2xl"
+      onClose={onClose}
+      title={`Read packaging details — ${itemLabel}`}
+      size="lg"
     >
       <div className="space-y-4">
-        {/* Helpful tips box */}
-        <div className="p-3 rounded-xl bg-teal-50/70 border border-teal-200 text-xs text-teal-900 flex items-start gap-2.5">
-          <Lightbulb size={16} className="text-teal-700 mt-0.5 flex-shrink-0" />
-          <div className="space-y-0.5">
-            <p className="font-semibold">Tips for clear reading:</p>
-            <p className="text-teal-800">
-              Hold the phone steady, use good light, and fill the frame with the printed batch and expiry area. Flat surfaces read better than curved ones.
-            </p>
+        <EngineNote
+          engines={availableEngines}
+          selectedEngineId={selectedEngineId}
+          onSelectEngine={setSelectedEngineId}
+        />
+
+        {(saveData || isSlowConnection) && (
+          <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            Data Saver mode is enabled or connection is slow — first-time scan downloads ~2.8 MB of offline language data once and caches it on your device.
           </div>
-        </div>
+        )}
 
-        {/* Photo selection controls */}
-        {!initialFile && (
-          <div className="flex flex-wrap items-center gap-2.5">
-            <input
-              ref={cameraInputRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={handleFileChosen}
-              className="hidden"
-              data-testid="ocr-camera-input"
-            />
-            <input
-              ref={galleryInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileChosen}
-              className="hidden"
-              data-testid="ocr-gallery-input"
-            />
+        {/* Hidden file inputs */}
+        <input
+          ref={cameraInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          capture="environment"
+          onChange={handleFileChosen}
+          className="hidden"
+          data-testid="ocr-camera-input"
+        />
+        <input
+          ref={galleryInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handleFileChosen}
+          className="hidden"
+          data-testid="ocr-gallery-input"
+        />
 
+        {/* Capture buttons */}
+        {!initialFile && !(Array.isArray(initialFiles) && initialFiles.length > 0) && (
+          <div className="flex flex-wrap gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant="primary"
+              size="sm"
               onClick={handleOpenCamera}
               disabled={scanning}
               className="min-h-[44px]"
             >
-              <Camera size={16} />
+              <Camera size={15} />
               Take photo
             </Button>
-
             <Button
               type="button"
               variant="outline"
-              onClick={() => galleryInputRef.current?.click()}
+              size="sm"
+              onClick={() => {
+                appendSideRef.current = false;
+                galleryInputRef.current?.click();
+              }}
               disabled={scanning}
               className="min-h-[44px]"
             >
-              <ImageIcon size={16} />
+              <ImageIcon size={15} />
               Choose from gallery
             </Button>
+            {photoQueue.length >= 1 && photoQueue.length < MAX_SCAN_PHOTOS && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleTriggerAddSide}
+                disabled={scanning}
+                className="min-h-[44px] border-teal-600 text-teal-800 hover:bg-teal-50"
+              >
+                <Plus size={15} />
+                Add another side ({photoQueue.length}/{MAX_SCAN_PHOTOS})
+              </Button>
+            )}
           </div>
         )}
 
         {cameraFallbackNotice && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2"
-          >
-            <AlertCircle size={15} className="text-amber-700 mt-0.5 flex-shrink-0" />
-            <span>{cameraFallbackNotice}</span>
+          <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            {cameraFallbackNotice}
           </div>
         )}
 
-        {/* Engine selector rendered ONLY when >1 engine exists in the registry */}
-        {availableEngines.length > 1 && selectedFile && (
-          <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
-            <p className="font-semibold text-slate-800">Choose reading engine:</p>
-            <div className="flex flex-wrap gap-2">
-              {availableEngines.map((eng) => (
-                <label
-                  key={eng.id}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg border bg-white cursor-pointer"
+        {/* Tips */}
+        <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-start gap-2">
+          <Lightbulb size={15} className="text-teal-700 shrink-0 mt-0.5" />
+          <span>
+            <strong>Tip:</strong> Add up to 3 sides (e.g. box front for name &amp; manufacturer + strip back for batch &amp; expiry). Avoid glare and shadows.
+          </span>
+        </div>
+
+        {/* Multi-photo queue thumbnails */}
+        {photoQueue.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2" aria-label="Queued photos to scan">
+            {photoQueue.map((entry, idx) => (
+              <div
+                key={entry.id}
+                className={`relative flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-xl border text-xs transition-colors ${
+                  idx === activeIndex
+                    ? 'border-teal-600 bg-teal-50 text-teal-900'
+                    : 'border-slate-200 bg-white text-slate-700'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  className="flex items-center gap-2 text-left"
                 >
-                  <input
-                    type="radio"
-                    name="ocr-engine"
-                    value={eng.id}
-                    checked={selectedEngineId === eng.id}
-                    onChange={() => setSelectedEngineId(eng.id)}
+                  <img
+                    src={entry.url}
+                    alt={entry.label}
+                    className="w-9 h-7 object-cover rounded border border-slate-200"
                   />
-                  <span>{eng.label}</span>
-                </label>
-              ))}
-            </div>
+                  <span className="font-medium">{entry.label}</span>
+                </button>
+                {photoQueue.length > 1 && !scanning && (
+                  <button
+                    type="button"
+                    aria-label={`Remove ${entry.label}`}
+                    onClick={() => handleRemoveSide(idx)}
+                    className="text-slate-400 hover:text-rose-600 p-0.5"
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                )}
+              </div>
+            ))}
           </div>
         )}
 
-        {/* Preview + manual crop selector */}
-        {selectedFile && previewUrl && (
+        {/* Selected Photo Preview + Crop */}
+        {activePhoto?.url && !scanResult && (
           <div className="space-y-3">
-            <CropBox imageSrc={previewUrl} cropRect={cropRect} onChange={setCropRect} />
+            <CropBox
+              imageUrl={activePhoto.url}
+              crop={activePhoto.crop}
+              onChange={handleCropChange}
+            />
 
             {allowAttachAsMedicinePhoto && (
-              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={useAsMedicinePhoto}
                   onChange={(e) => setUseAsMedicinePhoto(e.target.checked)}
-                  disabled={scanning}
                   className="rounded border-slate-300 text-teal-700 focus:ring-teal-600"
                 />
-                <span>Also use this photo as the medicine photo in Step 2</span>
+                <span>
+                  Also use {photoQueue.length > 1 ? 'these photos' : 'this photo'} as medicine {photoQueue.length > 1 ? 'photos' : 'photo'}
+                </span>
               </label>
             )}
 
-            {!scanning ? (
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            {!scanning && (
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onClose}
+                >
+                  Enter manually
+                </Button>
                 <Button
                   type="button"
                   onClick={handleRunScan}
                   className="min-h-[44px]"
                 >
                   <ScanText size={16} />
-                  {scanResult ? 'Scan again' : 'Read text'}
+                  {photoQueue.length > 1
+                    ? `Read all ${photoQueue.length} photos`
+                    : 'Read text'}
                 </Button>
-
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={onClose}
-                  className="min-h-[44px]"
-                >
-                  Cancel
-                </Button>
-              </div>
-            ) : (
-              <div
-                className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5"
-                aria-live="polite"
-              >
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-medium text-slate-800 flex items-center gap-2">
-                    <Spinner size="sm" />
-                    {progressInfo.label || 'Reading text...'}
-                  </span>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={cancelScan}
-                    className="min-h-[44px] text-rose-700 border-rose-200 hover:bg-rose-50"
-                  >
-                    <XCircle size={14} />
-                    Cancel
-                  </Button>
-                </div>
-                <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-                  <div
-                    className="h-full bg-teal-700 transition-all duration-200"
-                    style={{ width: `${progressInfo.pct || 15}%` }}
-                  />
-                </div>
               </div>
             )}
           </div>
         )}
 
-        {/* Errors with clear manual fallback */}
-        {errorMessage && (
-          <div
-            role="alert"
-            aria-live="polite"
-            className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start justify-between gap-2 flex-wrap"
-          >
-            <div className="flex items-start gap-2">
-              <AlertCircle size={15} className="text-rose-600 mt-0.5 flex-shrink-0" />
-              <span>{errorMessage}</span>
+        {/* Active Scan Progress */}
+        {scanning && (
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div className="flex items-center justify-between text-xs font-medium text-slate-700">
+              <span className="flex items-center gap-2">
+                <Spinner size="sm" />
+                {progressInfo.label || 'Reading text...'}
+              </span>
+              <span className="font-mono">{progressInfo.pct}%</span>
             </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setErrorMessage('');
-                onClose();
-              }}
-              className="min-h-[36px]"
-            >
-              Enter manually
-            </Button>
+            <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div
+                className="h-full bg-teal-600 transition-all duration-200"
+                style={{ width: `${Math.max(8, progressInfo.pct)}%` }}
+              />
+            </div>
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={cancelScan}
+              >
+                <XCircle size={14} />
+                Cancel scan
+              </Button>
+            </div>
           </div>
         )}
 
-        {/* Suggestions result card */}
+        {/* Scan Error State */}
+        {errorMessage && (
+          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 space-y-2">
+            <div className="flex items-start gap-2">
+              <AlertCircle size={15} className="text-rose-600 shrink-0 mt-0.5" />
+              <span>{errorMessage}</span>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" size="sm" variant="outline" onClick={onClose}>
+                Enter manually
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Scan Result Verification Card */}
         {scanResult && !scanning && (
           <OcrResultCard
             result={scanResult}
@@ -364,19 +491,13 @@ export default function OcrScanPanel({
               setScanResult(null);
               handleRunScan();
             }}
-            onEnterManually={() => {
-              setScanResult(null);
-              onClose();
+            canAddAnotherSide={photoQueue.length < MAX_SCAN_PHOTOS}
+            onAddAnotherSide={() => {
+              handleTriggerAddSide();
             }}
+            onEnterManually={onClose}
           />
         )}
-
-        {/* First-use cache notice, slow/metered connection warning, & privacy assurance */}
-        <EngineNote
-          saveData={saveData}
-          isSlowConnection={isSlowConnection}
-          onEnterManually={onClose}
-        />
       </div>
     </Modal>
   );

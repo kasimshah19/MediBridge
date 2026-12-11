@@ -152,3 +152,17 @@ flowchart LR
 3. **Admin Platform Supply vs. Demand & Privacy-Safe Cities (`/admin/forecast`):**
    - Switch to **Admin** and open **Demand Forecast** (`/admin/forecast`).
    - Show platform demand vs. verified supply gap, explain why cities with fewer than 3 distinct contributing organizations stay hidden under **Regional overview (Privacy protected)**, and export the anonymized CSV report.
+
+---
+
+## Demo 6 — AI Vision Screening: Full-Form Scan & Multi-Photo Merge (`/donor/donate`)
+
+1. **Multi-Photo Capture (Box Front + Strip Back):**
+   - On **Donate Medicines -> Step 1**, click **Scan from photo** (`Tesseract.js` loads lazily on your device; zero external calls).
+   - Pick the **box front** photo (`"Dolo 650 / Paracetamol Tablets IP 650 mg / 15 Tablets / Mfd. by: ABC Pharma Ltd"`), click **Add another side**, and pick the **strip back** photo (`"B.No. XY1234 MFG 08/2025 EXP 07/2027"`).
+   - Click **Read all 2 photos** and watch sequential progress (`Reading photo 1 of 2...`).
+2. **Review Table & One-Click Fill:**
+   - Show the extracted review table with high/medium rows ticked by default (name, strength, generic, manufacturer, dosage form tablet, 15 units per pack, batch, expiry, manufacturing) and any low-confidence row unticked (`Possible match, please verify`).
+   - Click **Fill the form**: all ticked fields populate in one action with `"Filled by scan, please verify"` badges, while **Donation Quantity** and **Packaging Condition** stay intentionally empty and highlighted (`"Please enter this yourself"`), with cursor focus on quantity.
+3. **Human Verification & Pharmacist Transparency:**
+   - Enter quantity and choose **Sealed & Intact**, edit one scanned field to show its badge clears immediately (`scan_edited`), advance to Step 2 (both scanned photos auto-attach), and later open **Pharmacist Verification** (`/pharmacist/verification`) to show `"Prefilled by scan"` chips alongside unedited scan values.

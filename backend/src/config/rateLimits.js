@@ -135,6 +135,13 @@ export const forecastLimiter = createLimiter({
   customMessage: 'Demand forecast rate limit reached. Please slow down your requests.',
 });
 
+// Medicine name / manufacturer autocomplete suggestions: 60 per minute per donor/IP
+export const medicineSuggestLimiter = createLimiter({
+  windowMs: 60 * 1000,
+  max: isProd ? 60 : 300,
+  customMessage: 'Too many autocomplete lookups. Please slow down your requests.',
+});
+
 export default {
   globalLimiter,
   authLimiter,

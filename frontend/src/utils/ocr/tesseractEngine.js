@@ -1,5 +1,8 @@
 import { prepareOcrVariants, rotateCanvas90 } from './preprocess';
-import { parseMedicineText, getConfidenceBand } from './parseMedicineText';
+import {
+  parseMedicineText,
+  mergeParsedMedicineResults,
+} from './parseMedicineText';
 
 const OCR_TIMEOUT_MS = 40000;
 const CHAR_WHITELIST = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789./:- ';
@@ -108,57 +111,38 @@ async function getOrCreateWorker(onProgress) {
 }
 
 function mergeParsedResults(results) {
-  const expiryAll = [];
-  const mfgAll = [];
-  const batchAll = [];
-  const rawChunks = [];
-
-  for (const r of results) {
-    if (r.rawText?.trim()) rawChunks.push(r.rawText.trim());
-    if (r.parsed?.expiry?.candidates) expiryAll.push(...r.parsed.expiry.candidates);
-    if (r.parsed?.manufacturing?.candidates) mfgAll.push(...r.parsed.manufacturing.candidates);
-    if (r.parsed?.batch?.candidates) batchAll.push(...r.parsed.batch.candidates);
-  }
-
-  const dedupe = (list) => {
-    const map = new Map();
-    for (const item of list) {
-      const existing = map.get(item.value);
-      if (!existing || item.confidence > existing.confidence) {
-        map.set(item.value, item);
-      }
-    }
-    return Array.from(map.values())
-      .sort((a, b) => b.confidence - a.confidence)
-      .map((c) => ({ ...c, band: getConfidenceBand(c.confidence) }));
-  };
-
-  const expiryCands = dedupe(expiryAll);
-  const mfgCands = dedupe(mfgAll);
-  const batchCands = dedupe(batchAll);
-  const warnings = [];
-  if (expiryCands.length === 0 && mfgCands.length === 0 && batchCands.length === 0) {
-    warnings.push('No date or batch found');
-  } else {
-    if (expiryCands.length === 0) warnings.push('Expiry date not detected');
-    if (batchCands.length === 0) warnings.push('Batch number not detected');
-  }
-
-  return {
-    rawText: Array.from(new Set(rawChunks)).join('\n---\n'),
-    parsed: {
-      expiry: { candidates: expiryCands, best: expiryCands[0] || null },
-      manufacturing: { candidates: mfgCands, best: mfgCands[0] || null },
-      batch: { candidates: batchCands, best: batchCands[0] || null },
-      warnings,
-    },
-  };
+  return mergeParsedMedicineResults(
+    results.map((r) => ({
+      ...r,
+      photoIndex: 0,
+      photoLabel: 'Photo 1',
+    }))
+  );
 }
 
 function extractLinesFromTesseractResult(data) {
-  const lines = Array.isArray(data?.lines)
-    ? data.lines.map((l) => ({ text: l.text || '', confidence: l.confidence }))
-    : undefined;
+  let lines;
+  if (Array.isArray(data?.lines) && data.lines.length > 0) {
+    lines = data.lines.map((l) => ({
+      text: l.text || '',
+      confidence: l.confidence,
+      bbox: l.bbox || null,
+    }));
+  } else if (Array.isArray(data?.blocks) && data.blocks.length > 0) {
+    const collected = [];
+    for (const block of data.blocks) {
+      for (const para of block.paragraphs || []) {
+        for (const line of para.lines || []) {
+          collected.push({
+            text: line.text || '',
+            confidence: line.confidence,
+            bbox: line.bbox || null,
+          });
+        }
+      }
+    }
+    if (collected.length > 0) lines = collected;
+  }
   return { text: data?.text || '', lines };
 }
 
@@ -201,7 +185,7 @@ export async function runOnDeviceOcr(file, options = {}) {
         tessedit_pageseg_mode: String(psm),
         tessedit_char_whitelist: whitelist,
       });
-      const res = await worker.recognize(canvas);
+      const res = await worker.recognize(canvas, {}, { blocks: true });
       const normalized = extractLinesFromTesseractResult(res?.data);
       const parsed = parseMedicineText(normalized);
       passOutputs.push({ rawText: normalized.text, parsed });
@@ -285,7 +269,64 @@ export async function runOnDeviceOcr(file, options = {}) {
   }
 }
 
+/**
+ * Runs sequential OCR across 1..3 packaging photos reusing one worker and merging results.
+ */
+export async function runMultiPhotoOnDeviceOcr(photoItems = [], options = {}) {
+  const list = Array.isArray(photoItems) ? photoItems.slice(0, 3) : [];
+  if (list.length === 0) return null;
+  const { onProgress = null, signal = null, timeoutMs = OCR_TIMEOUT_MS } = options;
+
+  const perPhotoOutputs = [];
+  for (let i = 0; i < list.length; i++) {
+    if (signal?.aborted) {
+      throw Object.assign(new Error('Scan cancelled by user.'), { code: 'OCR_CANCELLED' });
+    }
+    const entry = list[i];
+    const file = entry?.file || entry;
+    const crop = entry?.crop || null;
+    const total = list.length;
+    const photoLabel = total > 1 ? `Reading photo ${i + 1} of ${total}...` : null;
+
+    const single = await runOnDeviceOcr(file, {
+      crop,
+      signal,
+      timeoutMs,
+      onProgress: (info) => {
+        if (!onProgress) return;
+        const innerPct = Number(info?.progress ?? 0);
+        const overallPct = Math.round(((i + innerPct / 100) / total) * 100);
+        onProgress({
+          ...info,
+          progress: overallPct,
+          label: photoLabel ? `${photoLabel} (${innerPct}%)` : info?.label,
+          photoIndex: i,
+          totalPhotos: total,
+        });
+      },
+    });
+
+    perPhotoOutputs.push({
+      rawText: single.rawText,
+      parsed: single.parsed,
+      photoIndex: i,
+      photoLabel: entry?.label || `Photo ${i + 1}`,
+      thumbnailUrl: entry?.thumbnailUrl || null,
+    });
+  }
+
+  const merged = mergeParsedMedicineResults(perPhotoOutputs);
+  return {
+    engine: 'device',
+    rawText: merged.rawText,
+    parsed: merged.parsed,
+    photoCount: perPhotoOutputs.length,
+    perPhotoOutputs,
+  };
+}
+
 export default {
   runOnDeviceOcr,
+  runMultiPhotoOnDeviceOcr,
   terminateOcrWorker,
 };

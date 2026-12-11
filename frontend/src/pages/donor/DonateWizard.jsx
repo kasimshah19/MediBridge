@@ -57,10 +57,39 @@ import {
   submitDonation,
 } from '../../api/donation.api';
 import { getPublicConfig } from '../../api/public.api';
+import { suggestMedicines } from '../../api/medicine.api';
 
 const OcrScanPanel = lazy(() => import('../../components/ocr/OcrScanPanel'));
 
 const isScanSourced = (src) => src === 'scan_device';
+
+const ScanVerifiedChip = ({ show }) =>
+  show ? (
+    <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 mt-1">
+      Filled by scan, please verify
+    </span>
+  ) : null;
+
+const ALLOWED_FIELD_SOURCE_KEYS = [
+  'name',
+  'genericName',
+  'manufacturer',
+  'medicineType',
+  'unitsPerPack',
+  'storageCondition',
+  'isPrescriptionOnly',
+  'expiry',
+  'manufacturing',
+  'batch',
+];
+
+function sanitizeFieldSourcesForApi(src = {}) {
+  const out = {};
+  for (const key of ALLOWED_FIELD_SOURCE_KEYS) {
+    if (src[key]) out[key] = src[key];
+  }
+  return out;
+}
 
 const MEDICINE_TYPES = [
   { id: 'tablet', label: 'Tablet' },
@@ -162,10 +191,19 @@ function createDefaultItem() {
     storageHistory: '',
     isPrescriptionOnly: false,
     fieldSources: {
+      name: 'manual',
+      genericName: 'manual',
+      manufacturer: 'manual',
+      medicineType: 'manual',
+      unitsPerPack: 'manual',
+      storageCondition: 'manual',
+      isPrescriptionOnly: 'manual',
       expiry: 'manual',
       manufacturing: 'manual',
       batch: 'manual',
     },
+    _dirtyFields: {},
+    _ocrFillSummary: null,
     photos: [],
   };
 }
@@ -201,9 +239,15 @@ export default function DonateWizard() {
     open: false,
     itemIndex: 0,
     initialFile: null,
+    initialFiles: null,
     allowAttach: true,
   });
   const [pendingScanFiles, setPendingScanFiles] = useState({});
+  const [autocompleteState, setAutocompleteState] = useState({
+    itemIndex: null,
+    field: null,
+    options: [],
+  });
 
   // Step 2: Photos metadata and local blob cache
   // itemPhotosMap: { [itemId]: [{ _id, originalName, size, blobUrl, uploading }] }
@@ -488,6 +532,13 @@ export default function DonateWizard() {
 
   const handleItemFieldChange = (index, field, value) => {
     const fieldToSourceKey = {
+      name: 'name',
+      genericName: 'genericName',
+      manufacturer: 'manufacturer',
+      medicineType: 'medicineType',
+      unitsPerPack: 'unitsPerPack',
+      storageCondition: 'storageCondition',
+      isPrescriptionOnly: 'isPrescriptionOnly',
       expiryDate: 'expiry',
       manufacturingDate: 'manufacturing',
       batchNumber: 'batch',
@@ -497,26 +548,81 @@ export default function DonateWizard() {
     setItems((prev) => {
       const copy = [...prev];
       const current = copy[index];
-      const nextSources = {
-        ...(current.fieldSources || { expiry: 'manual', manufacturing: 'manual', batch: 'manual' }),
-      };
+      if (!current) return prev;
+      const nextSources = { ...(current.fieldSources || {}) };
       if (sourceKey && isScanSourced(nextSources[sourceKey])) {
         nextSources[sourceKey] = 'scan_edited';
       }
+      const nextDirty = {
+        ...(current._dirtyFields || {}),
+        [field]: true,
+      };
       copy[index] = {
         ...current,
         [field]: value,
+        _dirtyFields: nextDirty,
         ...(sourceKey ? { fieldSources: nextSources } : {}),
       };
       return copy;
     });
+
+    // Debounced autocomplete fetch for name / manufacturer (never auto-applies)
+    if (field === 'name' || field === 'manufacturer') {
+      const q = String(value || '').trim();
+      if (q.length < 2) {
+        setAutocompleteState({ itemIndex: null, field: null, options: [] });
+      }
+    }
   };
 
-  const handleOpenOcrForItem = (itemIndex, initialFile = null, allowAttach = true) => {
+  // Debounced autocomplete query against GET /api/medicines/suggest?q=
+  const activeAutoItem = items[expandedIndex];
+  const autoQuery =
+    autocompleteState.itemIndex === expandedIndex && autocompleteState.field
+      ? String(activeAutoItem?.[autocompleteState.field] || '').trim()
+      : '';
+
+  useEffect(() => {
+    if (!autocompleteState.field || autoQuery.length < 2) return undefined;
+    let active = true;
+    const timer = setTimeout(() => {
+      suggestMedicines(autoQuery)
+        .then((res) => {
+          if (!active) return;
+          const payload = res?.data || {};
+          const list =
+            autocompleteState.field === 'name'
+              ? payload.names || []
+              : payload.manufacturers || [];
+          setAutocompleteState((prev) =>
+            prev.field === autocompleteState.field
+              ? { ...prev, options: list.slice(0, 8) }
+              : prev
+          );
+        })
+        .catch(() => {
+          if (active) {
+            setAutocompleteState((prev) => ({ ...prev, options: [] }));
+          }
+        });
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [autoQuery, autocompleteState.field]);
+
+  const handleOpenOcrForItem = (
+    itemIndex,
+    initialFile = null,
+    allowAttach = true,
+    initialFiles = null
+  ) => {
     setOcrScanner({
       open: true,
       itemIndex,
       initialFile,
+      initialFiles,
       allowAttach,
     });
   };
@@ -529,77 +635,237 @@ export default function DonateWizard() {
       const file = new File([blob], photo.originalName || 'medicine-photo.jpg', {
         type: photo.mimeType || blob.type || 'image/jpeg',
       });
-      handleOpenOcrForItem(itemIdx, file, false);
+      handleOpenOcrForItem(itemIdx, file, false, null);
     } catch {
       toast.error('Could not load photo into reader.');
     }
   };
 
+  const handleScanAllItemPhotos = async (itemIdx) => {
+    const item = items[itemIdx];
+    const photos = (item?.photos || []).slice(0, 3);
+    if (photos.length === 0) return;
+    try {
+      const entries = [];
+      for (let i = 0; i < photos.length; i++) {
+        const p = photos[i];
+        const blobUrl = photoBlobMap[p._id];
+        if (!blobUrl) continue;
+        const response = await fetch(blobUrl);
+        const blob = await response.blob();
+        const file = new File([blob], p.originalName || `side-${i + 1}.jpg`, {
+          type: p.mimeType || blob.type || 'image/jpeg',
+        });
+        entries.push({ file, label: `Photo ${i + 1}` });
+      }
+      if (entries.length === 0) {
+        toast.error('Photos are still loading. Please wait a moment and retry.');
+        return;
+      }
+      handleOpenOcrForItem(itemIdx, null, false, entries);
+    } catch {
+      toast.error('Could not load photos into reader.');
+    }
+  };
+
   const handleOcrApply = async ({
+    name,
+    genericName,
+    manufacturer,
+    medicineType,
+    unitsPerPack,
+    unit,
+    storageCondition,
+    isPrescriptionOnly,
     expiryDate,
     manufacturingDate,
     batchNumber,
     attachFile,
+    attachFiles,
   }) => {
     const idx = ocrScanner.itemIndex;
     const scanSource = 'scan_device';
-    const targetKey = items[idx]?._id || items[idx]?._tempId;
+    const currentSnapshot = items[idx] || createDefaultItem();
+    const targetKey = currentSnapshot._id || currentSnapshot._tempId;
+    const filesToQueue =
+      Array.isArray(attachFiles) && attachFiles.length > 0
+        ? attachFiles.filter(Boolean).slice(0, config.maxPhotos)
+        : attachFile
+          ? [attachFile]
+          : [];
+
+    let nextFillSummary = null;
 
     setItems((prev) => {
       const copy = [...prev];
       const current = copy[idx];
       if (!current) return prev;
-      const nextSources = {
-        ...(current.fieldSources || { expiry: 'manual', manufacturing: 'manual', batch: 'manual' }),
-      };
+      const nextSources = { ...(current.fieldSources || {}) };
+      const dirty = current._dirtyFields || {};
       const updates = {};
+      let filledCount = 0;
+
+      if (name) {
+        updates.name = name;
+        nextSources.name = scanSource;
+        filledCount += 1;
+      }
+      if (genericName) {
+        updates.genericName = genericName;
+        nextSources.genericName = scanSource;
+        filledCount += 1;
+      }
+      if (manufacturer) {
+        updates.manufacturer = manufacturer;
+        nextSources.manufacturer = scanSource;
+        filledCount += 1;
+      }
+      if (medicineType) {
+        updates.medicineType = medicineType;
+        nextSources.medicineType = scanSource;
+        filledCount += 1;
+      }
+      if (unitsPerPack !== undefined && unitsPerPack !== null && unitsPerPack !== '') {
+        updates.unitsPerPack = Number(unitsPerPack);
+        nextSources.unitsPerPack = scanSource;
+        filledCount += 1;
+      }
+      if (unit) {
+        updates.unit = unit;
+        filledCount += 1;
+      }
+      if (storageCondition) {
+        updates.storageCondition = storageCondition;
+        nextSources.storageCondition = scanSource;
+        filledCount += 1;
+      }
+      if (typeof isPrescriptionOnly === 'boolean') {
+        updates.isPrescriptionOnly = isPrescriptionOnly;
+        nextSources.isPrescriptionOnly = scanSource;
+        filledCount += 1;
+      }
+      if (batchNumber) {
+        updates.batchNumber = String(batchNumber).trim().toUpperCase();
+        nextSources.batch = scanSource;
+        filledCount += 1;
+      }
       if (expiryDate) {
         updates.expiryDate = expiryDate;
         nextSources.expiry = scanSource;
+        filledCount += 1;
       }
       if (manufacturingDate) {
         updates.manufacturingDate = manufacturingDate;
         nextSources.manufacturing = scanSource;
+        filledCount += 1;
       }
-      if (batchNumber) {
-        updates.batchNumber = batchNumber.toUpperCase();
-        nextSources.batch = scanSource;
+
+      // Never auto-fill quantity or packaging condition; clear untouched defaults after scan so donor confirms them
+      if (!dirty.quantity) {
+        updates.quantity = '';
       }
-      copy[idx] = {
+      if (!dirty.packagingCondition) {
+        updates.packagingCondition = '';
+      }
+
+      const mergedItem = {
         ...current,
         ...updates,
         fieldSources: nextSources,
       };
+
+      const missingKeys = [];
+      const missingLabels = [];
+      if (!mergedItem.name?.trim()) {
+        missingKeys.push('name');
+        missingLabels.push('medicine name');
+      }
+      if (!mergedItem.batchNumber?.trim()) {
+        missingKeys.push('batchNumber');
+        missingLabels.push('batch number');
+      }
+      if (!mergedItem.expiryDate) {
+        missingKeys.push('expiryDate');
+        missingLabels.push('expiry date');
+      }
+      if (!mergedItem.quantity || Number(mergedItem.quantity) < 1) {
+        missingKeys.push('quantity');
+        missingLabels.push('quantity');
+      }
+      if (!mergedItem.packagingCondition) {
+        missingKeys.push('packagingCondition');
+        missingLabels.push('packaging condition');
+      }
+
+      nextFillSummary = {
+        filledCount,
+        totalFields: 11,
+        missingKeys,
+        missingLabels,
+      };
+
+      copy[idx] = {
+        ...mergedItem,
+        _ocrFillSummary: nextFillSummary,
+      };
       return copy;
     });
 
-    if (attachFile && targetKey) {
+    // Move keyboard focus directly to the first missing required field
+    setTimeout(() => {
+      const firstKey = nextFillSummary?.missingKeys?.[0];
+      if (!firstKey || typeof document === 'undefined') return;
+      const targetEl = document.getElementById(`item-${idx}-${firstKey}`);
+      targetEl?.focus?.();
+    }, 50);
+
+    if (filesToQueue.length > 0 && targetKey) {
       const targetItem = items[idx];
-      if (draftId && targetItem?._id && (targetItem.photos || []).length < config.maxPhotos) {
-        try {
-          const uploadRes = await uploadItemPhoto(draftId, targetItem._id, attachFile);
-          const newPhoto = uploadRes.data;
-          setItems((prev) => {
-            const copy = [...prev];
-            if (copy[idx]) {
-              copy[idx] = {
-                ...copy[idx],
-                photos: [...(copy[idx].photos || []), newPhoto],
-              };
-            }
-            return copy;
-          });
-          const blobUrl = await getItemPhotoBlob(draftId, targetItem._id, newPhoto._id);
-          setPhotoBlobMap((prev) => ({ ...prev, [newPhoto._id]: blobUrl }));
-        } catch {
-          setPendingScanFiles((prev) => ({ ...prev, [targetKey]: attachFile }));
+      const existingCount = (targetItem?.photos || []).length;
+      const availableSlots = Math.max(0, config.maxPhotos - existingCount);
+      const boundedFiles = filesToQueue.slice(0, availableSlots);
+
+      if (draftId && targetItem?._id && boundedFiles.length > 0) {
+        const failedToQueue = [];
+        for (const f of boundedFiles) {
+          try {
+            const uploadRes = await uploadItemPhoto(draftId, targetItem._id, f);
+            const newPhoto = uploadRes.data;
+            setItems((prev) => {
+              const copy = [...prev];
+              if (copy[idx]) {
+                copy[idx] = {
+                  ...copy[idx],
+                  photos: [...(copy[idx].photos || []), newPhoto],
+                };
+              }
+              return copy;
+            });
+            const blobUrl = await getItemPhotoBlob(draftId, targetItem._id, newPhoto._id);
+            setPhotoBlobMap((prev) => ({ ...prev, [newPhoto._id]: blobUrl }));
+          } catch {
+            failedToQueue.push(f);
+          }
         }
-      } else {
-        setPendingScanFiles((prev) => ({ ...prev, [targetKey]: attachFile }));
+        if (failedToQueue.length > 0) {
+          setPendingScanFiles((prev) => ({ ...prev, [targetKey]: failedToQueue }));
+        }
+      } else if (boundedFiles.length > 0) {
+        setPendingScanFiles((prev) => {
+          const prevArr = Array.isArray(prev[targetKey])
+            ? prev[targetKey]
+            : prev[targetKey]
+              ? [prev[targetKey]]
+              : [];
+          return {
+            ...prev,
+            [targetKey]: [...prevArr, ...boundedFiles].slice(0, config.maxPhotos),
+          };
+        });
       }
     }
 
-    toast.success('Scanned values suggested. Please verify every field against the packaging.');
+    toast.success('Scanned values applied. Please verify them and enter quantity & packaging.');
   };
 
   // Autosave Draft
@@ -619,6 +885,16 @@ export default function DonateWizard() {
       }
       if (!item.expiryDate) {
         toast.error(`Please select expiry date (MM/YYYY) for "${item.name}"`);
+        setExpandedIndex(i);
+        return false;
+      }
+      if (!item.quantity || Number(item.quantity) < 1) {
+        toast.error(`Please enter donation quantity for "${item.name}"`);
+        setExpandedIndex(i);
+        return false;
+      }
+      if (!item.packagingCondition) {
+        toast.error(`Please select packaging condition for "${item.name}"`);
         setExpandedIndex(i);
         return false;
       }
@@ -643,7 +919,7 @@ export default function DonateWizard() {
           storageCondition: i.storageCondition,
           storageHistory: i.storageHistory?.trim() || '',
           isPrescriptionOnly: Boolean(i.isPrescriptionOnly),
-          ...(i.fieldSources ? { fieldSources: i.fieldSources } : {}),
+          ...(i.fieldSources ? { fieldSources: sanitizeFieldSourcesForApi(i.fieldSources) } : {}),
         })),
         pickupAddress: {
           line1: pickupAddress.line1?.trim() || 'Address Pending',
@@ -693,33 +969,49 @@ export default function DonateWizard() {
       for (let idx = 0; idx < savedItems.length; idx++) {
         const savedItem = savedItems[idx];
         const prevKey = prevKeys[idx];
-        const queuedFile = pendingScanFiles[prevKey] || pendingScanFiles[savedItem?._id];
-        if (
-          queuedFile &&
-          savedDonationId &&
-          savedItem?._id &&
-          (savedItem.photos || []).length < config.maxPhotos
-        ) {
-          try {
-            const upRes = await uploadItemPhoto(savedDonationId, savedItem._id, queuedFile);
-            const uploadedPhoto = upRes.data;
-            const blobUrl = await getItemPhotoBlob(savedDonationId, savedItem._id, uploadedPhoto._id);
-            setPhotoBlobMap((prev) => ({ ...prev, [uploadedPhoto._id]: blobUrl }));
-            setItems((prev) => {
-              const copy = [...prev];
-              if (copy[idx]) {
-                copy[idx] = {
-                  ...copy[idx],
-                  photos: [...(copy[idx].photos || []), uploadedPhoto],
-                };
-              }
-              return copy;
-            });
-            if (prevKey) keysToClear.push(prevKey);
-            if (savedItem._id) keysToClear.push(savedItem._id);
-          } catch {
-            // Keep failed file queued or user can upload in Step 2
+        const rawQueued = pendingScanFiles[prevKey] || pendingScanFiles[savedItem?._id];
+        const queuedList = Array.isArray(rawQueued)
+          ? rawQueued
+          : rawQueued
+            ? [rawQueued]
+            : [];
+        let uploadedCount = (savedItem?.photos || []).length;
+
+        for (const queuedFile of queuedList) {
+          if (
+            queuedFile &&
+            savedDonationId &&
+            savedItem?._id &&
+            uploadedCount < config.maxPhotos
+          ) {
+            try {
+              const upRes = await uploadItemPhoto(savedDonationId, savedItem._id, queuedFile);
+              const uploadedPhoto = upRes.data;
+              uploadedCount += 1;
+              const blobUrl = await getItemPhotoBlob(
+                savedDonationId,
+                savedItem._id,
+                uploadedPhoto._id
+              );
+              setPhotoBlobMap((prev) => ({ ...prev, [uploadedPhoto._id]: blobUrl }));
+              setItems((prev) => {
+                const copy = [...prev];
+                if (copy[idx]) {
+                  copy[idx] = {
+                    ...copy[idx],
+                    photos: [...(copy[idx].photos || []), uploadedPhoto],
+                  };
+                }
+                return copy;
+              });
+            } catch {
+              // Keep failed file or let user upload in Step 2
+            }
           }
+        }
+        if (queuedList.length > 0) {
+          if (prevKey) keysToClear.push(prevKey);
+          if (savedItem?._id) keysToClear.push(savedItem._id);
         }
       }
       if (keysToClear.length > 0) {
@@ -1210,21 +1502,99 @@ export default function DonateWizard() {
                         </div>
                       )}
 
+                      {/* Scan Fill Summary Banner */}
+                      {item._ocrFillSummary && (
+                        <div
+                          role="status"
+                          className="p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-950 flex flex-wrap items-center justify-between gap-2"
+                        >
+                          <span>
+                            <strong>
+                              Filled {item._ocrFillSummary.filledCount} of {item._ocrFillSummary.totalFields} fields.
+                            </strong>{' '}
+                            {item._ocrFillSummary.missingLabels?.length > 0
+                              ? `Please enter: ${item._ocrFillSummary.missingLabels.join(', ')}.`
+                              : 'All required fields look ready — verify carefully.'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setItems((prev) =>
+                                prev.map((it, i) =>
+                                  i === index ? { ...it, _ocrFillSummary: null } : it
+                                )
+                              )
+                            }
+                            className="text-[11px] font-medium text-teal-800 hover:underline"
+                          >
+                            Dismiss
+                          </button>
+                        </div>
+                      )}
+
                       {/* Name & Generic Name */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <Input
-                          label="Medicine Brand Name"
-                          placeholder="e.g. Augmentin 625 Duo, Dolo 650"
-                          value={item.name}
-                          onChange={(e) => handleItemFieldChange(index, 'name', e.target.value)}
-                          required
-                        />
-                        <Input
-                          label="Generic / Salt Name (Optional)"
-                          placeholder="e.g. Amoxicillin and Potassium Clavulanate"
-                          value={item.genericName}
-                          onChange={(e) => handleItemFieldChange(index, 'genericName', e.target.value)}
-                        />
+                        <div className="relative space-y-1">
+                          <Input
+                            id={`item-${index}-name`}
+                            label="Medicine Brand Name"
+                            placeholder="e.g. Augmentin 625 Duo, Dolo 650"
+                            value={item.name}
+                            onFocus={() =>
+                              setAutocompleteState({ itemIndex: index, field: 'name', options: [] })
+                            }
+                            onChange={(e) => {
+                              setAutocompleteState((prev) => ({
+                                ...prev,
+                                itemIndex: index,
+                                field: 'name',
+                              }));
+                              handleItemFieldChange(index, 'name', e.target.value);
+                            }}
+                            required
+                          />
+                          {autocompleteState.itemIndex === index &&
+                            autocompleteState.field === 'name' &&
+                            autocompleteState.options.length > 0 && (
+                              <ul
+                                role="listbox"
+                                aria-label="Suggested medicine names"
+                                className="absolute z-20 left-0 right-0 mt-1 rounded-xl border border-slate-200 bg-white shadow-md max-h-44 overflow-y-auto py-1 text-xs"
+                              >
+                                {autocompleteState.options.map((opt) => (
+                                  <li key={opt} role="option" aria-selected={item.name === opt}>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        handleItemFieldChange(index, 'name', opt);
+                                        setAutocompleteState({
+                                          itemIndex: null,
+                                          field: null,
+                                          options: [],
+                                        });
+                                      }}
+                                      className="w-full text-left px-3 py-1.5 hover:bg-teal-50 text-slate-800"
+                                    >
+                                      {opt}
+                                    </button>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.name)} />
+                        </div>
+
+                        <div className="space-y-1">
+                          <Input
+                            label="Generic / Salt Name (Optional)"
+                            placeholder="e.g. Amoxicillin and Potassium Clavulanate"
+                            value={item.genericName}
+                            onChange={(e) =>
+                              handleItemFieldChange(index, 'genericName', e.target.value)
+                            }
+                          />
+                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.genericName)} />
+                        </div>
                       </div>
 
                       {/* Manufacturer, Batch & Expiry */}
@@ -1232,19 +1602,19 @@ export default function DonateWizard() {
                         <div className="text-xs text-teal-900">
                           <span className="font-semibold flex items-center gap-1.5">
                             <ScanText size={14} className="text-teal-700" />
-                            Autofill batch &amp; dates from packaging photo
+                            Autofill form from packaging photos
                           </span>
                           <p className="text-[11px] text-teal-800 mt-0.5">
-                            Runs free on your device. Suggestions never skip pharmacist review.
+                            Runs free on your device. Scan up to 3 sides (e.g. box front + strip back). Quantity and packaging always stay yours to enter.
                             {pendingScanFiles[item._id || item._tempId] &&
-                              ' (Scan photo queued to attach automatically in Step 2.)'}
+                              ' (Scan photos queued to attach automatically in Step 2.)'}
                           </p>
                         </div>
                         <Button
                           type="button"
                           size="sm"
                           variant="outline"
-                          onClick={() => handleOpenOcrForItem(index, null, true)}
+                          onClick={() => handleOpenOcrForItem(index, null, true, null)}
                           className="min-h-[44px] border-teal-600 text-teal-800 hover:bg-teal-100/70"
                         >
                           <Camera size={15} />
@@ -1253,25 +1623,69 @@ export default function DonateWizard() {
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <Input
-                          label="Manufacturer (Optional)"
-                          placeholder="e.g. Sun Pharma, Cipla"
-                          value={item.manufacturer}
-                          onChange={(e) => handleItemFieldChange(index, 'manufacturer', e.target.value)}
-                        />
+                        <div className="relative space-y-1">
+                          <Input
+                            label="Manufacturer (Optional)"
+                            placeholder="e.g. Sun Pharma, Cipla"
+                            value={item.manufacturer}
+                            onFocus={() =>
+                              setAutocompleteState({
+                                itemIndex: index,
+                                field: 'manufacturer',
+                                options: [],
+                              })
+                            }
+                            onChange={(e) => {
+                              setAutocompleteState((prev) => ({
+                                ...prev,
+                                itemIndex: index,
+                                field: 'manufacturer',
+                              }));
+                              handleItemFieldChange(index, 'manufacturer', e.target.value);
+                            }}
+                          />
+                          {autocompleteState.itemIndex === index &&
+                            autocompleteState.field === 'manufacturer' &&
+                            autocompleteState.options.length > 0 && (
+                              <ul
+                                role="listbox"
+                                aria-label="Suggested manufacturers"
+                                className="absolute z-20 left-0 right-0 mt-1 rounded-xl border border-slate-200 bg-white shadow-md max-h-44 overflow-y-auto py-1 text-xs"
+                              >
+                                {autocompleteState.options.map((opt) => (
+                                  <li key={opt} role="option" aria-selected={item.manufacturer === opt}>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        handleItemFieldChange(index, 'manufacturer', opt);
+                                        setAutocompleteState({
+                                          itemIndex: null,
+                                          field: null,
+                                          options: [],
+                                        });
+                                      }}
+                                      className="w-full text-left px-3 py-1.5 hover:bg-teal-50 text-slate-800"
+                                    >
+                                      {opt}
+                                    </button>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.manufacturer)} />
+                        </div>
                         <div className="space-y-1">
                           <Input
+                            id={`item-${index}-batchNumber`}
                             label="Batch Number"
                             placeholder="e.g. B240987"
                             value={item.batchNumber}
-                            onChange={(e) => handleItemFieldChange(index, 'batchNumber', e.target.value.toUpperCase())}
+                            onChange={(e) =>
+                              handleItemFieldChange(index, 'batchNumber', e.target.value.toUpperCase())
+                            }
                             required
                           />
-                          {isScanSourced(item.fieldSources?.batch) && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
-                              Filled by scan, please verify
-                            </span>
-                          )}
+                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.batch)} />
                         </div>
                         <div className="space-y-1">
                           <MonthYearPicker
@@ -1280,38 +1694,47 @@ export default function DonateWizard() {
                             onChange={(val) => handleItemFieldChange(index, 'expiryDate', val)}
                             required
                           />
-                          {isScanSourced(item.fieldSources?.expiry) && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
-                              Filled by scan, please verify
-                            </span>
-                          )}
+                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.expiry)} />
                         </div>
                         <div className="space-y-1">
                           <MonthYearPicker
                             label="Mfg Date (Optional)"
                             value={item.manufacturingDate || ''}
-                            onChange={(val) => handleItemFieldChange(index, 'manufacturingDate', val)}
+                            onChange={(val) =>
+                              handleItemFieldChange(index, 'manufacturingDate', val)
+                            }
                             minYear={new Date().getFullYear() - 8}
                             maxYear={new Date().getFullYear()}
                           />
-                          {isScanSourced(item.fieldSources?.manufacturing) && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
-                              Filled by scan, please verify
-                            </span>
-                          )}
+                          <ScanVerifiedChip
+                            show={isScanSourced(item.fieldSources?.manufacturing)}
+                          />
                         </div>
                       </div>
 
                       {/* Quantity, Unit & Units Per Pack */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <Input
-                          type="number"
-                          label="Donation Quantity"
-                          min={1}
-                          value={item.quantity}
-                          onChange={(e) => handleItemFieldChange(index, 'quantity', e.target.value)}
-                          required
-                        />
+                        <div
+                          className={`space-y-1 ${
+                            item._ocrFillSummary && (!item.quantity || Number(item.quantity) < 1)
+                              ? 'p-2.5 -m-1 rounded-xl border-2 border-amber-400 bg-amber-50/40'
+                              : ''
+                          }`}
+                        >
+                          <Input
+                            id={`item-${index}-quantity`}
+                            type="number"
+                            label="Donation Quantity"
+                            placeholder="Enter count (e.g. 2)"
+                            min={1}
+                            value={item.quantity}
+                            onChange={(e) => handleItemFieldChange(index, 'quantity', e.target.value)}
+                            required
+                          />
+                          <p className="text-[11px] text-amber-800 font-medium">
+                            Please enter this yourself
+                          </p>
+                        </div>
 
                         <div>
                           <label className="block text-xs font-semibold text-text-heading mb-1.5">
@@ -1331,20 +1754,28 @@ export default function DonateWizard() {
                           </select>
                         </div>
 
-                        <Input
-                          type="number"
-                          label="Units per Pack (Optional)"
-                          placeholder="e.g. 10 tablets/strip"
-                          value={item.unitsPerPack || ''}
-                          onChange={(e) => handleItemFieldChange(index, 'unitsPerPack', e.target.value)}
-                        />
+                        <div className="space-y-1">
+                          <Input
+                            type="number"
+                            label="Units per Pack (Optional)"
+                            placeholder="e.g. 10 tablets/strip"
+                            value={item.unitsPerPack || ''}
+                            onChange={(e) =>
+                              handleItemFieldChange(index, 'unitsPerPack', e.target.value)
+                            }
+                          />
+                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.unitsPerPack)} />
+                        </div>
                       </div>
 
                       {/* Medicine Type Selector Chips */}
                       <div>
-                        <label className="block text-xs font-semibold text-text-heading mb-2">
-                          Medicine Dosage Form
-                        </label>
+                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                          <label className="block text-xs font-semibold text-text-heading">
+                            Medicine Dosage Form
+                          </label>
+                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.medicineType)} />
+                        </div>
                         <div className="flex flex-wrap gap-2">
                           {MEDICINE_TYPES.map((t) => (
                             <button
@@ -1364,18 +1795,34 @@ export default function DonateWizard() {
                       </div>
 
                       {/* Packaging Condition Selection Cards */}
-                      <div>
-                        <label className="block text-xs font-semibold text-text-heading mb-2">
-                          Packaging Condition <span className="text-rose-500">*</span>
-                        </label>
+                      <div
+                        id={`item-${index}-packagingCondition`}
+                        tabIndex={-1}
+                        className={
+                          item._ocrFillSummary && !item.packagingCondition
+                            ? 'p-3 rounded-2xl border-2 border-amber-400 bg-amber-50/40'
+                            : ''
+                        }
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                          <label className="block text-xs font-semibold text-text-heading">
+                            Packaging Condition <span className="text-rose-500">*</span>
+                          </label>
+                          <span className="text-[11px] font-medium text-amber-800">
+                            Please enter this yourself
+                          </span>
+                        </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           {PACKAGING_CONDITIONS.map((cond) => {
                             const isSelected = item.packagingCondition === cond.id;
                             return (
-                              <div
+                              <button
                                 key={cond.id}
-                                onClick={() => handleItemFieldChange(index, 'packagingCondition', cond.id)}
-                                className={`p-3 rounded-2xl border cursor-pointer transition-colors ${
+                                type="button"
+                                onClick={() =>
+                                  handleItemFieldChange(index, 'packagingCondition', cond.id)
+                                }
+                                className={`text-left p-3 rounded-2xl border cursor-pointer transition-colors ${
                                   isSelected
                                     ? cond.accepted
                                       ? 'bg-teal-50/70 border-teal-600 ring-1 ring-teal-600'
@@ -1394,21 +1841,23 @@ export default function DonateWizard() {
                                   )}
                                 </div>
                                 <p className="text-xs text-text-muted">{cond.desc}</p>
-                              </div>
+                              </button>
                             );
                           })}
                         </div>
                       </div>
 
                       {/* Storage Condition */}
-                      <div>
+                      <div className="space-y-1">
                         <label className="block text-xs font-semibold text-text-heading mb-1.5">
                           Domestic Storage Condition
                         </label>
                         <select
                           aria-label="Domestic Storage Condition"
                           value={item.storageCondition}
-                          onChange={(e) => handleItemFieldChange(index, 'storageCondition', e.target.value)}
+                          onChange={(e) =>
+                            handleItemFieldChange(index, 'storageCondition', e.target.value)
+                          }
                           className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-slate-200 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20"
                         >
                           {STORAGE_CONDITIONS.map((s) => (
@@ -1417,6 +1866,9 @@ export default function DonateWizard() {
                             </option>
                           ))}
                         </select>
+                        <ScanVerifiedChip
+                          show={isScanSourced(item.fieldSources?.storageCondition)}
+                        />
                       </div>
 
                       {/* Storage Notes & Rx Toggle */}
@@ -1426,11 +1878,13 @@ export default function DonateWizard() {
                             label="Storage History Notes (Optional)"
                             placeholder="e.g. Stored in medicine cabinet away from moisture"
                             value={item.storageHistory}
-                            onChange={(e) => handleItemFieldChange(index, 'storageHistory', e.target.value)}
+                            onChange={(e) =>
+                              handleItemFieldChange(index, 'storageHistory', e.target.value)
+                            }
                           />
                         </div>
 
-                        <div className="pt-4">
+                        <div className="pt-4 space-y-1">
                           <label className="flex items-center gap-2 cursor-pointer select-none">
                             <input
                               type="checkbox"
@@ -1444,6 +1898,9 @@ export default function DonateWizard() {
                               Prescription Drug (Rx)
                             </span>
                           </label>
+                          <ScanVerifiedChip
+                            show={isScanSourced(item.fieldSources?.isPrescriptionOnly)}
+                          />
                         </div>
                       </div>
                     </div>
@@ -1473,7 +1930,7 @@ export default function DonateWizard() {
           <div className="space-y-6">
             {items.map((item, itemIdx) => (
               <Card key={item._id || item._tempId} className="p-5 border border-slate-200 bg-white">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 mb-4">
                   <div>
                     <span className="text-xs font-semibold text-text-heading">
                       #{itemIdx + 1} {item.name}
@@ -1482,11 +1939,25 @@ export default function DonateWizard() {
                       Batch: {item.batchNumber} • Photos: {item.photos?.length || 0} of {config.maxPhotos}
                     </p>
                   </div>
-                  {(item.photos?.length || 0) >= 1 ? (
-                    <Badge color="success">Photo Attached</Badge>
-                  ) : (
-                    <Badge color="danger">Photo Required</Badge>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {(item.photos?.length || 0) >= 1 && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleScanAllItemPhotos(itemIdx)}
+                        className="text-xs min-h-[36px]"
+                      >
+                        <ScanText size={13} />
+                        Scan all photos of this medicine
+                      </Button>
+                    )}
+                    {(item.photos?.length || 0) >= 1 ? (
+                      <Badge color="success">Photo Attached</Badge>
+                    ) : (
+                      <Badge color="danger">Photo Required</Badge>
+                    )}
+                  </div>
                 </div>
 
                 {/* Dropzone area */}
@@ -2039,16 +2510,31 @@ export default function DonateWizard() {
                 ...prev,
                 open: false,
                 initialFile: null,
+                initialFiles: null,
               }))
             }
             onApply={handleOcrApply}
             existingValues={{
+              name: items[ocrScanner.itemIndex]?.name || '',
+              genericName: items[ocrScanner.itemIndex]?.genericName || '',
+              manufacturer: items[ocrScanner.itemIndex]?.manufacturer || '',
+              medicineType: items[ocrScanner.itemIndex]?.medicineType || 'tablet',
+              unitsPerPack: items[ocrScanner.itemIndex]?.unitsPerPack || '',
+              unit: items[ocrScanner.itemIndex]?.unit || 'strip',
+              storageCondition:
+                items[ocrScanner.itemIndex]?.storageCondition || 'room_temperature',
+              isPrescriptionOnly: Boolean(
+                items[ocrScanner.itemIndex]?.isPrescriptionOnly
+              ),
+              dirtyFields: items[ocrScanner.itemIndex]?._dirtyFields || {},
               expiryDate: items[ocrScanner.itemIndex]?.expiryDate || '',
-              manufacturingDate: items[ocrScanner.itemIndex]?.manufacturingDate || '',
+              manufacturingDate:
+                items[ocrScanner.itemIndex]?.manufacturingDate || '',
               batchNumber: items[ocrScanner.itemIndex]?.batchNumber || '',
             }}
             config={config}
             initialFile={ocrScanner.initialFile}
+            initialFiles={ocrScanner.initialFiles}
             allowAttachAsMedicinePhoto={ocrScanner.allowAttach}
             itemLabel={
               items[ocrScanner.itemIndex]?.name?.trim() ||

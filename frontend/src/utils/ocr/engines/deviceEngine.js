@@ -1,4 +1,4 @@
-import { runOnDeviceOcr } from '../tesseractEngine';
+import { runOnDeviceOcr, runMultiPhotoOnDeviceOcr } from '../tesseractEngine';
 
 /**
  * Default free on-device OCR engine using Tesseract.js inside a browser Web Worker.
@@ -10,6 +10,7 @@ const deviceEngine = {
   requiresConsent: false,
   isAvailable: () => true,
   run: (image, options) => runOnDeviceOcr(image, options),
+  runMultiPhoto: (items, options) => runMultiPhotoOnDeviceOcr(items, options),
 };
 
 export default deviceEngine;
