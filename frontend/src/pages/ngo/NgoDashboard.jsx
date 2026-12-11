@@ -6,10 +6,12 @@ import {
   HeartHandshake,
   CheckCircle2,
   ArrowRight,
+  BarChart3,
 } from 'lucide-react';
 import RequestError from '../../components/ui/RequestError';
 import { useAuth } from '../../context/AuthContext';
 import { getNgoSummary } from '../../api/ngo.api';
+import { getNgoForecastSummary } from '../../api/forecast.api';
 import Card from '../../components/ui/Card';
 import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
@@ -21,6 +23,7 @@ export default function NgoDashboard() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState(null);
+  const [forecastSummary, setForecastSummary] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -31,8 +34,12 @@ export default function NgoDashboard() {
     setLoading(true);
     setError(null);
     try {
-      const res = await getNgoSummary();
+      const [res, fRes] = await Promise.all([
+        getNgoSummary(),
+        getNgoForecastSummary().catch(() => null),
+      ]);
       setSummary(res.data);
+      setForecastSummary(fRes?.data || null);
     } catch (err) {
       setError(err.response?.data?.message || 'Clinic summary could not be loaded.');
     } finally {
@@ -186,6 +193,41 @@ export default function NgoDashboard() {
                 <span>No active claims or requests yet</span>
               </div>
             )}
+          </Card>
+        </div>
+
+        <div className="lg:col-span-12">
+          <Card className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#F0FDFA] border border-[#0F766E]/20 flex items-center justify-center shrink-0 text-[#0F766E]">
+                <BarChart3 size={18} strokeWidth={1.5} />
+              </div>
+              <div className="space-y-0.5">
+                <h3 className="text-sm font-medium text-[#171717]">Demand outlook</h3>
+                {forecastSummary ? (
+                  forecastSummary.status === 'ready' && forecastSummary.topRequestedMedicines?.[0] ? (
+                    <p className="text-xs text-[#525252]">
+                      Top requested: <strong className="text-[#171717]">{forecastSummary.topRequestedMedicines[0].displayName}</strong>{' '}
+                      ({forecastSummary.topRequestedMedicines[0].totalRequested} units across {forecastSummary.dataHealth?.monthsWithData} months). Statistical estimate only.
+                    </p>
+                  ) : (
+                    <p className="text-xs text-[#525252]">
+                      Insufficient data ({forecastSummary.progress?.have ?? 0} of {forecastSummary.progress?.need ?? 6} {forecastSummary.progress?.unit || 'months'} collected). Forecast unlocks once minimum history is recorded.
+                    </p>
+                  )
+                ) : (
+                  <p className="text-xs text-[#525252]">
+                    View statistical demand estimates based on your organization&apos;s historical requirements.
+                  </p>
+                )}
+              </div>
+            </div>
+            <Link to="/ngo/forecast" className="shrink-0">
+              <Button variant="outline" size="sm" className="min-h-[44px]">
+                <span>Open Demand Forecast</span>
+                <ArrowRight size={14} />
+              </Button>
+            </Link>
           </Card>
         </div>
       </div>

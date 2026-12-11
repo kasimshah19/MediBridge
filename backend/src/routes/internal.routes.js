@@ -7,6 +7,8 @@ import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import recordAuditLog from '../services/audit.service.js';
 import { runExpiryCheck } from '../services/expiry.service.js';
+import Request from '../models/Request.js';
+import { clearForecastCache } from '../services/forecast.service.js';
 
 const router = express.Router();
 
@@ -107,6 +109,35 @@ router.post('/jobs/expiry', internalJobLimiter, verifyCronSecret, async (req, re
     next(err);
   }
 });
+
+// Test/dev-only requirement date override (NEVER active in production or without ALLOW_DEV_TIME_TRAVEL=true)
+if (env.NODE_ENV !== 'production') {
+  router.post('/test/backdate-requirement', verifyCronSecret, async (req, res, next) => {
+    try {
+      if (!env.ALLOW_DEV_TIME_TRAVEL) {
+        return next(new ApiError(404, 'Not found'));
+      }
+      const { requirementId, createdAt } = req.body || {};
+      const parsedDate = new Date(createdAt);
+      if (!requirementId || Number.isNaN(parsedDate.getTime())) {
+        return next(new ApiError(400, 'Valid requirementId and createdAt required'));
+      }
+      const existing = await Request.findById(requirementId);
+      if (!existing) {
+        return next(new ApiError(404, 'Requirement not found'));
+      }
+      await Request.collection.updateOne(
+        { _id: existing._id },
+        { $set: { createdAt: parsedDate } }
+      );
+      const updated = await Request.findById(requirementId);
+      clearForecastCache();
+      return res.status(200).json(new ApiResponse(200, updated, 'Requirement date updated for test.'));
+    } catch (err) {
+      next(err);
+    }
+  });
+}
 
 export default router;
 

@@ -191,6 +191,11 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | `RISK_LOOKBACK_DAYS` / `RISK_PHOTO_LOOKBACK_DAYS` | No | Activity lookback windows in days (`30` / `180`) |
 | `RISK_PHASH_MAX_DISTANCE` | No | Maximum 64-bit dHash Hamming distance for photo similarity (`5`) |
 | `RISK_*` thresholds | No | Signal tuning thresholds (`VELOCITY_24H_MED=3`, `VELOCITY_24H_HIGH=5`, `VELOCITY_7D_MED=8`, `REJECTION_MIN_ITEMS=5`, `REJECTION_RATIO_MED=0.5`, `REJECTION_RATIO_HIGH=0.75`, `RESTRICTED_MED=2`, `RESTRICTED_HIGH=4`, `CONTROLLED_WEIGHT=1.5`, `NEW_ACCT_24H_ITEMS=5`, `NEW_ACCT_24H_QTY=100`, `NEW_ACCT_7D_ITEMS=8`, `SHARED_BATCH_DONORS_MED=3`, `SHARED_BATCH_DONORS_HIGH=5`, `SHARED_BATCH_DAYS=14`, `PHARM_REJECTIONS_MED=3`, `MAX_NORMAL_QUANTITY=60`) |
+| `FORECAST_ENABLED` | No | Enable/disable statistical demand forecast endpoints (`true`) |
+| `FORECAST_MIN_MONTHS` / `FORECAST_MIN_NONZERO_MONTHS` | No | Minimum monthly history span (`6`) and non-zero activity months (`4`) required before computing a monthly statistical estimate |
+| `FORECAST_MIN_WEEKS` / `FORECAST_MIN_NONZERO_WEEKS` | No | Minimum weekly history span (`8`) and non-zero weeks (`5`) required before computing a weekly statistical estimate |
+| `FORECAST_SEASONAL_MIN_MONTHS` | No | Minimum monthly buckets before applying ratio-to-average seasonal multipliers (`24`) |
+| `FORECAST_MAX_MEDICINES` / `FORECAST_CACHE_SECONDS` / `FORECAST_MIN_CITY_CONTRIBUTORS` | No | Top-medicines cap (`50`), per-scope TTL cache in seconds (`300`), and minimum distinct organizations per city before showing city totals (`3`) |
 | `SMTP_USER`    | No       | SMTP username                           |
 | `SMTP_PASS`    | No       | SMTP password                           |
 
@@ -234,6 +239,22 @@ MediBridge computes an explainable, 100% free rule-based heuristic **risk score*
 
 - **Limitations & Privacy:** Heuristic scores are automated attention hints—not proof of wrongdoing—and can produce both false positives (e.g., community drives, shared common manufacturing lots) and false negatives. Because the system starts with small dataset sizes, thresholds are calibrated starting values intended for empirical tuning via `RISK_*` env variables rather than a frozen ML model. Personal attributes (name, city, gender, religion, IP, phone) are never evaluated; donors, NGOs, and public routes never receive risk data; pharmacists see only risk level badges and neutral hints. Admins review flags on `/admin/risk` (`Cleared`, `Concern confirmed`, `Escalated`) with a mandatory audit note (`PATCH /api/admin/risk/donations/:id/review`).
 
+#### Demand Forecast (statistics)
+- **Definitions (100% Platform Activity Only):** All time buckets use `Asia/Kolkata` (IST) via MongoDB `$dateTrunc`, zero-filled cleanly between first and last observed activity:
+  - **Organization Demand (`GET /api/forecast/ngo/*`):** Sum of `quantityNeeded` from the organization's `Request` requirements per medicine (merged by case/dosage-normalized `normalizeMedicineName()`), alongside confirmed handover `receivedQuantity` receipts (`Transfer.items` where `status = 'received'`).
+  - **Platform Supply vs. Demand (`GET /api/admin/forecast/*`):** Aggregates `Request.quantityNeeded` across all verified organizations against approved/reserved/transferred `Medicine.quantity` supply by normalized medicine name.
+- **Statistical Methods (Pure JS Math, No External Services):**
+  - **Moving Average (`MA(3)`) & Linearly Weighted Moving Average (`WMA(3)`):** Weights `[1, 2, 3]` over the latest 3 periods; for sparse/intermittent series (`> 60%` zero buckets), averages non-zero observations only.
+  - **OLS Linear Trend:** Computed on 8+ periods; added (`wma + slope`) only when fit reliability `|R^2| >= 0.5`.
+  - **Ratio-to-Average Seasonal Index:** Applied only once 24+ months (`FORECAST_SEASONAL_MIN_MONTHS=24`) of monthly history exist.
+  - **Rolling One-Step-Ahead Backtest & Naive Gate:** Compares one-step-ahead forecasts against a naive last-period baseline (`MAE`, `MAPE`, `sMAPE`). Whenever `beatsNaive === false`, the engine falls back to simple moving average (`ma_fallback`) with a notice. Periods with 4+ backtest points include an 80% range (`estimate ± 1.28 * errorStdDev`), clamped `>= 0`.
+- **Minimum-Data Rules (`insufficient_data` Safeguards):**
+  | Granularity | Minimum Span | Minimum Non-Zero Buckets | Behavior Below Threshold |
+  | ----------- | ------------ | ------------------------ | ------------------------ |
+  | Monthly | `FORECAST_MIN_MONTHS` (`6`) | `FORECAST_MIN_NONZERO_MONTHS` (`4`) | Returns `{ status: 'insufficient_data', progress: { have, need, unit: 'months' } }`; **zero forecast values or synthetic numbers rendered** |
+  | Weekly | `FORECAST_MIN_WEEKS` (`8`) | `FORECAST_MIN_NONZERO_WEEKS` (`5`) | Returns `{ status: 'insufficient_data', progress: { have, need, unit: 'weeks' } }`; **zero forecast values or synthetic numbers rendered** |
+- **Advisory Only & Privacy:** Statistical estimates are read-only guidance that never modify approvals, matching, claims, or notifications. NGOs can only view their own organization (`403` for Donors/Pharmacists); city-level aggregates in `/api/admin/forecast/geo` hide cities with fewer than `FORECAST_MIN_CITY_CONTRIBUTORS` (`3`) distinct contributing organizations; zero donor PII or coordinates appear in any JSON response or CSV export (`=`, `+`, `-`, `@` cells neutralized).
+
 #### Authentication
 
 MediBridge issues signed JWTs stored in the `httpOnly` `mb_token` cookie (with `path=/`, `sameSite=lax`, `secure=true` in production, and no explicit `Domain` attribute so Vercel `/api` rewrites remain first-party).
@@ -263,6 +284,7 @@ MediBridge issues signed JWTs stored in the `httpOnly` `mb_token` cookie (with `
 | `npm run list:collections` | List initialized MongoDB collections |
 | `npm run qa:my-donations -- <email>` | Print a donor's donations (`code, status, itemCount, createdAt`) from DB (safe diagnostic, no secrets) |
 | `npm run backfill:phash` | Idempotently compute 64-bit dHash fingerprints for historical medicine photos |
+| `npm run backfill:forecast` | Idempotently backfill normalized medicine keys (`nameNormalized` / normalized `medicineNameLower`) across historical requirements, medicines, and transfers |
 
 ### Frontend
 

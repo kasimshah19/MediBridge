@@ -77,6 +77,25 @@ services:
         value: "5"
       - key: RISK_MAX_NORMAL_QUANTITY
         value: "60"
+      # Statistical Demand Forecast
+      - key: FORECAST_ENABLED
+        value: "true"
+      - key: FORECAST_MIN_MONTHS
+        value: "6"
+      - key: FORECAST_MIN_NONZERO_MONTHS
+        value: "4"
+      - key: FORECAST_MIN_WEEKS
+        value: "8"
+      - key: FORECAST_MIN_NONZERO_WEEKS
+        value: "5"
+      - key: FORECAST_SEASONAL_MIN_MONTHS
+        value: "24"
+      - key: FORECAST_MAX_MEDICINES
+        value: "50"
+      - key: FORECAST_CACHE_SECONDS
+        value: "300"
+      - key: FORECAST_MIN_CITY_CONTRIBUTORS
+        value: "3"
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET

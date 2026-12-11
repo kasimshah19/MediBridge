@@ -1,5 +1,6 @@
 import RequestError from '../../components/ui/RequestError';
 import { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   FilePlus,
   Search,
@@ -58,6 +59,7 @@ const NON_COMPLIANT_KEYWORDS = [
 ];
 
 export default function NgoRequirements() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [currentTab, setCurrentTab] = useState('open');
   const [requirements, setRequirements] = useState([]);
   const requestSequence = useRef(0);
@@ -79,6 +81,25 @@ export default function NgoRequirements() {
   });
   const [complianceWarning, setComplianceWarning] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Prefill Create Requirement modal when opened via "Create requirement from estimate"
+  useEffect(() => {
+    const prefillMedicine = searchParams.get('medicine');
+    const prefillQty = searchParams.get('qty');
+    if (prefillMedicine || prefillQty) {
+      const parsedQty = Math.max(1, parseInt(prefillQty || '10', 10) || 10);
+      setFormData((prev) => ({
+        ...prev,
+        medicineName: prefillMedicine || prev.medicineName,
+        quantityNeeded: parsedQty,
+      }));
+      setCreateModalOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete('medicine');
+      next.delete('qty');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   // Edit / Close State
   const [editModalOpen, setEditModalOpen] = useState(false);

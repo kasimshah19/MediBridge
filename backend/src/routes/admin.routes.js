@@ -38,7 +38,19 @@ import { claimCancelSchema } from '../validators/matching.validator.js';
 import { adminDonationsQuerySchema, adminListQuerySchema } from '../validators/listQuery.validator.js';
 import { adminRiskListQuerySchema, adminRiskReviewSchema } from '../validators/risk.validator.js';
 import { getAdminJobRuns, runAdminExpiryCheck } from '../controllers/expiry.controller.js';
-import { riskLimiter, riskActionLimiter } from '../config/rateLimits.js';
+import { riskLimiter, riskActionLimiter, forecastLimiter } from '../config/rateLimits.js';
+import {
+  adminForecastMedicinesQuerySchema,
+  ngoForecastDetailQuerySchema,
+  adminForecastExportQuerySchema,
+} from '../validators/forecast.validator.js';
+import {
+  getAdminSummary as getAdminForecastSummary,
+  getAdminMedicines as getAdminForecastMedicines,
+  getAdminMedicineDetail as getAdminForecastMedicineDetail,
+  getAdminGeo as getAdminForecastGeo,
+  exportAdminForecastCsv,
+} from '../controllers/forecast.controller.js';
 import {
   getRiskSummary,
   getRiskDonations,
@@ -105,5 +117,27 @@ router.patch('/risk/donations/:id/review', riskActionLimiter, validate(adminRisk
 router.post('/risk/donations/:id/review', riskActionLimiter, validate(adminRiskReviewSchema), reviewRiskDonation);
 router.post('/risk/donations/:id/recompute', riskActionLimiter, recomputeRiskDonation);
 router.get('/risk/donors/:donorId', riskLimiter, getDonorRiskHistory);
+
+// Statistical Demand Forecast (Admin Platform Outlook & Gap Analysis)
+router.get('/forecast/summary', forecastLimiter, getAdminForecastSummary);
+router.get(
+  '/forecast/medicines',
+  forecastLimiter,
+  validate(adminForecastMedicinesQuerySchema, 'query'),
+  getAdminForecastMedicines
+);
+router.get(
+  '/forecast/medicines/:nameKey',
+  forecastLimiter,
+  validate(ngoForecastDetailQuerySchema, 'query'),
+  getAdminForecastMedicineDetail
+);
+router.get('/forecast/geo', forecastLimiter, getAdminForecastGeo);
+router.get(
+  '/forecast/export.csv',
+  forecastLimiter,
+  validate(adminForecastExportQuerySchema, 'query'),
+  exportAdminForecastCsv
+);
 
 export default router;

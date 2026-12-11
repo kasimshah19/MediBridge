@@ -40,6 +40,7 @@ async function boot() {
   process.env.JWT_SECRET = 'qa_e2e_dummy_jwt_secret_not_production_32ch';
   process.env.JWT_EXPIRES_IN = '1d';
   process.env.CRON_SECRET = 'qa_e2e_dummy_cron_secret_not_production';
+  process.env.ALLOW_DEV_TIME_TRAVEL = 'true';
   process.env.QR_SIGNING_SECRET = 'qa_e2e_dummy_qr_secret_not_production';
   process.env.STORAGE_DRIVER = 'gridfs';
   process.env.CLIENT_URL = `http://127.0.0.1:${FRONTEND_PORT}`;

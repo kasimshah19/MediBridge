@@ -160,6 +160,21 @@ const envSchema = z.object({
   RISK_SHARED_BATCH_DAYS: z.string().optional().default('14').transform(Number),
   RISK_PHARM_REJECTIONS_MED: z.string().optional().default('3').transform(Number),
   RISK_MAX_NORMAL_QUANTITY: z.string().optional().default('60').transform(Number),
+
+  // Statistical Demand Forecast (MediBridge internal activity only, no external data/ML)
+  FORECAST_ENABLED: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FORECAST_MIN_MONTHS: z.string().optional().default('6').transform(Number),
+  FORECAST_MIN_NONZERO_MONTHS: z.string().optional().default('4').transform(Number),
+  FORECAST_MIN_WEEKS: z.string().optional().default('8').transform(Number),
+  FORECAST_MIN_NONZERO_WEEKS: z.string().optional().default('5').transform(Number),
+  FORECAST_SEASONAL_MIN_MONTHS: z.string().optional().default('24').transform(Number),
+  FORECAST_MAX_MEDICINES: z.string().optional().default('50').transform(Number),
+  FORECAST_CACHE_SECONDS: z.string().optional().default('300').transform(Number),
+  FORECAST_MIN_CITY_CONTRIBUTORS: z.string().optional().default('3').transform(Number),
 });
 
 const parsed = envSchema.safeParse(process.env);

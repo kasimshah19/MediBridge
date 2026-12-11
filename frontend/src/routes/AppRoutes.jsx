@@ -77,6 +77,7 @@ const PharmacistExpiry = lazyWithRetry(() => import('../pages/pharmacist/Pharmac
 const NgoDashboard = lazyWithRetry(() => import('../pages/ngo/NgoDashboard'));
 const NgoOnboarding = lazyWithRetry(() => import('../pages/ngo/NgoOnboarding'));
 const NgoRequirements = lazyWithRetry(() => import('../pages/ngo/NgoRequirements'));
+const NgoForecastPage = lazyWithRetry(() => import('../pages/ngo/NgoForecastPage'));
 const NgoFindMedicines = lazyWithRetry(() => import('../pages/ngo/NgoFindMedicines'));
 const NgoMatches = lazyWithRetry(() => import('../pages/ngo/NgoMatches'));
 const NgoHandoversPage = lazyWithRetry(() => import('../pages/ngo/NgoHandoversPage'));
@@ -86,6 +87,7 @@ const NgoHandoverDetailPage = lazyWithRetry(() => import('../pages/ngo/NgoHandov
 // Admin pages (Analytics uses Recharts + Google Maps density layer)
 const AdminDashboard = lazyWithRetry(() => import('../pages/admin/AdminDashboard'));
 const AdminAnalyticsPage = lazyWithRetry(() => import('../pages/admin/AdminAnalyticsPage'));
+const AdminForecastPage = lazyWithRetry(() => import('../pages/admin/AdminForecastPage'));
 const AdminRiskPage = lazyWithRetry(() => import('../pages/admin/AdminRiskPage'));
 const AdminReportsPage = lazyWithRetry(() => import('../pages/admin/AdminReportsPage'));
 const AdminUsersPage = lazyWithRetry(() => import('../pages/admin/AdminUsersPage'));
@@ -172,6 +174,7 @@ export default function AppRoutes() {
               <Route path="/ngo/dashboard" element={<NgoDashboard />} />
               <Route path="/ngo/onboarding" element={<NgoOnboarding />} />
               <Route path="/ngo/requirements" element={<NgoRequirements />} />
+              <Route path="/ngo/forecast" element={<NgoForecastPage />} />
               <Route path="/ngo/find" element={<NgoFindMedicines />} />
               <Route path="/ngo/matches" element={<NgoMatches />} />
               <Route path="/ngo/handovers" element={<NgoHandoversPage />} />
@@ -182,6 +185,7 @@ export default function AppRoutes() {
             <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
+              <Route path="/admin/forecast" element={<AdminForecastPage />} />
               <Route path="/admin/risk" element={<AdminRiskPage />} />
               <Route path="/admin/risk/:donationId" element={<AdminRiskPage />} />
               <Route path="/admin/reports" element={<AdminReportsPage />} />

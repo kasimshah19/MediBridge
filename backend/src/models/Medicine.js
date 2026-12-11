@@ -16,6 +16,7 @@ import {
   FIELD_SOURCES,
   FIELD_SOURCES_ARRAY,
 } from '../config/constants.js';
+import { normalizeMedicineName } from '../utils/geo.js';
 
 const photoSchema = new mongoose.Schema(
   {
@@ -66,6 +67,11 @@ const medicineSchema = new mongoose.Schema(
       index: true,
     },
     nameLower: {
+      type: String,
+      trim: true,
+      index: true,
+    },
+    nameNormalized: {
       type: String,
       trim: true,
       index: true,
@@ -288,10 +294,11 @@ const medicineSchema = new mongoose.Schema(
   }
 );
 
-// Pre-save to ensure nameLower is always synced
+// Pre-save to ensure nameLower & nameNormalized are always synced
 medicineSchema.pre('save', function () {
   if (this.name) {
     this.nameLower = this.name.toLowerCase().trim();
+    this.nameNormalized = normalizeMedicineName(this.name) || this.nameLower;
   }
   if (this.batchNumber) {
     this.batchNumber = this.batchNumber.toUpperCase().trim();
@@ -305,6 +312,7 @@ medicineSchema.index({ status: 1, expiryDate: 1 });
 medicineSchema.index({ priority: 1, status: 1 });
 medicineSchema.index({ 'photos.phashChunks': 1, donorId: 1 });
 medicineSchema.index({ nameLower: 1, batchNumber: 1, expiryDate: 1, createdAt: -1 });
+medicineSchema.index({ status: 1, updatedAt: 1, nameNormalized: 1 });
 
 const Medicine = mongoose.models.Medicine || mongoose.model('Medicine', medicineSchema);
 

@@ -221,3 +221,11 @@ On donation submission and clarification responses, `assessAndSaveDonationRisk()
 
 - **64-bit Perceptual dHash & Chunk Index:** During `saveMedicinePhoto()`, `sharp` converts images to grayscale `9x8`, checks luminance variance (`>= 4` to skip blank/flat images), and derives a 64-bit horizontal gradient hash (`phash`, 16 hex chars) plus four 16-bit indexed chunks (`phashChunks` of 4 hex chars each). Candidate lookup queries `{ 'photos.phashChunks': { $in: chunks } }` via an index and filters in JavaScript by exact Hamming distance (`<= 5`). By the pigeonhole principle, splitting 64 bits into 4 chunks guarantees at least one shared chunk for Hamming distance `<= 3` (near-exact resizes/compressions); extreme shifts of 4–5 bits spread across all 4 chunks are a deliberate, zero-cost scalability trade-off vs. full collection scans.
 - **Fail-Safe Boundary:** Risk scoring wraps all DB lookups in a defensive `try/catch`; failures log only `donationCode` and store `riskAssessment = null` without ever blocking submissions or changing `status`.
+
+---
+
+## 8. Statistical Demand Forecast & TTL Caching
+
+- **IST Bucket Aggregation (`forecast.service.js`):** Uses MongoDB `$dateTrunc` (`timezone: 'Asia/Kolkata'`) across `Request` (requirements), `Medicine` (approved/reserved/transferred supply), and `Transfer` (`items.status = 'received'`) keyed by `normalizeMedicineName()` from `utils/geo.js`. Series are zero-filled between the first and last observed period.
+- **Pure Statistical Estimator (`MA(3)`, `WMA(3)`, OLS Trend, Ratio-to-Average Seasonal Index):** Computes next-period statistical estimates (`estimate`, optional 80% `[low, high]` interval from `1.28 * errorStdDev`) and rolling one-step-ahead backtest metrics (`MAE`, `MAPE`, `sMAPE`, `beatsNaive`) with strict minimum-data gates (`FORECAST_MIN_MONTHS`, `FORECAST_MIN_WEEKS`) and zero-cost in-memory TTL caching (`FORECAST_CACHE_SECONDS=300`).
+- **Privacy & Advisory Isolation:** Read-only across all database models (never mutates requests, claims, or donations). NGO routes (`/api/forecast/ngo/*`) filter strictly by `req.user.organizationId`; Admin geo analytics (`/api/admin/forecast/geo`) suppress any city with fewer than `FORECAST_MIN_CITY_CONTRIBUTORS` (`3`) contributing organizations; CSV exports audit via `REPORT_GENERATED` and escape formula prefixes (`=`, `+`, `-`, `@`).

@@ -109,6 +109,10 @@ export const getPublicConfig = asyncHandler(async (_req, res) => {
         handoverReminderDays: env.HANDOVER_REMINDER_DAYS || 3,
         handoverAutoCancelDays: env.HANDOVER_AUTO_CANCEL_DAYS || 14,
         rememberMeDays: env.REMEMBER_ME_DAYS || 30,
+        forecast: {
+          minMonths: env.FORECAST_MIN_MONTHS,
+          minWeeks: env.FORECAST_MIN_WEEKS,
+        },
         ocr: {
           engines: ['device'],
           // Flip only when the Gemini engine is implemented

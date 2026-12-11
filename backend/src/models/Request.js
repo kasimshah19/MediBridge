@@ -7,6 +7,7 @@ import {
   MEDICINE_UNIT,
   MEDICINE_UNIT_ARRAY,
 } from '../config/constants.js';
+import { normalizeMedicineName } from '../utils/geo.js';
 
 const requestSchema = new mongoose.Schema(
   {
@@ -116,15 +117,18 @@ const requestSchema = new mongoose.Schema(
   }
 );
 
-// Auto-populate medicineNameLower before validation/saving
+// Auto-populate normalized medicineNameLower before validation/saving
 requestSchema.pre('validate', function () {
   if (this.medicineName) {
-    this.medicineNameLower = this.medicineName.toLowerCase().trim();
+    this.medicineNameLower =
+      normalizeMedicineName(this.medicineName) || this.medicineName.toLowerCase().trim();
   }
 });
 
-// Indexes for high performance NGO requirements discovery
+// Indexes for high performance NGO requirements discovery & demand forecasting
 requestSchema.index({ organizationId: 1, status: 1 });
+requestSchema.index({ organizationId: 1, createdAt: 1 });
+requestSchema.index({ createdAt: 1, medicineNameLower: 1 });
 requestSchema.index({ status: 1, urgency: 1, neededBy: 1 });
 
 const Request = mongoose.models.Request || mongoose.model('Request', requestSchema);

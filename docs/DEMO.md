@@ -137,3 +137,18 @@ flowchart LR
 3. **Admin Review & Clear (`/admin/risk`):**
    - Open **Risk monitor** from the Admin sidebar (or the `High-risk to review` card on `/admin/dashboard`).
    - Show the 30-day top-signal bar chart, click **Inspect**, review the score breakdown and donor history, and record a decision (`Cleared — looks normal`) with a 10+ character audit note, pointing out that automated risk hints never suspend or reject automatically.
+
+---
+
+## Demo 5 — Statistical Demand Forecast & Insufficient-Data Safeguards (`/ngo/forecast`, `/admin/forecast`)
+
+> **Viva Note:** AI assists, human decides. This feature is a statistical estimate, not machine learning.
+
+1. **Honest Insufficient-Data Screen (Fresh / Low-History NGO):**
+   - Log in as a verified NGO with fewer than 6 months of requirements and open **Demand Forecast** (`/ngo/forecast`) from the sidebar.
+   - Highlight the **Data readiness** progress bar (`2 of 6 months recorded`), the advisory disclaimer (`"Statistical estimate based on MediBridge activity. It can be wrong and does not change any matching or approval."`), and confirm zero invented forecast numbers appear when history is insufficient.
+2. **Unlocked Statistical Estimate & Prefill (Mature Series):**
+   - Once 6+ monthly periods (at least 4 non-zero) exist for a normalized medicine (e.g. `Paracetamol`), show the historical line vs. 3-month moving average chart, the dashed next-period **Estimate** point, rolling **Backtest error (MAPE)** comparison, and click **Create requirement from estimate** to jump straight into `/ngo/requirements` with medicine name and quantity pre-filled.
+3. **Admin Platform Supply vs. Demand & Privacy-Safe Cities (`/admin/forecast`):**
+   - Switch to **Admin** and open **Demand Forecast** (`/admin/forecast`).
+   - Show platform demand vs. verified supply gap, explain why cities with fewer than 3 distinct contributing organizations stay hidden under **Regional overview (Privacy protected)**, and export the anonymized CSV report.

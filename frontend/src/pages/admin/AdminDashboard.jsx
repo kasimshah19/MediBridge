@@ -16,11 +16,13 @@ import RequestError from '../../components/ui/RequestError';
 import PageHeader from '../../components/layout/PageHeader';
 import { getAdminOverview } from '../../api/admin.api';
 import { getExpirySummary } from '../../api/expiry.api';
+import { getAdminForecastSummary } from '../../api/forecast.api';
 
 export default function AdminDashboard() {
   const { user } = useAuth();
   const [overview, setOverview] = useState(null);
   const [expirySummary, setExpirySummary] = useState(null);
+  const [forecastSummary, setForecastSummary] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const [overviewError, setOverviewError] = useState(false);
@@ -32,7 +34,10 @@ export default function AdminDashboard() {
     setLoading(true);
     setOverviewError(false);
     setExpiryError(false);
-    Promise.allSettled([getAdminOverview(), getExpirySummary()]).then(([overviewRes, expiryRes]) => {
+    Promise.allSettled([
+      getAdminOverview(),
+      getExpirySummary(),
+    ]).then(([overviewRes, expiryRes]) => {
       if (!active) return;
       const overviewOk = overviewRes.status === 'fulfilled' && overviewRes.value?.data;
       const expiryOk = expiryRes.status === 'fulfilled' && expiryRes.value?.data;
@@ -42,6 +47,16 @@ export default function AdminDashboard() {
       setExpiryError(!expiryOk);
       setLoading(false);
     });
+    return () => { active = false; };
+  }, [attempt]);
+
+  useEffect(() => {
+    let active = true;
+    getAdminForecastSummary()
+      .then((res) => {
+        if (active && res?.data) setForecastSummary(res.data);
+      })
+      .catch(() => {});
     return () => { active = false; };
   }, [attempt]);
 
@@ -166,6 +181,27 @@ export default function AdminDashboard() {
           value={overview?.totalDonors ?? '—'}
           description={`From ${overview?.totalUsers ?? '—'} users`}
         />
+
+        <Link to="/admin/forecast" className="block">
+          <StatCard
+            title="Demand outlook"
+            value={
+              forecastSummary
+                ? forecastSummary.status === 'ready'
+                  ? `${forecastSummary.medicinesWithSufficientData ?? 0} ready`
+                  : `${forecastSummary.progress?.have ?? 0}/${forecastSummary.progress?.need ?? 6}m`
+                : '—'
+            }
+            description={
+              forecastSummary
+                ? forecastSummary.status === 'ready'
+                  ? 'Statistical forecast active'
+                  : 'Collecting history'
+                : 'Statistical estimate'
+            }
+            className="h-full hover:border-neutral-900/20 transition-colors"
+          />
+        </Link>
       </div>
 
       {expiryError && <RequestError title="Unable to load expiry summary" message="Expiry counts are unavailable." onRetry={retry} />}

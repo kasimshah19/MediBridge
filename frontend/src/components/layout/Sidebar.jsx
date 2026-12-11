@@ -62,6 +62,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
   if (user.role === 'admin') {
     roleNav.push(
       { name: 'Analytics', path: '/admin/analytics', icon: BarChart3, active: location.pathname.startsWith('/admin/analytics') },
+      { name: 'Demand Forecast', path: '/admin/forecast', icon: BarChart3, active: location.pathname.startsWith('/admin/forecast') },
       { name: 'Risk monitor', path: '/admin/risk', icon: ShieldAlert, active: location.pathname.startsWith('/admin/risk') },
       { name: 'Reports', path: '/admin/reports', icon: FileSpreadsheet, active: location.pathname.startsWith('/admin/reports') },
       { name: 'Users', path: '/admin/users', icon: Users, active: location.pathname.startsWith('/admin/users') },
@@ -88,6 +89,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
     roleNav.push(
       { name: 'Find medicines', path: '/ngo/find', icon: Search, active: location.pathname.startsWith('/ngo/find') },
       { name: 'Requirements', path: '/ngo/requirements', icon: FilePlus, active: location.pathname.startsWith('/ngo/requirements') },
+      { name: 'Demand Forecast', path: '/ngo/forecast', icon: BarChart3, active: location.pathname.startsWith('/ngo/forecast') },
       { name: 'Matches & claims', path: '/ngo/matches', icon: HeartHandshake, active: location.pathname.startsWith('/ngo/matches') },
       { name: 'Handovers', path: '/ngo/handovers', icon: Package, active: location.pathname === '/ngo/handovers' || location.pathname.startsWith('/ngo/handovers/') },
       { name: 'Scan handover', path: '/ngo/handover/scan', icon: QrCode, active: location.pathname.startsWith('/ngo/handover/scan') },

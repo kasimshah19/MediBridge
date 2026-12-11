@@ -8,6 +8,7 @@ import {
   HANDOVER_TOKEN_STATE,
   HANDOVER_TOKEN_STATE_ARRAY,
 } from '../config/constants.js';
+import { normalizeMedicineName } from '../utils/geo.js';
 
 const transferItemSchema = new mongoose.Schema(
   {
@@ -23,6 +24,7 @@ const transferItemSchema = new mongoose.Schema(
     },
     snapshot: {
       name: { type: String, required: true },
+      nameNormalized: { type: String, trim: true, default: '' },
       batchNumber: { type: String, required: true },
       expiryDate: { type: Date, required: true },
       quantity: { type: Number, required: true },
@@ -72,6 +74,13 @@ const transferItemSchema = new mongoose.Schema(
   },
   { _id: true }
 );
+
+transferItemSchema.pre('validate', function () {
+  if (this.snapshot?.name) {
+    this.snapshot.nameNormalized =
+      normalizeMedicineName(this.snapshot.name) || this.snapshot.name.toLowerCase().trim();
+  }
+});
 
 const transferSchema = new mongoose.Schema(
   {
@@ -195,6 +204,7 @@ transferSchema.index({ organizationId: 1, status: 1 });
 transferSchema.index({ status: 1, createdAt: -1 });
 transferSchema.index({ 'handoverToken.state': 1, 'handoverToken.expiresAt': 1 });
 transferSchema.index({ 'handoverToken.state': 1, 'handoverToken.scanExpiresAt': 1 });
+transferSchema.index({ 'items.status': 1, 'items.receivedAt': 1 });
 
 const Transfer = mongoose.models.Transfer || mongoose.model('Transfer', transferSchema);
 

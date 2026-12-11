@@ -128,6 +128,13 @@ export const riskActionLimiter = createLimiter({
   customMessage: 'Too many risk review/recompute requests. Please wait a few minutes.',
 });
 
+// Statistical Demand Forecast endpoints: 60 per minute per user/IP
+export const forecastLimiter = createLimiter({
+  windowMs: 60 * 1000,
+  max: isProd ? 60 : 300,
+  customMessage: 'Demand forecast rate limit reached. Please slow down your requests.',
+});
+
 export default {
   globalLimiter,
   authLimiter,
@@ -144,4 +151,5 @@ export default {
   analyticsLimiter,
   riskLimiter,
   riskActionLimiter,
+  forecastLimiter,
 };
