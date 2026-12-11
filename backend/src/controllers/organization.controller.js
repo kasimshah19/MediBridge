@@ -1,7 +1,7 @@
 import asyncHandler from '../middleware/asyncHandler.js';
 import Organization from '../models/Organization.js';
 import User from '../models/User.js';
-import Notification from '../models/Notification.js';
+import { notifyMany } from '../services/notification.service.js';
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import storageService from '../services/storage.service.js';
@@ -13,6 +13,7 @@ import {
   AUDIT_ACTIONS,
   ORG_TYPE,
   ORG_DOC_TYPES,
+  NOTIFICATION_TYPES,
 } from '../config/constants.js';
 
 /**
@@ -453,14 +454,17 @@ export const submitOrganization = asyncHandler(async (req, res, next) => {
   // 6. Notify all administrators
   const admins = await User.find({ role: ROLES.ADMIN });
   if (admins.length > 0) {
-    const notifications = admins.map((admin) => ({
-      userId: admin._id,
-      title: 'New Organization Verification Request',
-      message: `${organization.name} (${organization.city}) has submitted verification documents for review.`,
-      type: 'verification',
-      link: `/admin/organizations?search=${encodeURIComponent(organization.name)}`,
-    }));
-    await Notification.insertMany(notifications);
+    await notifyMany(
+      admins.map((admin) => admin._id),
+      {
+        type: NOTIFICATION_TYPES.VERIFICATION,
+        i18nKey: 'notifications.orgSubmitted',
+        params: { orgName: organization.name, city: organization.city },
+        title: 'New Organization Verification Request',
+        message: `${organization.name} (${organization.city}) has submitted verification documents for review.`,
+        link: `/admin/organizations?search=${encodeURIComponent(organization.name)}`,
+      }
+    );
   }
 
   await recordAuditLog({

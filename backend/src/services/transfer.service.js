@@ -20,8 +20,8 @@ import Medicine from '../models/Medicine.js';
 import Claim from '../models/Claim.js';
 import Donation from '../models/Donation.js';
 import Organization from '../models/Organization.js';
-import Notification from '../models/Notification.js';
 import User from '../models/User.js';
+import { notify } from './notification.service.js';
 import ApiError from '../utils/ApiError.js';
 import { generateTransferCode } from '../utils/generateId.js';
 import {
@@ -114,18 +114,15 @@ export const createTransferForClaim = async (claim, session = null) => {
   }
 
   // Send notifications
-  await Notification.create(
-    [
-      {
-        userId: claim.donorId,
-        title: 'Handover Scheduled 📦',
-        message: `Transfer ${transferCode} has been scheduled for claim ${claim.claimCode}. View your handover pass.`,
-        type: NOTIFICATION_TYPES.HANDOVER_SCHEDULED,
-        link: `/donor/handovers/${transfer._id}`,
-      },
-    ],
-    { session }
-  );
+  await notify(claim.donorId, {
+    type: NOTIFICATION_TYPES.HANDOVER_SCHEDULED,
+    i18nKey: 'notifications.handoverScheduledDonor',
+    params: { transferCode, claimCode: claim.claimCode },
+    title: 'Handover Scheduled 📦',
+    message: `Transfer ${transferCode} has been scheduled for claim ${claim.claimCode}. View your handover pass.`,
+    link: `/donor/handovers/${transfer._id}`,
+    session,
+  });
 
   const ngoUser = await User.findOne({
     organizationId: claim.organizationId,
@@ -133,18 +130,15 @@ export const createTransferForClaim = async (claim, session = null) => {
   }).session(session);
 
   if (ngoUser) {
-    await Notification.create(
-      [
-        {
-          userId: ngoUser._id,
-          title: 'Handover Scheduled 📦',
-          message: `Transfer ${transferCode} ready for physical receipt.`,
-          type: NOTIFICATION_TYPES.HANDOVER_SCHEDULED,
-          link: `/ngo/handovers/${transfer._id}`,
-        },
-      ],
-      { session }
-    );
+    await notify(ngoUser._id, {
+      type: NOTIFICATION_TYPES.HANDOVER_SCHEDULED,
+      i18nKey: 'notifications.handoverScheduledNgo',
+      params: { transferCode },
+      title: 'Handover Scheduled 📦',
+      message: `Transfer ${transferCode} ready for physical receipt.`,
+      link: `/ngo/handovers/${transfer._id}`,
+      session,
+    });
   }
 
   await recordAuditLog({
@@ -472,12 +466,14 @@ export const lookupHandoverTransfer = async ({
           },
         });
 
-        await Notification.create({
-          userId: locked.donorId?._id || locked.donorId,
+        await notify(locked.donorId?._id || locked.donorId, {
+          type: NOTIFICATION_TYPES.HANDOVER_QR_SCANNED,
+          i18nKey: 'notifications.handoverQrScanned',
+          params: { orgName },
           title: 'Handover QR Scanned',
           message: `Your QR was scanned by ${orgName}. Verification in progress.`,
-          type: NOTIFICATION_TYPES.HANDOVER_QR_SCANNED,
           link: `/donor/handovers/${locked._id}`,
+          push: true,
         });
 
         break;
@@ -819,11 +815,12 @@ export const releaseHandoverScan = async ({
     },
   });
 
-  await Notification.create({
-    userId: updated.donorId,
+  await notify(updated.donorId, {
+    type: NOTIFICATION_TYPES.HANDOVER_QR_CANCELLED,
+    i18nKey: 'notifications.handoverQrCancelled',
+    params: { orgName, transferCode: updated.transferCode },
     title: 'Handover Scan Cancelled',
     message: `${orgName} cancelled the verification scan for transfer ${updated.transferCode}. You can generate a new handover QR pass.`,
-    type: NOTIFICATION_TYPES.HANDOVER_QR_CANCELLED,
     link: `/donor/handovers/${updated._id}`,
   });
 
@@ -1229,12 +1226,14 @@ export const receiveTransferItems = async ({
   }
 
   // Notifications
-  await Notification.create({
-    userId: transfer.donorId,
+  await notify(transfer.donorId, {
+    type: NOTIFICATION_TYPES.HANDOVER_COMPLETED,
+    i18nKey: 'notifications.handoverCompleted',
+    params: { transferCode: transfer.transferCode, orgName },
     title: 'Handover Completed 🎉',
     message: `Transfer ${transfer.transferCode} has been finalized by ${orgName}. Your receipt is ready.`,
-    type: NOTIFICATION_TYPES.HANDOVER_COMPLETED,
     link: `/donor/handovers/${transfer._id}`,
+    push: true,
   });
 
   await recordAuditLog({

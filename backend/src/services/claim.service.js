@@ -6,7 +6,7 @@ import Medicine from '../models/Medicine.js';
 import Organization from '../models/Organization.js';
 import Request from '../models/Request.js';
 import User from '../models/User.js';
-import Notification from '../models/Notification.js';
+import { notify } from './notification.service.js';
 import {
   CLAIM_STATUS,
   CLAIM_INITIATOR,
@@ -210,23 +210,27 @@ export const createClaim = async ({
   // 11. Send Notifications
   if (initiatedBy === CLAIM_INITIATOR.NGO) {
     // Notify Donor
-    await Notification.create({
-      userId: donation.donorId,
+    await notify(donation.donorId, {
+      type: NOTIFICATION_TYPES.MATCH_REQUEST_RECEIVED,
+      i18nKey: 'notifications.matchRequestReceived',
+      params: { orgName: org.name, donationCode: donation.donationCode },
       title: 'New Medicine Request Received',
       message: `${org.name} has requested medicines from your donation ${donation.donationCode}.`,
-      type: NOTIFICATION_TYPES.MATCH_REQUEST_RECEIVED,
       link: '/donor/matches',
+      push: true,
     });
   } else {
     // Notify NGO primary user / organization contact
     const orgUser = await User.findOne({ organizationId: org._id, role: ROLES.NGO });
     if (orgUser) {
-      await Notification.create({
-        userId: orgUser._id,
+      await notify(orgUser._id, {
+        type: NOTIFICATION_TYPES.MATCH_OFFER_RECEIVED,
+        i18nKey: 'notifications.matchOfferReceived',
+        params: { donationCode: donation.donationCode },
         title: 'New Medicine Offer Received',
         message: `A donor has offered medicines for your organization (Donation ${donation.donationCode}).`,
-        type: NOTIFICATION_TYPES.MATCH_OFFER_RECEIVED,
         link: '/ngo/matches',
+        push: true,
       });
     }
   }
@@ -416,11 +420,12 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
           by: user._id,
         });
 
-        await Notification.create({
-          userId: reqDoc.requestedBy,
+        await notify(reqDoc.requestedBy, {
+          type: NOTIFICATION_TYPES.REQUIREMENT_FULFILLED,
+          i18nKey: 'notifications.requirementFulfilled',
+          params: { medicineName: reqDoc.medicineName, claimCode: claim.claimCode },
           title: 'Requirement Fulfilled! 🎯',
           message: `Your requirement for ${reqDoc.medicineName} has been fulfilled by accepted claim ${claim.claimCode}.`,
-          type: NOTIFICATION_TYPES.REQUIREMENT_FULFILLED,
           link: '/ngo/requirements',
         });
       }
@@ -447,11 +452,12 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
 
     const recipientUserId =
       cc.initiatedBy === CLAIM_INITIATOR.NGO ? cc.initiatedByUserId : cc.donorId;
-    await Notification.create({
-      userId: recipientUserId,
+    await notify(recipientUserId, {
+      type: NOTIFICATION_TYPES.MATCH_CANCELLED,
+      i18nKey: 'notifications.claimSuperseded',
+      params: { claimCode: cc.claimCode },
       title: 'Claim Superseded',
       message: `Your claim ${cc.claimCode} has been superseded because one or more requested items were accepted by another match.`,
-      type: NOTIFICATION_TYPES.MATCH_CANCELLED,
       link: cc.initiatedBy === CLAIM_INITIATOR.NGO ? '/ngo/matches' : '/donor/matches',
     });
   }
@@ -460,12 +466,14 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
   const targetRecipientId = user._id.equals(claim.donorId)
     ? claim.initiatedByUserId
     : claim.donorId;
-  await Notification.create({
-    userId: targetRecipientId,
+  await notify(targetRecipientId, {
+    type: NOTIFICATION_TYPES.MATCH_ACCEPTED,
+    i18nKey: 'notifications.matchAccepted',
+    params: { claimCode: claim.claimCode },
     title: 'Match Accepted! 🎉',
     message: `Claim ${claim.claimCode} has been accepted. Handover details and contact coordinates are now unlocked.`,
-    type: NOTIFICATION_TYPES.MATCH_ACCEPTED,
     link: user._id.equals(claim.donorId) ? '/ngo/matches' : '/donor/matches',
+    push: true,
   });
 
   // Audit Log
@@ -531,11 +539,12 @@ export const declineClaim = async ({ claimId, user, reason, req = null }) => {
   await claim.save();
 
   // Notify initiator
-  await Notification.create({
-    userId: claim.initiatedByUserId,
+  await notify(claim.initiatedByUserId, {
+    type: NOTIFICATION_TYPES.MATCH_DECLINED,
+    i18nKey: 'notifications.matchDeclined',
+    params: { claimCode: claim.claimCode },
     title: 'Claim Declined',
     message: `Claim ${claim.claimCode} was declined. Reason: "${reason}"`,
-    type: NOTIFICATION_TYPES.MATCH_DECLINED,
     link: claim.initiatedBy === CLAIM_INITIATOR.NGO ? '/ngo/matches' : '/donor/matches',
   });
 
@@ -696,11 +705,12 @@ export const cancelClaim = async ({
   const notifyUser = user._id.equals(claim.donorId)
     ? claim.initiatedByUserId
     : claim.donorId;
-  await Notification.create({
-    userId: notifyUser,
+  await notify(notifyUser, {
+    type: NOTIFICATION_TYPES.MATCH_CANCELLED,
+    i18nKey: 'notifications.matchCancelled',
+    params: { claimCode: claim.claimCode },
     title: 'Claim Cancelled',
     message: `Claim ${claim.claimCode} was cancelled. Reason: "${reason}"`,
-    type: NOTIFICATION_TYPES.MATCH_CANCELLED,
     link: user._id.equals(claim.donorId) ? '/ngo/matches' : '/donor/matches',
   });
 

@@ -33,6 +33,17 @@ const notificationSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    i18n: {
+      key: {
+        type: String,
+        trim: true,
+        default: null,
+      },
+      params: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null,
+      },
+    },
   },
   {
     timestamps: true,

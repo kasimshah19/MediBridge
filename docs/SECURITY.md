@@ -81,3 +81,10 @@ Configured via `helmet` and custom Express middleware in `src/app.js`:
   - **Pharmacist queue & detail (`/api/verification/*`):** Queue exposes `{ level, flagged }`; detail exposes only `{ level, signals: [{ code, message }] }` with neutral wording (never raw points, numeric evidence about other donors, user IDs, or hashes).
   - **Admin monitor (`/api/admin/risk/*`):** Restricted via `authorizeRoles(ROLES.ADMIN)` with full breakdown, donor history aggregates, recompute, and human review notes logged to `AuditLog`.
 - **Fairness & Non-Automation:** Rules evaluate only platform activity and perceptual image hashes—never name, city, religion, gender, phone, IP, or device traits—and never auto-block users or alter verification outcomes.
+
+---
+
+## 6. Feature Flag Isolation & Notification Parameter Redaction
+
+- **Fail-Closed Feature Gating (`requireFeature`):** Disabled modules (`FEATURE_* = false`) return HTTP `404` cleanly at router boundaries so no disabled endpoints remain reachable.
+- **Zero-PII Notification `i18n.params` (`sanitizeNotificationParams`):** All calls through `notify()` strip credentials, emails, phone numbers, street addresses, and raw coordinates before persisting `Notification.i18n.params`, storing only codes, counts, dates, statuses, or public organization/medicine labels.

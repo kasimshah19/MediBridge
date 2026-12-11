@@ -96,6 +96,23 @@ services:
         value: "300"
       - key: FORECAST_MIN_CITY_CONTRIBUTORS
         value: "3"
+      # Platform Feature Flags
+      - key: FEATURE_PUSH
+        value: "true"
+      - key: FEATURE_EMAIL_DIGEST
+        value: "true"
+      - key: FEATURE_PICKUPS
+        value: "true"
+      - key: FEATURE_INVENTORY
+        value: "true"
+      - key: FEATURE_RATINGS
+        value: "true"
+      - key: FEATURE_ABUSE_REPORTS
+        value: "true"
+      - key: FEATURE_DISPOSAL
+        value: "true"
+      - key: FEATURE_IMPACT_PUBLIC
+        value: "true"
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET

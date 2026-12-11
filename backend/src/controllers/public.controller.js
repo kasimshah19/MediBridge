@@ -118,6 +118,16 @@ export const getPublicConfig = asyncHandler(async (_req, res) => {
           // Flip only when the Gemini engine is implemented
           geminiAvailable: false,
         },
+        features: {
+          push: env.FEATURE_PUSH,
+          emailDigest: env.FEATURE_EMAIL_DIGEST,
+          pickups: env.FEATURE_PICKUPS,
+          inventory: env.FEATURE_INVENTORY,
+          ratings: env.FEATURE_RATINGS,
+          abuseReports: env.FEATURE_ABUSE_REPORTS,
+          disposal: env.FEATURE_DISPOSAL,
+          impactPublic: env.FEATURE_IMPACT_PUBLIC,
+        },
       },
       'Public platform configuration retrieved successfully.'
     )

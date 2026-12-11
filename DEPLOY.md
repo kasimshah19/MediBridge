@@ -74,6 +74,7 @@ This document provides a production deployment guide for **MediBridge** across M
 | `LOG_LEVEL` | `info` | Structured logging verbosity (Pino) |
 | `GEO_RADII_KM` | `5,10,20,50,100,150,200,300,400,500` | Allowed nearby search radius options in km (max value sets claim distance cap). **Note:** If `GEO_RADII_KM` is already set manually in Render's Environment tab, it overrides defaults and must be updated or removed. |
 | `DEFAULT_RADIUS_KM` | `10` | Default selected nearby radius in km |
+| `FEATURE_PUSH` / `FEATURE_EMAIL_DIGEST` / `FEATURE_PICKUPS` / `FEATURE_INVENTORY` / `FEATURE_RATINGS` / `FEATURE_ABUSE_REPORTS` / `FEATURE_DISPOSAL` / `FEATURE_IMPACT_PUBLIC` | `true` | Optional boolean feature toggles exposed under `/api/public/config` (`features`) and enforced via `404` when `false` |
 
 ---
 

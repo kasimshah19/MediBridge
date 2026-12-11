@@ -166,3 +166,9 @@ flowchart LR
    - Click **Fill the form**: all ticked fields populate in one action with `"Filled by scan, please verify"` badges, while **Donation Quantity** and **Packaging Condition** stay intentionally empty and highlighted (`"Please enter this yourself"`), with cursor focus on quantity.
 3. **Human Verification & Pharmacist Transparency:**
    - Enter quantity and choose **Sealed & Intact**, edit one scanned field to show its badge clears immediately (`scan_edited`), advance to Step 2 (both scanned photos auto-attach), and later open **Pharmacist Verification** (`/pharmacist/verification`) to show `"Prefilled by scan"` chips alongside unedited scan values.
+
+---
+
+## Platform Governance Controls (Part 0 Foundation)
+
+- **Zero-Cost Feature Flags (`/api/public/config`):** Inspect `features` in the public config payload (`push`, `emailDigest`, `pickups`, `inventory`, `ratings`, `abuseReports`, `disposal`, `impactPublic`); disabling any `FEATURE_*` env variable hides its UI surface cleanly and returns HTTP `404` on its API routes without affecting core verification, matching, or handover flows.

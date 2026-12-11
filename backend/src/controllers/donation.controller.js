@@ -1,7 +1,7 @@
 import Donation from '../models/Donation.js';
 import Medicine from '../models/Medicine.js';
 import Verification from '../models/Verification.js';
-import Notification from '../models/Notification.js';
+import { notify } from '../services/notification.service.js';
 import AuditLog from '../models/AuditLog.js';
 import Claim from '../models/Claim.js';
 import {
@@ -16,6 +16,7 @@ import {
   CLAIM_STATUS,
   CLAIM_INITIATOR,
   CUSTODY_EVENT_TYPES,
+  NOTIFICATION_TYPES,
 } from '../config/constants.js';
 import env from '../config/env.js';
 import ApiError from '../utils/ApiError.js';
@@ -1085,11 +1086,12 @@ export const submitDonation = async (req, res, next) => {
       });
 
       // In-app notification
-      await Notification.create({
-        userId: donorId,
+      await notify(donorId, {
+        type: NOTIFICATION_TYPES.DONATION,
+        i18nKey: 'notifications.donationScreeningRejected',
+        params: { donationCode: donation.donationCode },
         title: 'Donation Screening Notice',
         message: `Donation ${donation.donationCode} could not be accepted because none of the items met regulatory acceptance policies. Click to review item details.`,
-        type: 'donation',
         link: `/donor/donations/${donation._id}`,
       });
     } else {
@@ -1116,11 +1118,12 @@ export const submitDonation = async (req, res, next) => {
       });
 
       // In-app notification
-      await Notification.create({
-        userId: donorId,
+      await notify(donorId, {
+        type: NOTIFICATION_TYPES.DONATION,
+        i18nKey: 'notifications.donationSubmitted',
+        params: { donationCode: donation.donationCode, passedCount },
         title: 'Donation Submitted for Verification',
         message: `Donation ${donation.donationCode} (${passedCount} items) passed automated screening and is now awaiting licensed pharmacist inspection.`,
-        type: 'donation',
         link: `/donor/donations/${donation._id}`,
       });
     }

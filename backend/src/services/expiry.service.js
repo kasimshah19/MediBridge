@@ -28,6 +28,7 @@ import Request from '../models/Request.js';
 import Transfer from '../models/Transfer.js';
 import ApiError from '../utils/ApiError.js';
 import recordAuditLog from './audit.service.js';
+import { notify } from './notification.service.js';
 import { recordEvent, isDbConnected } from './custody.service.js';
 import { sendExpiryAlertEmail } from './email.service.js';
 import {
@@ -468,12 +469,14 @@ export const runExpiryCheck = async ({
         // Expired items
         if (buckets.expired.length > 0) {
           const count = buckets.expired.length;
-          await Notification.create({
-            userId: donorId,
+          await notify(donorId, {
+            type: NOTIFICATION_TYPES.EXPIRY_EXPIRED,
+            i18nKey: 'notifications.expiryExpired',
+            params: { count },
             title: 'Medicines Expired',
             message: `${count} of your medicine${count === 1 ? '' : 's'} have expired and been marked inactive.`,
-            type: NOTIFICATION_TYPES.EXPIRY_EXPIRED,
             link: '/donor/expiry?priority=critical',
+            push: true,
           });
           notificationsCreated++;
 
@@ -490,12 +493,14 @@ export const runExpiryCheck = async ({
         // Critical <= 7 days
         if (buckets.d7.length > 0) {
           const count = buckets.d7.length;
-          await Notification.create({
-            userId: donorId,
+          await notify(donorId, {
+            type: NOTIFICATION_TYPES.EXPIRY_CRITICAL,
+            i18nKey: 'notifications.expiry7Days',
+            params: { count, days: 7 },
             title: 'Urgent Expiry Alert',
             message: `${count} of your medicine${count === 1 ? '' : 's'} expire within 7 days.`,
-            type: NOTIFICATION_TYPES.EXPIRY_CRITICAL,
             link: '/donor/expiry?priority=critical',
+            push: true,
           });
           notificationsCreated++;
         }
@@ -503,11 +508,12 @@ export const runExpiryCheck = async ({
         // Critical <= 30 days
         if (buckets.d30.length > 0) {
           const count = buckets.d30.length;
-          await Notification.create({
-            userId: donorId,
+          await notify(donorId, {
+            type: NOTIFICATION_TYPES.EXPIRY_CRITICAL,
+            i18nKey: 'notifications.expiry30Days',
+            params: { count, days: 30 },
             title: 'Medicines Expiring Soon',
             message: `${count} of your medicine${count === 1 ? '' : 's'} expire within 30 days.`,
-            type: NOTIFICATION_TYPES.EXPIRY_CRITICAL,
             link: '/donor/expiry?priority=critical',
           });
           notificationsCreated++;
@@ -525,11 +531,12 @@ export const runExpiryCheck = async ({
         // Warning <= 90 days
         if (buckets.d90.length > 0) {
           const count = buckets.d90.length;
-          await Notification.create({
-            userId: donorId,
+          await notify(donorId, {
+            type: NOTIFICATION_TYPES.EXPIRY_WARNING,
+            i18nKey: 'notifications.expiry90Days',
+            params: { count, days: 90 },
             title: 'Shelf-Life Update',
             message: `${count} of your medicine${count === 1 ? '' : 's'} expire within 90 days.`,
-            type: NOTIFICATION_TYPES.EXPIRY_WARNING,
             link: '/donor/expiry?priority=high',
           });
           notificationsCreated++;
@@ -540,11 +547,12 @@ export const runExpiryCheck = async ({
       if (newlyExpired > 0) {
         const admins = await User.find({ role: ROLES.ADMIN }).select('_id');
         for (const admin of admins) {
-          await Notification.create({
-            userId: admin._id,
+          await notify(admin._id, {
+            type: NOTIFICATION_TYPES.EXPIRY_EXPIRED,
+            i18nKey: 'notifications.adminExpiryCompleted',
+            params: { count: newlyExpired },
             title: 'Expiry Check Completed',
             message: `Automated expiry check identified ${newlyExpired} newly expired medicine${newlyExpired === 1 ? '' : 's'}.`,
-            type: NOTIFICATION_TYPES.EXPIRY_EXPIRED,
             link: '/admin/expiry?priority=critical',
           });
           notificationsCreated++;
@@ -568,11 +576,12 @@ export const runExpiryCheck = async ({
           });
           await claim.save();
 
-          await Notification.create({
-            userId: claim.initiatedByUserId,
+          await notify(claim.initiatedByUserId, {
+            type: NOTIFICATION_TYPES.MATCH_CANCELLED,
+            i18nKey: 'notifications.claimAutoCancelledExpiry',
+            params: { claimCode: claim.claimCode },
             title: 'Claim Auto-Cancelled',
             message: `Claim ${claim.claimCode} was auto-cancelled because one or more requested medicines expired.`,
-            type: NOTIFICATION_TYPES.MATCH_CANCELLED,
             link: claim.initiatedBy === CLAIM_INITIATOR.NGO ? '/ngo/matches' : '/donor/matches',
           });
 
@@ -599,11 +608,12 @@ export const runExpiryCheck = async ({
         });
         await stale.save();
 
-        await Notification.create({
-          userId: stale.initiatedByUserId,
+        await notify(stale.initiatedByUserId, {
+          type: NOTIFICATION_TYPES.MATCH_EXPIRED,
+          i18nKey: 'notifications.claimExpired',
+          params: { claimCode: stale.claimCode },
           title: 'Claim Expired',
           message: `Claim ${stale.claimCode} has expired as the response window closed.`,
-          type: NOTIFICATION_TYPES.MATCH_EXPIRED,
           link: stale.initiatedBy === CLAIM_INITIATOR.NGO ? '/ngo/matches' : '/donor/matches',
         });
 
@@ -695,12 +705,14 @@ export const runExpiryCheck = async ({
           tr.reminderSentAt = executionAsOf;
           await tr.save();
 
-          await Notification.create({
-            userId: tr.donorId,
+          await notify(tr.donorId, {
+            type: NOTIFICATION_TYPES.HANDOVER_REMINDER,
+            i18nKey: 'notifications.handoverReminder',
+            params: { transferCode: tr.transferCode },
             title: 'Handover Reminder ⏰',
             message: `Transfer ${tr.transferCode} is awaiting handover. Please coordinate with the NGO or present your handover pass.`,
-            type: NOTIFICATION_TYPES.HANDOVER_REMINDER,
             link: `/donor/handovers/${tr._id}`,
+            push: true,
           });
           notificationsCreated++;
         }
@@ -763,11 +775,12 @@ export const runExpiryCheck = async ({
             );
           }
 
-          await Notification.create({
-            userId: tr.donorId,
+          await notify(tr.donorId, {
+            type: NOTIFICATION_TYPES.HANDOVER_CANCELLED,
+            i18nKey: 'notifications.handoverAutoCancelled',
+            params: { transferCode: tr.transferCode },
             title: 'Handover Auto-Cancelled',
             message: `Transfer ${tr.transferCode} was auto-cancelled because the 14-day handover window elapsed.`,
-            type: NOTIFICATION_TYPES.HANDOVER_CANCELLED,
             link: `/donor/handovers/${tr._id}`,
           });
           notificationsCreated++;

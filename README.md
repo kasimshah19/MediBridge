@@ -196,6 +196,14 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | `FORECAST_MIN_WEEKS` / `FORECAST_MIN_NONZERO_WEEKS` | No | Minimum weekly history span (`8`) and non-zero weeks (`5`) required before computing a weekly statistical estimate |
 | `FORECAST_SEASONAL_MIN_MONTHS` | No | Minimum monthly buckets before applying ratio-to-average seasonal multipliers (`24`) |
 | `FORECAST_MAX_MEDICINES` / `FORECAST_CACHE_SECONDS` / `FORECAST_MIN_CITY_CONTRIBUTORS` | No | Top-medicines cap (`50`), per-scope TTL cache in seconds (`300`), and minimum distinct organizations per city before showing city totals (`3`) |
+| `FEATURE_PUSH` | No | Enable/disable Web Push notifications feature (`true`; disabled returns `404` and hides UI) |
+| `FEATURE_EMAIL_DIGEST` | No | Enable/disable opt-in email expiry/digest summaries (`true`) |
+| `FEATURE_PICKUPS` | No | Enable/disable pickup scheduling & `.ics` calendar export (`true`) |
+| `FEATURE_INVENTORY` | No | Enable/disable NGO beneficiary medicine inventory tracking (`true`) |
+| `FEATURE_RATINGS` | No | Enable/disable post-handover ratings & feedback (`true`) |
+| `FEATURE_ABUSE_REPORTS` | No | Enable/disable community abuse reporting & admin moderation (`true`) |
+| `FEATURE_DISPOSAL` | No | Enable/disable safe expired medicine disposal directory & guidance (`true`) |
+| `FEATURE_IMPACT_PUBLIC` | No | Enable/disable public live platform impact & trust counters (`true`) |
 | `SMTP_USER`    | No       | SMTP username                           |
 | `SMTP_PASS`    | No       | SMTP password                           |
 

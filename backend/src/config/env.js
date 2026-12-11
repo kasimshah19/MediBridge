@@ -175,6 +175,48 @@ const envSchema = z.object({
   FORECAST_MAX_MEDICINES: z.string().optional().default('50').transform(Number),
   FORECAST_CACHE_SECONDS: z.string().optional().default('300').transform(Number),
   FORECAST_MIN_CITY_CONTRIBUTORS: z.string().optional().default('3').transform(Number),
+
+  // Platform Feature Flags (Part 0 baseline; toggle per deployment)
+  FEATURE_PUSH: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_EMAIL_DIGEST: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_PICKUPS: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_INVENTORY: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_RATINGS: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_ABUSE_REPORTS: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_DISPOSAL: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_IMPACT_PUBLIC: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
 });
 
 const parsed = envSchema.safeParse(process.env);

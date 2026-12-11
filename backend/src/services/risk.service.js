@@ -21,6 +21,7 @@ import {
 } from '../config/constants.js';
 import { hammingDistance } from '../utils/phash.js';
 import { logger } from '../utils/logger.js';
+import { notifyMany } from './notification.service.js';
 
 const ACTIVE_SUBMISSION_STATUSES = Object.values(DONATION_STATUS).filter(
   (status) => status !== DONATION_STATUS.DRAFT && status !== DONATION_STATUS.CANCELLED
@@ -804,14 +805,16 @@ export const assessAndSaveDonationRisk = async ({
         if (admins.length > 0) {
           const topSignalsText =
             signalCodes.length > 0 ? signalCodes.slice(0, 2).join(', ') : 'Multiple risk signals';
-          await Notification.insertMany(
-            admins.map((admin) => ({
-              userId: admin._id,
+          await notifyMany(
+            admins.map((admin) => admin._id),
+            {
+              type: NOTIFICATION_TYPES.RISK_HIGH,
+              i18nKey: 'notifications.riskHigh',
+              params: { donationCode: existing.donationCode, score: assessment.score },
               title: 'High-risk donation flagged for review',
               message: `Donation ${existing.donationCode} received automated risk score ${assessment.score}/100 (${topSignalsText}). Review when convenient; no automatic action was taken.`,
-              type: NOTIFICATION_TYPES.RISK_HIGH,
               link: targetLink,
-            }))
+            }
           );
         }
       }

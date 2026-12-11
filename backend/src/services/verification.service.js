@@ -21,7 +21,7 @@ import Donation from '../models/Donation.js';
 import Medicine from '../models/Medicine.js';
 import Verification from '../models/Verification.js';
 import User from '../models/User.js';
-import Notification from '../models/Notification.js';
+import { notify } from './notification.service.js';
 import recordAuditLog from './audit.service.js';
 import { recordEvent } from './custody.service.js';
 import { assessAndSaveDonationRisk } from './risk.service.js';
@@ -606,12 +606,14 @@ export const verifyMedicine = async ({
   const donor = await User.findById(donation.donorId);
 
   if (decision === VERIFICATION_DECISION.MORE_INFO_REQUESTED) {
-    await Notification.create({
-      userId: donation.donorId,
+    await notify(donation.donorId, {
+      type: NOTIFICATION_TYPES.VERIFICATION_MORE_INFO,
+      i18nKey: 'notifications.verificationMoreInfo',
+      params: { medicineName: medicine.name, donationCode: donation.donationCode },
       title: 'Clarification Needed',
       message: `Pharmacist requested more information for ${medicine.name}: "${question.trim().slice(0, 80)}..."`,
-      type: NOTIFICATION_TYPES.VERIFICATION_MORE_INFO,
       link: `/donor/donations/${donation._id}`,
+      push: true,
     });
 
     if (donor && donor.email) {
@@ -628,15 +630,17 @@ export const verifyMedicine = async ({
     const approvedCount = allItems.filter((i) => i.status === MEDICINE_STATUS.APPROVED).length;
     const rejectedCount = allItems.filter((i) => i.status === MEDICINE_STATUS.REJECTED).length;
 
-    await Notification.create({
-      userId: donation.donorId,
-      title: 'Donation Review Complete',
-      message: `Donation ${donation.donationCode}: ${approvedCount} approved, ${rejectedCount} rejected.`,
+    await notify(donation.donorId, {
       type:
         derivedStatus === DONATION_STATUS.APPROVED
           ? NOTIFICATION_TYPES.VERIFICATION_APPROVED
           : NOTIFICATION_TYPES.VERIFICATION_REJECTED,
+      i18nKey: 'notifications.verificationComplete',
+      params: { donationCode: donation.donationCode, approvedCount, rejectedCount },
+      title: 'Donation Review Complete',
+      message: `Donation ${donation.donationCode}: ${approvedCount} approved, ${rejectedCount} rejected.`,
       link: `/donor/donations/${donation._id}`,
+      push: true,
     });
 
     if (donor && donor.email) {
@@ -766,12 +770,14 @@ export const respondToMoreInfo = async ({
   // Notify the pharmacist who requested the information
   const requestedBy = medicine.verificationState.moreInfo.requestedBy;
   if (requestedBy) {
-    await Notification.create({
-      userId: requestedBy,
+    await notify(requestedBy, {
+      type: NOTIFICATION_TYPES.VERIFICATION_NEW_REQUEST,
+      i18nKey: 'notifications.verificationClarificationReceived',
+      params: { medicineName: medicine.name, donationCode: donation.donationCode },
       title: 'Clarification Received',
       message: `Donor responded for ${medicine.name} (${donation.donationCode}): "${cleanMessage.slice(0, 60)}..."`,
-      type: NOTIFICATION_TYPES.VERIFICATION_NEW_REQUEST,
       link: `/pharmacist/verification/${donation._id}`,
+      push: true,
     });
   }
 

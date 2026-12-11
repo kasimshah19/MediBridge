@@ -46,4 +46,32 @@ export function usePublicConfig() {
   return { config, loading };
 }
 
+/**
+ * Checks whether a feature flag is enabled in a `/api/public/config` payload.
+ * Defaults to `true` while config is not yet loaded to preserve backward compatibility.
+ *
+ * @param {object|null} config
+ * @param {string} featureKey
+ * @returns {boolean}
+ */
+export function isFeatureEnabled(config, featureKey) {
+  if (!config?.features || !(featureKey in config.features)) {
+    return true;
+  }
+  return Boolean(config.features[featureKey]);
+}
+
+/**
+ * Convenience hook returning `{ enabled, loading }` for a named feature flag.
+ *
+ * @param {string} featureKey - One of push, emailDigest, pickups, inventory, ratings, abuseReports, disposal, impactPublic
+ */
+export function useFeatureEnabled(featureKey) {
+  const { config, loading } = usePublicConfig();
+  return {
+    enabled: isFeatureEnabled(config, featureKey),
+    loading,
+  };
+}
+
 export default usePublicConfig;

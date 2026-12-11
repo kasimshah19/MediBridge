@@ -3,7 +3,7 @@ import asyncHandler from '../middleware/asyncHandler.js';
 import Organization from '../models/Organization.js';
 import User from '../models/User.js';
 import Donation from '../models/Donation.js';
-import Notification from '../models/Notification.js';
+import { notify } from '../services/notification.service.js';
 import AuditLog from '../models/AuditLog.js';
 import Claim from '../models/Claim.js';
 import Request from '../models/Request.js';
@@ -36,6 +36,7 @@ import {
   TRANSFER_STATUS,
   MEDICINE_STATUS,
   RISK_LEVELS,
+  NOTIFICATION_TYPES,
 } from '../config/constants.js';
 
 /**
@@ -182,11 +183,12 @@ export const reviewOrganization = asyncHandler(async (req, res, next) => {
     await owner.save();
 
     // Create in-app notification
-    await Notification.create({
-      userId: owner._id,
+    await notify(owner._id, {
+      type: NOTIFICATION_TYPES.VERIFICATION,
+      i18nKey: 'notifications.orgVerified',
+      params: { orgName: organization.name },
       title: 'Organization Verified',
       message: `Your organization "${organization.name}" has been verified. Welcome to MediBridge!`,
-      type: 'verification',
       link: '/ngo/dashboard',
     });
 
@@ -214,11 +216,12 @@ export const reviewOrganization = asyncHandler(async (req, res, next) => {
     await organization.save();
     await owner.save();
 
-    await Notification.create({
-      userId: owner._id,
+    await notify(owner._id, {
+      type: NOTIFICATION_TYPES.VERIFICATION,
+      i18nKey: 'notifications.orgRejected',
+      params: { orgName: organization.name },
       title: 'Organization Verification Update',
       message: `Your organization "${organization.name}" was not approved: ${note}`,
-      type: 'verification',
       link: '/ngo/onboarding',
     });
 
@@ -329,11 +332,11 @@ export const reviewUser = asyncHandler(async (req, res, next) => {
     user.approvedAt = new Date();
     await user.save();
 
-    await Notification.create({
-      userId: user._id,
+    await notify(user._id, {
+      type: NOTIFICATION_TYPES.VERIFICATION,
+      i18nKey: 'notifications.pharmacistApproved',
       title: 'Pharmacist Account Approved',
       message: 'Your pharmacist registration has been verified and approved.',
-      type: 'verification',
       link: '/pharmacist/dashboard',
     });
 
@@ -355,11 +358,11 @@ export const reviewUser = asyncHandler(async (req, res, next) => {
     user.approvalNote = note;
     await user.save();
 
-    await Notification.create({
-      userId: user._id,
+    await notify(user._id, {
+      type: NOTIFICATION_TYPES.VERIFICATION,
+      i18nKey: 'notifications.pharmacistRejected',
       title: 'Pharmacist Verification Update',
       message: `Your verification was not approved: ${note}`,
-      type: 'verification',
       link: '/approval-pending',
     });
 
@@ -1009,11 +1012,12 @@ export const updateUserStatus = asyncHandler(async (req, res, next) => {
   await targetUser.save();
 
   // Send in-app notification & email
-  await Notification.create({
-    userId: targetUser._id,
+  await notify(targetUser._id, {
+    type: NOTIFICATION_TYPES.SYSTEM,
+    i18nKey: 'notifications.accountStatusChanged',
+    params: { action },
     title: `Account ${action.charAt(0).toUpperCase() + action.slice(1)}ed`,
     message: `Your account has been ${action}ed by an administrator.${reason ? ` Reason: ${reason}` : ''}`,
-    type: 'system',
   }).catch(() => {});
 
   if (targetUser.email) {
