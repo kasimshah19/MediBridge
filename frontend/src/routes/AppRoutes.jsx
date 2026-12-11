@@ -180,6 +180,7 @@ export default function AppRoutes() {
               <Route path="/ngo/handovers" element={<NgoHandoversPage />} />
               <Route path="/ngo/handovers/:id" element={<NgoHandoverDetailPage />} />
               <Route path="/ngo/handover/scan" element={<NgoHandoverScanPage />} />
+              <Route path="/ngo/handover-scan" element={<NgoHandoverScanPage />} />
             </Route>
 
             <Route element={<ProtectedRoute allowedRoles={['admin']} />}>

@@ -13,7 +13,7 @@ export const ManualCodeInput = ({
   id,
 }) => {
   const handleChange = (e) => {
-    const raw = e.target.value.toUpperCase().replace(/[^23456789ABCDEFGHJKLMNPQRSTUVWXYZ]/g, '');
+    const raw = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
     let formatted = raw.slice(0, 10);
     if (formatted.length > 5) {
       formatted = `${formatted.slice(0, 5)}-${formatted.slice(5, 10)}`;

@@ -90,6 +90,9 @@ const baseTransfer = (overrides = {}) => ({
 describe('Real-Time Handover Donor Panel, Polling, NGO Hold & Notifications', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.clear();
+    }
     mocks.getPublicConfig.mockResolvedValue({
       data: { handoverTokenTtlMinutes: 15, handoverScanHoldMinutes: 10 },
     });
@@ -402,5 +405,217 @@ describe('Real-Time Handover Donor Panel, Polling, NGO Hold & Notifications', ()
       expect(mocks.releaseHandoverScan).toHaveBeenCalledWith('TRF-2026-100');
     });
     expect(await screen.findByText(/Verification scan for TRF-2026-100 cancelled/i)).toBeInTheDocument();
+  });
+
+  it('donor never auto-generates on mount, reload, or polling; explicit click creates fresh QR+time and clears storage on expiry/use', async () => {
+    const trNone = baseTransfer({
+      handoverStatus: { state: 'none', serverTime: new Date().toISOString() },
+    });
+
+    const { rerender, unmount } = render(
+      <MemoryRouter>
+        <HandoverPassPanel transfer={trNone} pollIntervalMs={60000} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByTestId('handover-ready-panel')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Generate handover QR/i })).toBeInTheDocument();
+    expect(mocks.generateHandoverToken).not.toHaveBeenCalled();
+
+    // Active state on server without sessionStorage token -> shows hint message, NEVER auto-generates
+    rerender(
+      <MemoryRouter>
+        <HandoverPassPanel transfer={baseTransfer()} pollIntervalMs={60000} />
+      </MemoryRouter>
+    );
+    expect(screen.getByTestId('handover-active-elsewhere-panel')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Your QR is active\. If you cannot see it, press Generate new QR/i)
+    ).toBeInTheDocument();
+    expect(mocks.generateHandoverToken).not.toHaveBeenCalled();
+
+    // Explicit click generates brand-new token & QR URL + displays IST timestamp + persists in sessionStorage
+    const expFuture = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+    mocks.generateHandoverToken.mockResolvedValueOnce({
+      data: {
+        token: 'KLMNP-QRSTU',
+        qrUrl: 'https://medi-bridge.test/ngo/handover/scan?code=TRF-2026-100&token=KLMNP-QRSTU',
+        issuedAt: '2026-12-11T09:00:00.000Z',
+        expiresAt: expFuture,
+        serverTime: '2026-12-11T09:00:00.000Z',
+      },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Generate new QR/i }));
+    await waitFor(() => {
+      expect(mocks.generateHandoverToken).toHaveBeenCalledTimes(1);
+    });
+    expect(await screen.findByText('KLMNP-QRSTU')).toBeInTheDocument();
+    expect(screen.getByTestId('handover-generated-time')).toHaveTextContent(/New code generated at 14:30 IST/i);
+    expect(sessionStorage.getItem('mb_handover_pass_tr-1')).toContain('KLMNP-QRSTU');
+    const firstSvgPaths = Array.from(
+      screen.getByTestId('handover-active-qr').querySelectorAll('path')
+    )
+      .map((p) => p.getAttribute('d'))
+      .join('|');
+
+    // Second explicit click generates a different token + QR URL and genuinely changes the rendered QR SVG
+    mocks.generateHandoverToken.mockResolvedValueOnce({
+      data: {
+        token: 'VWXYZ-23456',
+        qrUrl: 'https://medi-bridge.test/ngo/handover/scan?code=TRF-2026-100&token=VWXYZ-23456',
+        issuedAt: '2026-12-11T09:05:00.000Z',
+        expiresAt: expFuture,
+        serverTime: '2026-12-11T09:05:00.000Z',
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Generate new QR/i }));
+    await waitFor(() => {
+      expect(mocks.generateHandoverToken).toHaveBeenCalledTimes(2);
+    });
+    expect(await screen.findByText('VWXYZ-23456')).toBeInTheDocument();
+    expect(screen.getByTestId('handover-generated-time')).toHaveTextContent(/New code generated at 14:35 IST/i);
+    const secondSvgPaths = Array.from(
+      screen.getByTestId('handover-active-qr').querySelectorAll('path')
+    )
+      .map((p) => p.getAttribute('d'))
+      .join('|');
+    expect(secondSvgPaths).not.toBe(firstSvgPaths);
+    expect(sessionStorage.getItem('mb_handover_pass_tr-1')).toContain('VWXYZ-23456');
+
+    // Simulating donor page reload (unmount + remount with active transfer): restores cached QR, ZERO generate calls!
+    unmount();
+    const { rerender: rerenderAfterReload } = render(
+      <MemoryRouter>
+        <HandoverPassPanel
+          transfer={baseTransfer({
+            handoverStatus: {
+              state: 'active',
+              expiresAt: expFuture,
+              issuedAt: '2026-12-11T09:05:00.000Z',
+              serverTime: '2026-12-11T09:05:00.000Z',
+            },
+          })}
+          pollIntervalMs={60000}
+        />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('VWXYZ-23456')).toBeInTheDocument();
+    expect(mocks.generateHandoverToken).toHaveBeenCalledTimes(2);
+
+    // Transition to expired clears sessionStorage without calling generateHandoverToken
+    rerenderAfterReload(
+      <MemoryRouter>
+        <HandoverPassPanel
+          transfer={baseTransfer({
+            handoverStatus: { state: 'expired', serverTime: new Date().toISOString() },
+          })}
+          pollIntervalMs={60000}
+        />
+      </MemoryRouter>
+    );
+    expect(screen.getByTestId('handover-expired-panel')).toBeInTheDocument();
+    expect(sessionStorage.getItem('mb_handover_pass_tr-1')).toBeNull();
+    expect(mocks.generateHandoverToken).toHaveBeenCalledTimes(2);
+  });
+
+  it('StrictMode fires single lookup on ?code=&token=, ignores rapid repeat decodes, preserves Step 2 across reload, and shows per-reason / Retry errors', async () => {
+    const scannedPayload = baseTransfer({
+      donor: { displayName: 'Aarav K.' },
+      donationId: { pickupAddress: { area: 'Dadar', city: 'Mumbai', state: 'Maharashtra', pincode: '400014' } },
+      handoverStatus: {
+        state: 'scanned',
+        scanExpiresAt: new Date(Date.now() + 9 * 60 * 1000).toISOString(),
+        scannedByOrganizationName: 'Hope Care NGO',
+        serverTime: new Date().toISOString(),
+      },
+    });
+
+    mocks.lookupHandoverTransfer.mockResolvedValue({ data: scannedPayload });
+
+    const { unmount } = render(
+      <React.StrictMode>
+        <MemoryRouter initialEntries={['/ngo/handover/scan?code=TRF-2026-100&token=abcde%20fghij']}>
+          <NgoHandoverScanPage />
+        </MemoryRouter>
+      </React.StrictMode>
+    );
+
+    expect(await screen.findByTestId('ngo-hold-timer')).toBeInTheDocument();
+    expect(mocks.lookupHandoverTransfer).toHaveBeenCalledTimes(1);
+    expect(mocks.lookupHandoverTransfer).toHaveBeenCalledWith({
+      code: 'TRF-2026-100',
+      token: 'ABCDE-FGHIJ',
+    });
+
+    // Reloading (unmount + remount without query params) restores Step 2 from sessionStorage with NO extra lookup call!
+    unmount();
+    render(
+      <MemoryRouter initialEntries={['/ngo/handover/scan']}>
+        <NgoHandoverScanPage />
+      </MemoryRouter>
+    );
+    expect(await screen.findByTestId('ngo-hold-timer')).toBeInTheDocument();
+    expect(mocks.lookupHandoverTransfer).toHaveBeenCalledTimes(1);
+
+    // Clear session to test camera 5x rapid scans & error mapping
+    sessionStorage.clear();
+    const { rerender } = render(
+      <MemoryRouter>
+        <NgoHandoverScanPage />
+      </MemoryRouter>
+    );
+
+    // Fire 5 rapid scans synchronously before promise resolves
+    let resolvePending;
+    mocks.lookupHandoverTransfer.mockImplementationOnce(
+      () => new Promise((resolve) => { resolvePending = resolve; })
+    );
+    const scanButtons = screen.getAllByText('Simulate QR Scan');
+    const activeScanBtn = scanButtons[scanButtons.length - 1];
+    fireEvent.click(activeScanBtn);
+    fireEvent.click(activeScanBtn);
+    fireEvent.click(activeScanBtn);
+    fireEvent.click(activeScanBtn);
+    fireEvent.click(activeScanBtn);
+    expect(mocks.lookupHandoverTransfer).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      resolvePending({ data: scannedPayload });
+    });
+
+    // Error reason mapping + Retry button on network failure
+    sessionStorage.clear();
+    rerender(
+      <MemoryRouter key="err-view">
+        <NgoHandoverScanPage />
+      </MemoryRouter>
+    );
+
+    const reasonsToCheck = [
+      ['attempts_exhausted', 429, /Too many failed/i],
+      ['already_used', 409, /already used/i],
+      ['scan_timed_out', 400, /hold timed out/i],
+      ['wrong_organization', 403, /another organization/i],
+    ];
+
+    for (const [reason, status, pattern] of reasonsToCheck) {
+      mocks.lookupHandoverTransfer.mockRejectedValueOnce({
+        response: { status, data: { reason } },
+      });
+      const btns = screen.getAllByText('Simulate QR Scan');
+      fireEvent.click(btns[btns.length - 1]);
+      expect(await screen.findByText(pattern)).toBeInTheDocument();
+    }
+
+    // Network failure shows Retry button (NOT invalid/old QR text) and Retry succeeds
+    mocks.lookupHandoverTransfer.mockRejectedValueOnce({ message: 'Network Error' });
+    const btnsNet = screen.getAllByText('Simulate QR Scan');
+    fireEvent.click(btnsNet[btnsNet.length - 1]);
+    expect(await screen.findByText(/Connection interrupted/i)).toBeInTheDocument();
+    expect(screen.queryByText(/old QR|invalid or expired/i)).not.toBeInTheDocument();
+
+    mocks.lookupHandoverTransfer.mockResolvedValueOnce({ data: scannedPayload });
+    fireEvent.click(screen.getByRole('button', { name: /Retry/i }));
+    expect(await screen.findByTestId('ngo-hold-timer')).toBeInTheDocument();
   });
 });

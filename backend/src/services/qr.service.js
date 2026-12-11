@@ -71,8 +71,23 @@ export const verifyMedicineToken = (a, b) => {
  */
 export const buildVerifyUrl = (medicineId) => {
   const token = signMedicineToken(medicineId);
-  const clientBase = (env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
+  const clientBase = (env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
   return `${clientBase}/verify/${medicineId}?t=${token}`;
+};
+
+/**
+ * Builds the direct handover scan URL encoded inside donor handover QR codes.
+ *
+ * @param {string} transferCode - Human-readable transfer reference (e.g. TRF-2026-000001)
+ * @param {string} rawToken - Fresh XXXXX-XXXXX handover token
+ * @returns {string} URL pointing to NGO handover scan page with encoded params
+ */
+export const buildHandoverScanUrl = (transferCode, rawToken) => {
+  const clientBase = (env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
+  const code = encodeURIComponent(String(transferCode || '').trim().toUpperCase());
+  const formattedToken = formatHandoverToken(rawToken);
+  const token = encodeURIComponent(formattedToken || String(rawToken || '').trim());
+  return `${clientBase}/ngo/handover/scan?code=${code}&token=${token}`;
 };
 
 /**
@@ -141,14 +156,40 @@ export const generateHandoverToken = () => {
 };
 
 /**
- * Computes SHA-256 hex hash of a handover token (normalizes uppercase and removes hyphen).
+ * Normalizes any user-entered or scanned handover token:
+ * strips whitespace/hyphens/non-alphanumerics and converts to uppercase.
+ *
+ * @param {string} token
+ * @returns {string} 10-char normalized token (or cleaned alphanumeric string)
+ */
+export const normalizeHandoverToken = (token) => {
+  if (!token || typeof token !== 'string') return '';
+  return token.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+};
+
+/**
+ * Formats a handover token as XXXXX-XXXXX for display when 10 chars long.
+ *
+ * @param {string} token
+ * @returns {string}
+ */
+export const formatHandoverToken = (token) => {
+  const clean = normalizeHandoverToken(token);
+  if (clean.length === 10) {
+    return `${clean.slice(0, 5)}-${clean.slice(5, 10)}`;
+  }
+  return clean;
+};
+
+/**
+ * Computes SHA-256 hex hash of a handover token (normalizes uppercase and removes hyphen/spaces).
  *
  * @param {string} token
  * @returns {string} Hex hash
  */
 export const hashHandoverToken = (token) => {
-  if (!token || typeof token !== 'string') return '';
-  const normalized = token.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  const normalized = normalizeHandoverToken(token);
+  if (!normalized) return '';
   return crypto.createHash('sha256').update(normalized).digest('hex');
 };
 
@@ -183,9 +224,12 @@ export default {
   signMedicineToken,
   verifyMedicineToken,
   buildVerifyUrl,
+  buildHandoverScanUrl,
   generateQrPng,
   generateQrSvg,
   generateHandoverToken,
+  normalizeHandoverToken,
+  formatHandoverToken,
   hashHandoverToken,
   verifyHandoverToken,
 };

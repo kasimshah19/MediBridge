@@ -57,6 +57,7 @@ export const errorHandler = (err, req, res, _next) => {
   res.status(statusCode).json({
     success: false,
     message: safeMessage,
+    ...(err.reason ? { reason: err.reason } : {}),
     requestId: req.id || undefined,
     errors: err.errors || [],
     ...(env.NODE_ENV === 'development' && { stack: err.stack }),

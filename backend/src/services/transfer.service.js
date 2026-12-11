@@ -27,8 +27,10 @@ import { generateTransferCode } from '../utils/generateId.js';
 import {
   generateHandoverToken,
   hashHandoverToken,
+  normalizeHandoverToken,
   verifyHandoverToken,
   verifyMedicineToken,
+  buildHandoverScanUrl,
 } from './qr.service.js';
 import { recordEvent } from './custody.service.js';
 import { deriveDonationStatus } from './verification.service.js';
@@ -198,6 +200,7 @@ export const resolveEffectiveHandoverStatus = (transfer, orgName = null, now = n
 
   return {
     state: effectiveState,
+    issuedAt: ht.issuedAt || null,
     expiresAt: ht.expiresAt || null,
     scanExpiresAt: ht.scanExpiresAt || null,
     scannedAt: ht.scannedAt || null,
@@ -209,11 +212,12 @@ export const resolveEffectiveHandoverStatus = (transfer, orgName = null, now = n
 
 /**
  * Generates an ephemeral handover token for a transfer.
- * Invalidates any prior active or scanned token immediately.
+ * Always creates a brand-new token + QR URL, resets attempt counters,
+ * and invalidates any prior active or scanned token immediately.
  * Only the donor of the transfer can request a token.
  */
 export const generateTransferHandoverToken = async (transferId, userId) => {
-  const transfer = await Transfer.findById(transferId);
+  const transfer = await Transfer.findById(transferId).select('+handoverToken.hash');
   if (!transfer) {
     throw new ApiError(404, 'Transfer record not found.');
   }
@@ -231,12 +235,25 @@ export const generateTransferHandoverToken = async (transferId, userId) => {
     );
   }
 
-  const generated = generateHandoverToken();
-  const rawToken = typeof generated === 'string' ? generated : generated.token;
-  const tokenHash =
+  const previousHash = transfer.handoverToken?.hash || null;
+  let generated = generateHandoverToken();
+  let rawToken = typeof generated === 'string' ? generated : generated.token;
+  let tokenHash =
     typeof generated === 'string'
       ? hashHandoverToken(rawToken)
       : generated.hash || hashHandoverToken(rawToken);
+
+  let guard = 0;
+  while (previousHash && tokenHash === previousHash && guard < 5) {
+    generated = generateHandoverToken();
+    rawToken = typeof generated === 'string' ? generated : generated.token;
+    tokenHash =
+      typeof generated === 'string'
+        ? hashHandoverToken(rawToken)
+        : generated.hash || hashHandoverToken(rawToken);
+    guard += 1;
+  }
+
   const now = new Date();
   const ttlMinutes = env.HANDOVER_TOKEN_TTL_MINUTES || 15;
   const expiresAt = new Date(now.getTime() + ttlMinutes * 60 * 1000);
@@ -263,11 +280,14 @@ export const generateTransferHandoverToken = async (transferId, userId) => {
       transferId: transfer._id,
       transferCode: transfer.transferCode,
       ttlMinutes,
+      invalidatedPrevious: Boolean(previousHash),
     },
   });
 
   return {
     token: rawToken,
+    qrUrl: buildHandoverScanUrl(transfer.transferCode, rawToken),
+    issuedAt: now.toISOString(),
     expiresAt,
     ttlSeconds: ttlMinutes * 60,
     serverTime: now.toISOString(),
@@ -286,11 +306,11 @@ export const lookupHandoverTransfer = async ({
   req = null,
   userId = null,
 }) => {
-  if (!token || typeof token !== 'string') {
-    throw new ApiError(400, 'Handover token is required.');
+  const cleanedToken = normalizeHandoverToken(token);
+  if (!cleanedToken) {
+    throw new ApiError(400, 'Handover pass token is required.', [], '', 'invalid_or_expired');
   }
 
-  const normalizedToken = token.trim();
   const now = new Date();
   const genericErrorMessage =
     'Invalid or expired handover token. Please verify with the donor and try again.';
@@ -306,6 +326,7 @@ export const lookupHandoverTransfer = async ({
 
   const transfers = await Transfer.find(query)
     .select('+handoverToken.hash')
+    .sort({ createdAt: -1 })
     .populate('donationId', 'donationCode pickupAddress location contactPhone')
     .populate('donorId', 'name')
     .populate('organizationId', 'name');
@@ -313,6 +334,7 @@ export const lookupHandoverTransfer = async ({
   const maxAttempts = env.HANDOVER_TOKEN_MAX_ATTEMPTS || 5;
   let matchedTransfer = null;
   let blockedByDifferentScanner = false;
+  let matchedTerminalError = null;
 
   for (const transfer of transfers) {
     const ht = transfer.handoverToken;
@@ -320,17 +342,61 @@ export const lookupHandoverTransfer = async ({
       continue;
     }
 
-    if ((ht.attempts || 0) >= maxAttempts) {
+    const hashMatches = verifyHandoverToken(cleanedToken, ht.hash);
+    if (!hashMatches) {
       continue;
     }
 
-    const hashMatches = verifyHandoverToken(normalizedToken, ht.hash);
-    if (!hashMatches) {
+    if ((ht.attempts || 0) >= maxAttempts) {
+      matchedTerminalError = {
+        statusCode: 429,
+        reason: 'attempts_exhausted',
+        message:
+          'Too many failed verification attempts. Please ask the donor to generate a new handover pass.',
+      };
       continue;
     }
 
     const rawState =
       ht.state || (ht.usedAt ? HANDOVER_TOKEN_STATE.USED : HANDOVER_TOKEN_STATE.ACTIVE);
+
+    if (rawState === HANDOVER_TOKEN_STATE.USED || ht.usedAt) {
+      matchedTerminalError = {
+        statusCode: 409,
+        reason: 'already_used',
+        message:
+          'This handover pass has already been used. Ask the donor to generate a new QR if items remain.',
+      };
+      continue;
+    }
+
+    if (rawState === HANDOVER_TOKEN_STATE.CANCELLED) {
+      matchedTerminalError = {
+        statusCode: 400,
+        reason: 'invalid_or_expired',
+        message: 'This handover scan was cancelled. Please ask the donor to generate a new QR.',
+      };
+      continue;
+    }
+
+    if (rawState === HANDOVER_TOKEN_STATE.EXPIRED) {
+      const wasScanHoldTimeout = Boolean(
+        ht.scannedAt && ht.scanExpiresAt && new Date(ht.scanExpiresAt) <= now
+      );
+      matchedTerminalError = wasScanHoldTimeout
+        ? {
+            statusCode: 400,
+            reason: 'scan_timed_out',
+            message:
+              'The handover verification hold timed out before confirmation. Please ask the donor to generate a new QR.',
+          }
+        : {
+            statusCode: 400,
+            reason: 'invalid_or_expired',
+            message: 'This handover QR has expired. Please ask the donor to generate a new QR.',
+          };
+      continue;
+    }
 
     if (rawState === HANDOVER_TOKEN_STATE.ACTIVE) {
       if (!ht.expiresAt || new Date(ht.expiresAt) <= now) {
@@ -338,6 +404,11 @@ export const lookupHandoverTransfer = async ({
           { _id: transfer._id, 'handoverToken.state': HANDOVER_TOKEN_STATE.ACTIVE },
           { $set: { 'handoverToken.state': HANDOVER_TOKEN_STATE.EXPIRED } }
         );
+        matchedTerminalError = {
+          statusCode: 400,
+          reason: 'invalid_or_expired',
+          message: 'This handover QR has expired. Please ask the donor to generate a new QR.',
+        };
         continue;
       }
 
@@ -365,7 +436,7 @@ export const lookupHandoverTransfer = async ({
             'handoverToken.scanExpiresAt': scanExpiresAt,
           },
         },
-        { new: true }
+        { returnDocument: 'after' }
       )
         .populate('donationId', 'donationCode pickupAddress location contactPhone')
         .populate('donorId', 'name')
@@ -403,7 +474,7 @@ export const lookupHandoverTransfer = async ({
 
         await Notification.create({
           userId: locked.donorId?._id || locked.donorId,
-          title: 'Handover QR Scanned 🔍',
+          title: 'Handover QR Scanned',
           message: `Your QR was scanned by ${orgName}. Verification in progress.`,
           type: NOTIFICATION_TYPES.HANDOVER_QR_SCANNED,
           link: `/donor/handovers/${locked._id}`,
@@ -436,7 +507,16 @@ export const lookupHandoverTransfer = async ({
           matchedTransfer = fresh;
           break;
         }
-        blockedByDifferentScanner = true;
+        if (fresh.handoverToken.scanExpiresAt && new Date(fresh.handoverToken.scanExpiresAt) <= now) {
+          matchedTerminalError = {
+            statusCode: 400,
+            reason: 'scan_timed_out',
+            message:
+              'The handover verification hold timed out before confirmation. Please ask the donor to generate a new QR.',
+          };
+        } else {
+          blockedByDifferentScanner = true;
+        }
       }
       continue;
     }
@@ -447,6 +527,12 @@ export const lookupHandoverTransfer = async ({
           { _id: transfer._id, 'handoverToken.state': HANDOVER_TOKEN_STATE.SCANNED },
           { $set: { 'handoverToken.state': HANDOVER_TOKEN_STATE.EXPIRED } }
         );
+        matchedTerminalError = {
+          statusCode: 400,
+          reason: 'scan_timed_out',
+          message:
+            'The handover verification hold timed out before confirmation. Please ask the donor to generate a new QR.',
+        };
         continue;
       }
 
@@ -467,43 +553,154 @@ export const lookupHandoverTransfer = async ({
   }
 
   if (!matchedTransfer) {
+    if (!blockedByDifferentScanner && !matchedTerminalError) {
+      // Check if token belongs to a completed transfer of THIS same organization (already used)
+      const completedQuery = {
+        organizationId,
+        status: TRANSFER_STATUS.COMPLETED,
+        'handoverToken.hash': { $exists: true, $ne: null },
+      };
+      if (query.transferCode) {
+        completedQuery.transferCode = query.transferCode;
+      }
+      const completedTransfers = await Transfer.find(completedQuery)
+        .select('+handoverToken.hash handoverToken.state handoverToken.usedAt transferCode')
+        .sort({ completedAt: -1 })
+        .limit(20);
+      for (const ct of completedTransfers) {
+        if (ct.handoverToken?.hash && verifyHandoverToken(cleanedToken, ct.handoverToken.hash)) {
+          matchedTerminalError = {
+            statusCode: 409,
+            reason: 'already_used',
+            message: 'This handover pass has already been used.',
+          };
+          break;
+        }
+      }
+    }
+
+    if (matchedTerminalError && !blockedByDifferentScanner) {
+      throw new ApiError(
+        matchedTerminalError.statusCode,
+        matchedTerminalError.message,
+        [],
+        '',
+        matchedTerminalError.reason
+      );
+    }
+
     if (!blockedByDifferentScanner && query.transferCode) {
       const specific = await Transfer.findOne({
         transferCode: query.transferCode,
         organizationId,
       }).select('+handoverToken.hash');
 
-      if (specific && specific.handoverToken?.hash) {
-        specific.handoverToken.attempts = (specific.handoverToken.attempts || 0) + 1;
-        await specific.save();
-
-        await recordAuditLog({
-          userId,
-          action: AUDIT_ACTIONS.HANDOVER_LOOKUP_FAILED,
-          req,
-          meta: {
-            transferCode: query.transferCode,
-            attempts: specific.handoverToken.attempts,
-            reason:
-              specific.handoverToken.attempts >= maxAttempts
-                ? 'max_attempts_exceeded'
-                : 'invalid_token',
-          },
-        });
-
-        if (specific.handoverToken.attempts >= maxAttempts) {
+      if (specific) {
+        if (
+          specific.status === TRANSFER_STATUS.COMPLETED ||
+          specific.handoverToken?.state === HANDOVER_TOKEN_STATE.USED ||
+          specific.handoverToken?.usedAt
+        ) {
           throw new ApiError(
-            429,
-            'Too many failed verification attempts. Please ask the donor to generate a new handover pass.'
+            409,
+            'This handover pass has already been used.',
+            [],
+            '',
+            'already_used'
           );
         }
 
-        const remaining = maxAttempts - specific.handoverToken.attempts;
-        throw new ApiError(400, `Invalid handover token. ${remaining} attempt(s) remaining.`);
+        const effectiveSpecific = resolveEffectiveHandoverStatus(specific, null, now);
+        if (
+          effectiveSpecific.state === HANDOVER_TOKEN_STATE.NONE ||
+          effectiveSpecific.state === HANDOVER_TOKEN_STATE.CANCELLED
+        ) {
+          throw new ApiError(
+            400,
+            'No active handover QR found for this transfer. Ask the donor to tap Generate handover QR.',
+            [],
+            '',
+            'invalid_or_expired'
+          );
+        }
+
+        if (effectiveSpecific.state === HANDOVER_TOKEN_STATE.EXPIRED) {
+          const wasScanHoldTimeout = Boolean(
+            specific.handoverToken?.scannedAt &&
+              specific.handoverToken?.scanExpiresAt &&
+              new Date(specific.handoverToken.scanExpiresAt) <= now
+          );
+          if (wasScanHoldTimeout) {
+            throw new ApiError(
+              400,
+              'The handover verification hold timed out before confirmation. Please ask the donor to generate a new QR.',
+              [],
+              '',
+              'scan_timed_out'
+            );
+          }
+          throw new ApiError(
+            400,
+            'This handover QR has expired. Please ask the donor to generate a new QR.',
+            [],
+            '',
+            'invalid_or_expired'
+          );
+        }
+
+        if (specific.handoverToken?.hash) {
+          if ((specific.handoverToken.attempts || 0) >= maxAttempts) {
+            throw new ApiError(
+              429,
+              'Too many failed verification attempts. Please ask the donor to generate a new handover pass.',
+              [],
+              '',
+              'attempts_exhausted'
+            );
+          }
+
+          const incremented = await Transfer.findOneAndUpdate(
+            { _id: specific._id },
+            { $inc: { 'handoverToken.attempts': 1 } },
+            { returnDocument: 'after' }
+          );
+          const attempts = incremented?.handoverToken?.attempts || 1;
+
+          await recordAuditLog({
+            userId,
+            action: AUDIT_ACTIONS.HANDOVER_LOOKUP_FAILED,
+            req,
+            meta: {
+              transferCode: query.transferCode,
+              attempts,
+              reason:
+                attempts >= maxAttempts ? 'attempts_exhausted' : 'invalid_token',
+            },
+          });
+
+          if (attempts >= maxAttempts) {
+            throw new ApiError(
+              429,
+              'Too many failed verification attempts. Please ask the donor to generate a new handover pass.',
+              [],
+              '',
+              'attempts_exhausted'
+            );
+          }
+
+          const remaining = maxAttempts - attempts;
+          throw new ApiError(
+            400,
+            `Invalid handover token. ${remaining} attempt(s) remaining.`,
+            [],
+            '',
+            'invalid_or_expired'
+          );
+        }
       }
     }
 
-    throw new ApiError(400, genericErrorMessage);
+    throw new ApiError(400, genericErrorMessage, [], '', 'invalid_or_expired');
   }
 
   // Clean donor name to first name + initial for privacy and never expose hash/scanner PII
@@ -558,10 +755,22 @@ export const releaseHandoverScan = async ({
 
   if (user.role !== ROLES.ADMIN) {
     if (ht.scannedByOrganizationId && !ht.scannedByOrganizationId.equals(organizationId)) {
-      throw new ApiError(403, 'Only the scanning organization can release this scan.');
+      throw new ApiError(
+        403,
+        'Only the scanning organization can release this scan.',
+        [],
+        '',
+        'wrong_organization'
+      );
     }
     if (ht.scannedByUserId && !ht.scannedByUserId.equals(user._id)) {
-      throw new ApiError(403, 'Only the user who scanned this handover pass can cancel it.');
+      throw new ApiError(
+        403,
+        'Only the user who scanned this handover pass can cancel it.',
+        [],
+        '',
+        'wrong_organization'
+      );
     }
   }
 
@@ -576,7 +785,7 @@ export const releaseHandoverScan = async ({
         'handoverToken.scanExpiresAt': now,
       },
     },
-    { new: true }
+    { returnDocument: 'after' }
   ).populate('organizationId', 'name');
 
   if (!updated) {
@@ -651,7 +860,13 @@ export const receiveTransferItems = async ({
       !user.organizationId ||
       !user.organizationId.equals(transfer.organizationId._id || transfer.organizationId)
     ) {
-      throw new ApiError(403, 'Only members of the receiving organization can accept items.');
+      throw new ApiError(
+        403,
+        'Only members of the receiving organization can accept items.',
+        [],
+        '',
+        'wrong_organization'
+      );
     }
   }
 
@@ -659,7 +874,7 @@ export const receiveTransferItems = async ({
     transfer.handoverToken?.state === HANDOVER_TOKEN_STATE.USED ||
     transfer.handoverToken?.usedAt
   ) {
-    throw new ApiError(409, 'Handover pass token has already been used.');
+    throw new ApiError(409, 'Handover pass token has already been used.', [], '', 'already_used');
   }
 
   if (
@@ -672,7 +887,10 @@ export const receiveTransferItems = async ({
   if (transfer.handoverToken?.attempts >= maxAttempts) {
     throw new ApiError(
       429,
-      'Too many failed attempts on this handover pass. Ask donor for a fresh pass.'
+      'Too many failed attempts on this handover pass. Ask donor for a fresh pass.',
+      [],
+      '',
+      'attempts_exhausted'
     );
   }
 
@@ -695,7 +913,10 @@ export const receiveTransferItems = async ({
     }
     throw new ApiError(
       400,
-      'Handover QR must be scanned and verified via lookup before confirming physical receipt.'
+      'Handover QR must be scanned and verified via lookup before confirming physical receipt.',
+      [],
+      '',
+      'invalid_or_expired'
     );
   }
 
@@ -709,7 +930,10 @@ export const receiveTransferItems = async ({
     );
     throw new ApiError(
       400,
-      'Handover verification window has expired. Please ask the donor for a new handover pass.'
+      'Handover verification window has expired. Please ask the donor for a new handover pass.',
+      [],
+      '',
+      'scan_timed_out'
     );
   }
 
@@ -718,7 +942,13 @@ export const receiveTransferItems = async ({
       transfer.handoverToken.scannedByOrganizationId &&
       !transfer.handoverToken.scannedByOrganizationId.equals(user.organizationId)
     ) {
-      throw new ApiError(403, 'Only the organization that scanned this pass can accept items.');
+      throw new ApiError(
+        403,
+        'Only the organization that scanned this pass can accept items.',
+        [],
+        '',
+        'wrong_organization'
+      );
     }
     if (
       transfer.handoverToken.scannedByUserId &&
@@ -726,16 +956,20 @@ export const receiveTransferItems = async ({
     ) {
       throw new ApiError(
         403,
-        'Only the user who scanned this handover pass can complete receipt.'
+        'Only the user who scanned this handover pass can complete receipt.',
+        [],
+        '',
+        'wrong_organization'
       );
     }
   }
 
-  const tokenMatches = verifyHandoverToken(token, transfer.handoverToken.hash);
+  const cleanedToken = normalizeHandoverToken(token);
+  const tokenMatches = verifyHandoverToken(cleanedToken, transfer.handoverToken.hash);
   if (!tokenMatches) {
     transfer.handoverToken.attempts = (transfer.handoverToken.attempts || 0) + 1;
     await transfer.save();
-    throw new ApiError(400, 'Invalid handover pass token.');
+    throw new ApiError(400, 'Invalid handover pass token.', [], '', 'invalid_or_expired');
   }
 
   if (!Array.isArray(items) || items.length === 0) {

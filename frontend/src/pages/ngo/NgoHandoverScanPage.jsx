@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useSearchParams, useNavigate, Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
@@ -15,6 +15,11 @@ import {
 } from '../../api/transfer.api';
 import { formatPickupAddress } from '../../utils/format';
 import {
+  parseHandoverQrPayload,
+  normalizeHandoverTokenInput,
+  formatHandoverTokenInput,
+} from '../../utils/handoverQr';
+import {
   QrCode,
   Keyboard,
   ArrowLeft,
@@ -25,35 +30,213 @@ import {
   FileText,
   Clock,
   XCircle,
+  RefreshCw,
 } from 'lucide-react';
+
+const NGO_SESSION_KEY = 'mb_ngo_handover_scan_session';
+
+function readNgoScanSession() {
+  if (typeof sessionStorage === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(NGO_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed?.matchedTransfer?._id || !parsed?.verifiedToken) return null;
+    if (parsed.scanExpiresAt) {
+      const expMs = new Date(parsed.scanExpiresAt).getTime();
+      if (Number.isNaN(expMs) || expMs <= Date.now()) {
+        sessionStorage.removeItem(NGO_SESSION_KEY);
+        return null;
+      }
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeNgoScanSession(payload) {
+  if (typeof sessionStorage === 'undefined') return;
+  try {
+    sessionStorage.setItem(NGO_SESSION_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function clearNgoScanSession() {
+  if (typeof sessionStorage === 'undefined') return;
+  try {
+    sessionStorage.removeItem(NGO_SESSION_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function buildInitialDecisions(transfer) {
+  const initial = {};
+  (transfer?.items || []).forEach((item) => {
+    initial[item.medicineId] = {
+      medicineId: item.medicineId,
+      decision: 'received',
+      checklist: {
+        packagingIntact: false,
+        batchMatches: false,
+        expiryMatches: false,
+        quantityMatches: false,
+      },
+      receivedQuantity: item.snapshot?.quantity || 1,
+      labelToken: '',
+      reasonCode: '',
+      note: '',
+    };
+  });
+  return initial;
+}
+
+function mapHandoverError(err, actionLabel = 'verify this handover pass') {
+  const status = err?.response?.status;
+  const reason = err?.response?.data?.reason;
+  const serverMsg = err?.response?.data?.message || '';
+
+  const isNetworkOrTimeout =
+    !err?.response ||
+    status >= 500 ||
+    err?.code === 'ECONNABORTED' ||
+    /Network Error|timeout/i.test(err?.message || '');
+
+  if (isNetworkOrTimeout) {
+    return {
+      reason: 'network',
+      canRetry: true,
+      message: `Connection interrupted while trying to ${actionLabel} (server may be waking up). Tap Retry below.`,
+    };
+  }
+
+  if (reason === 'attempts_exhausted' || status === 429) {
+    return {
+      reason: 'attempts_exhausted',
+      canRetry: false,
+      message:
+        serverMsg ||
+        'Too many failed verification attempts. Please ask the donor to generate a new QR.',
+    };
+  }
+
+  if (reason === 'already_used' || status === 409) {
+    return {
+      reason: 'already_used',
+      canRetry: false,
+      message:
+        serverMsg ||
+        'This QR was already used. Ask the donor to generate a new pass if items remain.',
+    };
+  }
+
+  if (reason === 'scan_timed_out') {
+    return {
+      reason: 'scan_timed_out',
+      canRetry: false,
+      message:
+        serverMsg ||
+        'Verification hold timed out before confirmation. Please ask the donor to generate a new QR.',
+    };
+  }
+
+  if (reason === 'wrong_organization' || status === 403) {
+    return {
+      reason: 'wrong_organization',
+      canRetry: false,
+      message:
+        serverMsg ||
+        'This handover belongs to another organization or scanner account.',
+    };
+  }
+
+  return {
+    reason: reason || 'invalid_or_expired',
+    canRetry: false,
+    message:
+      serverMsg ||
+      'The QR expired. Ask the donor to generate a new QR.',
+  };
+}
 
 export const NgoHandoverScanPage = () => {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
+
+  const urlCode = (searchParams.get('code') || '').trim().toUpperCase();
+  const urlTokenRaw = (searchParams.get('token') || '').trim();
+  const savedSession = readNgoScanSession();
+  const urlMatchesSaved =
+    Boolean(savedSession) &&
+    Boolean(urlTokenRaw) &&
+    normalizeHandoverTokenInput(savedSession.verifiedToken) ===
+      normalizeHandoverTokenInput(urlTokenRaw) &&
+    (!urlCode || savedSession.matchedTransfer?.transferCode === urlCode);
+  const shouldRestoreSavedOnMount = Boolean(savedSession) && (!urlTokenRaw || urlMatchesSaved);
 
   // Mode: 'scan' | 'manual'
   const [inputMode, setInputMode] = useState('scan');
-  const [transferCode, setTransferCode] = useState(searchParams.get('code') || '');
-  const [tokenInput, setTokenInput] = useState('');
+  const [transferCode, setTransferCode] = useState(
+    urlCode || (shouldRestoreSavedOnMount ? savedSession.matchedTransfer?.transferCode || '' : '')
+  );
+  const [tokenInput, setTokenInput] = useState(
+    urlTokenRaw
+      ? formatHandoverTokenInput(urlTokenRaw) || urlTokenRaw
+      : shouldRestoreSavedOnMount
+      ? savedSession.verifiedToken
+      : ''
+  );
 
   // Flow step: 1 = lookup, 2 = inspect/verify, 3 = success
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(shouldRestoreSavedOnMount ? 2 : 1);
   const [lookingUp, setLookingUp] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [lookupError, setLookupError] = useState(null);
+  const [lookupErrorInfo, setLookupErrorInfo] = useState(null);
   const [submitError, setSubmitError] = useState(null);
+  const [submitCanRetry, setSubmitCanRetry] = useState(false);
 
-  const [matchedTransfer, setMatchedTransfer] = useState(null);
-  const [verifiedToken, setVerifiedToken] = useState('');
-  const [itemsDecisions, setItemsDecisions] = useState({});
+  const [matchedTransfer, setMatchedTransfer] = useState(
+    shouldRestoreSavedOnMount ? savedSession.matchedTransfer : null
+  );
+  const [verifiedToken, setVerifiedToken] = useState(
+    shouldRestoreSavedOnMount ? savedSession.verifiedToken : ''
+  );
+  const [itemsDecisions, setItemsDecisions] = useState(() =>
+    shouldRestoreSavedOnMount ? buildInitialDecisions(savedSession.matchedTransfer) : {}
+  );
   const [completedTransfer, setCompletedTransfer] = useState(null);
-  const [scanExpiresAt, setScanExpiresAt] = useState(null);
-  const [holdClockOffsetMs, setHoldClockOffsetMs] = useState(0);
-  const [holdSecondsLeft, setHoldSecondsLeft] = useState(0);
+  const [scanExpiresAt, setScanExpiresAt] = useState(
+    shouldRestoreSavedOnMount && savedSession.scanExpiresAt
+      ? new Date(savedSession.scanExpiresAt)
+      : null
+  );
+  const [holdClockOffsetMs, setHoldClockOffsetMs] = useState(
+    shouldRestoreSavedOnMount ? Number(savedSession.holdClockOffsetMs || 0) : 0
+  );
+  const [holdSecondsLeft, setHoldSecondsLeft] = useState(() => {
+    if (!shouldRestoreSavedOnMount || !savedSession.scanExpiresAt) return 0;
+    const targetMs = new Date(savedSession.scanExpiresAt).getTime();
+    const serverNow = Date.now() + Number(savedSession.holdClockOffsetMs || 0);
+    return Math.max(0, Math.floor((targetMs - serverNow) / 1000));
+  });
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [cancellingScan, setCancellingScan] = useState(false);
   const [scanNotice, setScanNotice] = useState(null);
   const [qrInvalidated, setQrInvalidated] = useState(false);
+  const [scannerResetTrigger, setScannerResetTrigger] = useState(0);
+
+  const lookupInFlightRef = useRef(false);
+  const submittingRef = useRef(false);
+  const stepRef = useRef(step);
+  const autoLookupKeyRef = useRef(shouldRestoreSavedOnMount && urlTokenRaw ? `${urlCode}|${urlTokenRaw}` : '');
+  const lastLookupArgsRef = useRef({ code: transferCode, token: tokenInput });
+
+  useEffect(() => {
+    stepRef.current = step;
+  }, [step]);
 
   // Hold countdown ticker while NGO is verifying on Step 2
   useEffect(() => {
@@ -66,15 +249,23 @@ export const NgoHandoverScanPage = () => {
       setHoldSecondsLeft(diff);
 
       if (diff <= 0) {
+        clearNgoScanSession();
         setStep(1);
         setMatchedTransfer(null);
         setVerifiedToken('');
         setScanExpiresAt(null);
         setSubmitError(null);
+        setSubmitCanRetry(false);
         setQrInvalidated(false);
+        setScannerResetTrigger((n) => n + 1);
         setLookupError(
           'Verification hold expired. Please ask the donor for a new QR and scan again.'
         );
+        setLookupErrorInfo({
+          reason: 'scan_timed_out',
+          canRetry: false,
+          message: 'Verification hold expired. Please ask the donor for a new QR and scan again.',
+        });
       }
     };
 
@@ -83,44 +274,36 @@ export const NgoHandoverScanPage = () => {
     return () => clearInterval(interval);
   }, [step, scanExpiresAt, holdClockOffsetMs]);
 
-  // Initialize decisions when transfer is loaded
-  const initDecisions = (transfer) => {
-    const initial = {};
-    (transfer.items || []).forEach((item) => {
-      initial[item.medicineId] = {
-        medicineId: item.medicineId,
-        decision: item.status === 'received' ? 'received' : 'received',
-        checklist: {
-          packagingIntact: false,
-          batchMatches: false,
-          expiryMatches: false,
-          quantityMatches: false,
-        },
-        receivedQuantity: item.snapshot?.quantity || 1,
-        labelToken: '',
-        reasonCode: '',
-        note: '',
-      };
-    });
-    setItemsDecisions(initial);
-  };
+  // Process lookup (guarded synchronously via refs so rapid scans / double clicks cannot spam requests)
+  const handlePerformLookup = useCallback(async (code, token) => {
+    const cleanToken = (token || '').trim();
+    const cleanCode = (code || '').trim().toUpperCase();
 
-  // Process lookup
-  const handlePerformLookup = async (code, token) => {
-    if (!token) {
+    if (!cleanToken) {
       setLookupError('Please enter or scan the 10-character handover token.');
+      setLookupErrorInfo({ reason: 'invalid_or_expired', canRetry: false });
       return;
     }
+
+    if (lookupInFlightRef.current || submittingRef.current || stepRef.current === 3) {
+      return;
+    }
+
+    lookupInFlightRef.current = true;
+    lastLookupArgsRef.current = { code: cleanCode, token: cleanToken };
 
     try {
       setLookingUp(true);
       setLookupError(null);
+      setLookupErrorInfo(null);
       setScanNotice(null);
       setSubmitError(null);
+      setSubmitCanRetry(false);
       setQrInvalidated(false);
+
       const res = await lookupHandoverTransfer({
-        code: code?.trim() || undefined,
-        token: token.trim(),
+        code: cleanCode || undefined,
+        token: cleanToken,
       });
 
       if (res?.data) {
@@ -135,46 +318,81 @@ export const NgoHandoverScanPage = () => {
             : 0
         );
         setMatchedTransfer(res.data);
-        setVerifiedToken(token.trim());
-        initDecisions(res.data);
+        setVerifiedToken(cleanToken);
+        setItemsDecisions(buildInitialDecisions(res.data));
         setStep(2);
+        writeNgoScanSession({
+          matchedTransfer: res.data,
+          verifiedToken: cleanToken,
+          scanExpiresAt: hs.scanExpiresAt || null,
+          holdClockOffsetMs: offset,
+        });
       }
     } catch (err) {
       console.error('Handover lookup failed:', err);
-      setLookupError(
-        err.response?.data?.message || 'Invalid or expired handover token. Please verify with the donor.'
-      );
+      clearNgoScanSession();
+      const mapped = mapHandoverError(err, 'verify this handover pass');
+      setLookupError(mapped.message);
+      setLookupErrorInfo(mapped);
     } finally {
+      lookupInFlightRef.current = false;
       setLookingUp(false);
-    }
-  };
-
-  // QR Scan callback
-  const handleScanSuccess = (decodedText) => {
-    if (!decodedText || lookingUp) return;
-
-    // Check if encoded as MEDIBRIDGE:HANDOVER:<code?>:<token>
-    if (decodedText.startsWith('MEDIBRIDGE:HANDOVER:')) {
-      const parts = decodedText.split(':');
-      if (parts.length >= 4) {
-        const c = parts[2];
-        const t = parts[3];
-        setTransferCode(c);
-        setTokenInput(t);
-        handlePerformLookup(c, t);
-        return;
+      // Clean ?code=&token= from address bar/history so token params do not linger or re-trigger on reload
+      if (typeof window !== 'undefined' && window.location?.search) {
+        window.history.replaceState({}, '', window.location.pathname);
       }
     }
+  }, []);
 
-    // Direct token or transfer code
-    const clean = decodedText.trim();
-    if (clean.length === 11 && clean.includes('-')) {
-      setTokenInput(clean);
-      handlePerformLookup(transferCode, clean);
-    } else {
-      setTokenInput(clean);
+  // Auto-lookup once when launched from a QR URL (?code=...&token=...), guarded for React StrictMode
+  useEffect(() => {
+    if (!urlTokenRaw) {
+      // Strip URL if already restored from session or stray query
+      return;
     }
-  };
+
+    const key = `${urlCode}|${urlTokenRaw}`;
+    if (shouldRestoreSavedOnMount) {
+      if (typeof window !== 'undefined' && window.location?.search) {
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+      return;
+    }
+
+    if (autoLookupKeyRef.current === key || stepRef.current !== 1) {
+      return;
+    }
+    autoLookupKeyRef.current = key;
+
+    const normalized = formatHandoverTokenInput(urlTokenRaw) || urlTokenRaw;
+    setTransferCode(urlCode);
+    setTokenInput(normalized);
+    handlePerformLookup(urlCode, normalized);
+  }, [urlCode, urlTokenRaw, shouldRestoreSavedOnMount, handlePerformLookup]);
+
+  // QR Scan callback (handles scan URLs, legacy MEDIBRIDGE:HANDOVER: strings, and raw tokens)
+  const handleScanSuccess = useCallback(
+    (decodedText) => {
+      if (!decodedText || lookupInFlightRef.current || submittingRef.current || stepRef.current !== 1) {
+        return;
+      }
+
+      const parsed = parseHandoverQrPayload(decodedText);
+      if (parsed.recognized && parsed.token) {
+        const nextCode = parsed.code || transferCode;
+        if (parsed.code) {
+          setTransferCode(parsed.code);
+        }
+        setTokenInput(parsed.token);
+        handlePerformLookup(nextCode, parsed.token);
+      } else {
+        setTokenInput(decodedText.trim());
+        setLookupError('Unrecognized QR format. Please scan the MediBridge handover QR or switch to Manual Code.');
+        setLookupErrorInfo({ reason: 'invalid_or_expired', canRetry: false });
+      }
+    },
+    [transferCode, handlePerformLookup]
+  );
 
   // Handle item decision changes
   const handleItemChange = (medicineId, updated) => {
@@ -186,7 +404,7 @@ export const NgoHandoverScanPage = () => {
 
   // Finalize receipt
   const handleSubmitReceipt = async () => {
-    if (!matchedTransfer?._id || submitting) return;
+    if (!matchedTransfer?._id || submitting || submittingRef.current) return;
 
     // Validate that all received items have passed checklist
     const submissions = Object.values(itemsDecisions);
@@ -195,49 +413,60 @@ export const NgoHandoverScanPage = () => {
         const c = sub.checklist || {};
         if (!c.packagingIntact || !c.batchMatches || !c.expiryMatches || !c.quantityMatches) {
           setSubmitError('All 4 physical verification checklist items must be checked for every received medicine.');
+          setSubmitCanRetry(false);
           return;
         }
         if (!sub.receivedQuantity || sub.receivedQuantity <= 0) {
           setSubmitError('Please enter a valid received quantity for all accepted medicines.');
+          setSubmitCanRetry(false);
           return;
         }
       } else if (sub.decision === 'rejected') {
         if (!sub.reasonCode) {
           setSubmitError('Please select a rejection reason code for every rejected medicine.');
+          setSubmitCanRetry(false);
           return;
         }
       }
     }
 
     try {
+      submittingRef.current = true;
       setSubmitting(true);
       setSubmitError(null);
+      setSubmitCanRetry(false);
       const res = await receiveTransferItems(matchedTransfer._id, {
         token: verifiedToken,
         items: submissions,
       });
 
       if (res?.data) {
+        clearNgoScanSession();
         setCompletedTransfer(res.data);
         setStep(3);
       }
     } catch (err) {
       console.error('Failed to receive transfer items:', err);
-      const serverMsg = err.response?.data?.message || '';
-      const status = err.response?.status;
-      const isInvalidQr =
-        status === 400 ||
-        status === 409 ||
-        /no longer valid|expired|invalid|scanned and looked up/i.test(serverMsg);
-      if (isInvalidQr) {
+      const mapped = mapHandoverError(err, 'confirm physical receipt');
+      if (mapped.reason === 'network') {
+        setQrInvalidated(false);
+        setSubmitCanRetry(true);
+        setSubmitError(mapped.message);
+      } else if (
+        ['invalid_or_expired', 'already_used', 'scan_timed_out', 'attempts_exhausted'].includes(
+          mapped.reason
+        )
+      ) {
+        clearNgoScanSession();
         setQrInvalidated(true);
-        setSubmitError(
-          `This QR is no longer valid. ${serverMsg || 'The donor may have generated a new QR or the verification window elapsed.'}`
-        );
+        setSubmitCanRetry(false);
+        setSubmitError(mapped.message);
       } else {
-        setSubmitError(serverMsg || 'Failed to finalize handover receipt. Please try again.');
+        setSubmitCanRetry(false);
+        setSubmitError(mapped.message);
       }
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -257,6 +486,7 @@ export const NgoHandoverScanPage = () => {
         err.response?.data?.message || 'Scan session ended. Returned to scanner.'
       );
     } finally {
+      clearNgoScanSession();
       setCancellingScan(false);
       setCancelConfirmOpen(false);
       setStep(1);
@@ -264,7 +494,9 @@ export const NgoHandoverScanPage = () => {
       setVerifiedToken('');
       setScanExpiresAt(null);
       setSubmitError(null);
+      setSubmitCanRetry(false);
       setQrInvalidated(false);
+      setScannerResetTrigger((n) => n + 1);
     }
   };
 
@@ -352,9 +584,32 @@ export const NgoHandoverScanPage = () => {
             </div>
 
             {lookupError && (
-              <div className="max-w-md mx-auto mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{lookupError}</span>
+              <div
+                role="alert"
+                className="max-w-md mx-auto mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              >
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{lookupError}</span>
+                </div>
+                {lookupErrorInfo?.canRetry && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={lookingUp}
+                    onClick={() =>
+                      handlePerformLookup(
+                        lastLookupArgsRef.current.code,
+                        lastLookupArgsRef.current.token
+                      )
+                    }
+                    className="min-h-[36px] shrink-0 bg-white border-rose-300 text-rose-800 hover:bg-rose-100"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${lookingUp ? 'animate-spin' : ''}`} />
+                    Retry
+                  </Button>
+                )}
               </div>
             )}
 
@@ -366,7 +621,11 @@ export const NgoHandoverScanPage = () => {
             )}
 
             {inputMode === 'scan' ? (
-              <QrScanner onScanSuccess={handleScanSuccess} />
+              <QrScanner
+                onScanSuccess={handleScanSuccess}
+                disabled={lookingUp || step !== 1}
+                resetTrigger={scannerResetTrigger}
+              />
             ) : (
               <div className="max-w-md mx-auto space-y-4">
                 <div>
@@ -464,28 +723,48 @@ export const NgoHandoverScanPage = () => {
             </Card>
 
             {submitError && (
-              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div
+                role="alert"
+                className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
                 <div className="flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{submitError}</span>
                 </div>
-                {qrInvalidated && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setStep(1);
-                      setMatchedTransfer(null);
-                      setVerifiedToken('');
-                      setScanExpiresAt(null);
-                      setSubmitError(null);
-                      setQrInvalidated(false);
-                    }}
-                    className="min-h-[44px] shrink-0 bg-white"
-                  >
-                    Return to scanner
-                  </Button>
-                )}
+                <div className="flex items-center gap-2 shrink-0">
+                  {submitCanRetry && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={submitting}
+                      onClick={handleSubmitReceipt}
+                      className="min-h-[44px] bg-white border-rose-300 text-rose-800 hover:bg-rose-100"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${submitting ? 'animate-spin' : ''}`} />
+                      Retry
+                    </Button>
+                  )}
+                  {qrInvalidated && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        clearNgoScanSession();
+                        setStep(1);
+                        setMatchedTransfer(null);
+                        setVerifiedToken('');
+                        setScanExpiresAt(null);
+                        setSubmitError(null);
+                        setSubmitCanRetry(false);
+                        setQrInvalidated(false);
+                        setScannerResetTrigger((n) => n + 1);
+                      }}
+                      className="min-h-[44px] shrink-0 bg-white"
+                    >
+                      Return to scanner
+                    </Button>
+                  )}
+                </div>
               </div>
             )}
 

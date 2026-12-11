@@ -241,10 +241,16 @@ test.describe('E2E: Real-Time Handover QR State Machine (Donor + NGO Two Context
       const donorPage = await donorBrowserCtx.newPage();
       const ngoPage = await ngoBrowserCtx.newPage();
 
-      // Donor logs in and opens handover detail page at 360px
+      // Donor logs in and opens handover detail page at 360px -> must tap Generate handover QR explicitly (never auto-generated)
       await loginInBrowser(donorPage, scenario.donorEmail, scenario.password);
       await donorPage.waitForURL(/.*donor\/dashboard/);
-      await donorPage.goto(`/donor/handovers/${scenario.transferId}`);
+      await expect(donorPage.getByRole('heading').first()).toBeVisible({ timeout: 10000 });
+      await donorPage.goto(`/donor/handovers/${scenario.transferId}`, {
+        waitUntil: 'domcontentloaded',
+      });
+
+      await expect(donorPage.getByTestId('handover-ready-panel')).toBeVisible();
+      await donorPage.getByRole('button', { name: /Generate handover QR/i }).click();
 
       await expect(donorPage.getByTestId('handover-active-qr')).toBeVisible();
       const codeEl = donorPage.locator('.tracking-widest').first();
@@ -261,12 +267,14 @@ test.describe('E2E: Real-Time Handover QR State Machine (Donor + NGO Two Context
       // NGO logs in (separate browser context) and performs manual lookup
       await loginInBrowser(ngoPage, scenario.ngoEmail, scenario.password);
       await ngoPage.waitForURL(/.*ngo\/dashboard/);
-      await ngoPage.goto('/ngo/handover/scan');
+      await expect(ngoPage.getByRole('heading').first()).toBeVisible({ timeout: 10000 });
+      await ngoPage.goto('/ngo/handover/scan', { waitUntil: 'domcontentloaded' });
 
       await ngoPage.getByRole('button', { name: /Manual Code/i }).click();
       await ngoPage.locator('input[placeholder="TRF-2026-000001"]').fill(scenario.transferCode);
       await ngoPage.locator('input[placeholder="ABCDE-FGHIJ"]').fill(rawTokenCode);
-      await ngoPage.getByRole('button', { name: /Verify Handover Pass/i }).click();
+      // Double-clicking Verify Handover Pass must trigger a single guarded lookup cleanly
+      await ngoPage.getByRole('button', { name: /Verify Handover Pass/i }).dblclick();
 
       await expect(ngoPage.getByTestId('ngo-hold-timer')).toBeVisible();
       await expect(ngoPage.getByText(new RegExp(scenario.medName, 'i'))).toBeVisible();
@@ -293,7 +301,7 @@ test.describe('E2E: Real-Time Handover QR State Machine (Donor + NGO Two Context
         await checkboxes.nth(i).check();
       }
       await ngoPage.getByRole('button', { name: /Confirm Physical Receipt/i }).click();
-      await expect(ngoPage.getByText(/Handover Finalized!/i)).toBeVisible({ timeout: 8000 });
+      await expect(ngoPage.getByText(/Receipt decisions recorded/i)).toBeVisible({ timeout: 8000 });
 
       // Donor screen updates LIVE (no reload!) to payment-style completion screen
       await expect(donorPage.getByTestId('handover-verified-panel')).toBeVisible({ timeout: 8000 });
@@ -323,14 +331,21 @@ test.describe('E2E: Real-Time Handover QR State Machine (Donor + NGO Two Context
 
       await loginInBrowser(donorPage, scenario.donorEmail, scenario.password);
       await donorPage.waitForURL(/.*donor\/dashboard/);
-      await donorPage.goto(`/donor/handovers/${scenario.transferId}`);
+      await expect(donorPage.getByRole('heading').first()).toBeVisible({ timeout: 10000 });
+      await donorPage.goto(`/donor/handovers/${scenario.transferId}`, {
+        waitUntil: 'domcontentloaded',
+      });
+
+      await expect(donorPage.getByTestId('handover-ready-panel')).toBeVisible();
+      await donorPage.getByRole('button', { name: /Generate handover QR/i }).click();
 
       await expect(donorPage.getByTestId('handover-active-qr')).toBeVisible();
       const token1 = (await donorPage.locator('.tracking-widest').first().textContent()).trim();
 
       await loginInBrowser(ngoPage, scenario.ngoEmail, scenario.password);
       await ngoPage.waitForURL(/.*ngo\/dashboard/);
-      await ngoPage.goto('/ngo/handover/scan');
+      await expect(ngoPage.getByRole('heading').first()).toBeVisible({ timeout: 10000 });
+      await ngoPage.goto('/ngo/handover/scan', { waitUntil: 'domcontentloaded' });
 
       await ngoPage.getByRole('button', { name: /Manual Code/i }).click();
       await ngoPage.locator('input[placeholder="TRF-2026-000001"]').fill(scenario.transferCode);
@@ -386,6 +401,11 @@ test.describe('E2E: Real-Time Handover QR State Machine (Donor + NGO Two Context
 
       await ngoPage.getByRole('button', { name: /Manual Code/i }).click();
       await ngoPage.locator('input[placeholder="TRF-2026-000001"]').fill(scenario.transferCode);
+      // Verify old invalidated token1 is rejected cleanly before accepting fresh token2
+      await ngoPage.locator('input[placeholder="ABCDE-FGHIJ"]').fill(token1);
+      await ngoPage.getByRole('button', { name: /Verify Handover Pass/i }).click();
+      await expect(ngoPage.getByText(/Invalid handover token/i)).toBeVisible();
+
       await ngoPage.locator('input[placeholder="ABCDE-FGHIJ"]').fill(token2);
       await ngoPage.getByRole('button', { name: /Verify Handover Pass/i }).click();
       await expect(ngoPage.getByTestId('ngo-hold-timer')).toBeVisible();
@@ -396,6 +416,99 @@ test.describe('E2E: Real-Time Handover QR State Machine (Donor + NGO Two Context
       await expect(donorPage.getByText(/The QR expired/i)).toBeVisible();
     } finally {
       await donorBrowserCtx.close();
+      await ngoBrowserCtx.close();
+      await scenario.cleanup();
+    }
+  });
+
+  test('donor reload preserves QR without invalidating, logged-out NGO ?code=&token= redirects through login, NGO refresh keeps Step 2, and regenerate invalidates old QR', async ({
+    browser,
+    playwright,
+  }) => {
+    const scenario = await setupMatchedTransfer({ playwright, tagSuffix: 'RT3' });
+    const donorBrowserCtx = await browser.newContext({ viewport: { width: 360, height: 800 } });
+    const donorSecondCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const ngoBrowserCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+
+    try {
+      const donorPage = await donorBrowserCtx.newPage();
+      const ngoPage = await ngoBrowserCtx.newPage();
+
+      await loginInBrowser(donorPage, scenario.donorEmail, scenario.password);
+      await donorPage.waitForURL(/.*donor\/dashboard/);
+      await expect(donorPage.getByRole('heading').first()).toBeVisible({ timeout: 10000 });
+      await donorPage.goto(`/donor/handovers/${scenario.transferId}`, {
+        waitUntil: 'domcontentloaded',
+      });
+
+      // Track POST /handover-token network calls after explicit click
+      let generateCalls = 0;
+      donorPage.on('request', (req) => {
+        if (req.method() === 'POST' && req.url().includes('/handover-token')) {
+          generateCalls += 1;
+        }
+      });
+
+      await donorPage.getByRole('button', { name: /Generate handover QR/i }).click();
+      await expect(donorPage.getByTestId('handover-active-qr')).toBeVisible();
+      expect(generateCalls).toBe(1);
+      const token1 = (await donorPage.locator('.tracking-widest').first().textContent()).trim();
+
+      // Reload same donor tab -> QR stays active with ZERO extra generate calls
+      await donorPage.reload();
+      await expect(donorPage.getByTestId('handover-active-qr')).toBeVisible();
+      expect((await donorPage.locator('.tracking-widest').first().textContent()).trim()).toBe(token1);
+      expect(generateCalls).toBe(1);
+
+      // Opening handover in a fresh context/tab while logged in as same donor does NOT invalidate token1
+      const donorSecondPage = await donorSecondCtx.newPage();
+      await loginInBrowser(donorSecondPage, scenario.donorEmail, scenario.password);
+      await donorSecondPage.waitForURL(/.*donor\/dashboard/);
+      await donorSecondPage.goto(`/donor/handovers/${scenario.transferId}`);
+      await expect(donorSecondPage.getByTestId('handover-active-elsewhere-panel')).toBeVisible();
+      expect(generateCalls).toBe(1);
+
+      // Explicit Generate new QR creates a brand-new token and invalidates token1
+      await donorPage.getByRole('button', { name: /Generate new QR/i }).click();
+      await expect
+        .poll(async () => (await donorPage.locator('.tracking-widest').first().textContent()).trim())
+        .not.toBe(token1);
+      const token2 = (await donorPage.locator('.tracking-widest').first().textContent()).trim();
+      expect(token2).not.toBe(token1);
+
+      // Logged-out NGO opens QR URL with lowercase + no-hyphen token -> redirected to /login?next=...
+      const noHyphenLowerToken = token2.toLowerCase().replace('-', '');
+      await ngoPage.goto(
+        `/ngo/handover/scan?code=${encodeURIComponent(scenario.transferCode)}&token=${encodeURIComponent(
+          noHyphenLowerToken
+        )}`
+      );
+      await ngoPage.waitForURL(/\/login\?next=/);
+      await ngoPage.locator('input[type="email"]').fill(scenario.ngoEmail);
+      await ngoPage.locator('input[type="password"]').fill(scenario.password);
+      await ngoPage.getByRole('button', { name: /Sign In/i }).click();
+
+      // Lands directly on /ngo/handover/scan -> verifies once, cleans query params, and shows Step 2
+      await expect(ngoPage.getByTestId('ngo-hold-timer')).toBeVisible({ timeout: 12000 });
+      await expect.poll(() => new URL(ngoPage.url()).search).toBe('');
+
+      // NGO tries refreshing page on Step 2 -> preserves verified Step 2 state cleanly without error
+      await ngoPage.reload();
+      await expect(ngoPage.getByTestId('ngo-hold-timer')).toBeVisible({ timeout: 8000 });
+      await expect(ngoPage.getByText(new RegExp(scenario.medName, 'i'))).toBeVisible();
+
+      // Confirm receipt -> donor screen updates live
+      const checkboxes = ngoPage.locator('input[type="checkbox"]');
+      const count = await checkboxes.count();
+      for (let i = 0; i < count; i++) {
+        await checkboxes.nth(i).check();
+      }
+      await ngoPage.getByRole('button', { name: /Confirm Physical Receipt/i }).click();
+      await expect(ngoPage.getByText(/Receipt decisions recorded/i)).toBeVisible({ timeout: 8000 });
+      await expect(donorPage.getByTestId('handover-verified-panel')).toBeVisible({ timeout: 8000 });
+    } finally {
+      await donorBrowserCtx.close();
+      await donorSecondCtx.close();
       await ngoBrowserCtx.close();
       await scenario.cleanup();
     }

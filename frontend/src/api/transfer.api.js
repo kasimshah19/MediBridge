@@ -1,5 +1,31 @@
 import api from './axios';
 
+const LONG_HANDOVER_TIMEOUT_MS = 30000;
+
+const isTransientNetworkOrGatewayError = (err) => {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+  const status = err?.response?.status;
+  return (
+    status === 502 ||
+    status === 503 ||
+    status === 504 ||
+    err?.code === 'ECONNABORTED' ||
+    Boolean(err?.message && /Network Error|timeout/i.test(err.message))
+  );
+};
+
+async function withColdStartRetry(requestFn) {
+  try {
+    return await requestFn();
+  } catch (err) {
+    if (!isTransientNetworkOrGatewayError(err)) {
+      throw err;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    return requestFn();
+  }
+}
+
 /**
  * Transfers API Service
  */
@@ -14,13 +40,21 @@ export const getTransferById = async (id) => {
 };
 
 export const generateHandoverToken = async (id) => {
-  const response = await api.post(`/transfers/${id}/handover-token`);
+  const response = await api.post(`/transfers/${id}/handover-token`, undefined, {
+    timeout: LONG_HANDOVER_TIMEOUT_MS,
+  });
   return response.data;
 };
 
 export const lookupHandoverTransfer = async ({ code, token }) => {
-  const response = await api.post('/transfers/handover/lookup', { code, token });
-  return response.data;
+  return withColdStartRetry(async () => {
+    const response = await api.post(
+      '/transfers/handover/lookup',
+      { code, token },
+      { timeout: LONG_HANDOVER_TIMEOUT_MS }
+    );
+    return response.data;
+  });
 };
 
 export const releaseHandoverScan = async (code) => {
@@ -29,8 +63,14 @@ export const releaseHandoverScan = async (code) => {
 };
 
 export const receiveTransferItems = async (id, { token, items }) => {
-  const response = await api.post(`/transfers/${id}/receive`, { token, items });
-  return response.data;
+  return withColdStartRetry(async () => {
+    const response = await api.post(
+      `/transfers/${id}/receive`,
+      { token, items },
+      { timeout: LONG_HANDOVER_TIMEOUT_MS }
+    );
+    return response.data;
+  });
 };
 
 export const downloadReceiptPdf = async (id) => {
