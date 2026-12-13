@@ -50,6 +50,15 @@ export default [
     },
   },
   {
+    files: ['src/sw.js'],
+    languageOptions: {
+      globals: {
+        ...globals.serviceworker,
+        ...globals.browser,
+      },
+    },
+  },
+  {
     files: ['**/*.test.{js,jsx}', 'src/test/**/*.js'],
     languageOptions: {
       globals: {

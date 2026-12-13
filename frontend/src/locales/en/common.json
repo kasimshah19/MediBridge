@@ -193,7 +193,7 @@
     "taglineBottom": "Pharmacist-verified healthcare redistribution"
   },
   "banners": {
-    "offline": "You are currently offline. MediBridge will automatically reconnect when your internet returns.",
+    "offline": "You are offline. Cached pages remain viewable, while submitting, uploading, approving, and handover actions are disabled.",
     "serverWakingTitle": "MediBridge is waking up",
     "serverWakingDesc": "Free hosting sleeps when idle. This takes up to a minute.",
     "serverWakingAttempt": "Checking API readiness (attempt {{count}})",
@@ -740,5 +740,17 @@
   "defaultPageTitleTagline": "Medicine Donation & Verification Platform",
   "defaultMetaDescription": "MediBridge is a medicine donation, pharmacist verification, and healthcare redistribution platform.",
   "na": "N/A",
-  "addressOnFile": "Address on file"
+  "addressOnFile": "Address on file",
+  "pwa": {
+    "installTitle": "Install MediBridge",
+    "installSubtitle": "Add MediBridge to your home screen for quick offline shell access.",
+    "installButton": "Install app",
+    "notNow": "Not now",
+    "dismissAria": "Dismiss prompt",
+    "iosInstructions": "Install MediBridge on iOS: tap Share, then Add to Home Screen.",
+    "iosStepDetail": "Tap the Safari Share icon, then choose \"Add to Home Screen\".",
+    "updateAvailable": "New version available.",
+    "reloadAction": "Reload",
+    "offlineActionDisabled": "Disabled while offline. Reconnect to continue."
+  }
 }

@@ -307,6 +307,7 @@ MediBridge issues signed JWTs stored in the `httpOnly` `mb_token` cookie (with `
 | `npm run lint` | Run ESLint + `local-i18n/no-hardcoded-jsx-text` rule |
 | `npm run i18n:check` | Verify `hi`, `mr`, `en-XA` key/placeholder parity & all 46 backend `ERROR_CODES` |
 | `npm run i18n:pseudo` | Regenerate `src/locales/en-XA/*.json` pseudo-locale bundles |
+| `npm run pwa:icons` | Generate 192px, 512px, maskable, monochrome, and Apple Touch icons from `public/favicon.svg` via `sharp` |
 | `npm run ocr:assets` | Copy self-hosted Tesseract worker, WASM core & `eng.traineddata.gz` into `frontend/public/ocr/` |
 
 ### Multi-Language Support (`en`, `hi`, `mr`)
@@ -315,6 +316,12 @@ MediBridge issues signed JWTs stored in the `httpOnly` `mb_token` cookie (with `
 - **Lazy Namespaces & Fonts:** 10 namespaces (`common`, `auth`, `donor`, `pharmacist`, `ngo`, `admin`, `public`, `errors`, `notifications`, `emails-preview`) load on demand per route. Self-hosted `@fontsource/noto-sans-devanagari` (400/500/600/700) provides crisp Devanagari glyphs with increased line-height (`>= 1.42`).
 - **Persistence & Detection Order:** `user.preferredLanguage` > `localStorage` (`mb_lang`) > browser language > `en`. Signed-in switches sync via `PATCH /api/users/me` (`preferredLanguage`).
 - **Compliance & Exports:** Official verification PDF receipts and compliance CSV exports remain in English (complex-script Devanagari shaping in lightweight PDF libraries such as PDFKit is unreliable); non-English UI views show a clear notice on export/receipt actions, and legal pages (`Terms`, `Privacy`) state that the English version prevails. See [`docs/i18n/GLOSSARY.md`](docs/i18n/GLOSSARY.md) and [`docs/i18n/REVIEW_NEEDED.md`](docs/i18n/REVIEW_NEEDED.md).
+
+### Installable PWA (Part 2)
+
+- **Manifest & Icons:** Configured with `vite-plugin-pwa` (`injectManifest` strategy, custom [`frontend/src/sw.js`](frontend/src/sw.js), `registerType: 'prompt'`), `theme_color: #0D9488`, `background_color: #F0FDFA`, generated PNG icons (`192`, `512`, `maskable`, `monochrome`, Apple touch icon), and app shortcuts (`/donor/donate`, `/ngo/handover/scan`, `/verify`).
+- **Privacy-First Caching & Offline Guards:** Precaches the app shell and hashed static assets and runtime-caches `/ocr/*` and fonts (`CacheFirst` with expiration). Never caches `/api/*`, authenticated uploads/receipts/labels, map tiles, or `Set-Cookie`/`Authorization` responses. Offline write actions are disabled cleanly (no offline write queuing); logout clears runtime caches.
+- **Update & Install UX:** [UpdatePromptBanner.jsx](frontend/src/components/pwa/UpdatePromptBanner.jsx) prompts reload on waiting SW updates or API `appVersion` (`GET /api/public/config`) mismatch; [InstallPrompt.jsx](frontend/src/components/pwa/InstallPrompt.jsx) handles Chrome/Edge `beforeinstallprompt` (30-day dismissal memory) and iOS Safari instructions after the user's first completed action (hidden in standalone mode and on handover scan routes).
 
 ---
 

@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import asyncHandler from '../middleware/asyncHandler.js';
 import Organization from '../models/Organization.js';
 import User from '../models/User.js';
@@ -18,6 +19,23 @@ import {
 import env from '../config/env.js';
 import { verifyMedicineToken } from '../services/qr.service.js';
 import { buildTrace } from '../services/custody.service.js';
+
+const BASE_PACKAGE_VERSION = (() => {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+    return pkg.version || '1.0.0';
+  } catch {
+    return '1.0.0';
+  }
+})();
+
+export const getCurrentAppVersion = () => {
+  if (process.env.APP_VERSION) {
+    return process.env.APP_VERSION;
+  }
+  const sha = process.env.RENDER_GIT_COMMIT || process.env.GITHUB_SHA || '';
+  return sha ? `${BASE_PACKAGE_VERSION}+${String(sha).slice(0, 7)}` : BASE_PACKAGE_VERSION;
+};
 
 /**
  * Get real, verified public impact statistics.
@@ -93,6 +111,7 @@ export const getPublicConfig = asyncHandler(async (_req, res) => {
     new ApiResponse(
       200,
       {
+        appVersion: getCurrentAppVersion(),
         minShelfLifeDays: env.MIN_REMAINING_SHELF_LIFE_DAYS,
         maxItems: env.MAX_ITEMS_PER_DONATION,
         maxPhotos: env.MAX_PHOTOS_PER_MEDICINE,

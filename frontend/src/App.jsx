@@ -8,6 +8,8 @@ import AppRoutes from './routes/AppRoutes';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import OfflineBanner from './components/common/OfflineBanner';
 import ServerWakingBanner from './components/common/ServerWakingBanner';
+import UpdatePromptBanner from './components/pwa/UpdatePromptBanner';
+import InstallPrompt from './components/pwa/InstallPrompt';
 import GoogleMapHost from './components/maps/GoogleMapHost';
 
 function RouteFocusManager() {
@@ -115,10 +117,12 @@ export default function App() {
             </a>
             <RouteFocusManager />
             <OfflineBanner />
+            <UpdatePromptBanner />
             <ServerWakingBanner />
             <GoogleMapHost>
               <AppRoutes />
             </GoogleMapHost>
+            <InstallPrompt />
             <GlobalSecurityToasts />
             <div aria-live="polite" aria-atomic="true">
               <Toaster

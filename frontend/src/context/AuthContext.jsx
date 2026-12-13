@@ -8,6 +8,7 @@ import {
   logout as apiLogout,
 } from '../api/auth.api';
 import { clearAxiosAuth } from '../api/axios';
+import { clearRuntimeCachesOnLogout } from '../pwa/registerPwa';
 import { updateMe as apiUpdateMe } from '../api/user.api';
 import i18n, { syncUserPreferredLanguage, normalizeLanguageCode, LANGUAGE_STORAGE_KEY } from '../i18n';
 import toast from 'react-hot-toast';
@@ -224,6 +225,7 @@ export function AuthProvider({ children }) {
       // Logout must still clear client state and navigate even on 4xx/5xx/network failures
     } finally {
       clearAuthState();
+      clearRuntimeCachesOnLogout().catch(() => {});
 
       if (logoutChannelRef.current) {
         try {

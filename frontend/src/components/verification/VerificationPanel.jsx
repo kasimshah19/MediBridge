@@ -16,6 +16,7 @@ import ConfirmDialog from '../ui/ConfirmDialog';
 import Button from '../ui/Button';
 import { submitMedicineDecision } from '../../api/verification.api';
 import { getApiErrorMessage } from '../../utils/apiError';
+import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 
 const REJECTION_REASON_CODES = [
   'PACKAGING_COMPROMISED',
@@ -43,6 +44,7 @@ export default function VerificationPanel({
   className = '',
 }) {
   const { t } = useTranslation('pharmacist');
+  const isOnline = useOnlineStatus();
   const [decision, setDecision] = useState(null); // 'approved' | 'rejected' | 'more_info_requested'
   const [checklist, setChecklist] = useState({
     packagingIntact: false,
@@ -343,7 +345,7 @@ export default function VerificationPanel({
       <div className="pt-2">
         <Button
           type="button"
-          disabled={!isFormValid || !isClaimedByMe || isSubmitting}
+          disabled={!isOnline || !isFormValid || !isClaimedByMe || isSubmitting}
           onClick={() => setShowConfirmModal(true)}
           className={`w-full py-3 text-sm font-semibold rounded-xl text-white transition-colors shadow-sm ${
             decision === 'approved'
@@ -364,6 +366,11 @@ export default function VerificationPanel({
         {!isClaimedByMe && (
           <p className="text-xs text-text-muted text-center mt-2">
             {t('verification.panel.mustHoldClaim')}
+          </p>
+        )}
+        {!isOnline && (
+          <p className="text-xs text-amber-800 font-medium text-center mt-2" data-testid="offline-decision-note">
+            {t('common:pwa.offlineActionDisabled')}
           </p>
         )}
       </div>

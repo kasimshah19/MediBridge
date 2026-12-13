@@ -24,8 +24,13 @@ export default function OfflineBanner() {
   if (isOnline) return null;
 
   return (
-    <div className="bg-amber-600 text-white text-xs sm:text-sm py-2 px-4 flex items-center justify-center gap-2 font-medium sticky top-0 z-50 shadow-md">
-      <WifiOff className="w-4 h-4 " />
+    <div
+      role="status"
+      aria-live="polite"
+      data-testid="offline-banner"
+      className="bg-amber-700 text-white text-xs sm:text-sm py-2 px-4 flex items-center justify-center gap-2 font-medium sticky top-0 z-50 shadow-md"
+    >
+      <WifiOff className="w-4 h-4 shrink-0" />
       <span>{t('banners.offline')}</span>
     </div>
   );

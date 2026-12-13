@@ -180,3 +180,11 @@ flowchart LR
 1. **Instant Public & Auth Switching:** On `/`, click the top navbar language switcher and toggle **English → हिन्दी → मराठी**. Confirm instant updates without reload, `<html lang>` changes, and localized **English prevails** banners on `/terms` and `/privacy`.
 2. **Account Persistence Across Reloads:** Sign in, switch language from the dashboard topbar or **Profile** (`/profile`) language selector (`PATCH /api/users/me`), reload the browser, and confirm the preferred language remains active across role workflows.
 3. **Receipts & Regulatory Consistency:** Open any completed handover or **Admin → Reports**, confirm UI labels render in Hindi/Marathi while downloadable PDF receipts / CSV exports display the English-record note.
+
+---
+
+## Demo 8 — Installable PWA, Offline Shell & Safe Update Prompt
+
+1. **Installability & First-Action Prompt:** Sign in, perform any first action (e.g., save/update profile or draft), and observe the localized **Install MediBridge** prompt (`Android/Desktop` native install button or `iOS Safari` Share + Add to Home Screen visual guide). Notice it stays hidden on `/ngo/handover/scan`, when dismissed (for 30 days), or inside standalone mode.
+2. **Offline Resilience Without Unsafe Queuing:** Toggle DevTools **Offline** -> confirm the sticky offline banner renders, cached public routes (`/`, `/about`) remain readable, and Donate/Verify/Handover write buttons are safely disabled.
+3. **SW Update / Version Guard:** When a new build is deployed or `GET /api/public/config` advertises a newer `appVersion`, confirm the `"New version available. Reload"` banner updates the active worker only on click.

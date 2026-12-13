@@ -99,6 +99,8 @@ This document provides a production deployment guide for **MediBridge** across M
 
 > **Localization & Fonts Note:** Self-hosted `@fontsource/noto-sans-devanagari` font subsets and lazy JSON bundles under `frontend/src/locales/{en,hi,mr}/` are bundled directly in `dist/` — no external Google Fonts or i18n CDN requests are made. CI runs `npm --prefix frontend run i18n:check` and `npm --prefix frontend run lint` (enforcing zero hardcoded JSX UI text) before builds.
 
+> **PWA & Vercel Routing Note:** [frontend/vercel.json](frontend/vercel.json) serves `/sw.js` (`Cache-Control: no-cache, no-store, must-revalidate`), `/manifest.webmanifest` (`application/manifest+json`), `/icons/*`, and `/ocr/*` directly before the SPA catch-all rewrite, while `/api/:path*` stays first and un-cached.
+
 ---
 
 ## 5. Post-Deployment Verification & First-Time Boot

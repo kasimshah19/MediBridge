@@ -193,7 +193,7 @@
     "taglineBottom": "फार्मासिस्ट-पडताळलेले आरोग्य सेवा पुनर्वितरण"
   },
   "banners": {
-    "offline": "तुम्ही सध्या ऑफलाइन आहात. इंटरनेट परत आल्यावर MediBridge आपोआप पुन्हा जोडले जाईल.",
+    "offline": "तुम्ही ऑफलाइन आहात. जतन केलेली पृष्ठे पाहता येतील, पण सबमिट, अपलोड, मंजुरी आणि हस्तांतरण क्रिया बंद आहेत.",
     "serverWakingTitle": "MediBridge सुरू होत आहे",
     "serverWakingDesc": "विनामूल्य होस्टिंग निष्क्रिय असताना स्लीप मोडमध्ये जाते. यास साधारण एक मिनिट लागू शकतो.",
     "serverWakingAttempt": "API तयारी तपासत आहे (प्रयत्न {{count}})",
@@ -740,5 +740,17 @@
   "defaultPageTitleTagline": "औषध दान आणि पडताळणी मंच",
   "defaultMetaDescription": "MediBridge हा सुरक्षित औषध दान, फार्मासिस्ट पडताळणी आणि आरोग्यसेवा पुनर्वितरण मंच आहे.",
   "na": "उपलब्ध नाही",
-  "addressOnFile": "पत्ता नोंदवलेला आहे"
+  "addressOnFile": "पत्ता नोंदवलेला आहे",
+  "pwa": {
+    "installTitle": "MediBridge इंस्टॉल करा",
+    "installSubtitle": "त्वरित उघडण्यासाठी आणि ऑफलाइन शेलसाठी MediBridge होम स्क्रीनवर जोडा.",
+    "installButton": "अ‍ॅप इंस्टॉल करा",
+    "notNow": "सध्या नको",
+    "dismissAria": "सूचना बंद करा",
+    "iosInstructions": "iOS वर इंस्टॉल करण्यासाठी Share दाबा आणि नंतर Add to Home Screen निवडा.",
+    "iosStepDetail": "Safari मधील Share चिन्ह दाबा, नंतर \"Add to Home Screen\" निवडा.",
+    "updateAvailable": "नवीन आवृत्ती उपलब्ध आहे.",
+    "reloadAction": "रीलोड करा",
+    "offlineActionDisabled": "ऑफलाइन असताना ही क्रिया बंद आहे. पुढे जाण्यासाठी इंटरनेट जोडा."
+  }
 }

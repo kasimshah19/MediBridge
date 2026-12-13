@@ -44,5 +44,6 @@
   "NOT_FOUND": "The requested resource was not found.",
   "CONFLICT": "This action conflicts with the current record state.",
   "SERVICE_UNAVAILABLE": "Service is temporarily unavailable. Please try again shortly.",
-  "INTERNAL_SERVER_ERROR": "Something went wrong on our end. Please try again."
+  "INTERNAL_SERVER_ERROR": "Something went wrong on our end. Please try again.",
+  "OFFLINE_ACTION_BLOCKED": "You are offline. Write actions cannot be queued and require an internet connection."
 }

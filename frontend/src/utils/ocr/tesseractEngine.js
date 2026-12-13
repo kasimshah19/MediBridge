@@ -55,6 +55,16 @@ async function ensureOcrServiceWorker() {
   ) {
     return;
   }
+  // If the primary MediBridge PWA service worker (/sw.js) already controls or is registered on '/',
+  // do not replace it with the legacy /ocr-sw.js because /sw.js caches /ocr/* with CacheFirst.
+  try {
+    const existingReg = await navigator.serviceWorker.getRegistration('/');
+    if (existingReg || navigator.serviceWorker.controller) {
+      return;
+    }
+  } catch {
+    // ignore lookup error and fall back gracefully
+  }
   if (!swRegistrationPromise) {
     swRegistrationPromise = navigator.serviceWorker
       .register('/ocr-sw.js', { scope: '/' })

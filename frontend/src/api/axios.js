@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { markFirstPwaAction } from '../pwa/installPromptUtils';
 
 /**
  * Global Axios instance configured with API baseURL and cookie credentials.
@@ -24,8 +25,29 @@ export function clearAxiosAuth() {
   }
 }
 
-// Detect slow first bootstrap requests (> 8s) and attach session fallback header if present
+// Detect slow first bootstrap requests (> 8s), block offline writes, and attach session fallback header if present
 api.interceptors.request.use((config) => {
+  const method = (config.method || 'get').toLowerCase();
+  if (
+    !['get', 'head', 'options'].includes(method) &&
+    typeof navigator !== 'undefined' &&
+    navigator.onLine === false
+  ) {
+    const offlineErr = new Error(
+      'You are offline. Write actions cannot be queued and require an internet connection.'
+    );
+    offlineErr.config = config;
+    offlineErr.isOfflineBlocked = true;
+    offlineErr.response = {
+      status: 0,
+      data: {
+        code: 'OFFLINE_ACTION_BLOCKED',
+        message: offlineErr.message,
+      },
+    };
+    return Promise.reject(offlineErr);
+  }
+
   if (typeof sessionStorage !== 'undefined') {
     const token = sessionStorage.getItem('mb_auth_token');
     if (token && !config.headers.Authorization) {
@@ -66,6 +88,15 @@ api.interceptors.response.use(
     clearWakeTimer(response.config);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('server-ready'));
+    }
+    const method = (response.config?.method || 'get').toLowerCase();
+    const url = String(response.config?.url || '');
+    if (
+      !['get', 'head', 'options'].includes(method) &&
+      !url.includes('/auth/logout') &&
+      !url.includes('/auth/session')
+    ) {
+      markFirstPwaAction();
     }
     return response;
   },

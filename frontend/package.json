@@ -1,11 +1,12 @@
 {
   "name": "medibridge-frontend",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "ocr:assets": "node scripts/copy-ocr-assets.mjs",
+    "pwa:icons": "node scripts/generate-pwa-icons.mjs",
     "postinstall": "node scripts/copy-ocr-assets.mjs",
     "prebuild": "node scripts/copy-ocr-assets.mjs",
     "build": "vite build",
@@ -61,6 +62,13 @@
     "jsdom": "^26.1.0",
     "tailwindcss": "^4.0.8",
     "vite": "^6.1.1",
-    "vitest": "^3.2.7"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^3.2.7",
+    "workbox-cacheable-response": "^7.4.1",
+    "workbox-expiration": "^7.4.1",
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1",
+    "workbox-strategies": "^7.4.1",
+    "workbox-window": "^7.4.1"
   }
 }

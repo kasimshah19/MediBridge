@@ -38,6 +38,7 @@ import Stepper from '../../components/ui/Stepper';
 import Modal from '../../components/ui/Modal';
 import MonthYearPicker from '../../components/ui/MonthYearPicker';
 import LocationPickerSwitch from '../../components/maps/LocationPickerSwitch';
+import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import PreviewSwitch from '../../components/maps/PreviewSwitch';
 import {
   INDIAN_STATES,
@@ -198,6 +199,7 @@ export default function DonateWizard() {
   const { user } = useAuth();
   const { t, i18n } = useTranslation(['donor', 'common']);
   const intlLocale = getIntlLocale(i18n.language);
+  const isOnline = useOnlineStatus();
 
   usePageMeta({ title: t('wizard.pageTitle') });
 
@@ -1136,6 +1138,10 @@ export default function DonateWizard() {
 
   // Final Submit
   const handleFinalSubmit = async () => {
+    if (!isOnline) {
+      toast.error(t('common:pwa.offlineActionDisabled'));
+      return;
+    }
     if (
       !declarations.sealedAndUnused ||
       !declarations.storedProperly ||
@@ -1981,8 +1987,13 @@ export default function DonateWizard() {
                   <div className="mb-4">
                     <DropzoneItem
                       onFileSelect={(file) => handlePhotoUpload(itemIdx, file)}
-                      disabled={saving}
+                      disabled={saving || !isOnline}
                     />
+                    {!isOnline && (
+                      <p className="mt-1.5 text-xs text-amber-800 font-medium" data-testid="offline-upload-note">
+                        {t('common:pwa.offlineActionDisabled')}
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -2454,7 +2465,7 @@ export default function DonateWizard() {
             variant="primary"
             size="md"
             onClick={handleNext}
-            disabled={saving}
+            disabled={saving || !isOnline}
             className="text-xs font-semibold"
           >
             {saving ? (
@@ -2476,6 +2487,7 @@ export default function DonateWizard() {
             size="md"
             onClick={() => setSubmitConfirmOpen(true)}
             disabled={
+              !isOnline ||
               submitting ||
               !declarations.sealedAndUnused ||
               !declarations.storedProperly ||
@@ -2527,7 +2539,7 @@ export default function DonateWizard() {
               variant="primary"
               size="sm"
               onClick={handleFinalSubmit}
-              disabled={submitting}
+              disabled={submitting || !isOnline}
               className="font-semibold"
             >
               {submitting ? t('wizard.nav.screening') : t('wizard.nav.submitDonation')}

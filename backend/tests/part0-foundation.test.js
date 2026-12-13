@@ -45,6 +45,8 @@ describe('Part 0: Feature Flags & Central Notification Refactor', () => {
   test('GET /api/public/config exposes all 8 feature flags defaulting to true', async () => {
     const res = await request(app).get('/api/public/config');
     expect(res.status).toBe(200);
+    expect(typeof res.body.data.appVersion).toBe('string');
+    expect(res.body.data.appVersion.length).toBeGreaterThan(0);
     expect(res.body.data.features).toEqual({
       push: true,
       emailDigest: true,

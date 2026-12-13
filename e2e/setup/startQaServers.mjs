@@ -86,6 +86,7 @@ async function boot() {
     console.log(`[QA-E2E] Building frontend/dist-e2e with VITE_API_URL=${API_URL} ...`);
     const e2eViteEnv = {
       ...process.env,
+      NODE_ENV: 'production',
       VITE_API_URL: API_URL,
       VITE_GOOGLE_MAPS_API_KEY: process.env.VITE_GOOGLE_MAPS_API_KEY ?? '',
       VITE_GOOGLE_MAPS_MAP_ID: process.env.VITE_GOOGLE_MAPS_MAP_ID ?? '',

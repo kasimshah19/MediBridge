@@ -17,6 +17,7 @@ import {
   receiveTransferItems,
 } from '../../api/transfer.api';
 import { formatPickupAddress } from '../../utils/format';
+import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import {
   parseHandoverQrPayload,
   normalizeHandoverTokenInput,
@@ -158,7 +159,8 @@ function mapHandoverError(err, actionLabel, t) {
 }
 
 export const NgoHandoverScanPage = () => {
-  const { t } = useTranslation('ngo');
+  const { t } = useTranslation(['ngo', 'common']);
+  const isOnline = useOnlineStatus();
   const tRef = useRef(t);
   tRef.current = t;
   usePageMeta({ title: t('handoverScan.pageTitle') });
@@ -401,6 +403,11 @@ export const NgoHandoverScanPage = () => {
 
   // Finalize receipt
   const handleSubmitReceipt = async () => {
+    if (!isOnline) {
+      setSubmitError(t('common:pwa.offlineActionDisabled'));
+      setSubmitCanRetry(false);
+      return;
+    }
     if (!matchedTransfer?._id || submitting || submittingRef.current) return;
 
     // Validate that all received items have passed checklist
@@ -655,7 +662,7 @@ export const NgoHandoverScanPage = () => {
                   variant="primary"
                   className="w-full mt-2"
                   onClick={() => handlePerformLookup(transferCode, tokenInput)}
-                  disabled={lookingUp || !tokenInput}
+                  disabled={!isOnline || lookingUp || !tokenInput}
                 >
                   {lookingUp ? (
                     <>
@@ -788,14 +795,19 @@ export const NgoHandoverScanPage = () => {
             {/* Bottom Actions */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 bg-white border border-slate-200 rounded-2xl shadow-xs">
               <div className="text-xs text-slate-500">
-                {t('handoverScan.bottomLegalNote')}
+                <p>{t('handoverScan.bottomLegalNote')}</p>
+                {!isOnline && (
+                  <p className="mt-1 text-amber-800 font-medium" data-testid="offline-handover-note">
+                    {t('common:pwa.offlineActionDisabled')}
+                  </p>
+                )}
               </div>
 
               <Button
                 variant="primary"
                 size="lg"
                 onClick={handleSubmitReceipt}
-                disabled={submitting}
+                disabled={!isOnline || submitting}
                 className="w-full sm:w-auto shrink-0 shadow-md"
               >
                 {submitting ? (

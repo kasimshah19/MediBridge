@@ -96,3 +96,11 @@ Configured via `helmet` and custom Express middleware in `src/app.js`:
 - **Allowlisted Locales:** Both backend (`User.preferredLanguage` Zod/Mongoose enum `['en', 'hi', 'mr']`) and frontend (`normalizeLanguageCode`) allowlist supported codes cleanly, preventing prototype-pollution or path-traversal keys in `i18next` resource loading.
 - **XSS-Safe Interpolation:** All UI strings rely on React JSX escaping and `i18next` `escapeValue` rather than unsafe HTML injection (`dangerouslySetInnerHTML`), keeping translated notification and error payloads safe from XSS.
 - **Legal & Compliance Precedence:** `Terms` (`/terms`) and `Privacy` (`/privacy`) display a clear `"Translations are for convenience. The English version prevails."` notice in non-English locales, while downloadable custody PDF receipts and audit CSVs remain canonical English for regulatory traceability.
+
+---
+
+## 8. PWA Caching Privacy & Cookie Integrity
+
+- **Zero API or Auth Blob Caching:** Service Worker fetch routing never matches `/api/*`, `/photos`, `/documents`, `/receipt`, `/labels`, `/uploads`, map tiles, or requests carrying `Authorization`, and `privacySafeCachePlugin` rejects any response carrying `Set-Cookie` or `Cache-Control: no-store|private`.
+- **Session & Logout Cache Hygiene:** `AuthContext.logout()` triggers `clearRuntimeCachesOnLogout()`, deleting runtime caches (`medibridge-ocr-v1`, `medibridge-fonts-v1`, etc.) while leaving the `/sw.js` shell worker intact, and Remember-me HTTP-only cookies pass directly between browser and backend API without SW interception.
+- **No Offline Write Queuing:** Non-GET mutations reject cleanly when offline (`OFFLINE_ACTION_BLOCKED`) and offline write buttons are disabled in the UI, eliminating duplicate submissions, stale verification claims, or replay conflicts.
