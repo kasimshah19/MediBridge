@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import Spinner from '../ui/Spinner';
 
@@ -7,6 +8,7 @@ import Spinner from '../ui/Spinner';
  * and handles approval status for pharmacists and NGOs.
  */
 export default function ProtectedRoute({ allowedRoles = [] }) {
+  const { t } = useTranslation('common');
   const { user, loading } = useAuth();
   const location = useLocation();
 
@@ -14,7 +16,7 @@ export default function ProtectedRoute({ allowedRoles = [] }) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAFAFA]">
         <Spinner size="lg" />
-        <p className="text-xs text-text-muted mt-3">Verifying authorization</p>
+        <p className="text-xs text-text-muted mt-3">{t('authCheck.verifying')}</p>
       </div>
     );
   }

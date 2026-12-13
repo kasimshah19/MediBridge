@@ -1,4 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
 import { useSearchParams, Link } from 'react-router-dom';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -94,10 +97,12 @@ function buildInitialDecisions(transfer) {
   return initial;
 }
 
-function mapHandoverError(err, actionLabel = 'verify this handover pass') {
+function mapHandoverError(err, actionLabel, t) {
   const status = err?.response?.status;
   const reason = err?.response?.data?.reason;
-  const serverMsg = err?.response?.data?.message || '';
+  const serverMsg = err?.response?.data?.errorCode
+    ? getApiErrorMessage(err, '')
+    : err?.response?.data?.message || '';
 
   const isNetworkOrTimeout =
     !err?.response ||
@@ -109,7 +114,7 @@ function mapHandoverError(err, actionLabel = 'verify this handover pass') {
     return {
       reason: 'network',
       canRetry: true,
-      message: `Connection interrupted while trying to ${actionLabel} (server may be waking up). Tap Retry below.`,
+      message: t('handoverScan.errors.network', { action: actionLabel }),
     };
   }
 
@@ -117,9 +122,7 @@ function mapHandoverError(err, actionLabel = 'verify this handover pass') {
     return {
       reason: 'attempts_exhausted',
       canRetry: false,
-      message:
-        serverMsg ||
-        'Too many failed verification attempts. Please ask the donor to generate a new QR.',
+      message: serverMsg || t('handoverScan.errors.attemptsExhausted'),
     };
   }
 
@@ -127,9 +130,7 @@ function mapHandoverError(err, actionLabel = 'verify this handover pass') {
     return {
       reason: 'already_used',
       canRetry: false,
-      message:
-        serverMsg ||
-        'This QR was already used. Ask the donor to generate a new pass if items remain.',
+      message: serverMsg || t('handoverScan.errors.alreadyUsed'),
     };
   }
 
@@ -137,9 +138,7 @@ function mapHandoverError(err, actionLabel = 'verify this handover pass') {
     return {
       reason: 'scan_timed_out',
       canRetry: false,
-      message:
-        serverMsg ||
-        'Verification hold timed out before confirmation. Please ask the donor to generate a new QR.',
+      message: serverMsg || t('handoverScan.errors.scanTimedOut'),
     };
   }
 
@@ -147,22 +146,22 @@ function mapHandoverError(err, actionLabel = 'verify this handover pass') {
     return {
       reason: 'wrong_organization',
       canRetry: false,
-      message:
-        serverMsg ||
-        'This handover belongs to another organization or scanner account.',
+      message: serverMsg || t('handoverScan.errors.wrongOrganization'),
     };
   }
 
   return {
     reason: reason || 'invalid_or_expired',
     canRetry: false,
-    message:
-      serverMsg ||
-      'The QR expired. Ask the donor to generate a new QR.',
+    message: serverMsg || t('handoverScan.errors.invalidOrExpired'),
   };
 }
 
 export const NgoHandoverScanPage = () => {
+  const { t } = useTranslation('ngo');
+  const tRef = useRef(t);
+  tRef.current = t;
+  usePageMeta({ title: t('handoverScan.pageTitle') });
   const [searchParams] = useSearchParams();
 
   const urlCode = (searchParams.get('code') || '').trim().toUpperCase();
@@ -258,13 +257,11 @@ export const NgoHandoverScanPage = () => {
         setSubmitCanRetry(false);
         setQrInvalidated(false);
         setScannerResetTrigger((n) => n + 1);
-        setLookupError(
-          'Verification hold expired. Please ask the donor for a new QR and scan again.'
-        );
+        setLookupError(tRef.current('handoverScan.errors.holdExpired'));
         setLookupErrorInfo({
           reason: 'scan_timed_out',
           canRetry: false,
-          message: 'Verification hold expired. Please ask the donor for a new QR and scan again.',
+          message: tRef.current('handoverScan.errors.holdExpired'),
         });
       }
     };
@@ -280,7 +277,7 @@ export const NgoHandoverScanPage = () => {
     const cleanCode = (code || '').trim().toUpperCase();
 
     if (!cleanToken) {
-      setLookupError('Please enter or scan the 10-character handover token.');
+      setLookupError(tRef.current('handoverScan.errors.missingToken'));
       setLookupErrorInfo({ reason: 'invalid_or_expired', canRetry: false });
       return;
     }
@@ -331,7 +328,7 @@ export const NgoHandoverScanPage = () => {
     } catch (err) {
       console.error('Handover lookup failed:', err);
       clearNgoScanSession();
-      const mapped = mapHandoverError(err, 'verify this handover pass');
+      const mapped = mapHandoverError(err, tRef.current('handoverScan.errors.actionVerify'), tRef.current);
       setLookupError(mapped.message);
       setLookupErrorInfo(mapped);
     } finally {
@@ -387,7 +384,7 @@ export const NgoHandoverScanPage = () => {
         handlePerformLookup(nextCode, parsed.token);
       } else {
         setTokenInput(decodedText.trim());
-        setLookupError('Unrecognized QR format. Please scan the MediBridge handover QR or switch to Manual Code.');
+        setLookupError(tRef.current('handoverScan.errors.unrecognizedQr'));
         setLookupErrorInfo({ reason: 'invalid_or_expired', canRetry: false });
       }
     },
@@ -412,18 +409,18 @@ export const NgoHandoverScanPage = () => {
       if (sub.decision === 'received') {
         const c = sub.checklist || {};
         if (!c.packagingIntact || !c.batchMatches || !c.expiryMatches || !c.quantityMatches) {
-          setSubmitError('All 4 physical verification checklist items must be checked for every received medicine.');
+          setSubmitError(t('handoverScan.errors.checklistIncomplete'));
           setSubmitCanRetry(false);
           return;
         }
         if (!sub.receivedQuantity || sub.receivedQuantity <= 0) {
-          setSubmitError('Please enter a valid received quantity for all accepted medicines.');
+          setSubmitError(t('handoverScan.errors.invalidQty'));
           setSubmitCanRetry(false);
           return;
         }
       } else if (sub.decision === 'rejected') {
         if (!sub.reasonCode) {
-          setSubmitError('Please select a rejection reason code for every rejected medicine.');
+          setSubmitError(t('handoverScan.errors.missingRejectReason'));
           setSubmitCanRetry(false);
           return;
         }
@@ -447,7 +444,7 @@ export const NgoHandoverScanPage = () => {
       }
     } catch (err) {
       console.error('Failed to receive transfer items:', err);
-      const mapped = mapHandoverError(err, 'confirm physical receipt');
+      const mapped = mapHandoverError(err, t('handoverScan.errors.actionConfirm'), t);
       if (mapped.reason === 'network') {
         setQrInvalidated(false);
         setSubmitCanRetry(true);
@@ -478,12 +475,12 @@ export const NgoHandoverScanPage = () => {
       setCancellingScan(true);
       await releaseHandoverScan(matchedTransfer.transferCode);
       setScanNotice(
-        `Verification scan for ${matchedTransfer.transferCode} cancelled. Donor has been notified.`
+        t('handoverScan.scanCancelledNotice', { code: matchedTransfer.transferCode })
       );
     } catch (err) {
       // If donor already generated a new QR or scan lapsed, still return cleanly to scan screen
       setScanNotice(
-        err.response?.data?.message || 'Scan session ended. Returned to scanner.'
+        getApiErrorMessage(err, t('handoverScan.scanEndedFallback'))
       );
     } finally {
       clearNgoScanSession();
@@ -517,9 +514,9 @@ export const NgoHandoverScanPage = () => {
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 mb-1 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Handovers</span>
+              <span>{t('handoverScan.backToHandovers')}</span>
             </Link>
-            <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Physical Handover Verification</h1>
+            <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">{t('handoverScan.title')}</h1>
           </div>
 
           <div className="flex items-center gap-2">
@@ -553,9 +550,9 @@ export const NgoHandoverScanPage = () => {
         {step === 1 && (
           <Card className="p-6 border border-slate-200 bg-white">
             <div className="text-center max-w-md mx-auto mb-6">
-              <h2 className="text-lg font-semibold text-slate-800">Scan Donor Handover Pass</h2>
+              <h2 className="text-lg font-semibold text-slate-800">{t('handoverScan.step1Title')}</h2>
               <p className="text-xs text-slate-500 mt-1">
-                Scan the QR code displayed on the donor's mobile screen or enter the 10-character verification pass code.
+                {t('handoverScan.step1Desc')}
               </p>
 
               {/* Mode Toggle */}
@@ -568,7 +565,7 @@ export const NgoHandoverScanPage = () => {
                   }`}
                 >
                   <QrCode className="w-3.5 h-3.5" />
-                  <span>Camera Scanner</span>
+                  <span>{t('handoverScan.cameraScannerMode')}</span>
                 </button>
                 <button
                   type="button"
@@ -578,7 +575,7 @@ export const NgoHandoverScanPage = () => {
                   }`}
                 >
                   <Keyboard className="w-3.5 h-3.5" />
-                  <span>Manual Code</span>
+                  <span>{t('handoverScan.manualCodeMode')}</span>
                 </button>
               </div>
             </div>
@@ -607,7 +604,7 @@ export const NgoHandoverScanPage = () => {
                     className="min-h-[36px] shrink-0 bg-white border-rose-300 text-rose-800 hover:bg-rose-100"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${lookingUp ? 'animate-spin' : ''}`} />
-                    Retry
+                    {t('handoverScan.retry')}
                   </Button>
                 )}
               </div>
@@ -630,12 +627,12 @@ export const NgoHandoverScanPage = () => {
               <div className="max-w-md mx-auto space-y-4">
                 <div>
                   <label htmlFor="handover-transfer-code" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Transfer Code (Optional if single match)
+                    {t('handoverScan.transferCodeLabel')}
                   </label>
                   <input
                     id="handover-transfer-code"
                     type="text"
-                    placeholder="TRF-2026-000001"
+                    placeholder={t('handoverScan.transferCodePlaceholder')}
                     value={transferCode}
                     onChange={(e) => setTransferCode(e.target.value.toUpperCase())}
                     className="w-full text-xs font-mono px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-500 bg-white"
@@ -644,7 +641,7 @@ export const NgoHandoverScanPage = () => {
 
                 <div>
                   <label htmlFor="handover-pass-code" className="block text-xs font-semibold text-slate-700 mb-1">
-                    10-Character Handover Pass Code *
+                    {t('handoverScan.passCodeLabel')}
                   </label>
                   <ManualCodeInput
                     id="handover-pass-code"
@@ -663,10 +660,10 @@ export const NgoHandoverScanPage = () => {
                   {lookingUp ? (
                     <>
                       <Spinner size="sm" className="mr-2" />
-                      <span>Verifying Pass...</span>
+                      <span>{t('handoverScan.verifyingPass')}</span>
                     </>
                   ) : (
-                    <span>Verify Handover Pass</span>
+                    <span>{t('handoverScan.verifyPassBtn')}</span>
                   )}
                 </Button>
               </div>
@@ -687,7 +684,7 @@ export const NgoHandoverScanPage = () => {
                     </span>
                     <span className="text-xs bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
                       <ShieldCheck className="w-3.5 h-3.5" />
-                      Pass Verified
+                      {t('handoverScan.passVerifiedBadge')}
                     </span>
                     {scanExpiresAt && (
                       <span
@@ -699,15 +696,19 @@ export const NgoHandoverScanPage = () => {
                         }`}
                       >
                         <Clock className="w-3.5 h-3.5" />
-                        Hold {formatHoldMMSS(holdSecondsLeft)}
+                        {t('handoverScan.holdTimer', { time: formatHoldMMSS(holdSecondsLeft) })}
                       </span>
                     )}
                   </div>
                   <h3 className="font-semibold text-slate-900 text-base mt-2">
-                    Donor: {matchedTransfer.donor?.displayName || 'Verified Donor'}
+                    {t('handoverScan.donorPrefix', {
+                      name: matchedTransfer.donor?.displayName || t('handoverScan.verifiedDonorFallback'),
+                    })}
                   </h3>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Pickup Location: {formatPickupAddress(matchedTransfer.donationId?.pickupAddress)}
+                    {t('handoverScan.pickupPrefix', {
+                      address: formatPickupAddress(matchedTransfer.donationId?.pickupAddress),
+                    })}
                   </p>
                 </div>
 
@@ -717,7 +718,7 @@ export const NgoHandoverScanPage = () => {
                   className="text-xs min-h-[44px] border-rose-300 text-rose-700 hover:bg-rose-50 self-start sm:self-auto"
                 >
                   <XCircle className="w-4 h-4 mr-1.5" />
-                  Cancel scan
+                  {t('handoverScan.cancelScanBtn')}
                 </Button>
               </div>
             </Card>
@@ -741,7 +742,7 @@ export const NgoHandoverScanPage = () => {
                       className="min-h-[44px] bg-white border-rose-300 text-rose-800 hover:bg-rose-100"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${submitting ? 'animate-spin' : ''}`} />
-                      Retry
+                      {t('handoverScan.retry')}
                     </Button>
                   )}
                   {qrInvalidated && (
@@ -761,7 +762,7 @@ export const NgoHandoverScanPage = () => {
                       }}
                       className="min-h-[44px] shrink-0 bg-white"
                     >
-                      Return to scanner
+                      {t('handoverScan.returnToScanner')}
                     </Button>
                   )}
                 </div>
@@ -771,7 +772,7 @@ export const NgoHandoverScanPage = () => {
             {/* Items Inspection List */}
             <div className="space-y-4">
               <h3 className="font-semibold text-slate-900 text-base">
-                Physical Inspection & Receipt Manifest ({matchedTransfer.items?.length || 0} items)
+                {t('handoverScan.manifestHeading', { count: matchedTransfer.items?.length || 0 })}
               </h3>
 
               {matchedTransfer.items?.map((item) => (
@@ -787,7 +788,7 @@ export const NgoHandoverScanPage = () => {
             {/* Bottom Actions */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 bg-white border border-slate-200 rounded-2xl shadow-xs">
               <div className="text-xs text-slate-500">
-                Confirming physical receipt permanently updates the SHA-256 chain of custody and issues an official handover receipt.
+                {t('handoverScan.bottomLegalNote')}
               </div>
 
               <Button
@@ -800,12 +801,12 @@ export const NgoHandoverScanPage = () => {
                 {submitting ? (
                   <>
                     <Spinner size="sm" className="mr-2" />
-                    <span>Sealing Ledger & Receiving...</span>
+                    <span>{t('handoverScan.sealingBtn')}</span>
                   </>
                 ) : (
                   <>
                     <CheckCircle className="w-4 h-4 mr-2" />
-                    <span>Confirm Physical Receipt</span>
+                    <span>{t('handoverScan.confirmReceiptBtn')}</span>
                   </>
                 )}
               </Button>
@@ -820,28 +821,28 @@ export const NgoHandoverScanPage = () => {
               <FileText className="w-6 h-6" />
             </div>
 
-            <h2 className="text-2xl font-semibold text-slate-900">Receipt decisions recorded</h2>
+            <h2 className="text-2xl font-semibold text-slate-900">{t('handoverScan.successHeading')}</h2>
             <p className="text-sm text-slate-600 mt-2 mb-6">
-              Transfer <strong className="font-mono text-slate-800">{completedTransfer.transferCode}</strong> has been updated with the receipt decisions below. Completed transfers can include rejected items; check each outcome in the receipt.
+              {t('handoverScan.successDescPrefix')} <strong className="font-mono text-slate-800">{completedTransfer.transferCode}</strong> {t('handoverScan.successDescSuffix')}
             </p>
 
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs space-y-2 mb-6 text-left">
               <div className="flex justify-between">
-                <span className="text-slate-500">Status:</span>
+                <span className="text-slate-500">{t('handoverScan.statusLabel')}</span>
                 <span className="font-medium text-slate-800 capitalize">{completedTransfer.status?.replaceAll('_', ' ')}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Items Received:</span>
+                <span className="text-slate-500">{t('handoverScan.itemsReceivedLabel')}</span>
                 <span className="font-semibold text-slate-800">
-                  {completedTransfer.items?.filter((i) => i.status === 'received').length || 0} medicines
+                  {t('handoverScan.medicinesCount', { count: completedTransfer.items?.filter((i) => i.status === 'received').length || 0 })}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Items rejected:</span>
+                <span className="text-slate-500">{t('handoverScan.itemsRejectedLabel')}</span>
                 <span className="font-medium text-slate-800">{completedTransfer.items?.filter(item => item.status === 'rejected').length || 0}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Items pending:</span>
+                <span className="text-slate-500">{t('handoverScan.itemsPendingLabel')}</span>
                 <span className="font-medium text-slate-800">{completedTransfer.items?.filter(item => item.status === 'pending').length || 0}</span>
               </div>
             </div>
@@ -857,7 +858,7 @@ export const NgoHandoverScanPage = () => {
 
               <Link to="/ngo/handovers" className="w-full sm:w-auto">
                 <Button variant="outline" size="md" className="w-full">
-                  Back to Handovers
+                  {t('handoverScan.backToHandoversBtn')}
                 </Button>
               </Link>
             </div>
@@ -868,10 +869,10 @@ export const NgoHandoverScanPage = () => {
           isOpen={cancelConfirmOpen}
           onClose={() => setCancelConfirmOpen(false)}
           onConfirm={handleConfirmCancelScan}
-          title="Cancel verification scan?"
-          description="Releasing this scan will stop the verification hold and notify the donor so they can generate a new handover QR pass."
-          confirmText="Yes, cancel scan"
-          cancelText="Keep verifying"
+          title={t('handoverScan.cancelDialogTitle')}
+          description={t('handoverScan.cancelDialogDesc')}
+          confirmText={t('handoverScan.cancelDialogConfirm')}
+          cancelText={t('handoverScan.cancelDialogKeep')}
           variant="danger"
           isLoading={cancellingScan}
         />

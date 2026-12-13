@@ -486,6 +486,7 @@ export const runExpiryCheck = async ({
               name: donorUser.name,
               count,
               type: 'expired',
+              lang: donorUser.preferredLanguage || 'en',
             });
           }
         }
@@ -524,6 +525,7 @@ export const runExpiryCheck = async ({
               name: donorUser.name,
               count,
               type: 'warning',
+              lang: donorUser.preferredLanguage || 'en',
             });
           }
         }

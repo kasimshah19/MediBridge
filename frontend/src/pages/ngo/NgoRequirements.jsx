@@ -1,16 +1,12 @@
 import RequestError from '../../components/ui/RequestError';
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
 import { useSearchParams } from 'react-router-dom';
 import {
   FilePlus,
   Search,
-  Filter,
-  AlertCircle,
-  Clock,
-  CheckCircle2,
-  Calendar,
-  Layers,
-  XCircle,
   AlertTriangle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -26,39 +22,30 @@ import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
 
-const TABS = [
-  { key: 'open', label: 'Open Demands' },
-  { key: 'fulfilled', label: 'Fulfilled' },
-  { key: 'all', label: 'All Requests' },
-];
+const TAB_KEYS = ['open', 'fulfilled', 'all'];
 
 const UNITS = ['strip', 'bottle', 'tube', 'vial', 'box', 'pack'];
-const URGENCIES = [
-  { value: 'routine', label: 'Routine (Standard Stock)' },
-  { value: 'soon', label: 'Soon (Within 1-2 Weeks)' },
-  { value: 'urgent', label: 'Urgent (Immediate Patient Need)' },
-];
+const URGENCY_VALUES = ['routine', 'soon', 'urgent'];
 
 // Client-side compliance keyword lists for instant feedback
 const NON_COMPLIANT_KEYWORDS = [
   {
     type: 'controlled',
     words: ['morphine', 'codeine', 'fentanyl', 'tramadol', 'alprazolam', 'diazepam', 'clonazepam', 'lorazepam', 'methadone', 'ketamine'],
-    msg: 'Controlled substances or narcotics are strictly prohibited from donation matching under Indian drug laws.',
   },
   {
     type: 'cold_chain',
     words: ['insulin', 'vaccine', 'vaccin', 'interferon', 'erythropoietin', 'botox', 'adalimumab'],
-    msg: 'Cold-chain items requiring 2-8°C refrigerated storage cannot be matched via standard logistics.',
   },
   {
     type: 'injection',
     words: ['injection', 'inj', 'infusion', 'ampoule', 'iv drip'],
-    msg: 'Injectable medications and infusions cannot be posted for safety reasons.',
   },
 ];
 
 export default function NgoRequirements() {
+  const { t } = useTranslation('ngo');
+  usePageMeta({ title: t('requirements.pageTitle') });
   const [searchParams, setSearchParams] = useSearchParams();
   const [currentTab, setCurrentTab] = useState('open');
   const [requirements, setRequirements] = useState([]);
@@ -123,7 +110,7 @@ export default function NgoRequirements() {
       setRequirements(res.data?.requirements || []);
     } catch (err) {
       if (request !== requestSequence.current) return;
-      setError(err.response?.data?.message || 'The request failed. Please try again.');
+      setError(getApiErrorMessage(err, t('requirements.fetchError')));
     } finally {
       if (request === requestSequence.current) setLoading(false);
     }
@@ -147,7 +134,7 @@ export default function NgoRequirements() {
     for (const group of NON_COMPLIANT_KEYWORDS) {
       for (const kw of group.words) {
         if (combined.includes(kw)) {
-          setComplianceWarning(group.msg);
+          setComplianceWarning(t(`requirements.compliance.${group.type}`));
           return;
         }
       }
@@ -169,11 +156,11 @@ export default function NgoRequirements() {
         quantityNeeded: parseInt(formData.quantityNeeded, 10),
         neededBy: formData.neededBy || undefined,
       });
-      toast.success('Medicine requirement published successfully!');
+      toast.success(t('requirements.publishedToast'));
       setCreateModalOpen(false);
       fetchRequirements();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to post requirement.');
+      toast.error(getApiErrorMessage(err, t('requirements.postError')));
     } finally {
       setSubmitting(false);
     }
@@ -205,11 +192,11 @@ export default function NgoRequirements() {
         description: formData.description,
         neededBy: formData.neededBy || undefined,
       });
-      toast.success('Requirement updated.');
+      toast.success(t('requirements.updatedToast'));
       setEditModalOpen(false);
       fetchRequirements();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to update requirement.');
+      toast.error(getApiErrorMessage(err, t('requirements.updateError')));
     } finally {
       setSubmitting(false);
     }
@@ -217,7 +204,7 @@ export default function NgoRequirements() {
 
   const handleOpenClose = (req) => {
     setSelectedReq(req);
-    setCloseReason('Supplies fulfilled from local clinic stock');
+    setCloseReason(t('requirements.defaultCloseReason'));
     setCloseModalOpen(true);
   };
 
@@ -227,11 +214,11 @@ export default function NgoRequirements() {
     setSubmitting(true);
     try {
       await closeRequirement(selectedReq._id, { reason: closeReason.trim() });
-      toast.success('Requirement closed.');
+      toast.success(t('requirements.closedToast'));
       setCloseModalOpen(false);
       fetchRequirements();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to close requirement.');
+      toast.error(getApiErrorMessage(err, t('requirements.closeError')));
     } finally {
       setSubmitting(false);
     }
@@ -252,10 +239,10 @@ export default function NgoRequirements() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
-            Clinic Medicine Requirements
+            {t('requirements.title')}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Post and track specific medicine demands required by your clinic or outreach camps.
+            {t('requirements.subtitle')}
           </p>
         </div>
 
@@ -278,24 +265,24 @@ export default function NgoRequirements() {
           }}
         >
           <FilePlus className="w-4 h-4" />
-          <span>Post New Requirement</span>
+          <span>{t('requirements.postBtn')}</span>
         </Button>
       </div>
 
       {/* Tabs & Search */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 border-b border-slate-200 pb-2">
         <div className="flex space-x-1 sm:space-x-4">
-          {TABS.map((tab) => (
+          {TAB_KEYS.map((tabKey) => (
             <button
-              key={tab.key}
-              onClick={() => setCurrentTab(tab.key)}
+              key={tabKey}
+              onClick={() => setCurrentTab(tabKey)}
               className={`py-2 px-3 sm:px-4 text-xs sm:text-sm font-semibold border-b-2 transition ${
-                currentTab === tab.key
+                currentTab === tabKey
                   ? 'border-teal-600 text-primary-700'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
-              {tab.label}
+              {t(`requirements.tabs.${tabKey}`)}
             </button>
           ))}
         </div>
@@ -304,7 +291,7 @@ export default function NgoRequirements() {
           <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search requirements..."
+            placeholder={t('requirements.searchPlaceholder')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20"
@@ -316,18 +303,18 @@ export default function NgoRequirements() {
       {loading ? (
         <div className="py-24 flex flex-col items-center justify-center gap-2 text-text-muted">
           <Spinner size="lg" />
-          <span className="text-xs">Loading requirements...</span>
+          <span className="text-xs">{t('requirements.loading')}</span>
         </div>
       ) : error ? (
-          <RequestError title="Unable to load requirements" message={error} onRetry={fetchRequirements} />
+          <RequestError title={t('requirements.errTitle')} message={error} onRetry={fetchRequirements} />
         ) : filtered.length === 0 ? (
         <EmptyState
           icon={FilePlus}
-          title="No Requirements Posted"
+          title={t('requirements.emptyTitle')}
           description={
             currentTab === 'open'
-              ? 'You have no open requirements. Publish what medicines your community clinic needs.'
-              : 'No matching requirements found.'
+              ? t('requirements.emptyOpen')
+              : t('requirements.emptyOther')
           }
           action={
             <Button
@@ -336,7 +323,7 @@ export default function NgoRequirements() {
               className="bg-primary-700 hover:bg-primary-800"
               onClick={() => setCreateModalOpen(true)}
             >
-              Post First Requirement
+              {t('requirements.emptyAction')}
             </Button>
           }
         />
@@ -359,14 +346,14 @@ export default function NgoRequirements() {
       <Modal
         isOpen={createModalOpen}
         onClose={() => setCreateModalOpen(false)}
-        title="Post Medicine Requirement"
+        title={t('requirements.createModalTitle')}
       >
         <form onSubmit={handleCreateSubmit} className="space-y-4">
           {complianceWarning && (
             <div className="bg-rose-50 border border-rose-200 rounded-lg p-3 text-xs text-rose-800 flex items-start gap-2.5 animate-shake">
               <AlertTriangle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
               <div>
-                <strong className="block font-semibold">Compliance Warning</strong>
+                <strong className="block font-semibold">{t('requirements.compliance.warningHeading')}</strong>
                 <span>{complianceWarning}</span>
               </div>
             </div>
@@ -374,14 +361,14 @@ export default function NgoRequirements() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700  mb-1">
-              Medicine Name *
+              {t('requirements.medNameLabel')}
             </label>
             <input
               type="text"
               required
               minLength={2}
               maxLength={80}
-              placeholder="e.g. Paracetamol 500mg, Amoxicillin..."
+              placeholder={t('requirements.medNamePlaceholder')}
               value={formData.medicineName}
               onChange={handleNameChange}
               className="w-full text-sm border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
@@ -390,12 +377,12 @@ export default function NgoRequirements() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700  mb-1">
-              Generic Name (Optional)
+              {t('requirements.genericNameLabel')}
             </label>
             <input
               type="text"
               maxLength={80}
-              placeholder="e.g. Acetaminophen, Amoxicillin Trihydrate..."
+              placeholder={t('requirements.genericNamePlaceholder')}
               value={formData.genericName}
               onChange={handleGenericChange}
               className="w-full text-sm border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
@@ -405,7 +392,7 @@ export default function NgoRequirements() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700  mb-1">
-                Quantity Needed *
+                {t('requirements.qtyNeededLabel')}
               </label>
               <input
                 type="number"
@@ -420,17 +407,17 @@ export default function NgoRequirements() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700  mb-1">
-                Unit
+                {t('requirements.unitLabel')}
               </label>
               <select
-                aria-label="Medicine unit"
+                aria-label={t('requirements.unitAria')}
                 value={formData.unit}
                 onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
-                className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 capitalize"
+                className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
               >
                 {UNITS.map((u) => (
                   <option key={u} value={u}>
-                    {u}
+                    {t(`requirements.units.${u}`)}
                   </option>
                 ))}
               </select>
@@ -440,17 +427,17 @@ export default function NgoRequirements() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700  mb-1">
-                Urgency
+                {t('requirements.urgencyLabel')}
               </label>
               <select
-                aria-label="Requirement urgency"
+                aria-label={t('requirements.urgencyAria')}
                 value={formData.urgency}
                 onChange={(e) => setFormData({ ...formData, urgency: e.target.value })}
                 className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
               >
-                {URGENCIES.map((urg) => (
-                  <option key={urg.value} value={urg.value}>
-                    {urg.label}
+                {URGENCY_VALUES.map((val) => (
+                  <option key={val} value={val}>
+                    {t(`requirements.urgencies.${val}`)}
                   </option>
                 ))}
               </select>
@@ -458,7 +445,7 @@ export default function NgoRequirements() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700  mb-1">
-                Needed By Date (Optional)
+                {t('requirements.neededByLabel')}
               </label>
               <input
                 type="date"
@@ -472,12 +459,12 @@ export default function NgoRequirements() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700  mb-1">
-              Description / Patient Need
+              {t('requirements.descLabel')}
             </label>
             <textarea
               rows={2}
               maxLength={500}
-              placeholder="e.g. Free medical camp in Dharavi scheduled next Saturday..."
+              placeholder={t('requirements.descPlaceholder')}
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
@@ -492,7 +479,7 @@ export default function NgoRequirements() {
               onClick={() => setCreateModalOpen(false)}
               disabled={submitting}
             >
-              Cancel
+              {t('requirements.cancel')}
             </Button>
             <Button
               type="submit"
@@ -501,7 +488,7 @@ export default function NgoRequirements() {
               disabled={submitting || Boolean(complianceWarning)}
               className="bg-primary-700 hover:bg-primary-800"
             >
-              {submitting ? 'Publishing...' : 'Publish Requirement'}
+              {submitting ? t('requirements.publishing') : t('requirements.publishBtn')}
             </Button>
           </div>
         </form>
@@ -511,7 +498,7 @@ export default function NgoRequirements() {
       <Modal
         isOpen={editModalOpen}
         onClose={() => setEditModalOpen(false)}
-        title="Edit Requirement"
+        title={t('requirements.editModalTitle')}
       >
         <form onSubmit={handleEditSubmit} className="space-y-4">
           <p className="text-xs text-slate-600 font-semibold">{formData.medicineName}</p>
@@ -519,7 +506,7 @@ export default function NgoRequirements() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700  mb-1">
-                Quantity Needed
+                {t('requirements.qtyLabelEdit')}
               </label>
               <input
                 type="number"
@@ -533,17 +520,17 @@ export default function NgoRequirements() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700  mb-1">
-                Urgency
+                {t('requirements.urgencyLabel')}
               </label>
               <select
-                aria-label="Requirement urgency"
+                aria-label={t('requirements.urgencyAria')}
                 value={formData.urgency}
                 onChange={(e) => setFormData({ ...formData, urgency: e.target.value })}
                 className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white"
               >
-                {URGENCIES.map((urg) => (
-                  <option key={urg.value} value={urg.value}>
-                    {urg.label}
+                {URGENCY_VALUES.map((val) => (
+                  <option key={val} value={val}>
+                    {t(`requirements.urgencies.${val}`)}
                   </option>
                 ))}
               </select>
@@ -552,7 +539,7 @@ export default function NgoRequirements() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700  mb-1">
-              Description
+              {t('requirements.descLabelEdit')}
             </label>
             <textarea
               rows={2}
@@ -571,7 +558,7 @@ export default function NgoRequirements() {
               onClick={() => setEditModalOpen(false)}
               disabled={submitting}
             >
-              Cancel
+              {t('requirements.cancel')}
             </Button>
             <Button
               type="submit"
@@ -580,7 +567,7 @@ export default function NgoRequirements() {
               disabled={submitting}
               className="bg-primary-700 hover:bg-primary-800"
             >
-              {submitting ? 'Saving...' : 'Save Changes'}
+              {submitting ? t('requirements.saving') : t('requirements.saveBtn')}
             </Button>
           </div>
         </form>
@@ -590,16 +577,16 @@ export default function NgoRequirements() {
       <Modal
         isOpen={closeModalOpen}
         onClose={() => setCloseModalOpen(false)}
-        title="Close Requirement"
+        title={t('requirements.closeModalTitle')}
       >
         <form onSubmit={handleConfirmClose} className="space-y-4">
           <p className="text-xs text-slate-600">
-            Closing <strong>{selectedReq?.medicineName}</strong> will remove it from matching and discovery queues.
+            {t('requirements.closeConfirmPrefix')} <strong>{selectedReq?.medicineName}</strong> {t('requirements.closeConfirmSuffix')}
           </p>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700  mb-1">
-              Reason for Closing
+              {t('requirements.closeReasonLabel')}
             </label>
             <input
               type="text"
@@ -618,7 +605,7 @@ export default function NgoRequirements() {
               onClick={() => setCloseModalOpen(false)}
               disabled={submitting}
             >
-              Back
+              {t('requirements.back')}
             </Button>
             <Button
               type="submit"
@@ -627,7 +614,7 @@ export default function NgoRequirements() {
               disabled={submitting}
               className="bg-rose-600 hover:bg-rose-700"
             >
-              {submitting ? 'Closing...' : 'Close Requirement'}
+              {submitting ? t('requirements.closing') : t('requirements.closeBtn')}
             </Button>
           </div>
         </form>

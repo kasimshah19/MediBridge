@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { HelpCircle, X, ShieldCheck, Clock, AlertCircle, AlertTriangle } from 'lucide-react';
 import { getPublicConfig } from '../../api/public.api.js';
 
 export default function PriorityLegendPopover() {
+  const { t } = useTranslation('common');
   const [isOpen, setIsOpen] = useState(false);
   const [thresholds, setThresholds] = useState({
     critical: 30,
@@ -29,16 +31,17 @@ export default function PriorityLegendPopover() {
         aria-expanded={isOpen}
       >
         <HelpCircle size={14} />
-        <span>Priority Rules</span>
+        <span>{t('priorities.legendButton')}</span>
       </button>
 
       {isOpen && (
         <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white border border-slate-200 shadow-xl p-4 z-50 text-xs text-slate-700 animate-in fade-in zoom-in-95 duration-150">
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-            <h5 className="font-bold text-slate-900">Shelf-Life Priority Tiers</h5>
+            <h5 className="font-bold text-slate-900">{t('priorities.legendTitle')}</h5>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
+              aria-label={t('actions.close')}
               className="p-1 rounded-md text-text-muted hover:text-slate-600 hover:bg-slate-100"
             >
               <X size={14} />
@@ -51,9 +54,9 @@ export default function PriorityLegendPopover() {
                 <AlertTriangle size={13} />
               </span>
               <div>
-                <strong className="text-rose-700 font-semibold">Critical:</strong>
+                <strong className="text-rose-700 font-semibold">{t('priorities.short.critical')}:</strong>
                 <p className="text-slate-500 mt-0.5">
-                  ≤ {thresholds.critical} calendar days left. Requires immediate verification and matching.
+                  {t('priorities.tierCriticalDesc', { days: thresholds.critical })}
                 </p>
               </div>
             </div>
@@ -63,9 +66,9 @@ export default function PriorityLegendPopover() {
                 <AlertCircle size={13} />
               </span>
               <div>
-                <strong className="text-amber-700 font-semibold">High:</strong>
+                <strong className="text-amber-700 font-semibold">{t('priorities.short.high')}:</strong>
                 <p className="text-slate-500 mt-0.5">
-                  {thresholds.critical + 1} to {thresholds.high} calendar days left. Prioritized queue.
+                  {t('priorities.tierHighDesc', { min: thresholds.critical + 1, max: thresholds.high })}
                 </p>
               </div>
             </div>
@@ -75,9 +78,9 @@ export default function PriorityLegendPopover() {
                 <Clock size={13} />
               </span>
               <div>
-                <strong className="text-sky-700 font-semibold">Medium:</strong>
+                <strong className="text-sky-700 font-semibold">{t('priorities.short.medium')}:</strong>
                 <p className="text-slate-500 mt-0.5">
-                  {thresholds.high + 1} to {thresholds.medium} calendar days left. Standard queue.
+                  {t('priorities.tierMediumDesc', { min: thresholds.high + 1, max: thresholds.medium })}
                 </p>
               </div>
             </div>
@@ -87,16 +90,16 @@ export default function PriorityLegendPopover() {
                 <ShieldCheck size={13} />
               </span>
               <div>
-                <strong className="text-emerald-700 font-semibold">Normal:</strong>
+                <strong className="text-emerald-700 font-semibold">{t('priorities.short.normal')}:</strong>
                 <p className="text-slate-500 mt-0.5">
-                  &gt; {thresholds.medium} calendar days left. Ample shelf-life reserve.
+                  {t('priorities.tierNormalDesc', { days: thresholds.medium })}
                 </p>
               </div>
             </div>
           </div>
 
           <p className="mt-3 pt-2 border-t border-slate-100 text-[11px] text-text-muted">
-            Dates calculated relative to midnight Asia/Kolkata (IST).
+            {t('priorities.istFooter')}
           </p>
         </div>
       )}

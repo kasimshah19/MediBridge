@@ -8,6 +8,8 @@ import {
   ACCOUNT_STATUS_ARRAY,
   APPROVAL_STATUS,
   APPROVAL_STATUS_ARRAY,
+  SUPPORTED_LANGUAGES,
+  DEFAULT_LANGUAGE,
 } from '../config/constants.js';
 
 const userSchema = new mongoose.Schema(
@@ -142,6 +144,11 @@ const userSchema = new mongoose.Schema(
     emailVerified: {
       type: Boolean,
       default: false,
+    },
+    preferredLanguage: {
+      type: String,
+      enum: SUPPORTED_LANGUAGES,
+      default: DEFAULT_LANGUAGE,
     },
     failedLoginAttempts: {
       type: Number,

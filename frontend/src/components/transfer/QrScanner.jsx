@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Html5Qrcode } from 'html5-qrcode';
 import Button from '../ui/Button';
 import { Camera, Image as ImageIcon, AlertCircle, RefreshCw } from 'lucide-react';
@@ -13,6 +14,9 @@ export const QrScanner = ({
   disabled = false,
   resetTrigger = 0,
 }) => {
+  const { t } = useTranslation('common');
+  const tRef = useRef(t);
+  tRef.current = t;
   const [scannerStarted, setScannerStarted] = useState(false);
   const [scanLocked, setScanLocked] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
@@ -49,7 +53,7 @@ export const QrScanner = ({
 
       if (typeof navigator === 'undefined' || !navigator.mediaDevices) {
         setHasCamera(false);
-        setErrorMessage('Camera scanner is unavailable in this browser/context. Use QR image upload or manual code.');
+        setErrorMessage(tRef.current('transferReceive.qrScanner.cameraUnavailable'));
         return undefined;
       }
 
@@ -58,7 +62,7 @@ export const QrScanner = ({
           if (cancelled) return;
           if (!cameras || cameras.length === 0) {
             setHasCamera(false);
-            setErrorMessage('No camera found on this device. You can upload a QR image below.');
+            setErrorMessage(tRef.current('transferReceive.qrScanner.noCameraFound'));
             return;
           }
 
@@ -97,7 +101,7 @@ export const QrScanner = ({
               console.warn('Unable to start camera:', err);
               if (!cancelled) {
                 setScannerStarted(false);
-                setErrorMessage('Camera access denied or unavailable. Please upload a photo instead.');
+                setErrorMessage(tRef.current('transferReceive.qrScanner.cameraDenied'));
               }
             });
         })
@@ -105,13 +109,13 @@ export const QrScanner = ({
           console.warn('Camera enumeration error:', err);
           if (!cancelled) {
             setHasCamera(false);
-            setErrorMessage('Camera permission not granted. You can scan by uploading an image.');
+            setErrorMessage(tRef.current('transferReceive.qrScanner.permissionDenied'));
           }
         });
     } catch (syncErr) {
       console.warn('QR Scanner initialization error:', syncErr);
       setHasCamera(false);
-      setErrorMessage('Camera scanner is unavailable. You can scan by uploading an image or use manual code.');
+      setErrorMessage(tRef.current('transferReceive.qrScanner.initError'));
     }
 
     return () => {
@@ -155,7 +159,7 @@ export const QrScanner = ({
         onScanSuccessRef.current(decoded);
       }
     } catch {
-      setErrorMessage('No valid QR code detected in the selected image.');
+      setErrorMessage(t('transferReceive.qrScanner.noValidQr'));
     } finally {
       if (e.target) {
         e.target.value = '';
@@ -172,14 +176,14 @@ export const QrScanner = ({
         {!scannerStarted && !errorMessage && !scanLocked && (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-300 p-4">
             <Camera className="w-10 h-10 text-teal-400 mb-2" />
-            <p className="text-xs font-medium">Requesting camera access...</p>
+            <p className="text-xs font-medium">{t('transferReceive.qrScanner.requestingCamera')}</p>
           </div>
         )}
 
         {scanLocked && !errorMessage && (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-slate-900/90 text-slate-200">
             <Camera className="w-8 h-8 text-teal-400 mb-2" />
-            <p className="text-xs font-medium mb-3">QR detected. Verifying handover pass...</p>
+            <p className="text-xs font-medium mb-3">{t('transferReceive.qrScanner.qrDetectedVerifying')}</p>
             <Button
               type="button"
               size="sm"
@@ -188,7 +192,7 @@ export const QrScanner = ({
               className="text-xs"
             >
               <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
-              Scan another QR
+              {t('transferReceive.qrScanner.scanAnotherQr')}
             </Button>
           </div>
         )}
@@ -204,7 +208,7 @@ export const QrScanner = ({
               className="text-xs"
             >
               <ImageIcon className="w-3.5 h-3.5 mr-1.5" />
-              Upload Photo Instead
+              {t('transferReceive.qrScanner.uploadInstead')}
             </Button>
           </div>
         )}
@@ -228,7 +232,7 @@ export const QrScanner = ({
           className="text-xs text-slate-600 hover:text-slate-900"
         >
           <ImageIcon className="w-3.5 h-3.5 mr-1.5" />
-          Upload QR photo from gallery
+          {t('transferReceive.qrScanner.uploadFromGallery')}
         </Button>
         {scanLocked && (
           <Button
@@ -239,7 +243,7 @@ export const QrScanner = ({
             className="text-xs text-teal-700 hover:text-teal-900"
           >
             <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
-            Scan again
+            {t('transferReceive.qrScanner.scanAgain')}
           </Button>
         )}
       </div>

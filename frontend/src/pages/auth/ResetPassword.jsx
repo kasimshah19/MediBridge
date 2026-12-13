@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -8,25 +9,32 @@ import toast from 'react-hot-toast';
 import AuthLayout from '../../layouts/AuthLayout';
 import Button from '../../components/ui/Button';
 import { resetPassword } from '../../api/auth.api';
-
-const passwordPolicy = z
-  .string()
-  .min(8, 'Password must be at least 8 characters long')
-  .regex(/[A-Z]/, 'Must contain at least one letter')
-  .regex(/[a-z]/, 'Must contain at least one lowercase letter')
-  .regex(/[0-9]/, 'Must contain at least one number');
-
-const resetSchema = z
-  .object({
-    password: passwordPolicy,
-    confirmPassword: z.string({ required_error: 'Please confirm your password' }),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  });
+import usePageMeta from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 export default function ResetPassword() {
+  const { t } = useTranslation('auth');
+  usePageMeta({ title: t('resetPassword.pageTitle'), noIndex: true });
+
+  const resetSchema = useMemo(() => {
+    const passwordPolicy = z
+      .string()
+      .min(8, t('resetPassword.validation.passwordMin'))
+      .regex(/[A-Z]/, t('resetPassword.validation.passwordUpper'))
+      .regex(/[a-z]/, t('resetPassword.validation.passwordLower'))
+      .regex(/[0-9]/, t('resetPassword.validation.passwordNumber'));
+
+    return z
+      .object({
+        password: passwordPolicy,
+        confirmPassword: z.string({ required_error: t('resetPassword.validation.confirmRequired') }),
+      })
+      .refine((data) => data.password === data.confirmPassword, {
+        message: t('resetPassword.validation.passwordMismatch'),
+        path: ['confirmPassword'],
+      });
+  }, [t]);
+
   const { token } = useParams();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
@@ -53,9 +61,9 @@ export default function ResetPassword() {
     if (/[0-9]/.test(pwd)) score++;
     if (/[^A-Za-z0-9]/.test(pwd)) score++;
 
-    if (score <= 2) return { label: 'Weak', percent: 33, color: 'bg-rose-500' };
-    if (score <= 4) return { label: 'Medium', percent: 66, color: 'bg-amber-500' };
-    return { label: 'Strong', percent: 100, color: 'bg-emerald-500' };
+    if (score <= 2) return { label: t('register.strength.weak'), percent: 33, color: 'bg-rose-500' };
+    if (score <= 4) return { label: t('register.strength.medium'), percent: 66, color: 'bg-amber-500' };
+    return { label: t('register.strength.strong'), percent: 100, color: 'bg-emerald-500' };
   };
 
   const strength = getPasswordStrength(watchedPassword);
@@ -65,21 +73,19 @@ export default function ResetPassword() {
     try {
       await resetPassword(token, values);
       setIsSuccess(true);
-      toast.success('Password updated successfully!');
+      toast.success(t('resetPassword.successToast'));
       setTimeout(() => {
         navigate('/login', { replace: true });
       }, 2000);
     } catch (err) {
-      setApiError(
-        err.response?.data?.message || 'Password reset link is invalid or has expired.'
-      );
+      setApiError(getApiErrorMessage(err, t('resetPassword.invalidLink')));
     }
   };
 
   return (
     <AuthLayout
-      heading="Set a new password"
-      subheading="Choose a new password for your MediBridge account"
+      heading={t('resetPassword.heading')}
+      subheading={t('resetPassword.subheading')}
     >
       {apiError && (
         <div className="mb-5 p-3.5 rounded-lg bg-[#FEF2F2] border border-[#DC2626]/20 text-xs text-[#991B1B] flex items-start gap-2.5">
@@ -90,7 +96,7 @@ export default function ResetPassword() {
               to="/forgot-password"
               className="mt-1.5 inline-block text-[#0F766E] font-medium hover:underline"
             >
-              Request a new reset link
+              {t('resetPassword.requestNewLink')}
             </Link>
           </div>
         </div>
@@ -102,15 +108,15 @@ export default function ResetPassword() {
             <CheckCircle2 size={22} strokeWidth={1.5} />
           </div>
           <h4 className="text-base font-medium text-[#171717]">
-            Password updated
+            {t('resetPassword.successTitle')}
           </h4>
           <p className="text-xs text-[#525252]">
-            Redirecting to sign in with your updated credentials
+            {t('resetPassword.successDesc')}
           </p>
           <div className="pt-2">
             <Link to="/login">
               <Button variant="primary" size="md">
-                Sign in
+                {t('resetPassword.signIn')}
               </Button>
             </Link>
           </div>
@@ -119,7 +125,7 @@ export default function ResetPassword() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <label htmlFor="reset-password" className="block text-[13px] font-medium text-[#171717] mb-1.5">
-              New password
+              {t('resetPassword.newPasswordLabel')}
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
@@ -130,9 +136,9 @@ export default function ResetPassword() {
                 id="reset-password"
                 autoComplete="new-password"
                 aria-invalid={!!errors.password}
-                aria-describedby={errors.password ? "reset-password-error" : undefined}
+                aria-describedby={errors.password ? 'reset-password-error' : undefined}
                 {...register('password')}
-                placeholder="Minimum 8 characters"
+                placeholder={t('resetPassword.newPasswordPlaceholder')}
                 className={`w-full h-10 pl-9 pr-9 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                   errors.password ? 'border-[#DC2626]' : 'border-neutral-900/12 hover:border-neutral-900/25'
                 }`}
@@ -140,7 +146,7 @@ export default function ResetPassword() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? t('resetPassword.hidePassword') : t('resetPassword.showPassword')}
                 aria-pressed={showPassword}
                 className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-muted hover:text-[#171717]"
               >
@@ -155,7 +161,7 @@ export default function ResetPassword() {
           {watchedPassword && (
             <div className="p-2.5 rounded-lg bg-[#FAFAFA] border border-neutral-900/8 space-y-1.5">
               <div className="flex justify-between text-xs">
-                <span className="text-text-muted">Strength</span>
+                <span className="text-text-muted">{t('register.strengthLabel')}</span>
                 <span className="font-medium text-[#171717]">{strength.label}</span>
               </div>
               <div className="h-1 w-full bg-neutral-200 rounded-full overflow-hidden">
@@ -169,7 +175,7 @@ export default function ResetPassword() {
 
           <div>
             <label htmlFor="reset-confirmPassword" className="block text-[13px] font-medium text-[#171717] mb-1.5">
-              Confirm new password
+              {t('resetPassword.confirmLabel')}
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
@@ -180,9 +186,9 @@ export default function ResetPassword() {
                 id="reset-confirmPassword"
                 autoComplete="new-password"
                 aria-invalid={!!errors.confirmPassword}
-                aria-describedby={errors.confirmPassword ? "reset-confirmPassword-error" : undefined}
+                aria-describedby={errors.confirmPassword ? 'reset-confirmPassword-error' : undefined}
                 {...register('confirmPassword')}
-                placeholder="Re-enter new password"
+                placeholder={t('resetPassword.confirmPlaceholder')}
                 className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                   errors.confirmPassword
                     ? 'border-[#DC2626]'
@@ -205,7 +211,7 @@ export default function ResetPassword() {
               loading={isSubmitting}
               className="w-full"
             >
-              <span>Update password</span>
+              <span>{t('resetPassword.submit')}</span>
               <ArrowRight size={16} strokeWidth={1.5} />
             </Button>
           </div>

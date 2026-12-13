@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Clock } from 'lucide-react';
 import Card from '../ui/Card';
 
@@ -6,12 +7,16 @@ import Card from '../ui/Card';
  */
 export default function EmptyInsufficientData({
   progress = null,
-  title = 'Insufficient data for a statistical estimate',
+  title,
   description = null,
 }) {
+  const { t } = useTranslation('common');
   const have = progress?.have ?? 0;
   const need = progress?.need ?? 6;
-  const unit = progress?.unit || 'months';
+  const unitKey = progress?.unit === 'weeks' ? 'weeks' : 'months';
+  const unit = progress?.unit && !['months', 'weeks'].includes(progress.unit)
+    ? progress.unit
+    : t(`forecast.${unitKey}`);
 
   return (
     <Card className="p-6 sm:p-8 text-center space-y-3 border border-slate-200 bg-white">
@@ -19,10 +24,11 @@ export default function EmptyInsufficientData({
         <Clock size={22} aria-hidden="true" />
       </div>
       <div className="max-w-md mx-auto space-y-1.5">
-        <h3 className="text-base font-medium text-slate-900">{title}</h3>
+        <h3 className="text-base font-medium text-slate-900">
+          {title || t('forecast.insufficientTitle')}
+        </h3>
         <p className="text-xs sm:text-sm text-slate-600">
-          {description ||
-            `MediBridge shows estimates only from real platform history (${have} of ${need} ${unit} collected). No estimate is generated until enough activity is recorded.`}
+          {description || t('forecast.insufficientDesc', { have, need, unit })}
         </p>
       </div>
     </Card>

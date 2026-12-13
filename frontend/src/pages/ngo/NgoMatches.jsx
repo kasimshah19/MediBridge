@@ -1,4 +1,7 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   HeartHandshake,
@@ -6,7 +9,6 @@ import {
   Send,
   CheckCircle2,
   Archive,
-  RefreshCw,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
@@ -26,13 +28,15 @@ import EmptyState from '../../components/ui/EmptyState';
 import { MatchingArtwork } from '../../components/illustrations/EditorialArtwork';
 
 const TABS = [
-  { key: 'incoming', label: 'Incoming Offers', icon: Inbox },
-  { key: 'outgoing', label: 'Sent Requests', icon: Send },
-  { key: 'accepted', label: 'Accepted Matches', icon: CheckCircle2 },
-  { key: 'closed', label: 'Past / Closed', icon: Archive },
+  { key: 'incoming', icon: Inbox },
+  { key: 'outgoing', icon: Send },
+  { key: 'accepted', icon: CheckCircle2 },
+  { key: 'closed', icon: Archive },
 ];
 
 export default function NgoMatches() {
+  const { t } = useTranslation('ngo');
+  usePageMeta({ title: t('matches.pageTitle') });
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentTab = searchParams.get('tab') || 'incoming';
@@ -78,7 +82,7 @@ export default function NgoMatches() {
       setPagination(res.data?.pagination || { page: 1, limit: 10, total: 0, pages: 1 });
     } catch (err) {
       setLoadError(true);
-      toast.error(err.response?.data?.message || 'Failed to load claims.');
+      toast.error(getApiErrorMessage(err, t('matches.loadErrorToast')));
     } finally {
       setLoading(false);
     }
@@ -102,13 +106,13 @@ export default function NgoMatches() {
     setSubmittingAction(true);
     try {
       await acceptClaim(selectedClaim._id, { note: acceptNote.trim() });
-      toast.success('Offer accepted! Handover coordinates unlocked.');
+      toast.success(t('matches.acceptSuccess'));
       setAcceptModalOpen(false);
       fetchClaims();
       setHandoverClaimId(selectedClaim._id);
       setHandoverDrawerOpen(true);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to accept claim.');
+      toast.error(getApiErrorMessage(err, t('matches.acceptError')));
     } finally {
       setSubmittingAction(false);
     }
@@ -125,17 +129,17 @@ export default function NgoMatches() {
     e.preventDefault();
     if (!selectedClaim) return;
     if (declineReason.trim().length < 5) {
-      toast.error('Decline reason must be at least 5 characters.');
+      toast.error(t('matches.declineMinErr'));
       return;
     }
     setSubmittingAction(true);
     try {
       await declineClaim(selectedClaim._id, { reason: declineReason.trim() });
-      toast.success('Offer declined.');
+      toast.success(t('matches.declineSuccess'));
       setDeclineModalOpen(false);
       fetchClaims();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to decline claim.');
+      toast.error(getApiErrorMessage(err, t('matches.declineError')));
     } finally {
       setSubmittingAction(false);
     }
@@ -143,13 +147,13 @@ export default function NgoMatches() {
 
   // Withdraw Flow
   const handleWithdraw = async (claim) => {
-    if (!window.confirm(`Withdraw request ${claim.claimCode}?`)) return;
+    if (!window.confirm(t('matches.withdrawConfirm', { code: claim.claimCode }))) return;
     try {
       await withdrawClaim(claim._id);
-      toast.success('Request withdrawn.');
+      toast.success(t('matches.withdrawSuccess'));
       fetchClaims();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to withdraw claim.');
+      toast.error(getApiErrorMessage(err, t('matches.withdrawError')));
     }
   };
 
@@ -164,17 +168,17 @@ export default function NgoMatches() {
     e.preventDefault();
     if (!selectedClaim) return;
     if (cancelReason.trim().length < 10) {
-      toast.error('Cancellation reason must be at least 10 characters.');
+      toast.error(t('matches.cancelMinErr'));
       return;
     }
     setSubmittingAction(true);
     try {
       await cancelClaim(selectedClaim._id, { reason: cancelReason.trim() });
-      toast.success('Claim cancelled.');
+      toast.success(t('matches.cancelSuccess'));
       setCancelModalOpen(false);
       fetchClaims();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to cancel claim.');
+      toast.error(getApiErrorMessage(err, t('matches.cancelError')));
     } finally {
       setSubmittingAction(false);
     }
@@ -191,9 +195,9 @@ export default function NgoMatches() {
     <div className="space-y-6">
       {/* Page Title */}
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Organization Matches & Claims</h1>
+        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">{t('matches.title')}</h1>
         <p className="text-sm text-slate-500 mt-1">
-          Review incoming donation offers from donors and track outgoing medicine requests.
+          {t('matches.subtitle')}
         </p>
       </div>
 
@@ -213,7 +217,7 @@ export default function NgoMatches() {
               }`}
             >
               <Icon className="w-4 h-4" />
-              <span>{tab.label}</span>
+              <span>{t(`matches.tabs.${tab.key}`)}</span>
             </button>
           );
         })}
@@ -223,35 +227,35 @@ export default function NgoMatches() {
       {loading ? (
         <div className="py-24 flex flex-col items-center justify-center gap-3">
           <Spinner size="lg" />
-          <span className="text-xs text-text-muted">Loading matches...</span>
+          <span className="text-xs text-text-muted">{t('matches.loading')}</span>
         </div>
       ) : loadError ? (
         <div className="rounded-xl border border-neutral-900/8 bg-white p-6 space-y-3">
-          <p role="alert" className="text-sm text-[#525252]">Matches could not be loaded</p>
-          <Button variant="outline" size="sm" onClick={fetchClaims}>Try again</Button>
+          <p role="alert" className="text-sm text-[#525252]">{t('matches.loadErrorBanner')}</p>
+          <Button variant="outline" size="sm" onClick={fetchClaims}>{t('matches.tryAgain')}</Button>
         </div>
       ) : claims.length === 0 ? (
         <EmptyState
           icon={HeartHandshake}
           illustration={currentTab === 'incoming' ? <MatchingArtwork /> : null}
-          action={currentTab === 'incoming' || currentTab === 'outgoing' ? <Link to="/ngo/find"><Button variant="outline" size="sm">Find medicines</Button></Link> : null}
+          action={currentTab === 'incoming' || currentTab === 'outgoing' ? <Link to="/ngo/find"><Button variant="outline" size="sm">{t('matches.findMedicinesBtn')}</Button></Link> : null}
           title={
             currentTab === 'incoming'
-              ? 'No Incoming Donation Offers'
+              ? t('matches.empty.incomingTitle')
               : currentTab === 'outgoing'
-              ? 'No Sent Medicine Requests'
+              ? t('matches.empty.outgoingTitle')
               : currentTab === 'accepted'
-              ? 'No Accepted Matches Yet'
-              : 'No Past Matches'
+              ? t('matches.empty.acceptedTitle')
+              : t('matches.empty.closedTitle')
           }
           description={
             currentTab === 'incoming'
-              ? 'When donors directly offer verified medicines to your organization, they will appear here.'
+              ? t('matches.empty.incomingDesc')
               : currentTab === 'outgoing'
-              ? 'You have not sent any medicine claim requests to donors.'
+              ? t('matches.empty.outgoingDesc')
               : currentTab === 'accepted'
-              ? 'Confirmed matches ready for collection and handover will appear here with full contact coordinates.'
-              : 'No closed, cancelled, or expired claims found.'
+              ? t('matches.empty.acceptedDesc')
+              : t('matches.empty.closedDesc')
           }
         />
       ) : (
@@ -276,21 +280,21 @@ export default function NgoMatches() {
       <Modal
         isOpen={acceptModalOpen}
         onClose={() => setAcceptModalOpen(false)}
-        title="Accept Medicine Offer"
+        title={t('matches.acceptModalTitle')}
       >
         <form onSubmit={handleConfirmAccept} className="space-y-4">
           <p className="text-xs text-slate-600 leading-relaxed">
-            By accepting this offer, the medicine items will be reserved for your organization, and full mutual pickup and contact details will be unlocked.
+            {t('matches.acceptModalDesc')}
           </p>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700  mb-1.5">
-              Optional Note for Donor
+              {t('matches.acceptNoteLabel')}
             </label>
             <textarea
               rows={2}
               maxLength={300}
-              placeholder="e.g. Thank you! Our volunteer will arrange collection tomorrow afternoon..."
+              placeholder={t('matches.acceptNotePlaceholder')}
               value={acceptNote}
               onChange={(e) => setAcceptNote(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
@@ -305,7 +309,7 @@ export default function NgoMatches() {
               onClick={() => setAcceptModalOpen(false)}
               disabled={submittingAction}
             >
-              Cancel
+              {t('matches.cancel')}
             </Button>
             <Button
               type="submit"
@@ -314,7 +318,7 @@ export default function NgoMatches() {
               className="bg-emerald-700 hover:bg-emerald-800"
               disabled={submittingAction}
             >
-              {submittingAction ? 'Accepting...' : 'Confirm & Accept Offer'}
+              {submittingAction ? t('matches.accepting') : t('matches.confirmAcceptBtn')}
             </Button>
           </div>
         </form>
@@ -324,23 +328,23 @@ export default function NgoMatches() {
       <Modal
         isOpen={declineModalOpen}
         onClose={() => setDeclineModalOpen(false)}
-        title="Decline Medicine Offer"
+        title={t('matches.declineModalTitle')}
       >
         <form onSubmit={handleConfirmDecline} className="space-y-4">
           <p className="text-xs text-slate-600">
-            Please provide a brief reason for declining this offer.
+            {t('matches.declineModalDesc')}
           </p>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700  mb-1.5">
-              Reason for Declining *
+              {t('matches.declineReasonLabel')}
             </label>
             <textarea
               rows={3}
               required
               minLength={5}
               maxLength={300}
-              placeholder="e.g. Sufficient inventory in clinic, or outside immediate geographic priority..."
+              placeholder={t('matches.declineReasonPlaceholder')}
               value={declineReason}
               onChange={(e) => setDeclineReason(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
@@ -355,7 +359,7 @@ export default function NgoMatches() {
               onClick={() => setDeclineModalOpen(false)}
               disabled={submittingAction}
             >
-              Cancel
+              {t('matches.cancel')}
             </Button>
             <Button
               type="submit"
@@ -364,7 +368,7 @@ export default function NgoMatches() {
               className="bg-rose-600 hover:bg-rose-700"
               disabled={submittingAction || declineReason.trim().length < 5}
             >
-              {submittingAction ? 'Declining...' : 'Decline Offer'}
+              {submittingAction ? t('matches.declining') : t('matches.declineBtn')}
             </Button>
           </div>
         </form>
@@ -374,23 +378,23 @@ export default function NgoMatches() {
       <Modal
         isOpen={cancelModalOpen}
         onClose={() => setCancelModalOpen(false)}
-        title="Cancel Claim / Match"
+        title={t('matches.cancelModalTitle')}
       >
         <form onSubmit={handleConfirmCancel} className="space-y-4">
           <p className="text-xs text-slate-600">
-            Cancelling this claim will release reserved medicine items back to inventory.
+            {t('matches.cancelModalDesc')}
           </p>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700  mb-1.5">
-              Cancellation Reason *
+              {t('matches.cancelReasonLabel')}
             </label>
             <textarea
               rows={3}
               required
               minLength={10}
               maxLength={300}
-              placeholder="e.g. Transport unavailable or clinic requirements changed..."
+              placeholder={t('matches.cancelReasonPlaceholder')}
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
@@ -405,7 +409,7 @@ export default function NgoMatches() {
               onClick={() => setCancelModalOpen(false)}
               disabled={submittingAction}
             >
-              Back
+              {t('matches.back')}
             </Button>
             <Button
               type="submit"
@@ -414,7 +418,7 @@ export default function NgoMatches() {
               className="bg-rose-600 hover:bg-rose-700"
               disabled={submittingAction || cancelReason.trim().length < 10}
             >
-              {submittingAction ? 'Cancelling...' : 'Confirm Cancellation'}
+              {submittingAction ? t('matches.cancelling') : t('matches.confirmCancelBtn')}
             </Button>
           </div>
         </form>

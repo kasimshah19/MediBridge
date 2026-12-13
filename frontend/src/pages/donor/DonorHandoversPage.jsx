@@ -1,6 +1,7 @@
 import RequestError from '../../components/ui/RequestError';
 import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
@@ -8,8 +9,16 @@ import EmptyState from '../../components/ui/EmptyState';
 import TransferStatusBadge from '../../components/common/TransferStatusBadge';
 import { getMyTransfers } from '../../api/transfer.api';
 import { Package, Clock, ArrowRight, QrCode, CheckCircle, Search } from 'lucide-react';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
+import { getIntlLocale } from '../../i18n';
 
 export const DonorHandoversPage = () => {
+  const { t, i18n } = useTranslation(['donor', 'common']);
+  const intlLocale = getIntlLocale(i18n.language);
+
+  usePageMeta({ title: t('handovers.pageTitle') });
+
   const [transfers, setTransfers] = useState([]);
   const requestSequence = useRef(0);
   useEffect(() => () => { requestSequence.current += 1; }, []);
@@ -30,7 +39,7 @@ export const DonorHandoversPage = () => {
       setTransfers(res?.data?.transfers || []);
     } catch (err) {
       if (request !== requestSequence.current) return;
-      setError(err.response?.data?.message || 'The request failed. Please try again.');
+      setError(getApiErrorMessage(err, t('common:requestError.message')));
     } finally {
       if (request === requestSequence.current) setLoading(false);
     }
@@ -40,13 +49,13 @@ export const DonorHandoversPage = () => {
     fetchTransfers();
   }, [statusFilter]);
 
-  const filteredTransfers = transfers.filter((t) => {
+  const filteredTransfers = transfers.filter((tr) => {
     if (!searchTerm) return true;
     const term = searchTerm.toLowerCase();
     return (
-      t.transferCode?.toLowerCase().includes(term) ||
-      t.donationId?.donationCode?.toLowerCase().includes(term) ||
-      t.organizationId?.name?.toLowerCase().includes(term)
+      tr.transferCode?.toLowerCase().includes(term) ||
+      tr.donationId?.donationCode?.toLowerCase().includes(term) ||
+      tr.organizationId?.name?.toLowerCase().includes(term)
     );
   });
 
@@ -55,9 +64,11 @@ export const DonorHandoversPage = () => {
       {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Medicine Handovers</h1>
+            <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
+              {t('handovers.title')}
+            </h1>
             <p className="text-sm text-slate-500 mt-1">
-              Track physical redistribution handovers, access your digital passes, and download finalized receipts.
+              {t('handovers.subtitle')}
             </p>
           </div>
         </div>
@@ -76,7 +87,7 @@ export const DonorHandoversPage = () => {
                     : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
               >
-                {tab.replace(/_/g, ' ')}
+                {tab === 'all' ? t('myDonations.tabs.all') : t(`common:statuses.${tab}`)}
               </button>
             ))}
           </div>
@@ -85,7 +96,7 @@ export const DonorHandoversPage = () => {
             <Search className="w-4 h-4 text-text-muted absolute left-3 top-2.5" />
             <input
               type="text"
-              placeholder="Search by code or NGO..."
+              placeholder={t('handovers.searchPlaceholder')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full text-xs pl-9 pr-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-teal-500 bg-white"
@@ -97,18 +108,18 @@ export const DonorHandoversPage = () => {
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center">
             <Spinner size="lg" className="text-primary-700 mb-3" />
-            <p className="text-sm font-medium text-slate-500">Loading handovers...</p>
+            <p className="text-sm font-medium text-slate-500">{t('handovers.loading')}</p>
           </div>
         ) : error ? (
-          <RequestError title="Unable to load handovers" message={error} onRetry={fetchTransfers} />
+          <RequestError title={t('handovers.errorTitle')} message={error} onRetry={fetchTransfers} />
         ) : filteredTransfers.length === 0 ? (
           <EmptyState
             icon={Package}
-            title="No handovers found"
+            title={t('handovers.emptyTitle')}
             description={
               statusFilter === 'all'
-                ? 'When an NGO accepts your donation match, scheduled handovers will appear here.'
-                : `No handovers in '${statusFilter.replace(/_/g, ' ')}' status.`
+                ? t('handovers.emptyAll')
+                : t('handovers.emptyStatus', { status: t(`common:statuses.${statusFilter}`) })
             }
           />
         ) : (
@@ -132,7 +143,7 @@ export const DonorHandoversPage = () => {
                     </div>
 
                     <h3 className="font-semibold text-slate-900 text-base line-clamp-1">
-                      {transfer.organizationId?.name || 'Verified Organization'}
+                      {transfer.organizationId?.name || t('handovers.verifiedOrgFallback')}
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5">
                       {transfer.organizationId?.city}, {transfer.organizationId?.state}
@@ -140,20 +151,28 @@ export const DonorHandoversPage = () => {
 
                     <div className="my-4 py-2.5 px-3 bg-slate-50 border border-slate-100 rounded-lg text-xs space-y-1.5">
                       <div className="flex justify-between text-slate-600">
-                        <span>Donation Code:</span>
+                        <span>{t('handovers.donationCodeLabel')}</span>
                         <strong className="text-slate-800 font-mono">
                           {transfer.donationId?.donationCode || 'DON-VERIFIED'}
                         </strong>
                       </div>
                       <div className="flex justify-between text-slate-600">
-                        <span>Items:</span>
+                        <span>{t('handovers.itemsLabel')}</span>
                         <strong className="text-slate-800">
-                          {completedCount > 0 ? `${completedCount} of ${itemCount} received` : `${itemCount} medicines`}
+                          {completedCount > 0
+                            ? t('handovers.itemsReceived', { received: completedCount, total: itemCount })
+                            : t('handovers.itemsCount', { count: itemCount })}
                         </strong>
                       </div>
                       <div className="flex justify-between text-slate-600">
-                        <span>Scheduled:</span>
-                        <span>{new Date(transfer.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                        <span>{t('handovers.scheduledLabel')}</span>
+                        <span>
+                          {new Date(transfer.createdAt).toLocaleDateString(intlLocale, {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                          })}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -167,11 +186,11 @@ export const DonorHandoversPage = () => {
                       {isScheduled ? (
                         <>
                           <QrCode className="w-3.5 h-3.5" />
-                          <span>View Handover Pass</span>
+                          <span>{t('handovers.viewPass')}</span>
                         </>
                       ) : (
                         <>
-                          <span>View Details & Receipt</span>
+                          <span>{t('handovers.viewDetailsReceipt')}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </>
                       )}

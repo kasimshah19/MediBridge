@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import toast from 'react-hot-toast';
 import Button from '../ui/Button';
 import Spinner from '../ui/Spinner';
-import { FileText, Download } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { downloadReceiptPdf } from '../../api/transfer.api';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 export const ReceiptButton = ({
   transferId,
@@ -10,9 +13,11 @@ export const ReceiptButton = ({
   variant = 'secondary',
   size = 'md',
   className = '',
-  label = 'Download Receipt',
+  label,
 }) => {
+  const { t, i18n } = useTranslation('common');
   const [downloading, setDownloading] = useState(false);
+  const displayLabel = label || t('receipt.downloadPdf');
 
   const handleDownload = async () => {
     if (!transferId || downloading) return;
@@ -29,32 +34,37 @@ export const ReceiptButton = ({
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Failed to download receipt PDF:', err);
-      alert('Could not download receipt PDF. Please try again.');
+      toast.error(getApiErrorMessage(err, t('errors:INTERNAL_SERVER_ERROR')));
     } finally {
       setDownloading(false);
     }
   };
 
   return (
-    <Button
-      variant={variant}
-      size={size}
-      onClick={handleDownload}
-      disabled={downloading}
-      className={`inline-flex items-center gap-2 ${className}`}
-    >
-      {downloading ? (
-        <>
-          <Spinner size="sm" />
-          <span>Generating...</span>
-        </>
-      ) : (
-        <>
-          <FileText className="w-4 h-4 text-primary-700" />
-          <span>{label}</span>
-        </>
+    <div className="inline-flex flex-col items-start">
+      <Button
+        variant={variant}
+        size={size}
+        onClick={handleDownload}
+        disabled={downloading}
+        className={`inline-flex items-center gap-2 ${className}`}
+      >
+        {downloading ? (
+          <>
+            <Spinner size="sm" />
+            <span>{t('receipt.generating')}</span>
+          </>
+        ) : (
+          <>
+            <FileText className="w-4 h-4 text-primary-700" />
+            <span>{displayLabel}</span>
+          </>
+        )}
+      </Button>
+      {i18n.language && i18n.language !== 'en' && (
+        <span className="text-[11px] text-text-muted mt-1">{t('receipt.englishNote')}</span>
       )}
-    </Button>
+    </div>
   );
 };
 

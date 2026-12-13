@@ -13,6 +13,10 @@ export const ROLES = {
 
 export const ROLES_ARRAY = Object.values(ROLES);
 
+// Supported interface / notification languages (Part 1 i18n)
+export const SUPPORTED_LANGUAGES = ['en', 'hi', 'mr'];
+export const DEFAULT_LANGUAGE = 'en';
+
 // Account status
 export const ACCOUNT_STATUS = {
   ACTIVE: 'active',

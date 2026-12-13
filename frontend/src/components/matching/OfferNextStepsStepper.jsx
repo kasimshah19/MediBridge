@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, Clock, AlertCircle, HeartHandshake, QrCode, FileCheck2, Send, ShieldCheck } from 'lucide-react';
 import usePublicConfig from '../../hooks/usePublicConfig';
 
@@ -58,23 +59,6 @@ export function deriveClaimFlowState(claim, transfer = null) {
   };
 }
 
-function getClosedReason(status) {
-  switch (status) {
-    case 'declined':
-      return 'NGO declined this offer. Choose another nearby verified NGO.';
-    case 'expired':
-      return 'Response window expired without NGO confirmation. Choose another nearby verified NGO.';
-    case 'withdrawn':
-      return 'You withdrew this offer.';
-    case 'cancelled':
-      return 'This match was cancelled.';
-    case 'superseded':
-      return 'Another NGO accepted these medicines first.';
-    default:
-      return null;
-  }
-}
-
 export default function OfferNextStepsStepper({
   currentStep = 1,
   terminalStatus = null,
@@ -82,29 +66,34 @@ export default function OfferNextStepsStepper({
   compact = false,
   className = '',
 }) {
+  const { t } = useTranslation('common');
   const { config } = usePublicConfig();
   const ttlHours = ttlOverride ?? config?.claimResponseTtlHours;
 
   const step2Title = ttlHours
-    ? `NGO accepts or declines within ${ttlHours} hours`
-    : 'NGO accepts or declines within the response window';
+    ? t('matching.stepper.step2WithHours', { hours: ttlHours })
+    : t('matching.stepper.step2Fallback');
 
   const steps = [
-    { number: 1, title: 'Send offer', icon: Send },
+    { number: 1, title: t('matching.stepper.step1'), icon: Send },
     { number: 2, title: step2Title, icon: Clock },
-    { number: 3, title: 'Contact details are shared with both sides', icon: ShieldCheck },
+    { number: 3, title: t('matching.stepper.step3'), icon: ShieldCheck },
     {
       number: 4,
-      title: 'Meet and hand over',
-      subtitle: 'MediBridge does not deliver; you arrange the meeting',
+      title: t('matching.stepper.step4'),
+      subtitle: t('matching.stepper.step4Sub'),
       icon: HeartHandshake,
     },
-    { number: 5, title: 'Show the handover QR, NGO confirms each item', icon: QrCode },
-    { number: 6, title: 'Receipt and completion', icon: FileCheck2 },
+    { number: 5, title: t('matching.stepper.step5'), icon: QrCode },
+    { number: 6, title: t('matching.stepper.step6'), icon: FileCheck2 },
   ];
 
   const isClosed = CLOSED_STATUSES.includes(terminalStatus);
   const isCompleted = terminalStatus === 'completed';
+
+  const closedReason = isClosed
+    ? t(`matching.stepper.closedReasons.${terminalStatus}`, { defaultValue: '' })
+    : '';
 
   return (
     <div
@@ -114,33 +103,37 @@ export default function OfferNextStepsStepper({
     >
       <div className="flex items-center justify-between gap-2">
         <h4 className="text-xs font-semibold text-slate-800 tracking-tight">
-          What happens next
+          {t('matching.stepper.title')}
         </h4>
         {isClosed ? (
           <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 capitalize">
             <AlertCircle size={11} aria-hidden="true" />
-            <span>{terminalStatus.replace(/_/g, ' ')}</span>
+            <span>
+              {t(`matching.claimStatus.${terminalStatus}`, {
+                defaultValue: terminalStatus.replace(/_/g, ' '),
+              })}
+            </span>
           </span>
         ) : isCompleted ? (
           <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
             <Check size={11} aria-hidden="true" />
-            <span>Completed</span>
+            <span>{t('matching.stepper.completed')}</span>
           </span>
         ) : (
           <span className="text-[11px] font-medium text-[#0F766E]">
-            Step {currentStep} of {steps.length}
+            {t('matching.stepper.stepOf', { current: currentStep, total: steps.length })}
           </span>
         )}
       </div>
 
-      {isClosed && (
+      {isClosed && closedReason && (
         <p className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1.5">
-          {getClosedReason(terminalStatus)}
+          {closedReason}
         </p>
       )}
 
       <ol
-        aria-label="What happens next"
+        aria-label={t('matching.stepper.ariaLabel')}
         className={compact ? 'grid grid-cols-1 sm:grid-cols-2 gap-1.5' : 'space-y-2'}
       >
         {steps.map((step) => {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   FileText,
   Download,
@@ -15,13 +16,11 @@ import {
 import reportApi from '../../api/report.api';
 import usePageMeta from '../../hooks/usePageMeta';
 import Spinner from '../../components/ui/Spinner';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 const REPORTS = [
   {
     id: 'platform-summary',
-    title: 'Executive Platform Summary',
-    description:
-      'High-level overview report featuring KPI tables, funnel statistics, clinical rejections, and verified partner tables.',
     icon: FileText,
     formats: ['pdf'],
     badge: 'Executive',
@@ -29,9 +28,6 @@ const REPORTS = [
   },
   {
     id: 'donations',
-    title: 'Donations Audit Report',
-    description:
-      'Detailed log of all medicine donations submitted across cities, total declared items, and verification states.',
     icon: Package,
     formats: ['pdf', 'csv'],
     badge: 'Operational',
@@ -39,9 +35,6 @@ const REPORTS = [
   },
   {
     id: 'verifications',
-    title: 'Pharmacist Clinical Verifications',
-    description:
-      'Complete record of licensed pharmacist decisions (approved, rejected, more info requested) and checklist outcomes.',
     icon: Pill,
     formats: ['pdf', 'csv'],
     badge: 'Clinical',
@@ -49,9 +42,6 @@ const REPORTS = [
   },
   {
     id: 'handovers',
-    title: 'Physical Handovers & Custody',
-    description:
-      'Log of scheduled and completed transfers, QR token presentation, physical receipt checks, and receiver organizations.',
     icon: Truck,
     formats: ['pdf', 'csv'],
     badge: 'Custody',
@@ -59,9 +49,6 @@ const REPORTS = [
   },
   {
     id: 'expiry',
-    title: 'Medicine Expiry Risk Report',
-    description:
-      'Inventory analysis of remaining shelf life, items nearing threshold, and automated expired status transitions.',
     icon: Clock,
     formats: ['pdf', 'csv'],
     badge: 'Inventory',
@@ -69,9 +56,6 @@ const REPORTS = [
   },
   {
     id: 'audit',
-    title: 'Security & Administrative Audit Logs',
-    description:
-      'Immutable log of sensitive administrative actions, user status modifications, login events, and masked IPs.',
     icon: Shield,
     formats: ['csv'],
     badge: 'Compliance',
@@ -80,7 +64,8 @@ const REPORTS = [
 ];
 
 export default function AdminReportsPage() {
-  usePageMeta({ title: 'Compliance Reports', noIndex: true });
+  const { t, i18n } = useTranslation(['admin', 'common']);
+  usePageMeta({ title: t('admin:reports.pageTitle'), noIndex: true });
   const [dateRange, setDateRange] = useState({
     from: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
     to: new Date().toISOString().slice(0, 10),
@@ -103,13 +88,13 @@ export default function AdminReportsPage() {
 
       setStatusMessage({
         type: 'success',
-        text: `Report "${res.filename}" downloaded successfully.`,
+        text: t('admin:reports.downloadStatus.success', { filename: res.filename }),
       });
     } catch (err) {
       console.error('Failed to download report:', err);
       setStatusMessage({
         type: 'error',
-        text: err.response?.data?.message || 'Failed to generate report. Please try again.',
+        text: getApiErrorMessage(err, t('admin:reports.downloadStatus.failed')),
       });
     } finally {
       setDownloading((prev) => ({ ...prev, [key]: false }));
@@ -124,10 +109,10 @@ export default function AdminReportsPage() {
           <div>
             <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 flex items-center gap-2">
               <FileSpreadsheet className="w-6 h-6 text-primary-700" />
-              <span>Compliance & Audit Reports</span>
+              <span>{t('admin:reports.title')}</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Download formal PDF summaries and streamed CSV datasets for regulatory reporting
+              {t('admin:reports.subtitle')}
             </p>
           </div>
 
@@ -136,15 +121,15 @@ export default function AdminReportsPage() {
             <Calendar className="w-4 h-4 text-text-muted shrink-0" />
             <input
               type="date"
-              aria-label="Report start date"
+              aria-label={t('admin:reports.dateRange.fromAria')}
               value={dateRange.from}
               onChange={(e) => setDateRange((r) => ({ ...r, from: e.target.value }))}
               className="bg-transparent text-slate-700 outline-none"
             />
-            <span className="text-text-muted font-medium">to</span>
+            <span className="text-text-muted font-medium">{t('admin:reports.dateRange.toSeparator')}</span>
             <input
               type="date"
-              aria-label="Report end date"
+              aria-label={t('admin:reports.dateRange.toAria')}
               value={dateRange.to}
               onChange={(e) => setDateRange((r) => ({ ...r, to: e.target.value }))}
               className="bg-transparent text-slate-700 outline-none"
@@ -152,6 +137,12 @@ export default function AdminReportsPage() {
           </div>
         </div>
       </div>
+
+      {i18n.language !== 'en' && (
+        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900">
+          {t('common:banners.receiptEnglishNote')}
+        </div>
+      )}
 
       {statusMessage && (
         <div
@@ -185,12 +176,12 @@ export default function AdminReportsPage() {
                     <IconComponent className="w-5 h-5 text-primary-700" />
                   </div>
                   <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold  ${rep.badgeColor}`}>
-                    {rep.badge}
+                    {t(`admin:reports.badges.${rep.badge}`, { defaultValue: rep.badge })}
                   </span>
                 </div>
 
-                <h2 className="text-base font-semibold text-slate-900 mb-1.5">{rep.title}</h2>
-                <p className="text-xs text-slate-600 leading-relaxed mb-6">{rep.description}</p>
+                <h2 className="text-base font-semibold text-slate-900 mb-1.5">{t(`admin:reports.cards.${rep.id}.title`)}</h2>
+                <p className="text-xs text-slate-600 leading-relaxed mb-6">{t(`admin:reports.cards.${rep.id}.description`)}</p>
               </div>
 
               {/* Action Buttons */}
@@ -206,7 +197,7 @@ export default function AdminReportsPage() {
                     ) : (
                       <>
                         <Download className="w-3.5 h-3.5" />
-                        <span>PDF Report</span>
+                        <span>{t('admin:reports.pdfReport')}</span>
                       </>
                     )}
                   </button>
@@ -223,7 +214,7 @@ export default function AdminReportsPage() {
                     ) : (
                       <>
                         <Download className="w-3.5 h-3.5" />
-                        <span>CSV Export</span>
+                        <span>{t('admin:reports.csvExport')}</span>
                       </>
                     )}
                   </button>
@@ -236,10 +227,10 @@ export default function AdminReportsPage() {
 
       {/* Policy and Safety Notice */}
       <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-500 space-y-1">
-        <div className="font-semibold text-slate-700">Report Generation Limits & Privacy:</div>
-        <div>• PDF reports render up to 500 records. For comprehensive exports, use the streaming CSV option.</div>
-        <div>• CSV exports stream directly up to 5,000 records with UTF-8 BOM encoding and injection neutralization.</div>
-        <div>• Under privacy rules, phone numbers, emails, and exact street coordinates are permanently excluded from export datasets.</div>
+        <div className="font-semibold text-slate-700">{t('admin:reports.limitsTitle')}</div>
+        <div>{t('admin:reports.limitsBullet1')}</div>
+        <div>{t('admin:reports.limitsBullet2')}</div>
+        <div>{t('admin:reports.limitsBullet3')}</div>
       </div>
     </div>
   );

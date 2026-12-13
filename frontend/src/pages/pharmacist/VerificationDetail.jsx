@@ -1,6 +1,7 @@
 import DonationTimeline from '../../components/common/DonationTimeline';
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
   ShieldCheck,
@@ -25,10 +26,15 @@ import ItemReviewCard from '../../components/verification/ItemReviewCard';
 import VerificationPanel from '../../components/verification/VerificationPanel';
 import RiskBadge from '../../components/risk/RiskBadge';
 import RiskSignalList from '../../components/risk/RiskSignalList';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 export default function VerificationDetail() {
   const { donationId } = useParams();
   const navigate = useNavigate();
+  const { t } = useTranslation('pharmacist');
+
+  usePageMeta({ title: t('detail.pageTitle') });
 
   const [donation, setDonation] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -61,7 +67,7 @@ export default function VerificationDetail() {
     } catch (err) {
       console.error('Failed to load donation detail for verification:', err);
       setErrorMessage(
-        err.response?.data?.message || err.message || 'Failed to retrieve donation review payload.'
+        getApiErrorMessage(err, t('detail.loadErrorFallback'))
       );
     } finally {
       if (!silent) setLoading(false);
@@ -77,11 +83,11 @@ export default function VerificationDetail() {
     setClaimLoading(true);
     try {
       await claimDonation(donationId);
-      setSuccessToast('Donation reserved for review (60 minutes).');
+      setSuccessToast(t('detail.claimSuccess'));
       await fetchDetail(true);
     } catch (err) {
       console.error('Claim error:', err);
-      setErrorMessage(err.response?.data?.message || 'Could not claim donation.');
+      setErrorMessage(getApiErrorMessage(err, t('detail.claimError')));
     } finally {
       setClaimLoading(false);
     }
@@ -92,11 +98,11 @@ export default function VerificationDetail() {
     setClaimLoading(true);
     try {
       await releaseDonation(donationId);
-      setSuccessToast('Donation claim released.');
+      setSuccessToast(t('detail.releaseSuccess'));
       await fetchDetail(true);
     } catch (err) {
       console.error('Release error:', err);
-      setErrorMessage(err.response?.data?.message || 'Could not release claim.');
+      setErrorMessage(getApiErrorMessage(err, t('detail.releaseError')));
     } finally {
       setClaimLoading(false);
     }
@@ -104,7 +110,7 @@ export default function VerificationDetail() {
 
   // Handle successful decision from VerificationPanel
   const handleDecisionSuccess = async () => {
-    setSuccessToast('Verification decision recorded.');
+    setSuccessToast(t('detail.decisionSuccess'));
     await fetchDetail(true);
   };
 
@@ -130,10 +136,10 @@ export default function VerificationDetail() {
     return (
       <Card className="p-8 text-center bg-white border border-rose-200 space-y-4 max-w-lg mx-auto">
         <AlertTriangle size={36} className="mx-auto text-rose-500" />
-        <h2 className="text-lg font-semibold text-slate-900">Verification Access Error</h2>
+        <h2 className="text-lg font-semibold text-slate-900">{t('detail.accessErrorTitle')}</h2>
         <p className="text-xs sm:text-sm text-slate-600">{errorMessage}</p>
         <Button onClick={() => navigate('/pharmacist/verification')} className="text-xs">
-          Back to Verification Queue
+          {t('detail.backToQueueBtn')}
         </Button>
       </Card>
     );
@@ -160,7 +166,7 @@ export default function VerificationDetail() {
             onClick={() => setSuccessToast(null)}
             className="text-xs font-semibold text-emerald-700 hover:text-emerald-900 ml-4"
           >
-            Dismiss
+            {t('detail.dismiss')}
           </button>
         </div>
       )}
@@ -172,7 +178,7 @@ export default function VerificationDetail() {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
         >
           <ArrowLeft size={14} />
-          <span>Back to Queue</span>
+          <span>{t('detail.backToQueueLink')}</span>
         </Link>
       </div>
 
@@ -187,19 +193,22 @@ export default function VerificationDetail() {
             <RiskBadge level={donation.risk?.level} compact />
             <span className="text-xs text-slate-500 font-medium flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-full">
               <Clock size={12} />
-              Waiting {donation.waitingHours || 0}h
+              {t('detail.waitingHours', { hours: donation.waitingHours || 0 })}
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Submitted by <strong className="text-slate-700">{donation.donor?.firstName}</strong> in{' '}
-            <strong className="text-slate-700">{donation.donor?.city}</strong> • {items.length} declared medicine{items.length === 1 ? '' : 's'}
+            {t('detail.submittedBy', {
+              name: donation.donor?.firstName || '',
+              city: donation.donor?.city || '',
+              count: items.length,
+            })}
           </p>
         </div>
 
         {/* Declarations confirmation pill */}
         <div className="flex items-center gap-2 bg-teal-50 border border-teal-200/80 px-3 py-1.5 rounded-xl text-xs text-teal-900">
           <ShieldCheck size={16} className="text-primary-700 flex-shrink-0" />
-          <span>Donor confirmed sealed packaging & non-controlled status</span>
+          <span>{t('detail.sealedBadge')}</span>
         </div>
       </div>
 
@@ -219,7 +228,6 @@ export default function VerificationDetail() {
           level={donation.risk.level}
           signals={donation.risk.signals}
           showScoreDetails={false}
-          title="Why this was flagged"
         />
       )}
 
@@ -228,11 +236,11 @@ export default function VerificationDetail() {
         {/* Left Column: List of Medicine Items */}
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500 px-1">
-            <span>DECLARED MEDICINES ({items.length})</span>
+            <span>{t('detail.declaredMedicines', { count: items.length })}</span>
             <span>
               {pendingItems.length > 0
-                ? `${pendingItems.length} awaiting inspection`
-                : 'All items reviewed'}
+                ? t('detail.awaitingInspection', { count: pendingItems.length })
+                : t('detail.allReviewed')}
             </span>
           </div>
 
@@ -260,25 +268,31 @@ export default function VerificationDetail() {
 
               <div>
                 <h3 className="text-base sm:text-lg font-semibold text-slate-900">
-                  Review decisions recorded
+                  {t('detail.completeTitle')}
                 </h3>
                 <p className="text-xs text-slate-600 mt-1 max-w-xs mx-auto leading-relaxed">
-                  All items in donation <strong>{donation.donationCode}</strong> have been evaluated and recorded.
+                  {t('detail.completeDesc', { code: donation.donationCode })}
                 </p>
               </div>
 
               {/* Outcomes breakdown */}
               <div className="grid grid-cols-3 gap-2 py-2">
                 <div className="p-2.5 rounded-xl bg-white border border-emerald-200">
-                  <span className="text-xs text-emerald-700 font-semibold block">Approved</span>
+                  <span className="text-xs text-emerald-700 font-semibold block">
+                    {t('detail.approvedLabel')}
+                  </span>
                   <span className="text-lg font-medium text-emerald-800">{approvedCount}</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white border border-rose-200">
-                  <span className="text-xs text-rose-700 font-semibold block">Rejected</span>
+                  <span className="text-xs text-rose-700 font-semibold block">
+                    {t('detail.rejectedLabel')}
+                  </span>
                   <span className="text-lg font-medium text-rose-800">{rejectedCount}</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white border border-amber-200">
-                  <span className="text-xs text-amber-700 font-semibold block">Needs Info</span>
+                  <span className="text-xs text-amber-700 font-semibold block">
+                    {t('detail.needsInfoLabel')}
+                  </span>
                   <span className="text-lg font-medium text-amber-800">{moreInfoCount}</span>
                 </div>
               </div>
@@ -287,7 +301,7 @@ export default function VerificationDetail() {
                 onClick={() => navigate('/pharmacist/verification')}
                 className="w-full text-xs font-semibold bg-primary-700 hover:bg-primary-800 text-white shadow-xs"
               >
-                Return to Verification Queue
+                {t('detail.returnToQueue')}
               </Button>
             </div>
           ) : (

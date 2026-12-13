@@ -1,0 +1,181 @@
+{
+  "title": "सूचना",
+  "unreadBadge_one": "{{count}} नवीन",
+  "unreadBadge_other": "{{count}} नवीन",
+  "bellAria": "सूचना पहा",
+  "details": "तपशील",
+  "justNow": "आत्ताच",
+  "minutesAgo": "{{count}} मि पूर्वी",
+  "hoursAgo": "{{count}} ता पूर्वी",
+  "daysAgo": "{{count}} दि पूर्वी",
+  "emptyBellTitle": "कोणतीही सूचना नाही",
+  "emptyBellDesc": "तपासणी आणि हस्तांतरणांचे अपडेट्स येथे दिसतील",
+  "pageSubtitle": "पडताळणी, जुळवणी मागण्या, मुदत समाप्ती सूचना आणि हस्तांतरणांचे अपडेट्स",
+  "clearRead": "वाचलेल्या काढा",
+  "allCount": "सर्व ({{count}})",
+  "unreadLabel": "न वाचलेल्या",
+  "filterCategoryAria": "प्रकारानुसार सूचना फिल्टर करा",
+  "categories": {
+    "all": "सर्व प्रकार",
+    "verification": "पडताळणी",
+    "expiry_warning": "मुदत समाप्ती सूचना",
+    "expiry_critical": "तातडीची मुदत समाप्ती",
+    "expiry_expired": "मुदत संपलेली औषधे",
+    "claim_received": "मागण्या आणि जुळवणी",
+    "handover_reminder": "हस्तांतरण",
+    "system": "सिस्टम आणि सुरक्षा"
+  },
+  "loadErrorTitle": "सूचना लोड करता आल्या नाहीत",
+  "loadErrorFallback": "विनंती अयशस्वी झाली. कृपया पुन्हा प्रयत्न करा.",
+  "emptyUnreadTitle": "कोणत्याही न वाचलेल्या सूचना नाहीत",
+  "emptyPageTitle": "कोणतीही सूचना नाही",
+  "emptyPageDesc": "देणग्या आणि मागण्या पुढे सरकतील तसे अपडेट्स येथे दिसतील.",
+  "deleteAria": "सूचना हटवा",
+  "markAllRead": "सर्व वाचल्याचे नोंदवा",
+  "markRead": "वाचलेले नोंदवा",
+  "viewAll": "सर्व सूचना पहा",
+  "emptyTitle": "सर्व सूचना पाहून झाल्या आहेत",
+  "emptyMessage": "सध्या कोणतीही सूचना नाही. तुमच्या देणग्या, जुळवण्या आणि हस्तांतरणांचे अपडेट्स येथे दिसतील.",
+  "filterAll": "सर्व",
+  "filterUnread": "न वाचलेल्या",
+  "loading": "सूचना लोड होत आहेत...",
+  "fallbackTitle": "सूचना",
+  "fallbackMessage": "MediBridge वर तुमच्यासाठी एक नवीन अपडेट आहे.",
+  "orgVerified": {
+    "title": "संस्था पडताळणी पूर्ण",
+    "message": "तुमची संस्था \"{{orgName}}\" पडताळली गेली आहे. MediBridge मध्ये तुमचे स्वागत आहे!"
+  },
+  "orgSubmitted": {
+    "title": "नवीन संस्था पडताळणी विनंती",
+    "message": "{{orgName}} ({{city}}) ने पुनरावलोकनासाठी पडताळणी कागदपत्रे सादर केली आहेत."
+  },
+  "orgRejected": {
+    "title": "संस्था पडताळणी अपडेट",
+    "message": "तुमची संस्था \"{{orgName}}\" मंजूर केली गेली नाही."
+  },
+  "pharmacistApproved": {
+    "title": "फार्मासिस्ट खाते मंजूर",
+    "message": "तुमची फार्मासिस्ट नोंदणी पडताळली आणि मंजूर केली गेली आहे."
+  },
+  "pharmacistRejected": {
+    "title": "फार्मासिस्ट पडताळणी अपडेट",
+    "message": "तुमची फार्मासिस्ट पडताळणी मंजूर केली गेली नाही."
+  },
+  "accountStatusChanged": {
+    "title": "खाते स्थिती अद्यतनित",
+    "message": "प्रशासकाद्वारे तुमच्या खात्याची स्थिती अद्यतनित ({{action}}) केली गेली आहे."
+  },
+  "donationScreeningRejected": {
+    "title": "देणगी तपासणी सूचना",
+    "message": "देणगी {{donationCode}} स्वीकारता आली नाही कारण कोणतीही औषधे नियामक अटी पूर्ण करत नाहीत. तपशील पाहण्यासाठी क्लिक करा."
+  },
+  "donationSubmitted": {
+    "title": "पडताळणीसाठी देणगी सादर",
+    "message": "देणगी {{donationCode}} ({{passedCount}} औषधे) स्वयंचलित तपासणीत उत्तीर्ण झाली असून परवानाधारक फार्मासिस्टच्या तपासणीच्या प्रतीक्षेत आहे."
+  },
+  "matchRequestReceived": {
+    "title": "नवीन औषध मागणी प्राप्त",
+    "message": "{{orgName}} ने तुमच्या देणगी {{donationCode}} मधून औषधांची मागणी केली आहे."
+  },
+  "matchOfferReceived": {
+    "title": "नवीन औषध देणगी प्रस्ताव प्राप्त",
+    "message": "एका देणगीदाराने तुमच्या संस्थेसाठी औषधे देण्याचा प्रस्ताव पाठवला आहे (देणगी {{donationCode}})."
+  },
+  "requirementFulfilled": {
+    "title": "गरज पूर्ण झाली!",
+    "message": "{{medicineName}} साठी तुमची आवश्यकता मंजूर मागणी {{claimCode}} द्वारे पूर्ण झाली आहे."
+  },
+  "claimSuperseded": {
+    "title": "मागणी बदलली गेली",
+    "message": "तुमची मागणी {{claimCode}} बदलली गेली कारण मागितलेली एक किंवा अधिक औषधे दुसऱ्या जुळवणीद्वारे स्वीकारली गेली आहेत."
+  },
+  "matchAccepted": {
+    "title": "जुळवणी मंजूर!",
+    "message": "मागणी {{claimCode}} मंजूर झाली आहे. हस्तांतरण तपशील आणि संपर्क माहिती आता खुली झाली आहे."
+  },
+  "matchDeclined": {
+    "title": "मागणी नाकारली",
+    "message": "मागणी {{claimCode}} नाकारण्यात आली होती."
+  },
+  "matchCancelled": {
+    "title": "मागणी रद्द",
+    "message": "मागणी {{claimCode}} रद्द करण्यात आली होती."
+  },
+  "expiryExpired": {
+    "title": "औषधांची मुदत संपली",
+    "message_one": "तुमच्या {{count}} औषधाची मुदत संपली आहे आणि ते निष्क्रिय केले गेले आहे.",
+    "message_other": "तुमच्या {{count}} औषधांची मुदत संपली आहे आणि ती निष्क्रिय केली गेली आहेत."
+  },
+  "expiry7Days": {
+    "title": "तातडीची मुदत समाप्ती सूचना",
+    "message_one": "तुमचे {{count}} औषध 7 दिवसांत कालबाह्य होईल.",
+    "message_other": "तुमची {{count}} औषधे 7 दिवसांत कालबाह्य होतील."
+  },
+  "expiry30Days": {
+    "title": "लवकरच कालबाह्य होणारी औषधे",
+    "message_one": "तुमचे {{count}} औषध 30 दिवसांत कालबाह्य होईल.",
+    "message_other": "तुमची {{count}} औषधे 30 दिवसांत कालबाह्य होतील."
+  },
+  "expiry90Days": {
+    "title": "शिल्लक वापर कालावधी अपडेट",
+    "message_one": "तुमचे {{count}} औषध 90 दिवसांत कालबाह्य होईल.",
+    "message_other": "तुमची {{count}} औषधे 90 दिवसांत कालबाह्य होतील."
+  },
+  "adminExpiryCompleted": {
+    "title": "मुदत समाप्ती तपासणी पूर्ण",
+    "message_one": "स्वयंचलित तपासणीत {{count}} नवीन मुदत संपलेले औषध आढळले.",
+    "message_other": "स्वयंचलित तपासणीत {{count}} नवीन मुदत संपलेली औषधे आढळली."
+  },
+  "claimAutoCancelledExpiry": {
+    "title": "मागणी आपोआप रद्द",
+    "message": "मागणी {{claimCode}} आपोआप रद्द झाली कारण मागितलेल्या एक किंवा अधिक औषधांची मुदत संपली."
+  },
+  "claimExpired": {
+    "title": "मागणी कालबाह्य झाली",
+    "message": "प्रतिसाद कालावधी संपल्याने मागणी {{claimCode}} कालबाह्य झाली आहे."
+  },
+  "handoverReminder": {
+    "title": "हस्तांतरण स्मरणपत्र",
+    "message": "हस्तांतरण {{transferCode}} प्रतीक्षेत आहे. कृपया एनजीओशी संपर्क साधा किंवा तुमचा हस्तांतरण पास दाखवा."
+  },
+  "handoverAutoCancelled": {
+    "title": "हस्तांतरण आपोआप रद्द",
+    "message": "14 दिवसांचा हस्तांतरण कालावधी संपल्याने हस्तांतरण {{transferCode}} आपोआप रद्द झाले."
+  },
+  "riskHigh": {
+    "title": "उच्च-जोखीम देणगी पुनरावलोकनासाठी चिन्हांकित",
+    "message": "देणगी {{donationCode}} ला स्वयंचलित जोखीम गुण {{score}}/100 मिळाले आहेत. सोयीनुसार तपासा; कोणतीही स्वयंचलित कारवाई केलेली नाही."
+  },
+  "handoverScheduledDonor": {
+    "title": "हस्तांतरण निश्चित झाले",
+    "message": "मागणी {{claimCode}} साठी हस्तांतरण {{transferCode}} निश्चित केले गेले आहे. तुमचा हस्तांतरण पास पहा."
+  },
+  "handoverScheduledNgo": {
+    "title": "हस्तांतरण निश्चित झाले",
+    "message": "हस्तांतरण {{transferCode}} प्रत्यक्ष स्वीकारण्यासाठी तयार आहे."
+  },
+  "handoverQrScanned": {
+    "title": "हस्तांतरण QR स्कॅन झाले",
+    "message": "तुमचा QR कोड {{orgName}} द्वारे स्कॅन केला गेला. पडताळणी सुरू आहे."
+  },
+  "handoverQrCancelled": {
+    "title": "हस्तांतरण स्कॅन रद्द",
+    "message": "{{orgName}} ने हस्तांतरण {{transferCode}} ची पडताळणी रद्द केली आहे. तुम्ही नवीन हस्तांतरण QR पास तयार करू शकता."
+  },
+  "handoverCompleted": {
+    "title": "हस्तांतरण पूर्ण झाले",
+    "message": "हस्तांतरण {{transferCode}} हे {{orgName}} द्वारे पूर्ण झाले आहे. तुमची पावती तयार आहे."
+  },
+  "verificationMoreInfo": {
+    "title": "स्पष्टीकरण आवश्यक",
+    "message": "फार्मासिस्टने {{medicineName}} साठी अधिक माहिती मागवली आहे."
+  },
+  "verificationComplete": {
+    "title": "देणगी तपासणी पूर्ण",
+    "message": "देणगी {{donationCode}}: {{approvedCount}} मंजूर, {{rejectedCount}} नाकारली."
+  },
+  "verificationClarificationReceived": {
+    "title": "स्पष्टीकरण प्राप्त",
+    "message": "देणगीदाराने {{medicineName}} ({{donationCode}}) साठी उत्तर दिले आहे."
+  }
+}

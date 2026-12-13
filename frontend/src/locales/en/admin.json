@@ -1,0 +1,1145 @@
+{
+  "dashboard": {
+    "pageTitle": "Administration Overview",
+    "title": "Administration overview",
+    "subtitle": "Signed in as {{name}}. Review organization applications, pharmacist licenses, and platform audit logs.",
+    "loading": "Loading administration overview",
+    "auditTrail": "Audit trail",
+    "analytics": "Analytics",
+    "alertNoPharmacistTitle_one": "{{count}} donation waiting but no approved pharmacist",
+    "alertNoPharmacistTitle_other": "{{count}} donations waiting but no approved pharmacist",
+    "alertNoPharmacistBody": "Approve a licensed pharmacist so submitted donations can be verified and released to NGOs.",
+    "alertNoPharmacistReview": "Review pharmacists",
+    "kpis": {
+      "awaitingVerification": "Awaiting verification",
+      "oldestWaiting": "Oldest waiting {{hours}}h",
+      "queueClear": "Queue clear",
+      "summaryUnavailable": "Summary unavailable",
+      "pendingOrganizations": "Pending organizations",
+      "awaitingReview": "Awaiting review",
+      "verifiedOrganizations": "Verified organizations",
+      "activeClinicsNgos": "Active clinics & NGOs",
+      "pendingPharmacists": "Pending pharmacists",
+      "licenseReview": "License review",
+      "criticalExpiring": "Critical expiring",
+      "daysRemaining": "≤ 30 days remaining",
+      "highRiskToReview": "High-risk to review",
+      "flaggedAwaitingCheck": "Flagged donations awaiting check",
+      "totalDonors": "Total donors",
+      "fromUsers": "From {{count}} users",
+      "demandOutlook": "Demand outlook",
+      "readyCount": "{{count}} ready",
+      "monthsProgress": "{{have}}/{{need}}m",
+      "forecastActive": "Statistical forecast active",
+      "collectingHistory": "Collecting history",
+      "statisticalEstimate": "Statistical estimate"
+    },
+    "expiryErrorTitle": "Unable to load expiry summary",
+    "expiryErrorMsg": "Expiry counts are unavailable.",
+    "overviewErrorTitle": "Unable to load administration overview",
+    "overviewErrorMsg": "Queue counts and review status are unavailable.",
+    "orgQueue": {
+      "title": "Organization verification queue",
+      "viewAll": "View all",
+      "pendingTitle": "Organizations pending review",
+      "description": "Registration certificates and clinic licenses require verification.",
+      "cta": "Review queue",
+      "emptyTitle": "All organizations reviewed",
+      "emptyDescription": "No organization profiles are pending review."
+    },
+    "pharmQueue": {
+      "title": "Pharmacist licensing queue",
+      "viewAll": "View all",
+      "pendingTitle": "Pharmacists awaiting approval",
+      "description": "Verify state registration numbers and pharmacy affiliations.",
+      "cta": "Review licenses",
+      "emptyTitle": "All pharmacists reviewed",
+      "emptyDescription": "No pharmacist accounts are pending review."
+    },
+    "activity": {
+      "title": "Recent platform events",
+      "fullLog": "Full log",
+      "emptyTitle": "No events recorded",
+      "emptyDescription": "Platform activity will appear here.",
+      "systemUser": "System",
+      "systemRole": "system"
+    }
+  },
+  "organizations": {
+    "pageTitle": "Organization Verification Management",
+    "title": "Organization Verification Management",
+    "subtitle": "Audit non-profit registrations, facility licenses, and applicant credentials.",
+    "tabs": {
+      "pending": "Pending Review",
+      "verified": "Verified",
+      "rejected": "Rejected",
+      "all": "All Organizations"
+    },
+    "searchPlaceholder": "Search by name, reg no, or city...",
+    "filterAria": "Filter organizations by type",
+    "categories": {
+      "all": "All Categories",
+      "ngo": "Registered NGO",
+      "charitable_clinic": "Charitable Clinic"
+    },
+    "loading": "Loading organizations...",
+    "emptyTitle": "No Organizations Found",
+    "emptyDescription": "No organizations matching the current status \"{{status}}\" and filter criteria.",
+    "table": {
+      "organization": "Organization",
+      "category": "Category",
+      "location": "Location",
+      "contactPerson": "Contact Person",
+      "documents": "Documents",
+      "status": "Status",
+      "actions": "Actions",
+      "regPrefix": "Reg: {{reg}}",
+      "filesCount": "{{count}} files",
+      "documentsCount": "{{count}} documents",
+      "inspect": "Inspect"
+    },
+    "pagination": {
+      "summary": "Page {{page}} of {{totalPages}} ({{total}} organizations)",
+      "prev": "Prev",
+      "next": "Next"
+    },
+    "drawer": {
+      "defaultTitle": "Organization Inspection",
+      "subtitle": "Category: {{category}} • Reg No: {{reg}}",
+      "loading": "Loading audit details...",
+      "actionRequiredTitle": "Review Action Required",
+      "actionRequiredDesc": "Audit submitted credentials against state databases.",
+      "reject": "Reject",
+      "verifyOrganization": "Verify Organization",
+      "verificationStatus": "Verification Status:",
+      "mapHeading": "Facility Map Coordinates",
+      "mapPreviewTitle": "{{name}} location preview",
+      "mapEmpty": "No map coordinates registered",
+      "profileHeading": "Profile Information",
+      "contactPersonLabel": "Contact Person:",
+      "officialEmailLabel": "Official Email:",
+      "officialPhoneLabel": "Official Phone:",
+      "beneficiariesLabel": "Beneficiaries / Month:",
+      "operatingHoursLabel": "Operating Hours:",
+      "websiteLabel": "Website:",
+      "missionLabel": "Mission:",
+      "notAvailable": "N/A",
+      "documentsHeading": "Uploaded Verification Documents ({{count}})",
+      "noDocuments": "No documents uploaded.",
+      "sizeKb": "{{size}} KB",
+      "viewDocument": "View Document",
+      "historyHeading": "Audit & Review History",
+      "noHistory": "No prior reviews recorded.",
+      "reviewerLabel": "Reviewer: {{name}}",
+      "reviewerFallback": "Admin"
+    },
+    "verifyModal": {
+      "title": "Approve Organization Verification",
+      "body": "Are you sure you want to approve {{name}}? This will activate their account, grant them NGO dashboard access, send a confirmation email, and list them in the verified public registry.",
+      "cancel": "Cancel",
+      "confirm": "Confirm Verification",
+      "defaultNote": "All credentials and documents successfully audited by compliance administration."
+    },
+    "rejectModal": {
+      "title": "Reject Organization Verification",
+      "body": "Please provide a specific reason explaining why {{name}} could not be approved. This feedback will be emailed to the organization so they can rectify their submission.",
+      "noteLabel": "Rejection Reason Note * (Minimum 10 characters)",
+      "placeholder": "e.g. The uploaded registration certificate is illegible. Please re-upload a clear scanned copy of your 80G certificate...",
+      "charCount": "{{count}} characters (min 10)",
+      "cancel": "Cancel",
+      "confirm": "Confirm Rejection"
+    },
+    "toasts": {
+      "loadError": "Failed to load organizations.",
+      "detailError": "Failed to load organization details.",
+      "docError": "Unable to open document file.",
+      "verifySuccess": "{{name}} verified successfully!",
+      "verifyError": "Verification action failed.",
+      "rejectMinLength": "A rejection reason note of at least 10 characters is required.",
+      "rejectSuccess": "{{name}} verification rejected.",
+      "rejectError": "Rejection action failed."
+    }
+  },
+  "pharmacists": {
+    "pageTitle": "Pharmacist Approvals",
+    "title": "Pharmacist Credential Verification",
+    "subtitle": "Review state pharmacy council registration numbers and grant inspection privileges.",
+    "tabs": {
+      "pending": "Pending Review",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "all": "All Pharmacists"
+    },
+    "searchPlaceholder": "Search by pharmacist name, license number, or pharmacy...",
+    "loading": "Loading pharmacists...",
+    "emptyTitle": "No Pharmacists Found",
+    "emptyDescription": "No pharmacist accounts matching status \"{{status}}\".",
+    "table": {
+      "pharmacist": "Pharmacist",
+      "licenseNumber": "License Number",
+      "pharmacy": "Pharmacy / Institution",
+      "registrationState": "Registration State",
+      "experience": "Experience",
+      "status": "Status",
+      "actions": "Actions",
+      "independent": "Independent",
+      "notAvailable": "N/A",
+      "yearsCount": "{{count}} years",
+      "reject": "Reject",
+      "approve": "Approve",
+      "verified": "Verified",
+      "rejected": "Rejected",
+      "mobileLicense": "Lic: {{license}}",
+      "mobilePharmacy": "Pharmacy: {{pharmacy}}",
+      "mobileState": "State: {{state}}"
+    },
+    "pagination": {
+      "summary": "Page {{page}} of {{totalPages}} ({{total}} pharmacists)",
+      "prev": "Prev",
+      "next": "Next"
+    },
+    "modal": {
+      "approveTitle": "Approve Pharmacist License",
+      "rejectTitle": "Reject Pharmacist Application",
+      "approveBody": "Confirm verification for {{name}} (License: {{license}}). This grants them full verification privileges across donation queues.",
+      "rejectBody": "Specify why the application for {{name}} is being rejected. This feedback will be sent via email.",
+      "defaultApproveNote": "License verified with state pharmacy council records.",
+      "noteLabel": "Review Note",
+      "noteRequiredSuffix": "* (Minimum 10 characters)",
+      "placeholder": "Enter review notes or reason...",
+      "charCount": "{{count}} characters (min 10)",
+      "cancel": "Cancel",
+      "confirmApproval": "Confirm Approval",
+      "confirmRejection": "Confirm Rejection"
+    },
+    "toasts": {
+      "loadError": "Failed to load pharmacists.",
+      "rejectMinLength": "A rejection reason note of at least 10 characters is required.",
+      "reviewSuccess": "Pharmacist {{name}} has been {{outcome}}.",
+      "outcomeApproved": "approved",
+      "outcomeRejected": "rejected",
+      "reviewError": "Review action failed."
+    }
+  },
+  "donations": {
+    "pageTitle": "Platform Donations",
+    "title": "Platform donations",
+    "subtitle": "Read-only oversight of donation lifecycle states, items, and custody timelines. Donor contact info and exact addresses remain redacted.",
+    "stats": {
+      "all": "All donations",
+      "under_verification": "Under verification",
+      "more_info_required": "More info needed",
+      "approved": "Approved",
+      "completed": "Completed"
+    },
+    "statusOptions": {
+      "all": "All statuses",
+      "under_verification": "Under verification",
+      "more_info_required": "More info required",
+      "approved": "Approved",
+      "matched": "Matched",
+      "handed_over": "Handed over",
+      "completed": "Completed",
+      "screening_rejected": "Screening rejected",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled",
+      "draft": "Draft"
+    },
+    "filters": {
+      "searchLabel": "Search donation code or donor first name",
+      "searchPlaceholder": "e.g. MB-2026 or Sohel",
+      "statusLabel": "Status",
+      "fromDateLabel": "From date",
+      "toDateLabel": "To date",
+      "hideDates": "Hide dates",
+      "dates": "Dates",
+      "datesActive": "Dates (active)",
+      "reset": "Reset"
+    },
+    "loading": "Loading donations",
+    "errorTitle": "Unable to load platform donations",
+    "retry": "Retry",
+    "emptyTitle": "No donations match these filters",
+    "emptyDescription": "Adjust status, search, or date filters to view other donations.",
+    "table": {
+      "regionAria": "Donation code records",
+      "donationCode": "Donation code",
+      "donor": "Donor",
+      "itemCount": "Item count",
+      "status": "Status",
+      "submitted": "Submitted",
+      "waiting": "Waiting",
+      "details": "Details",
+      "draftBadge": "DRAFT",
+      "defaultCountry": "India",
+      "itemCount_one": "{{count}} item",
+      "itemCount_other": "{{count}} items",
+      "notSubmitted": "Not submitted",
+      "hoursShort": "{{hours}}h",
+      "inspect": "Inspect"
+    },
+    "pagination": {
+      "summary": "Page {{page}} of {{totalPages}} ({{total}} total)",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "drawer": {
+      "defaultTitle": "Donation details",
+      "defaultSubtitle": "Privacy-redacted donation overview",
+      "loading": "Loading donation details",
+      "currentStatus": "Current status",
+      "waitingTime": "Waiting time",
+      "medicinesHeading": "Medicines ({{count}})",
+      "itemMeta": "Batch {{batch}} · Qty {{qty}} {{unit}}",
+      "statusHistoryHeading": "Status history ({{count}})",
+      "custodyTimelineHeading": "Custody timeline ({{count}})",
+      "noCustodyEvents": "No custody chain events recorded yet.",
+      "custodyActorLine": "{{code}} · {{actor}} ({{role}})"
+    },
+    "errors": {
+      "loadFailed": "Failed to load donations list.",
+      "detailFailed": "Unable to load donation details."
+    }
+  },
+  "verification": {
+    "pageTitle": "Verification Oversight",
+    "title": "Verification Oversight & Compliance",
+    "subtitle": "Supervise clinical decisions, active reviewer claims, and regulatory audit records.",
+    "refreshAuditData": "Refresh Audit Data",
+    "dismiss": "Dismiss",
+    "forceReleaseToast": "Force-released claim for donation {{code}}.",
+    "forceReleaseError": "Could not force release claim.",
+    "kpis": {
+      "queueTitle": "In Verification Queue",
+      "queueDesc": "Donations under inspection",
+      "waitingTitle": "Oldest Waiting Time",
+      "waitingValue": "{{hours}}h",
+      "waitingDesc": "Longest unverified donation",
+      "todayTitle": "Decisions Today",
+      "todayDesc": "Clinical reviews completed today",
+      "approvalRateTitle": "30-Day Approval Rate",
+      "approvalRateDesc": "Approved vs rejected medicines"
+    },
+    "activeClaims": {
+      "title": "Active Pharmacist Claims in Progress ({{count}})",
+      "lockTtl": "Lock TTL: 60 minutes",
+      "empty": "No active claim locks held right now. Pharmacists can claim donations from the queue.",
+      "minLeft": "{{minutes}} min left",
+      "claimedBy": "Claimed by:",
+      "forceRelease": "Force Release Lock"
+    },
+    "filters": {
+      "searchPlaceholder": "Search by medicine name, batch, or donation...",
+      "decisionAria": "Filter verifications by decision",
+      "allDecisions": "All Decisions",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "clarifications": "Clarifications",
+      "fromDateAria": "From date",
+      "toDateAria": "To date",
+      "toSeparator": "to"
+    },
+    "emptyTitle": "No verification records found",
+    "emptyDescription": "No logged clinical decisions match your query.",
+    "table": {
+      "regionAria": "Scrollable verification log table",
+      "medicineItem": "Medicine Item",
+      "donation": "Donation",
+      "pharmacistReviewer": "Pharmacist Reviewer",
+      "decision": "Decision",
+      "findingNote": "Finding / Note",
+      "actions": "Actions",
+      "batchPrefix": "Batch: {{batch}}",
+      "inspect": "Inspect"
+    },
+    "pagination": {
+      "summary": "Showing page {{page}} of {{totalPages}} ({{total}} records)",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "drawer": {
+      "title": "Verification Record: {{name}}",
+      "medicineFallback": "Medicine",
+      "metaLine": "Batch: {{batch}} • Donation: {{code}} • Round {{round}}",
+      "verifiedOn": "Verified on {{date}}",
+      "reviewingPharmacist": "Reviewing Pharmacist",
+      "licenseLine": "{{pharmacy}} • License #{{license}}",
+      "activeFallback": "Active",
+      "checklistHeading": "Checklist Snapshot",
+      "passed": "Passed ✓",
+      "notVerified": "Not verified",
+      "noChecklist": "No checklist recorded.",
+      "rejectionNoteHeading": "Rejection Note"
+    },
+    "forceReleaseModal": {
+      "title": "Force Release Claim Lock",
+      "description": "Are you sure you want to release the active review claim on donation {{code}}? It will be returned to the general queue for any pharmacist to claim.",
+      "confirmText": "Force Release"
+    }
+  },
+  "expiry": {
+    "pageTitle": "National Expiry Oversight",
+    "title": "National Expiry Oversight",
+    "subtitle": "Cross-donor shelf-life monitoring, automated system jobs, and redistribution prioritization.",
+    "runCheckButton": "Run Expiry Check",
+    "cron": {
+      "title": "Scheduled Expiry Job Health",
+      "staleBadge": "Last run > 26h ago",
+      "subtitle": "Daily automated background daemon with idempotent bulk evaluation and multi-level alert stamping.",
+      "active": "Internal Cron Active",
+      "disabled": "Internal Cron Disabled",
+      "lastExecution": "Last Execution",
+      "never": "Never",
+      "triggerLine": "Trigger: {{trigger}} ({{duration}}ms)",
+      "nextScheduledRun": "Next Scheduled Run",
+      "scheduleLine": "Schedule: {{schedule}} (Asia/Kolkata)",
+      "lastScannedExpired": "Last Scanned / Expired",
+      "scannedCount": "{{count}} scanned",
+      "newlyExpiredCount": "{{count}} newly expired",
+      "priorityAlerts": "Priority Updated / Alerts",
+      "updatedCount": "{{count}} updated",
+      "notificationsCount": "{{count}} notifications",
+      "notAvailable": "N/A"
+    },
+    "cards": {
+      "criticalLabel": "Critical Priority",
+      "criticalSub": "≤ 30 days left",
+      "highLabel": "High Priority",
+      "highSub": "31 - 90 days",
+      "mediumLabel": "Medium Priority",
+      "mediumSub": "91 - 180 days",
+      "normalLabel": "Normal Priority",
+      "normalSub": "> 180 days",
+      "expiredLabel": "Expired",
+      "expiredSub": "Past shelf life"
+    },
+    "timeline": {
+      "title": "National 12-Month Expiry Timeline",
+      "subtitle": "Aggregated monthly expiry projections across all active donations nationwide.",
+      "legendCritical": "Critical",
+      "legendHigh": "High",
+      "legendMedium": "Medium",
+      "legendNormal": "Normal",
+      "seriesCritical": "Critical (≤30d)",
+      "seriesHigh": "High (31-90d)",
+      "seriesMedium": "Medium (91-180d)",
+      "seriesNormal": "Normal (>180d)",
+      "empty": "No active medicine shelf-life records available yet."
+    },
+    "filters": {
+      "refresh": "Refresh",
+      "searchPlaceholder": "Search across all donations by medicine name, generic name, batch, or code...",
+      "statusAria": "Filter medicines by status",
+      "allStatuses": "All Statuses",
+      "pending": "Pending",
+      "approved": "Approved",
+      "reserved": "Reserved",
+      "expired": "Expired",
+      "sortTitle": "Toggle sort direction",
+      "soonestExpiry": "Soonest Expiry",
+      "latestExpiry": "Latest Expiry"
+    },
+    "emptyTitle": "No Medicines Found",
+    "emptyDescription": "No inventory records matched your selected filters.",
+    "table": {
+      "regionAria": "National medicine expiry table",
+      "medicineInfo": "Medicine Info",
+      "donorName": "Donor Name",
+      "batchNumber": "Batch Number",
+      "quantity": "Quantity",
+      "expiryDate": "Expiry Date",
+      "shelfLife": "Shelf-Life",
+      "priority": "Priority",
+      "status": "Status",
+      "donation": "Donation",
+      "anonymousDonor": "Anonymous Donor",
+      "reservedForNgo": "Reserved for NGO"
+    },
+    "pagination": {
+      "summary": "Page {{page}} of {{pages}} ({{total}} medicines)",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "history": {
+      "title": "Recent Job Execution History",
+      "subtitle": "Last 10 executions",
+      "regionAria": "Recent expiry job executions table",
+      "runDate": "Run Date (IST)",
+      "triggerSource": "Trigger Source",
+      "type": "Type",
+      "status": "Status",
+      "duration": "Duration",
+      "itemsScanned": "Items Scanned",
+      "priorityChanged": "Priority Changed",
+      "newlyExpired": "Newly Expired",
+      "dryRun": "Dry Run",
+      "liveWrite": "Live Write",
+      "durationMs": "{{ms}}ms"
+    },
+    "modal": {
+      "title": "Manual Expiry Job Execution",
+      "subtitle": "Simulated dry run evaluation before persisting changes.",
+      "closeAria": "Close modal",
+      "calculating": "Calculating simulated dry run across inventory...",
+      "impactTitle": "Dry Run Impact Assessment:",
+      "scanned": "Scanned",
+      "priorityShift": "Priority Shift",
+      "newlyExpired": "Newly Expired",
+      "donationsAffected": "Donations Affected",
+      "sampleHeading": "Sample Modifications ({{count}} items):",
+      "sampleMeta": "ID: {{id}} ({{days}} days left)",
+      "noChanges": "All medicines are already in their correct priority and status. No changes needed.",
+      "cancel": "Cancel",
+      "executing": "Executing Live...",
+      "execute": "Execute Real Check Now"
+    },
+    "toasts": {
+      "dryRunFailed": "Dry run failed to execute",
+      "completed": "Expiry check completed! Newly expired: {{newlyExpired}}, Priority updated: {{priorityChanged}}",
+      "execFailed": "Expiry execution failed"
+    }
+  },
+  "matching": {
+    "pageTitle": "Geo-Matching & Claims Control",
+    "title": "Geo-Matching & Claims Control",
+    "subtitle": "Monitor matching demand, investigate active claims, force-cancel disputed transactions, and view verified coverage.",
+    "tabs": {
+      "claims": "Claims Registry",
+      "requirements": "Clinic Requirements",
+      "map": "Organizations Map"
+    },
+    "stats": {
+      "totalClaims": "Total Claims",
+      "pendingClaims": "Pending Claims",
+      "acceptedMatches": "Accepted Matches",
+      "awaitingMatch": "Awaiting Match",
+      "openDemands": "Open Demands",
+      "avgDistance": "Avg Distance",
+      "avgDistanceValue": "{{km}} km"
+    },
+    "claimsTab": {
+      "filterAria": "Filter claims by status",
+      "allStatuses": "All Statuses",
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn",
+      "cancelled": "Cancelled",
+      "expired": "Expired",
+      "superseded": "Superseded",
+      "searchPlaceholder": "Search claim code (e.g. CLM-2026)...",
+      "emptyTitle": "No Claims Found",
+      "emptyDescription": "No claims matching the active filters were found in the registry.",
+      "regionAria": "Claim records",
+      "colClaimCode": "Claim Code",
+      "colOrganization": "Organization (NGO)",
+      "colDonor": "Donor",
+      "colDistance": "Distance",
+      "colStatus": "Status",
+      "colCreatedDate": "Created Date",
+      "colAdminActions": "Admin Actions",
+      "donorFallback": "Donor",
+      "notAvailable": "N/A",
+      "forceCancel": "Force Cancel"
+    },
+    "requirementsTab": {
+      "searchPlaceholder": "Search medicine name...",
+      "emptyTitle": "No Requirements Registered",
+      "emptyDescription": "No clinic requirements found.",
+      "neededLabel": "Needed:",
+      "statusLabel": "Status: {{status}}"
+    },
+    "mapTab": {
+      "coverageLabel": "Verified Healthcare Organizations Across India ({{count}})",
+      "legendHint": "Teal markers indicate verified charitable clinics & NGOs",
+      "ariaLabel": "Verified healthcare organizations nationwide map",
+      "ngoFallback": "NGO",
+      "orgFallback": "Organization",
+      "openRequirements": "Open Requirements: {{count}}",
+      "servicesPrefix": "Services: {{services}}"
+    },
+    "cancelModal": {
+      "title": "Admin Force Cancel Claim",
+      "warning": "Administrative force-cancellation is logged in the permanent audit trail. Any reserved medicines will be released immediately.",
+      "reasonLabel": "Reason for Force Cancellation *",
+      "placeholder": "e.g. Disputed handover or policy compliance violation...",
+      "charCount": "{{count}}/300 characters (min 10)",
+      "back": "Back",
+      "cancelling": "Cancelling...",
+      "confirm": "Force Cancel Claim"
+    },
+    "toasts": {
+      "summaryError": "Failed to load matching summary.",
+      "claimsError": "Failed to load claims.",
+      "reqsError": "Failed to load requirements.",
+      "mapError": "Failed to load organizations map.",
+      "reasonMinLength": "Cancellation reason must be at least 10 characters.",
+      "cancelSuccess": "Claim force-cancelled by administrator.",
+      "cancelError": "Failed to cancel claim."
+    }
+  },
+  "handovers": {
+    "pageTitle": "Handovers & Custody Audit",
+    "title": "Handovers & Custody Audit",
+    "subtitle": "Oversee physical medicine handovers, inspect manifests, and audit cryptographic hash chains.",
+    "tabs": {
+      "transfers": "Transfers",
+      "audit": "Custody Audit"
+    },
+    "stats": {
+      "totalTransfers": "Total Transfers",
+      "scheduled": "Scheduled",
+      "completed": "Completed",
+      "medsTransferred": "Meds Transferred"
+    },
+    "filters": {
+      "all": "All",
+      "scheduled": "Scheduled",
+      "partially_completed": "Partially Completed",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "searchPlaceholder": "Search code, NGO, donor..."
+    },
+    "transfersTable": {
+      "loading": "Loading transfers...",
+      "emptyTitle": "No transfers found",
+      "emptyDescription": "No transfers matched the current filter criteria.",
+      "regionAria": "Transfer records",
+      "transferCode": "Transfer Code",
+      "receivingNgo": "Receiving NGO",
+      "donor": "Donor",
+      "items": "Items",
+      "status": "Status",
+      "created": "Created",
+      "actions": "Actions",
+      "ngoFallback": "NGO",
+      "donorFallback": "Donor",
+      "manifest": "Manifest"
+    },
+    "auditTab": {
+      "title": "Cryptographic Hash Chain Verification Suite",
+      "subtitle": "Verifies continuous 1-based sequencing, genesis hashes, and recomputed SHA-256 links across all medicine custody records in the database.",
+      "verifying": "Verifying Cryptographic Ledger...",
+      "runAudit": "Run Full Ledger Integrity Audit",
+      "allIntact": "All Chains Verified Intact",
+      "compromised": "Compromised Chains Detected ({{count}})",
+      "summary": "Scanned {{total}} medicine custody chains. {{valid}} valid, {{broken}} broken.",
+      "lookupTitle": "Inspect Specific Medicine Chain",
+      "lookupPlaceholder": "Enter Medicine ID (e.g. MED-2026-000001)...",
+      "inspectTrace": "Inspect Trace"
+    },
+    "manifestDrawer": {
+      "title": "Transfer Manifest - {{code}}",
+      "donorLine": "Donor: {{name}} ({{email}})",
+      "itemsHeading": "Items ({{count}})",
+      "itemMeta": "{{code}} • Batch: {{batch}}",
+      "quantities": "Offered: {{offered}} {{unit}} | Received: {{received}}",
+      "trace": "Trace"
+    },
+    "traceDrawer": {
+      "title": "Medicine Custody Trace",
+      "loading": "Loading immutable trace..."
+    }
+  },
+  "audit": {
+    "pageTitle": "Audit Log",
+    "title": "Immutable Audit Trail",
+    "subtitle": "Cryptographically timestamped actions, role overrides, and masked origin IPs",
+    "exportCsv": "Export CSV",
+    "searchPlaceholder": "Search action or actor...",
+    "filterAria": "Filter audit logs by action",
+    "allActions": "All Audit Actions",
+    "table": {
+      "regionAria": "Audit trail records table",
+      "action": "Action",
+      "actor": "Actor",
+      "maskedIp": "Masked IP",
+      "timestampIst": "Timestamp (IST)",
+      "payload": "Payload",
+      "systemFallback": "system",
+      "notAvailable": "N/A",
+      "empty": "No audit records found matching criteria.",
+      "viewMetadataTitle": "View Audit Metadata"
+    },
+    "pagination": {
+      "summary": "Showing page {{page}} of {{totalPages}} ({{total}} entries)",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "drawer": {
+      "title": "Audit Log Entry Details",
+      "actionLabel": "Action",
+      "actorTypeLabel": "Actor Type",
+      "originIpLabel": "Origin IP (Masked)",
+      "recordedTimestampLabel": "Recorded Timestamp",
+      "metadataPayloadLabel": "Metadata Payload"
+    },
+    "actionOptions": {
+      "USER_SUSPENDED": "User suspended (USER_SUSPENDED)",
+      "USER_REACTIVATED": "User reactivated (USER_REACTIVATED)",
+      "USER_BLOCKED": "User blocked (USER_BLOCKED)",
+      "REPORT_GENERATED": "Report generated (REPORT_GENERATED)",
+      "STORAGE_MIGRATED": "Storage migrated (STORAGE_MIGRATED)",
+      "ORIGIN_CHECK_FAILED": "Origin check failed (ORIGIN_CHECK_FAILED)",
+      "LOGIN_FAILED": "Login failed (LOGIN_FAILED)",
+      "EXPIRY_JOB_RUN": "Expiry job run (EXPIRY_JOB_RUN)"
+    }
+  },
+  "reports": {
+    "pageTitle": "Compliance Reports",
+    "title": "Compliance & Audit Reports",
+    "subtitle": "Download formal PDF summaries and streamed CSV datasets for regulatory reporting",
+    "dateRange": {
+      "fromAria": "Report start date",
+      "toAria": "Report end date",
+      "toSeparator": "to"
+    },
+    "downloadStatus": {
+      "success": "Report \"{{filename}}\" downloaded successfully.",
+      "failed": "Failed to generate report. Please try again."
+    },
+    "pdfReport": "PDF Report",
+    "csvExport": "CSV Export",
+    "badges": {
+      "Executive": "Executive",
+      "Operational": "Operational",
+      "Clinical": "Clinical",
+      "Custody": "Custody",
+      "Inventory": "Inventory",
+      "Compliance": "Compliance"
+    },
+    "limitsTitle": "Report Generation Limits & Privacy:",
+    "limitsBullet1": "• PDF reports render up to 500 records. For comprehensive exports, use the streaming CSV option.",
+    "limitsBullet2": "• CSV exports stream directly up to 5,000 records with UTF-8 BOM encoding and injection neutralization.",
+    "limitsBullet3": "• Under privacy rules, phone numbers, emails, and exact street coordinates are permanently excluded from export datasets.",
+    "cards": {
+      "platform-summary": {
+        "title": "Executive Platform Summary",
+        "description": "High-level overview report featuring KPI tables, funnel statistics, clinical rejections, and verified partner tables."
+      },
+      "donations": {
+        "title": "Donations Audit Report",
+        "description": "Detailed log of all medicine donations submitted across cities, total declared items, and verification states."
+      },
+      "verifications": {
+        "title": "Pharmacist Clinical Verifications",
+        "description": "Complete record of licensed pharmacist decisions (approved, rejected, more info requested) and checklist outcomes."
+      },
+      "handovers": {
+        "title": "Physical Handovers & Custody",
+        "description": "Log of scheduled and completed transfers, QR token presentation, physical receipt checks, and receiver organizations."
+      },
+      "expiry": {
+        "title": "Medicine Expiry Risk Report",
+        "description": "Inventory analysis of remaining shelf life, items nearing threshold, and automated expired status transitions."
+      },
+      "audit": {
+        "title": "Security & Administrative Audit Logs",
+        "description": "Immutable log of sensitive administrative actions, user status modifications, login events, and masked IPs."
+      }
+    }
+  },
+  "analytics": {
+    "pageTitle": "Admin Analytics",
+    "title": "Platform Analytics & Impact",
+    "subtitle": "Real-time aggregate data across donations, clinical verifications, and transfers in IST",
+    "dateRangeLabel": "Date range",
+    "presets": {
+      "7d": "7 Days",
+      "30d": "30 Days",
+      "90d": "90 Days",
+      "year": "This Year",
+      "customDates": "Custom dates",
+      "custom": "Custom"
+    },
+    "hideControls": "Hide controls",
+    "moreControls": "More controls",
+    "intervalAria": "Global trend interval",
+    "intervals": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "exportButton": "Export",
+    "exportMenu": {
+      "summaryPdf": "Executive Summary (PDF)",
+      "donationsCsv": "Donations Dataset (CSV)",
+      "verificationsCsv": "Verifications Log (CSV)",
+      "handoversCsv": "Handovers Ledger (CSV)"
+    },
+    "toSeparator": "to",
+    "refreshTitle": "Refresh Analytics",
+    "toasts": {
+      "downloaded": "Downloaded {{type}} ({{format}})",
+      "exportFailed": "Failed to export report. Please try again.",
+      "loadFailed": "Failed to load platform analytics."
+    },
+    "kpis": {
+      "donations": "Donations",
+      "vsPrev": "vs prev",
+      "approvalRate": "Approval Rate",
+      "diff": "diff",
+      "handovers": "Handovers",
+      "wastagePrevented": "Wastage prevented (units declared)",
+      "units": "units",
+      "wastageSub": "Confirmed physical receipt by verified clinics and NGOs",
+      "moreMetrics": "More platform metrics",
+      "medicines": "Medicines",
+      "screeningPass": "Screening Pass",
+      "matched": "Matched",
+      "avgVerification": "Avg Verification",
+      "submitToDecision": "submit to decision",
+      "hoursValue": "{{hours}}h",
+      "activeDonors": "Active Donors",
+      "inPeriod": "in period",
+      "verifiedNgos": "Verified NGOs",
+      "totalActive": "total active"
+    },
+    "trends": {
+      "title": "Platform activity trends",
+      "subtitle": "Timeline grouped in Asia/Kolkata timezone",
+      "metrics": {
+        "donations": "Donations",
+        "medicines": "Medicines",
+        "verifications": "Verifications",
+        "matches": "Matches",
+        "handovers": "Handovers",
+        "users": "Users"
+      },
+      "legendApproved": "Approved",
+      "legendMoreInfo": "More info",
+      "legendRejected": "Rejected"
+    },
+    "funnel": {
+      "title": "Medicine lifecycle funnel",
+      "subtitle": "Conversion from donation to physical handover",
+      "itemsLine": "{{count}} items ({{pct}}%)",
+      "stepConversion": "{{pct}}% from previous stage",
+      "note": "Drop-offs block non-compliant items from reaching clinics."
+    },
+    "rejections": {
+      "title": "Safety & Rejection Analysis",
+      "subtitle": "Reasons categorized by clinical & physical verification gate",
+      "tabs": {
+        "pharmacist": "Pharmacist",
+        "autoScreening": "Auto-Screen",
+        "receipt": "Receipt"
+      },
+      "emptyTitle": "No rejections recorded",
+      "emptyDescription": "Zero rejections detected for this verification gate."
+    },
+    "expiry": {
+      "title": "Active Medicine Shelf-Life Health",
+      "subtitle": "Distribution by urgency threshold and 12-month expiry forecast",
+      "expiringItemsSeries": "Expiring Items"
+    },
+    "topMedicines": {
+      "title": "Most Donated vs Most Requested",
+      "subtitle": "Top medicine demands and supply patterns across listings",
+      "topDonated": "Top Donated",
+      "topNgoReqs": "Top NGO Requirements",
+      "unitsCount": "{{count}} units",
+      "reqCount": "{{count}} req"
+    },
+    "orgs": {
+      "title": "Verified Organizations Activity",
+      "subtitle": "Claim turnaround, acceptance rate, and items received",
+      "regionAria": "Verified organizations table",
+      "colOrg": "Organization",
+      "colCity": "City",
+      "colClaims": "Claims",
+      "colAcceptance": "Acceptance",
+      "colAvgResponse": "Avg Response",
+      "colReceived": "Received",
+      "empty": "No verified organizations in this period"
+    },
+    "pharmacists": {
+      "title": "Pharmacist Verification Activity",
+      "subtitle": "First name and pharmacy only (Zero personal contact PII)",
+      "regionAria": "Pharmacist verification activity table",
+      "colPharmacist": "Pharmacist",
+      "colPharmacy": "Pharmacy",
+      "colDecisions": "Decisions",
+      "colApproved": "Approved",
+      "colMoreInfo": "More Info",
+      "colApprovalRate": "Approval Rate",
+      "empty": "No pharmacist verifications in this period"
+    },
+    "geo": {
+      "title": "Geographic Coverage",
+      "subtitle": "Privacy-rounded clusters (2 decimal places)",
+      "mapAria": "Privacy-rounded regional donation density map",
+      "emptyTitle": "No donations yet",
+      "emptyDescription": "City activity will appear as donations are listed.",
+      "donationsCount": "{{count}} donations"
+    },
+    "system": {
+      "title": "Platform Infrastructure & Security Health",
+      "subtitle": "Live collection volumes, cron jobs, and authentication defense",
+      "totalUsers": "Total Users",
+      "transfersTracked": "Transfers Tracked",
+      "custodyHashes": "Custody Hashes",
+      "unreadNotifications": "Unread Notifications",
+      "lastExpiryJob": "Last Automated Expiry Job",
+      "statusLabel": "Status:",
+      "startedLabel": "Started: {{date}}",
+      "durationLabel": "Duration: {{ms}}ms",
+      "newlyExpiredLabel": "Newly Expired: {{count}} items",
+      "noJobRuns": "No job runs recorded yet",
+      "securityDefense": "Security Defense (24h)",
+      "auditLogsLogged": "Audit Logs Logged: {{count}}",
+      "failedLogins": "Failed Logins (24h): {{count}}",
+      "suspendedAccounts": "Suspended Accounts: {{count}}",
+      "blockedAccounts": "Blocked Accounts: {{count}}"
+    }
+  },
+  "forecast": {
+    "pageTitle": "Demand Forecast",
+    "title": "Demand Forecast",
+    "subtitle": "Platform-wide statistical demand, approved supply gap view, and privacy-safe regional overview.",
+    "monthly": "Monthly",
+    "weekly": "Weekly",
+    "exportCsv": "Export CSV",
+    "refresh": "Refresh",
+    "errorTitle": "Unable to load Demand Forecast",
+    "loadError": "Unable to load platform demand forecast.",
+    "kpis": {
+      "req6mTitle": "Requirements (6m)",
+      "req6mDesc": "Platform requests",
+      "units6mTitle": "Units requested (6m)",
+      "units6mDesc": "Total declared demand",
+      "supply6mTitle": "Approved supply (6m)",
+      "supply6mDesc": "Pharmacist cleared units",
+      "sufficientTitle": "Sufficient medicines",
+      "sufficientDesc": "{{count}} active orgs (6m)"
+    },
+    "movers": {
+      "topRising": "Top rising demand",
+      "topFalling": "Top easing demand",
+      "noRising": "No medicines with medium/good reliability show a rising trend yet.",
+      "noFalling": "No medicines with medium/good reliability show a falling trend yet."
+    },
+    "table": {
+      "title": "Medicines & demand/supply gap",
+      "searchPlaceholder": "Filter normalized medicine...",
+      "searchAria": "Filter medicines",
+      "partialNote": "Historical demand is listed below; statistical estimates and gap classifications will unlock once minimum history is collected.",
+      "medicine": "Medicine",
+      "reliability": "Reliability",
+      "trend": "Trend",
+      "nextEstimate": "Next estimate",
+      "gapOutlook": "Gap outlook",
+      "chart": "Chart",
+      "unitsEstimate": "{{count}} units",
+      "insufficientData": "Insufficient data",
+      "inspect": "Inspect"
+    },
+    "gapStatus": {
+      "likely shortage": "likely shortage",
+      "likely surplus": "likely surplus",
+      "balanced": "balanced",
+      "insufficient data": "insufficient data"
+    },
+    "detail": {
+      "title": "{{name}} — Demand vs Approved Supply & Fulfilment",
+      "orgShareTitle": "Organization demand share (%)",
+      "namesOmitted": "Names omitted (below minimum contributor threshold)",
+      "sharePercent": "{{pct}}%"
+    },
+    "cityTable": {
+      "title": "City-level demand totals (last 6 months)",
+      "minContributors": "Minimum {{count}} contributing organizations per city",
+      "colCity": "City",
+      "colState": "State",
+      "colContributors": "Contributing orgs",
+      "colUnitsRequested": "Units requested (6m)",
+      "emptyTitle": "Not enough city-level contributors to display safely",
+      "emptyDescription": "Cities appear only once at least {{count}} verified organizations submit requirements in that city."
+    }
+  },
+  "risk": {
+    "pageTitle": "Risk Monitor",
+    "title": "Risk monitor",
+    "subtitle": "Explainable, rule-based fraud hints for flagged donations. Risk scores never block any user or donation automatically.",
+    "refresh": "Refresh",
+    "dismiss": "Dismiss",
+    "reviewSaved": "Risk review decision saved.",
+    "reviewSaveFailed": "Failed to save review decision.",
+    "recomputedBanner": "Risk score recomputed using latest platform signals.",
+    "recomputeFailed": "Failed to recompute score.",
+    "listErrorTitle": "Unable to load flagged donations",
+    "listErrorFallback": "Unable to load risk monitor.",
+    "detailErrorTitle": "Unable to load donation risk details",
+    "detailErrorFallback": "Unable to load risk assessment details.",
+    "kpis": {
+      "flaggedTitle": "Flagged (30d)",
+      "flaggedDesc": "Medium or high hints",
+      "highRiskTitle": "High risk",
+      "highRiskDesc": "Score ≥ 60",
+      "awaitingTitle": "Awaiting review",
+      "awaitingDesc": "Unreviewed flags",
+      "clearedTitle": "Cleared",
+      "clearedDesc": "Confirmed normal"
+    },
+    "chart": {
+      "title": "Most frequent risk signals (30 days)",
+      "subtitle": "Counts across flagged submissions; heuristic indicators only."
+    },
+    "detail": {
+      "backToList": "Back to flagged list",
+      "donorAccount": "Donor account",
+      "donorFallback": "Donor",
+      "accountStatus": "Account status",
+      "submissionHistory": "Donor submission history",
+      "submissionHistoryLine": "{{donations}} donations · {{flagged}} flagged (30d)",
+      "screeningHistory": "Item screening history",
+      "screeningHistoryLine": "{{auto}} auto-rejected · {{pharmacist}} pharmacist rejected",
+      "signalsTitle": "Triggered risk signals & score breakdown",
+      "declaredItems": "Declared items ({{count}})",
+      "colMedicine": "Medicine",
+      "colBatch": "Batch",
+      "colExpiry": "Expiry",
+      "colQty": "Qty",
+      "colPhotos": "Photos",
+      "colStatus": "Status"
+    },
+    "filters": {
+      "heading": "Filter flagged submissions",
+      "searchPlaceholder": "Search donation code or donor first name...",
+      "searchAria": "Search flagged donations",
+      "levelAria": "Filter by risk level",
+      "reviewAria": "Filter by review state",
+      "signalAria": "Filter by signal type",
+      "fromDateAria": "From date",
+      "toDateAria": "To date",
+      "levels": {
+        "flagged": "Flagged (Medium & High)",
+        "high": "High risk only",
+        "medium": "Medium risk only",
+        "all": "All assessed"
+      },
+      "reviewStates": {
+        "all": "All review states",
+        "pending": "Pending admin review",
+        "reviewed": "Reviewed (any)",
+        "cleared": "Cleared",
+        "concern_confirmed": "Concern confirmed",
+        "escalated": "Escalated"
+      },
+      "signals": {
+        "all": "All signals",
+        "HIGH_SUBMISSION_VELOCITY": "High velocity",
+        "REPEATED_SCREENING_REJECTIONS": "Screening rejections",
+        "RESTRICTED_ITEM_ATTEMPTS": "Restricted items",
+        "NEW_ACCOUNT_LARGE_DONATION": "New account volume",
+        "DUPLICATE_PHOTO_CROSS_ACCOUNT": "Cross-account photo match",
+        "DUPLICATE_PHOTO_SAME_DONOR": "Same-donor photo reuse",
+        "SHARED_BATCH_PATTERN": "Shared batch pattern",
+        "PHARMACIST_COUNTERFEIT_HISTORY": "Pharmacist history",
+        "UNUSUAL_QUANTITY": "Unusual quantity"
+      },
+      "signalShort": {
+        "HIGH_SUBMISSION_VELOCITY": "Velocity",
+        "REPEATED_SCREENING_REJECTIONS": "Auto Rejections",
+        "RESTRICTED_ITEM_ATTEMPTS": "Restricted",
+        "NEW_ACCOUNT_LARGE_DONATION": "New Account",
+        "DUPLICATE_PHOTO_CROSS_ACCOUNT": "Cross Photo",
+        "DUPLICATE_PHOTO_SAME_DONOR": "Reuse Photo",
+        "SHARED_BATCH_PATTERN": "Shared Batch",
+        "PHARMACIST_COUNTERFEIT_HISTORY": "Counterfeit History",
+        "UNUSUAL_QUANTITY": "High Qty"
+      }
+    },
+    "emptyTitle": "No donations match these filters",
+    "emptyDescription": "Adjust the risk level, review status, or date range filters above.",
+    "table": {
+      "donation": "Donation",
+      "donor": "Donor",
+      "submitted": "Submitted",
+      "riskHint": "Risk hint",
+      "topSignals": "Top signals",
+      "review": "Review",
+      "action": "Action",
+      "awaitingReview": "Awaiting review",
+      "inspect": "Inspect"
+    },
+    "pagination": {
+      "summary": "Page {{page}} of {{totalPages}} ({{total}} total)",
+      "previous": "Previous",
+      "next": "Next"
+    }
+  },
+  "users": {
+    "pageTitle": "User Management",
+    "title": "Platform User Directory",
+    "subtitle": "Manage accounts, investigate compliance status, and manage security suspensions",
+    "searchPlaceholder": "Search by name, email...",
+    "tabs": {
+      "all": "All Users ({{count}})",
+      "donor": "Donors ({{count}})",
+      "pharmacist": "Pharmacists ({{count}})",
+      "ngo": "NGOs ({{count}})",
+      "suspended_blocked": "Suspended / Blocked ({{count}})"
+    },
+    "table": {
+      "regionAria": "User records",
+      "user": "User",
+      "role": "Role",
+      "status": "Status",
+      "activity": "Activity",
+      "joinedLastLogin": "Joined / Last Login",
+      "actions": "Actions",
+      "empty": "No users matching criteria found.",
+      "inspect": "Inspect",
+      "viewDetailsTitle": "View Profile Details",
+      "donationsCount": "{{count}} donations",
+      "decisionsCount": "{{count}} decisions",
+      "affiliatedClinic": "Affiliated Clinic",
+      "systemAdmin": "System Admin",
+      "loginPrefix": "Login: {{date}}",
+      "never": "Never",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "blockTitle": "Permanently Block"
+    },
+    "pagination": {
+      "summary": "Page {{page}} of {{totalPages}}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "drawer": {
+      "title": "User Account Details",
+      "fullName": "Full Name",
+      "emailAddress": "Email Address",
+      "role": "Role",
+      "accountStatus": "Account Status",
+      "statusReason": "Status Reason:",
+      "joined": "Joined: {{date}}",
+      "lastActive": "Last Active: {{date}}",
+      "userId": "User ID:",
+      "auditTitle": "Recent Audit Activity",
+      "noAudit": "No recent audit entries recorded."
+    },
+    "statusModal": {
+      "titleSuspend": "Suspend Account Access",
+      "titleReactivate": "Reactivate Account Access",
+      "titleBlock": "Block Account Access",
+      "confirmLeadPrefix": "Are you sure you want to",
+      "confirmLeadSuffix": "account access for",
+      "suspendNote": "This will immediately invalidate their active session and prevent login until reactivated.",
+      "blockNote": "This will revoke all sessions and automatically release any active verification claims.",
+      "reasonLabel": "Reason for Action (Required, min 10 characters):",
+      "placeholder": "Explain why this action is being taken for compliance logging...",
+      "reasonMinLength": "Please provide a detailed reason (at least 10 characters).",
+      "updateFailed": "Failed to update user status.",
+      "cancel": "Cancel",
+      "updating": "Updating...",
+      "confirmAction": "Confirm {{action}}"
+    },
+    "actionsLabels": {
+      "suspend": "suspend",
+      "reactivate": "reactivate",
+      "block": "block"
+    }
+  }
+}

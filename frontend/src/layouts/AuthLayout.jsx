@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ShieldCheck, QrCode, HeartHandshake } from 'lucide-react';
 import Logo from '../components/common/Logo';
+import LanguageSwitcher from '../components/common/LanguageSwitcher';
 import { AuthEditorialArtwork } from '../components/illustrations/EditorialArtwork';
 
 export default function AuthLayout({
@@ -9,20 +11,25 @@ export default function AuthLayout({
   subheading,
   artwork,
 }) {
+  const { t } = useTranslation(['auth', 'common']);
+
   return (
     <div className="min-h-screen w-full flex flex-col lg:flex-row bg-[#F7F6F2]">
       {/* Left Editorial & Verification Slip Panel */}
-      <div className="w-full lg:w-[46%] xl:w-[44%] flex flex-col justify-between p-6 sm:p-10 lg:p-12 bg-[#14201E] text-[#EDEDED]">
-        <div className="flex items-center justify-between lg:mb-0">
+      <div className="w-full lg:w-[46%] xl:w-[44%] flex flex-col justify-between p-4 sm:p-10 lg:p-12 bg-[#14201E] text-[#EDEDED]">
+        <div className="flex flex-wrap items-center justify-between gap-2 lg:mb-0">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/8 hover:bg-white/12 border border-white/10 text-xs font-medium text-[#EDEDED] transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/8 hover:bg-white/12 border border-white/10 text-xs font-medium text-[#EDEDED] transition-colors whitespace-nowrap shrink-0"
           >
             <ArrowLeft size={16} strokeWidth={1.5} />
-            <span>Back to home</span>
+            <span>{t('common:actions.backToHome')}</span>
           </Link>
-          <div className="lg:hidden">
-            <Logo size="sm" to="/" inverted />
+          <div className="flex items-center gap-2 shrink-0">
+            <LanguageSwitcher variant="compact" inverted />
+            <div className="lg:hidden">
+              <Logo size="sm" to="/" inverted />
+            </div>
           </div>
         </div>
 
@@ -32,10 +39,10 @@ export default function AuthLayout({
           </div>
 
           <h2 className="text-3xl font-medium leading-[1.15] tracking-[-0.02em] text-white mb-3">
-            Sealed surplus medicines, verified before they reach a clinic
+            {t('auth:layout.headline')}
           </h2>
           <p className={`text-sm text-[#A3B1AE] leading-relaxed ${artwork ? '' : 'mb-8'}`}>
-            Every donation passes licensed pharmacist inspection, radius-based NGO matching, and QR chain-of-custody logging.
+            {t('auth:layout.subtitle')}
           </p>
 
           {artwork && <AuthEditorialArtwork variant={artwork} />}
@@ -43,21 +50,21 @@ export default function AuthLayout({
           <div className="space-y-3">
             <div className="flex items-center gap-3 text-[13px] text-[#D4DCD9]">
               <ShieldCheck size={16} strokeWidth={1.5} className="text-[#5EEAD4] shrink-0" />
-              <span>Licensed pharmacist screening on every batch</span>
+              <span>{t('auth:layout.badgeSafety')}</span>
             </div>
             <div className="flex items-center gap-3 text-[13px] text-[#D4DCD9]">
               <QrCode size={16} strokeWidth={1.5} className="text-[#5EEAD4] shrink-0" />
-              <span>Tamper-evident QR custody from donor to clinic</span>
+              <span>{t('auth:layout.badgeCustody')}</span>
             </div>
             <div className="flex items-center gap-3 text-[13px] text-[#D4DCD9]">
               <HeartHandshake size={16} strokeWidth={1.5} className="text-[#5EEAD4] shrink-0" />
-              <span>Geo-radius matching with verified non-profits</span>
+              <span>{t('auth:layout.badgeImpact')}</span>
             </div>
           </div>
         </div>
 
         <div className="text-xs text-[#859491] hidden lg:block">
-          MediBridge Healthcare Exchange
+          {t('auth:layout.exchangeFooter')}
         </div>
       </div>
 
@@ -83,15 +90,15 @@ export default function AuthLayout({
             {children}
 
             <div className="mt-8 pt-5 border-t border-neutral-900/8 text-center text-xs text-text-muted leading-relaxed">
-              By proceeding, you agree to MediBridge&apos;s{' '}
+              {t('auth:layout.termsNoticeBefore')}
               <Link to="/terms" className="text-[#0F766E] font-medium hover:underline">
-                Terms of Service
-              </Link>{' '}
-              and{' '}
-              <Link to="/privacy" className="text-[#0F766E] font-medium hover:underline">
-                Privacy Policy
+                {t('auth:layout.termsLink')}
               </Link>
-              .
+              {t('auth:layout.termsAnd')}
+              <Link to="/privacy" className="text-[#0F766E] font-medium hover:underline">
+                {t('auth:layout.privacyLink')}
+              </Link>
+              {t('auth:layout.termsAfter')}
             </div>
           </div>
         </div>

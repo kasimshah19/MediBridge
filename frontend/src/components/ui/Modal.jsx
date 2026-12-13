@@ -1,4 +1,5 @@
 import { useEffect, useRef, useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
@@ -16,6 +17,7 @@ export default function Modal({
   className,
   maxWidth = 'max-w-lg',
 }) {
+  const { t } = useTranslation('common');
   const panelRef = useRef(null);
   const titleId = useId();
   useEffect(() => {
@@ -88,7 +90,7 @@ export default function Modal({
               <button
                 onClick={onClose}
                 className="p-1.5 rounded-lg text-text-muted hover:text-[#171717] hover:bg-[#F4F4F5] transition-colors"
-                aria-label="Close modal"
+                aria-label={t('dialogs.closeModalAria')}
               >
                 <X size={16} strokeWidth={1.5} />
               </button>

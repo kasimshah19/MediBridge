@@ -1,17 +1,19 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { MapPin } from 'lucide-react';
 
 export default function DistanceBadge({ distanceKm, className = '', showIcon = true }) {
+  const { t } = useTranslation('common');
   if (distanceKm === undefined || distanceKm === null) return null;
 
   const formatted =
     typeof distanceKm === 'number'
       ? distanceKm < 0.1
-        ? '< 100 m'
+        ? t('matching.distance.under100m')
         : distanceKm < 1
-        ? `${Math.round(distanceKm * 1000)} m`
-        : `${distanceKm.toFixed(1)} km`
-      : `${distanceKm} km`;
+        ? t('matching.distance.meters', { m: Math.round(distanceKm * 1000) })
+        : t('matching.distance.km', { km: distanceKm.toFixed(1) })
+      : t('matching.distance.km', { km: distanceKm });
 
   return (
     <span

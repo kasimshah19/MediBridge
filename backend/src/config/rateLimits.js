@@ -13,6 +13,11 @@ export const createLimiter = (options) => {
     ...options,
     message: {
       success: false,
+      code: 'RATE_LIMIT_EXCEEDED',
+      error: {
+        code: 'RATE_LIMIT_EXCEEDED',
+        message: options.customMessage || 'Too many requests. Please try again later.',
+      },
       message: options.customMessage || 'Too many requests. Please try again later.',
     },
   });

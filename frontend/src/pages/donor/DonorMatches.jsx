@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   HeartHandshake,
   Inbox,
@@ -27,16 +28,22 @@ import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
 import { MatchingArtwork } from '../../components/illustrations/EditorialArtwork';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 const TABS = [
-  { key: 'incoming', label: 'Incoming Requests', icon: Inbox },
-  { key: 'outgoing', label: 'Outgoing Offers', icon: Send },
-  { key: 'accepted', label: 'Accepted Matches', icon: CheckCircle2 },
-  { key: 'closed', label: 'Past / Closed', icon: Archive },
+  { key: 'incoming', icon: Inbox },
+  { key: 'outgoing', icon: Send },
+  { key: 'accepted', icon: CheckCircle2 },
+  { key: 'closed', icon: Archive },
 ];
 
 export default function DonorMatches() {
   const { user } = useAuth();
+  const { t } = useTranslation(['donor', 'common']);
+
+  usePageMeta({ title: t('matches.pageTitle') });
+
   const [searchParams, setSearchParams] = useSearchParams();
   const currentTab = searchParams.get('tab') || 'incoming';
 
@@ -92,7 +99,7 @@ export default function DonorMatches() {
       setTransferByClaimId(nextMap);
     } catch (err) {
       setLoadError(true);
-      toast.error(err.response?.data?.message || 'Failed to load matches.');
+      toast.error(getApiErrorMessage(err, t('matches.loadError')));
     } finally {
       setLoading(false);
     }
@@ -116,14 +123,14 @@ export default function DonorMatches() {
     setSubmittingAction(true);
     try {
       await acceptClaim(selectedClaim._id, { note: acceptNote.trim() });
-      toast.success('Match accepted! Handover coordinates unlocked.');
+      toast.success(t('matches.acceptSuccess'));
       setAcceptModalOpen(false);
       fetchClaims();
       // Directly open handover drawer to show contact details
       setHandoverClaimId(selectedClaim._id);
       setHandoverDrawerOpen(true);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to accept claim.');
+      toast.error(getApiErrorMessage(err, t('matches.acceptError')));
     } finally {
       setSubmittingAction(false);
     }
@@ -140,17 +147,17 @@ export default function DonorMatches() {
     e.preventDefault();
     if (!selectedClaim) return;
     if (declineReason.trim().length < 5) {
-      toast.error('Decline reason must be at least 5 characters.');
+      toast.error(t('matches.declineMinError'));
       return;
     }
     setSubmittingAction(true);
     try {
       await declineClaim(selectedClaim._id, { reason: declineReason.trim() });
-      toast.success('Claim declined.');
+      toast.success(t('matches.declineSuccess'));
       setDeclineModalOpen(false);
       fetchClaims();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to decline claim.');
+      toast.error(getApiErrorMessage(err, t('matches.declineError')));
     } finally {
       setSubmittingAction(false);
     }
@@ -158,13 +165,13 @@ export default function DonorMatches() {
 
   // Withdraw Flow
   const handleWithdraw = async (claim) => {
-    if (!window.confirm(`Withdraw your offer ${claim.claimCode}?`)) return;
+    if (!window.confirm(t('matches.withdrawConfirm', { code: claim.claimCode }))) return;
     try {
       await withdrawClaim(claim._id);
-      toast.success('Offer withdrawn.');
+      toast.success(t('matches.withdrawSuccess'));
       fetchClaims();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to withdraw claim.');
+      toast.error(getApiErrorMessage(err, t('matches.withdrawError')));
     }
   };
 
@@ -179,17 +186,17 @@ export default function DonorMatches() {
     e.preventDefault();
     if (!selectedClaim) return;
     if (cancelReason.trim().length < 10) {
-      toast.error('Cancellation reason must be at least 10 characters.');
+      toast.error(t('matches.cancelMinError'));
       return;
     }
     setSubmittingAction(true);
     try {
       await cancelClaim(selectedClaim._id, { reason: cancelReason.trim() });
-      toast.success('Match cancelled.');
+      toast.success(t('matches.cancelSuccess'));
       setCancelModalOpen(false);
       fetchClaims();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to cancel match.');
+      toast.error(getApiErrorMessage(err, t('matches.cancelError')));
     } finally {
       setSubmittingAction(false);
     }
@@ -206,9 +213,9 @@ export default function DonorMatches() {
     <div className="space-y-6">
       {/* Page Title */}
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Medicine Matches & Claims</h1>
+        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">{t('matches.title')}</h1>
         <p className="text-sm text-slate-500 mt-1">
-          Review incoming requests from healthcare organizations and track your donation offers.
+          {t('matches.subtitle')}
         </p>
       </div>
 
@@ -228,7 +235,7 @@ export default function DonorMatches() {
               }`}
             >
               <Icon className="w-4 h-4" />
-              <span>{tab.label}</span>
+              <span>{t(`matches.tabs.${tab.key}`)}</span>
             </button>
           );
         })}
@@ -238,35 +245,41 @@ export default function DonorMatches() {
       {loading ? (
         <div className="py-24 flex flex-col items-center justify-center gap-3">
           <Spinner size="lg" />
-          <span className="text-xs text-text-muted">Loading matches...</span>
+          <span className="text-xs text-text-muted">{t('matches.loading')}</span>
         </div>
       ) : loadError ? (
         <div className="rounded-xl border border-neutral-900/8 bg-white p-6 space-y-3">
-          <p role="alert" className="text-sm text-[#525252]">Matches could not be loaded</p>
-          <Button variant="outline" size="sm" onClick={fetchClaims}>Try again</Button>
+          <p role="alert" className="text-sm text-[#525252]">{t('matches.loadError')}</p>
+          <Button variant="outline" size="sm" onClick={fetchClaims}>{t('matches.tryAgain')}</Button>
         </div>
       ) : claims.length === 0 ? (
         <EmptyState
           icon={HeartHandshake}
           illustration={currentTab === 'incoming' ? <MatchingArtwork /> : null}
-          action={currentTab === 'incoming' || currentTab === 'outgoing' ? <Link to="/donor/nearby"><Button variant="outline" size="sm">Find nearby clinics</Button></Link> : null}
+          action={
+            currentTab === 'incoming' || currentTab === 'outgoing' ? (
+              <Link to="/donor/nearby">
+                <Button variant="outline" size="sm">{t('matches.findNearby')}</Button>
+              </Link>
+            ) : null
+          }
           title={
             currentTab === 'incoming'
-              ? 'No Incoming Requests'
+              ? t('matches.empty.incomingTitle')
               : currentTab === 'outgoing'
-              ? 'No Outgoing Offers'
+              ? t('matches.empty.outgoingTitle')
               : currentTab === 'accepted'
-              ? 'No Accepted Matches Yet'
-              : 'No Past Matches'
+              ? t('matches.empty.acceptedTitle')
+              : t('matches.empty.closedTitle')
           }
           description={
             currentTab === 'incoming'
-              ? 'When verified NGOs discover your approved donations and request medicines, they will appear here.'
+              ? t('matches.empty.incomingDesc')
               : currentTab === 'outgoing'
-              ? 'You have not submitted any direct medicine offers to nearby organizations.'
+              ? t('matches.empty.outgoingDesc')
               : currentTab === 'accepted'
-              ? 'Matches that have been accepted by both parties will show here with full contact coordinates.'
-              : 'No closed, cancelled, or expired claims found.'
+              ? t('matches.empty.acceptedDesc')
+              : t('matches.empty.closedDesc')
           }
         />
       ) : (
@@ -292,22 +305,23 @@ export default function DonorMatches() {
       <Modal
         isOpen={acceptModalOpen}
         onClose={() => setAcceptModalOpen(false)}
-        title="Accept Medicine Request"
+        title={t('matches.acceptModal.title')}
       >
         <form onSubmit={handleConfirmAccept} className="space-y-4">
           <p className="text-xs text-slate-600 leading-relaxed">
-            By accepting this match, the requested medicine items in your donation will be reserved for{' '}
-            <strong>{selectedClaim?.organizationId?.name}</strong>, and mutual contact details will be unlocked for collection coordination.
+            {t('matches.acceptModal.descBefore')}
+            <strong>{selectedClaim?.organizationId?.name}</strong>
+            {t('matches.acceptModal.descAfter')}
           </p>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700  mb-1.5">
-              Optional Note for NGO
+              {t('matches.acceptModal.noteLabel')}
             </label>
             <textarea
               rows={2}
               maxLength={300}
-              placeholder="e.g. Items are packed and ready. Available for pickup tomorrow..."
+              placeholder={t('matches.acceptModal.notePlaceholder')}
               value={acceptNote}
               onChange={(e) => setAcceptNote(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
@@ -322,7 +336,7 @@ export default function DonorMatches() {
               onClick={() => setAcceptModalOpen(false)}
               disabled={submittingAction}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               type="submit"
@@ -331,7 +345,7 @@ export default function DonorMatches() {
               className="bg-emerald-700 hover:bg-emerald-800"
               disabled={submittingAction}
             >
-              {submittingAction ? 'Accepting...' : 'Confirm & Accept Match'}
+              {submittingAction ? t('matches.acceptModal.accepting') : t('matches.acceptModal.confirm')}
             </Button>
           </div>
         </form>
@@ -341,29 +355,29 @@ export default function DonorMatches() {
       <Modal
         isOpen={declineModalOpen}
         onClose={() => setDeclineModalOpen(false)}
-        title="Decline Medicine Request"
+        title={t('matches.declineModal.title')}
       >
         <form onSubmit={handleConfirmDecline} className="space-y-4">
           <p className="text-xs text-slate-600">
-            Please provide a brief reason for declining this request so the healthcare organization can seek alternative supplies.
+            {t('matches.declineModal.desc')}
           </p>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700  mb-1.5">
-              Reason for Declining *
+              {t('matches.declineModal.reasonLabel')}
             </label>
             <textarea
               rows={3}
               required
               minLength={5}
               maxLength={300}
-              placeholder="e.g. Already committed items elsewhere, or unable to arrange pickup at this time..."
+              placeholder={t('matches.declineModal.placeholder')}
               value={declineReason}
               onChange={(e) => setDeclineReason(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
             />
             <span className="text-xs text-text-muted block text-right">
-              {declineReason.length}/300 characters
+              {t('matches.declineModal.charCount', { count: declineReason.length })}
             </span>
           </div>
 
@@ -375,7 +389,7 @@ export default function DonorMatches() {
               onClick={() => setDeclineModalOpen(false)}
               disabled={submittingAction}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               type="submit"
@@ -384,7 +398,7 @@ export default function DonorMatches() {
               className="bg-rose-600 hover:bg-rose-700"
               disabled={submittingAction || declineReason.trim().length < 5}
             >
-              {submittingAction ? 'Declining...' : 'Decline Request'}
+              {submittingAction ? t('matches.declineModal.declining') : t('matches.declineModal.confirm')}
             </Button>
           </div>
         </form>
@@ -394,29 +408,29 @@ export default function DonorMatches() {
       <Modal
         isOpen={cancelModalOpen}
         onClose={() => setCancelModalOpen(false)}
-        title="Cancel Active Match"
+        title={t('matches.cancelModal.title')}
       >
         <form onSubmit={handleConfirmCancel} className="space-y-4">
           <p className="text-xs text-slate-600">
-            Cancelling this match will release reserved medicine items back to available inventory.
+            {t('matches.cancelModal.desc')}
           </p>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700  mb-1.5">
-              Cancellation Reason *
+              {t('matches.cancelModal.reasonLabel')}
             </label>
             <textarea
               rows={3}
               required
               minLength={10}
               maxLength={300}
-              placeholder="e.g. Handover could not be completed because..."
+              placeholder={t('matches.cancelModal.placeholder')}
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
             />
             <span className="text-xs text-text-muted block text-right">
-              {cancelReason.length}/300 characters (min 10)
+              {t('matches.cancelModal.charCountMin', { count: cancelReason.length })}
             </span>
           </div>
 
@@ -428,7 +442,7 @@ export default function DonorMatches() {
               onClick={() => setCancelModalOpen(false)}
               disabled={submittingAction}
             >
-              Back
+              {t('common:actions.back')}
             </Button>
             <Button
               type="submit"
@@ -437,7 +451,7 @@ export default function DonorMatches() {
               className="bg-rose-600 hover:bg-rose-700"
               disabled={submittingAction || cancelReason.trim().length < 10}
             >
-              {submittingAction ? 'Cancelling...' : 'Confirm Cancellation'}
+              {submittingAction ? t('matches.cancelModal.cancelling') : t('matches.cancelModal.confirm')}
             </Button>
           </div>
         </form>

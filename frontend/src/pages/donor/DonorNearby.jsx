@@ -1,5 +1,6 @@
 import RequestError from '../../components/ui/RequestError';
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Building2,
   MapPin,
@@ -25,9 +26,15 @@ import {
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 export default function DonorNearby() {
   const { user } = useAuth();
+  const { t } = useTranslation(['donor', 'common']);
+
+  usePageMeta({ title: t('nearby.pageTitle') });
+
   const { config } = usePublicConfig();
   const configuredRadii = Array.isArray(config?.geoRadiiKm) ? config.geoRadiiKm : [];
   const defaultRadius =
@@ -43,7 +50,14 @@ export default function DonorNearby() {
   // Coordinates default to user location or Mumbai
   const [coords, setCoords] = useState(savedOrigin);
   const [originMode, setOriginMode] = useState('saved'); // 'saved' | 'gps' | 'custom'
-  const [originLabel, setOriginLabel] = useState('Saved location');
+  const [originAccuracy, setOriginAccuracy] = useState(null);
+  const [customPlaceName, setCustomPlaceName] = useState('');
+  const originLabel =
+    originMode === 'saved'
+      ? t('nearby.savedLocation')
+      : originMode === 'gps'
+        ? `${t('nearby.gpsLabel')}${originAccuracy ? t('nearby.gpsAccuracy', { accuracy: originAccuracy }) : ''}`
+        : customPlaceName || t('nearby.selectedArea');
   const [areaPickerOpen, setAreaPickerOpen] = useState(false);
   const [locatingGps, setLocatingGps] = useState(false);
 
@@ -108,7 +122,7 @@ export default function DonorNearby() {
       setNearestOrg(res.data?.nearestOrganization || null);
     } catch (err) {
       if (request !== requestSequence.current) return;
-      setError(err.response?.data?.message || 'The request failed. Please try again.');
+      setError(getApiErrorMessage(err, t('common:requestError.message')));
     } finally {
       if (request === requestSequence.current) setLoading(false);
     }
@@ -128,13 +142,12 @@ export default function DonorNearby() {
         setLocatingGps(false);
         setCoords({ lat: next.lat, lng: next.lng });
         setOriginMode('gps');
-        const accLabel = next.accuracy ? ` (accuracy ~${next.accuracy} m)` : '';
-        setOriginLabel(`Current GPS location${accLabel}`);
+        setOriginAccuracy(next.accuracy || null);
         const warn = getAccuracyWarning(next.accuracy);
         if (warn) {
           toast(warn, { icon: '⚠️' });
         } else {
-          toast.success('Map centered on your current location');
+          toast.success(t('nearby.gpsToastOk'));
         }
       },
       onError: (msg) => {
@@ -167,7 +180,7 @@ export default function DonorNearby() {
     lat: org.location?.coordinates?.[1],
     lng: org.location?.coordinates?.[0],
     label: org.name,
-    sublabel: `${org.type?.replace(/_/g, ' ') || 'NGO'} • ${org.city}`,
+    sublabel: `${org.type?.replace(/_/g, ' ') || t('detail.ngoFallback')} • ${org.city}`,
     type: 'organization',
     data: org,
   }));
@@ -178,10 +191,10 @@ export default function DonorNearby() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
-            Nearby Healthcare Organizations
+            {t('nearby.title')}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Discover verified NGOs, clinics, and charitable healthcare centers near your location.
+            {t('nearby.subtitle')}
           </p>
         </div>
 
@@ -192,13 +205,13 @@ export default function DonorNearby() {
       <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-slate-500">Origin:</span>
+            <span className="text-xs font-medium text-slate-500">{t('nearby.originLabel')}</span>
             <button
               type="button"
               onClick={() => {
                 setCoords(savedOrigin);
                 setOriginMode('saved');
-                setOriginLabel('Saved location');
+                setOriginAccuracy(null);
               }}
               className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium border transition-colors ${
                 originMode === 'saved'
@@ -206,7 +219,7 @@ export default function DonorNearby() {
                   : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
               }`}
             >
-              Saved location
+              {t('nearby.savedLocation')}
             </button>
             <button
               type="button"
@@ -219,7 +232,7 @@ export default function DonorNearby() {
               }`}
             >
               <Navigation size={12} className={locatingGps ? 'animate-spin' : ''} />
-              <span>{locatingGps ? 'Locating...' : 'Current GPS'}</span>
+              <span>{locatingGps ? t('nearby.locating') : t('nearby.currentGps')}</span>
             </button>
             <button
               type="button"
@@ -231,14 +244,16 @@ export default function DonorNearby() {
               }`}
             >
               <MapPin size={12} />
-              <span>Search city or area</span>
+              <span>{t('nearby.searchCityArea')}</span>
             </button>
           </div>
 
           <span className="text-xs text-slate-500 flex items-center gap-1.5">
             <MapPin className="w-3.5 h-3.5 text-primary-700" />
             <span>
-              <strong>{originLabel}</strong> • {radiusKm} km
+              <strong>{originLabel}</strong>
+              {' • '}
+              {t('common:maps.distanceKmShort', { km: radiusKm, defaultValue: `${radiusKm} km` })}
             </span>
           </span>
         </div>
@@ -250,12 +265,12 @@ export default function DonorNearby() {
               onChange={(next) => {
                 setCoords(next);
                 setOriginMode('custom');
-                setOriginLabel('Selected area');
+                setCustomPlaceName('');
               }}
               onAddressResolved={(parts) => {
                 const place = parts?.area || parts?.city;
                 if (place) {
-                  setOriginLabel(
+                  setCustomPlaceName(
                     [place, parts?.district, parts?.state].filter(Boolean).join(', ')
                   );
                 }
@@ -269,7 +284,7 @@ export default function DonorNearby() {
           <Search className="w-4 h-4 text-text-muted absolute left-3 top-[60%] -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Filter results by organization name or specialty..."
+            placeholder={t('nearby.filterPlaceholder')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full min-h-[38px] pl-9 pr-3 py-1.5 text-sm bg-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20"
@@ -287,7 +302,7 @@ export default function DonorNearby() {
           }`}
         >
           <ListIcon size={14} />
-          <span>List ({loading || error ? '—' : total})</span>
+          <span>{t('nearby.listTab', { count: loading || error ? '—' : total })}</span>
         </button>
         <button
           type="button"
@@ -297,7 +312,7 @@ export default function DonorNearby() {
           }`}
         >
           <MapIcon size={14} />
-          <span>Map</span>
+          <span>{t('nearby.mapTab')}</span>
         </button>
       </div>
 
@@ -320,7 +335,7 @@ export default function DonorNearby() {
             onCenterOnMe={handleUseCurrentLocation}
             locating={locatingGps}
             height="h-[420px] sm:h-[460px]"
-            ariaLabel="Nearby healthcare organizations map"
+            ariaLabel={t('nearby.mapAria')}
             renderPopupContent={(marker) => {
               const org = marker.data;
               return (
@@ -332,7 +347,7 @@ export default function DonorNearby() {
                     </p>
                     {org.distanceKm !== undefined && (
                       <p className="text-[11px] font-medium text-[#0F766E] mt-0.5">
-                        {org.distanceKm.toFixed(1)} km away
+                        {t('nearby.distanceAway', { km: org.distanceKm.toFixed(1) })}
                       </p>
                     )}
                   </div>
@@ -341,14 +356,14 @@ export default function DonorNearby() {
                     onClick={() => openNgoDrawer(org)}
                     className="w-full py-1.5 px-2.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold text-[11px] transition-colors"
                   >
-                    Select NGO
+                    {t('nearby.selectNgo')}
                   </button>
                 </div>
               );
             }}
           />
           <p className="text-xs text-slate-500 mt-2 px-1 text-center">
-            Click pins on the map to highlight an organization or initiate a donation offer.
+            {t('nearby.mapHint')}
           </p>
         </div>
 
@@ -359,17 +374,17 @@ export default function DonorNearby() {
           }`}
         >
           <div className="flex items-center justify-between text-xs text-slate-500 px-1 font-semibold ">
-            <span>Verified Organizations ({loading || error ? '—' : total})</span>
-            <span>Sorted by Distance</span>
+            <span>{t('nearby.orgsCount', { count: loading || error ? '—' : total })}</span>
+            <span>{t('nearby.sortedByDistance')}</span>
           </div>
 
           {loading ? (
             <div className="py-24 flex flex-col items-center justify-center gap-2 text-text-muted">
               <Spinner size="lg" />
-              <span className="text-xs">Searching verified organizations within {radiusKm} km...</span>
+              <span className="text-xs">{t('nearby.searchingMsg', { radius: radiusKm })}</span>
             </div>
           ) : error ? (
-            <RequestError title="Unable to load nearby organizations" message={error} onRetry={fetchNearby} />
+            <RequestError title={t('nearby.loadErrorTitle')} message={error} onRetry={fetchNearby} />
           ) : organizations.length === 0 ? (
             (() => {
               const coveringRadius =
@@ -382,20 +397,24 @@ export default function DonorNearby() {
               return (
                 <EmptyState
                   icon={Building2}
-                  title={`No verified organizations within ${radiusKm} km.`}
+                  title={t('nearby.emptyTitle', { radius: radiusKm })}
                   description={
                     nearestOrg
-                      ? `The nearest verified organization is ${nearestOrg.name} in ${nearestOrg.city}, ${nearestOrg.distanceKm} km away.`
-                      : `No verified organizations found within ${maxRadius || 500} km yet.`
+                      ? t('nearby.nearestDesc', {
+                          name: nearestOrg.name,
+                          city: nearestOrg.city,
+                          km: nearestOrg.distanceKm,
+                        })
+                      : t('nearby.noneWithinMax', { max: maxRadius || 500 })
                   }
                   action={
                     nearestOrg && coveringRadius && Number(coveringRadius) > Number(radiusKm) ? (
                       <Button size="sm" variant="primary" onClick={() => setRadiusKm(coveringRadius)}>
-                        Search {coveringRadius} km
+                        {t('nearby.searchRadiusBtn', { radius: coveringRadius })}
                       </Button>
                     ) : Number(radiusKm) < Number(maxRadius) ? (
                       <Button size="sm" variant="outline" onClick={() => setRadiusKm(nextStepRadius)}>
-                        Search {nextStepRadius} km
+                        {t('nearby.searchRadiusBtn', { radius: nextStepRadius })}
                       </Button>
                     ) : null
                   }
@@ -439,7 +458,7 @@ export default function DonorNearby() {
                         openNgoDrawer(org);
                       }}
                     >
-                      Offer Donation
+                      {t('nearby.offerDonation')}
                     </Button>
                   </div>
 
@@ -467,7 +486,9 @@ export default function DonorNearby() {
                   {org.openRequirements && org.openRequirements.length > 0 && (
                     <div className="mt-3 pt-3 border-t border-slate-100">
                       <span className="text-xs font-semibold text-slate-500  block mb-2">
-                        Active Medicine Requests ({org.openRequirementsCount || org.openRequirements.length})
+                        {t('nearby.activeRequests', {
+                          count: org.openRequirementsCount || org.openRequirements.length,
+                        })}
                       </span>
                       <div className="space-y-1.5">
                         {org.openRequirements.slice(0, 3).map((req) => (
@@ -477,7 +498,7 @@ export default function DonorNearby() {
                           >
                             <span className="font-semibold text-slate-800">{req.medicineName}</span>
                             <span className="text-xs text-teal-800 font-medium">
-                              Needs {req.quantityNeeded} {req.unit}
+                              {t('nearby.needsUnit', { qty: req.quantityNeeded, unit: req.unit })}
                             </span>
                           </div>
                         ))}

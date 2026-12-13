@@ -1,5 +1,7 @@
 import React from 'react';
-import { Pill, Calendar, Building2, CheckCircle2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { getIntlLocale } from '../../i18n';
+import { Calendar, Building2, CheckCircle2 } from 'lucide-react';
 import UrgencyChip from './UrgencyChip';
 import Button from '../ui/Button';
 
@@ -7,19 +9,22 @@ export default function RequirementCard({
   requirement,
   showOrg = true,
   onAction,
-  actionLabel = 'Offer Medicine',
+  actionLabel,
   onEdit,
   onClose,
   isOwner = false,
   className = '',
 }) {
+  const { t, i18n } = useTranslation('common');
+  const intlLocale = getIntlLocale(i18n.language);
+  const resolvedActionLabel = actionLabel || t('matching.requirement.defaultAction');
   if (!requirement) return null;
 
   const isFulfilled = requirement.status === 'fulfilled';
   const isCancelled = requirement.status === 'cancelled' || requirement.status === 'expired';
 
   const neededByDate = requirement.neededBy
-    ? new Date(requirement.neededBy).toLocaleDateString('en-IN', {
+    ? new Date(requirement.neededBy).toLocaleDateString(intlLocale, {
         dateStyle: 'medium',
         timeZone: 'Asia/Kolkata',
       })
@@ -47,9 +52,9 @@ export default function RequirementCard({
         </div>
 
         <div className="text-right flex-shrink-0">
-          <span className="text-xs font-semibold  text-text-muted block">Needed</span>
+          <span className="text-xs font-semibold  text-text-muted block">{t('matching.requirement.needed')}</span>
           <span className="text-sm font-semibold text-slate-900">
-            {requirement.quantityNeeded} {requirement.unit || 'units'}
+            {requirement.quantityNeeded} {requirement.unit || t('matching.requirement.defaultUnit')}
           </span>
         </div>
       </div>
@@ -75,13 +80,16 @@ export default function RequirementCard({
           {neededByDate && (
             <span className="inline-flex items-center gap-1 text-xs">
               <Calendar className="w-3 h-3 text-text-muted" />
-              Needed by: {neededByDate}
+              {t('matching.requirement.neededBy', { date: neededByDate })}
             </span>
           )}
           {requirement.fulfilledQuantity > 0 && (
             <span className="inline-flex items-center gap-1 text-xs text-emerald-700 font-medium">
               <CheckCircle2 className="w-3 h-3 text-emerald-700" />
-              Fulfilled: {requirement.fulfilledQuantity} / {requirement.quantityNeeded}
+              {t('matching.requirement.fulfilled', {
+                done: requirement.fulfilledQuantity,
+                total: requirement.quantityNeeded,
+              })}
             </span>
           )}
         </div>
@@ -93,7 +101,7 @@ export default function RequirementCard({
               onClick={() => onEdit(requirement)}
               className="text-xs font-medium text-slate-600 hover:text-slate-900 px-2 py-1"
             >
-              Edit
+              {t('matching.requirement.edit')}
             </button>
           )}
           {isOwner && onClose && !isFulfilled && !isCancelled && (
@@ -102,12 +110,12 @@ export default function RequirementCard({
               onClick={() => onClose(requirement)}
               className="text-xs font-medium text-rose-600 hover:text-rose-700 px-2 py-1"
             >
-              Close
+              {t('matching.requirement.close')}
             </button>
           )}
           {!isOwner && onAction && !isFulfilled && !isCancelled && (
             <Button size="xs" variant="primary" onClick={() => onAction(requirement)}>
-              {actionLabel}
+              {resolvedActionLabel}
             </Button>
           )}
         </div>

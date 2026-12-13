@@ -624,6 +624,7 @@ export const verifyMedicine = async ({
         donationId: donation._id,
         medicineName: medicine.name,
         question: question.trim(),
+        lang: donor.preferredLanguage || 'en',
       }).catch(() => {});
     }
   } else if (!hasRemainingPending || previousDonationStatus !== derivedStatus) {
@@ -651,6 +652,7 @@ export const verifyMedicine = async ({
         donationId: donation._id,
         approvedCount,
         rejectedCount,
+        lang: donor.preferredLanguage || 'en',
       }).catch(() => {});
     }
   }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Format input to XXXXX-XXXXX automatically as the user types.
@@ -12,6 +13,8 @@ export const ManualCodeInput = ({
   className = '',
   id,
 }) => {
+  const { t } = useTranslation('common');
+
   const handleChange = (e) => {
     const raw = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
     let formatted = raw.slice(0, 10);
@@ -32,7 +35,7 @@ export const ManualCodeInput = ({
     <div className={`relative ${className}`}>
       <input
         id={id}
-        aria-label={id ? undefined : 'Handover pass code'}
+        aria-label={id ? undefined : t('handoverInput.codeAria')}
         type="text"
         value={value}
         onChange={handleChange}

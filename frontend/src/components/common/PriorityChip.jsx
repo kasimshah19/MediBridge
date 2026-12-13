@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ShieldCheck,
   Clock,
@@ -7,41 +8,31 @@ import {
   XCircle,
 } from 'lucide-react';
 
-const PRIORITY_CONFIG = {
+const PRIORITY_STYLE = {
   normal: {
-    label: 'Normal',
     icon: ShieldCheck,
     bg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     dot: 'bg-emerald-500',
-    description: '> 180 days shelf life',
   },
   medium: {
-    label: 'Medium',
     icon: Clock,
     bg: 'bg-sky-50 text-sky-700 border-sky-200',
     dot: 'bg-sky-500',
-    description: '91 - 180 days shelf life',
   },
   high: {
-    label: 'High',
     icon: AlertCircle,
     bg: 'bg-amber-50 text-amber-700 border-amber-200',
     dot: 'bg-amber-500',
-    description: '31 - 90 days shelf life',
   },
   critical: {
-    label: 'Critical',
     icon: AlertTriangle,
     bg: 'bg-rose-50 text-rose-700 border-rose-200',
     dot: 'bg-rose-500',
-    description: '≤ 30 days shelf life',
   },
   expired: {
-    label: 'Expired',
     icon: XCircle,
     bg: 'bg-slate-100 text-slate-600 border-slate-300',
     dot: 'bg-slate-400',
-    description: 'Past expiration date',
   },
 };
 
@@ -52,8 +43,12 @@ export default function PriorityChip({
   className = '',
   showDot = false,
 }) {
-  const key = isExpired ? 'expired' : (priority || 'normal').toLowerCase();
-  const config = PRIORITY_CONFIG[key] || PRIORITY_CONFIG.normal;
+  const { t } = useTranslation('common');
+  const rawKey = isExpired ? 'expired' : (priority || 'normal').toLowerCase();
+  const key = PRIORITY_STYLE[rawKey] ? rawKey : 'normal';
+  const config = PRIORITY_STYLE[key];
+  const label = t(`priorities.short.${key}`);
+  const description = t(`priorities.desc.${key}`);
   const Icon = config.icon;
 
   const sizeClasses = {
@@ -71,9 +66,9 @@ export default function PriorityChip({
   return (
     <span
       className={`inline-flex items-center rounded-md border custody-stamp ${config.bg} ${sizeClasses[size] || sizeClasses.md} ${className}`}
-      title={config.description}
+      title={description}
       role="status"
-      aria-label={`Priority: ${config.label}`}
+      aria-label={t('priorities.ariaLabel', { label })}
     >
       {showDot && (
         <span
@@ -82,7 +77,7 @@ export default function PriorityChip({
         />
       )}
       <Icon size={iconSizes[size] || 14} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
-      <span>{config.label}</span>
+      <span>{label}</span>
     </span>
   );
 }

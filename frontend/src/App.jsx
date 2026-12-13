@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { MotionConfig } from 'framer-motion';
 import toast, { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -32,18 +33,19 @@ function RouteFocusManager() {
 }
 
 function GlobalSecurityToasts() {
+  const { t } = useTranslation('public');
   const [sessionModal, setSessionModal] = useState(null);
 
   useEffect(() => {
     const onRateLimit = (e) => {
-      toast.error(e.detail?.message || 'Rate limit exceeded. Please wait before retrying.', {
+      toast.error(e.detail?.message || t('app.rateLimitFallback'), {
         id: 'global-rate-limit',
       });
     };
 
     const onSessionExpired = (e) => {
       setSessionModal({
-        reason: e.detail?.reason || 'Your session has expired. Please sign in again.',
+        reason: e.detail?.reason || t('app.sessionExpiredFallback'),
         next: e.detail?.next || '',
       });
     };
@@ -54,7 +56,7 @@ function GlobalSecurityToasts() {
       window.removeEventListener('api-rate-limited', onRateLimit);
       window.removeEventListener('api-session-expired', onSessionExpired);
     };
-  }, []);
+  }, [t]);
 
   if (!sessionModal) return null;
 
@@ -74,7 +76,7 @@ function GlobalSecurityToasts() {
     >
       <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-hover border border-neutral-900/10 space-y-4">
         <h2 id="session-expired-title" className="text-lg font-medium text-neutral-900">
-          Session ended
+          {t('app.sessionEndedTitle')}
         </h2>
         <p className="text-sm text-neutral-600 leading-relaxed">{sessionModal.reason}</p>
         <div className="flex justify-end gap-2 pt-2">
@@ -83,13 +85,13 @@ function GlobalSecurityToasts() {
             onClick={() => setSessionModal(null)}
             className="px-4 py-2 rounded-lg border border-neutral-900/10 text-xs font-medium text-neutral-700 hover:bg-neutral-100 transition-colors"
           >
-            Dismiss
+            {t('app.dismiss')}
           </button>
           <a
             href={`/login?expired=1${nextParam}`}
             className="px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-medium transition-colors"
           >
-            Sign in again
+            {t('app.signInAgain')}
           </a>
         </div>
       </div>
@@ -98,6 +100,8 @@ function GlobalSecurityToasts() {
 }
 
 export default function App() {
+  const { t } = useTranslation('public');
+
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
@@ -107,7 +111,7 @@ export default function App() {
               href="#main-content"
               className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[120] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#0F766E] focus:text-white focus:text-xs focus:font-medium focus:shadow-soft"
             >
-              Skip to main content
+              {t('app.skipToContent')}
             </a>
             <RouteFocusManager />
             <OfflineBanner />

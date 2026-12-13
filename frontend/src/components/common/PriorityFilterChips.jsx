@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Layers,
   AlertTriangle,
@@ -9,12 +10,12 @@ import {
 } from 'lucide-react';
 
 const FILTER_ITEMS = [
-  { key: 'all', label: 'All Tracked', icon: Layers },
-  { key: 'critical', label: 'Critical', icon: AlertTriangle, activeClass: 'bg-rose-600 text-white border-rose-600' },
-  { key: 'high', label: 'High', icon: AlertCircle, activeClass: 'bg-amber-600 text-white border-amber-600' },
-  { key: 'medium', label: 'Medium', icon: Clock, activeClass: 'bg-sky-600 text-white border-sky-600' },
-  { key: 'normal', label: 'Normal', icon: ShieldCheck, activeClass: 'bg-emerald-700 text-white border-emerald-600' },
-  { key: 'expired', label: 'Expired', icon: XCircle, activeClass: 'bg-slate-700 text-white border-slate-700' },
+  { key: 'all', labelKey: 'priorities.all', icon: Layers },
+  { key: 'critical', labelKey: 'priorities.short.critical', icon: AlertTriangle, activeClass: 'bg-rose-600 text-white border-rose-600' },
+  { key: 'high', labelKey: 'priorities.short.high', icon: AlertCircle, activeClass: 'bg-amber-600 text-white border-amber-600' },
+  { key: 'medium', labelKey: 'priorities.short.medium', icon: Clock, activeClass: 'bg-sky-600 text-white border-sky-600' },
+  { key: 'normal', labelKey: 'priorities.short.normal', icon: ShieldCheck, activeClass: 'bg-emerald-700 text-white border-emerald-600' },
+  { key: 'expired', labelKey: 'priorities.short.expired', icon: XCircle, activeClass: 'bg-slate-700 text-white border-slate-700' },
 ];
 
 export default function PriorityFilterChips({
@@ -23,6 +24,8 @@ export default function PriorityFilterChips({
   counts = {},
   className = '',
 }) {
+  const { t } = useTranslation('common');
+
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`} role="tablist">
       {FILTER_ITEMS.map((item) => {
@@ -49,7 +52,7 @@ export default function PriorityFilterChips({
             }`}
           >
             <Icon size={14} className="shrink-0" />
-            <span>{item.label}</span>
+            <span>{t(item.labelKey)}</span>
             {count !== undefined && (
               <span
                 className={`ml-1 px-1.5 py-0.5 rounded-md text-[11px] font-bold ${

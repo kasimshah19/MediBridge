@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Camera,
   Image as ImageIcon,
@@ -33,8 +34,10 @@ export default function OcrScanPanel({
   initialFile = null,
   initialFiles = null,
   allowAttachAsMedicinePhoto = true,
-  itemLabel = 'medicine packaging',
+  itemLabel = '',
 }) {
+  const { t } = useTranslation('donor');
+  const resolvedItemLabel = itemLabel || t('ocr.scanPanel.defaultItemLabel');
   const cameraInputRef = useRef(null);
   const galleryInputRef = useRef(null);
   const appendSideRef = useRef(false);
@@ -115,7 +118,7 @@ export default function OcrScanPanel({
           file: f,
           url: URL.createObjectURL(f),
           crop: null,
-          label: incoming[i]?.label || `Photo ${i + 1}`,
+          label: incoming[i]?.label || t('ocr.scanPanel.photoLabel', { num: i + 1 }),
         });
       }
       setPhotoQueue((prev) => {
@@ -159,7 +162,7 @@ export default function OcrScanPanel({
         file,
         url: URL.createObjectURL(file),
         crop: null,
-        label: `Photo ${nextIdx + 1}`,
+        label: t('ocr.scanPanel.photoLabel', { num: nextIdx + 1 }),
       };
       setPhotoQueue((prev) => [...prev, newEntry]);
       setActiveIndex(nextIdx);
@@ -169,7 +172,7 @@ export default function OcrScanPanel({
         file,
         url: URL.createObjectURL(file),
         crop: null,
-        label: 'Photo 1',
+        label: t('ocr.scanPanel.photoLabel', { num: 1 }),
       };
       setPhotoQueue((prev) => {
         prev.forEach((p) => p?.url && URL.revokeObjectURL(p.url));
@@ -194,7 +197,7 @@ export default function OcrScanPanel({
       if (target?.url) URL.revokeObjectURL(target.url);
       const next = prev
         .filter((_, i) => i !== idx)
-        .map((p, newIdx) => ({ ...p, label: `Photo ${newIdx + 1}` }));
+        .map((p, newIdx) => ({ ...p, label: t('ocr.scanPanel.photoLabel', { num: newIdx + 1 }) }));
       setActiveIndex((cur) => Math.max(0, Math.min(cur, next.length - 1)));
       return next;
     });
@@ -213,9 +216,7 @@ export default function OcrScanPanel({
       try {
         const perm = await navigator.permissions.query({ name: 'camera' });
         if (perm?.state === 'denied') {
-          setCameraFallbackNotice(
-            'Camera permission was denied in your browser. Please use "Choose from gallery" instead.'
-          );
+          setCameraFallbackNotice(t('ocr.scanPanel.cameraDenied'));
           return;
         }
       } catch {
@@ -256,7 +257,7 @@ export default function OcrScanPanel({
     <Modal
       isOpen={open}
       onClose={onClose}
-      title={`Read packaging details — ${itemLabel}`}
+      title={t('ocr.scanPanel.modalTitle', { item: resolvedItemLabel })}
       size="lg"
     >
       <div className="space-y-4">
@@ -268,7 +269,7 @@ export default function OcrScanPanel({
 
         {(saveData || isSlowConnection) && (
           <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
-            Data Saver mode is enabled or connection is slow — first-time scan downloads ~2.8 MB of offline language data once and caches it on your device.
+            {t('ocr.scanPanel.bandwidthWarn')}
           </div>
         )}
 
@@ -303,7 +304,7 @@ export default function OcrScanPanel({
               className="min-h-[44px]"
             >
               <Camera size={15} />
-              Take photo
+              {t('ocr.scanPanel.takePhoto')}
             </Button>
             <Button
               type="button"
@@ -317,7 +318,7 @@ export default function OcrScanPanel({
               className="min-h-[44px]"
             >
               <ImageIcon size={15} />
-              Choose from gallery
+              {t('ocr.scanPanel.chooseGallery')}
             </Button>
             {photoQueue.length >= 1 && photoQueue.length < MAX_SCAN_PHOTOS && (
               <Button
@@ -329,7 +330,7 @@ export default function OcrScanPanel({
                 className="min-h-[44px] border-teal-600 text-teal-800 hover:bg-teal-50"
               >
                 <Plus size={15} />
-                Add another side ({photoQueue.length}/{MAX_SCAN_PHOTOS})
+                {t('ocr.scanPanel.addSide', { count: photoQueue.length, max: MAX_SCAN_PHOTOS })}
               </Button>
             )}
           </div>
@@ -345,13 +346,13 @@ export default function OcrScanPanel({
         <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-start gap-2">
           <Lightbulb size={15} className="text-teal-700 shrink-0 mt-0.5" />
           <span>
-            <strong>Tip:</strong> Add up to 3 sides (e.g. box front for name &amp; manufacturer + strip back for batch &amp; expiry). Avoid glare and shadows.
+            <strong>{t('ocr.scanPanel.tipPrefix')}</strong> {t('ocr.scanPanel.tipBody')}
           </span>
         </div>
 
         {/* Multi-photo queue thumbnails */}
         {photoQueue.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2" aria-label="Queued photos to scan">
+          <div className="flex flex-wrap items-center gap-2" aria-label={t('ocr.scanPanel.queuedAria')}>
             {photoQueue.map((entry, idx) => (
               <div
                 key={entry.id}
@@ -376,7 +377,7 @@ export default function OcrScanPanel({
                 {photoQueue.length > 1 && !scanning && (
                   <button
                     type="button"
-                    aria-label={`Remove ${entry.label}`}
+                    aria-label={t('ocr.scanPanel.removeAria', { label: entry.label })}
                     onClick={() => handleRemoveSide(idx)}
                     className="text-slate-400 hover:text-rose-600 p-0.5"
                   >
@@ -406,7 +407,9 @@ export default function OcrScanPanel({
                   className="rounded border-slate-300 text-teal-700 focus:ring-teal-600"
                 />
                 <span>
-                  Also use {photoQueue.length > 1 ? 'these photos' : 'this photo'} as medicine {photoQueue.length > 1 ? 'photos' : 'photo'}
+                  {photoQueue.length > 1
+                    ? t('ocr.scanPanel.useAsPhotoMulti')
+                    : t('ocr.scanPanel.useAsPhotoSingle')}
                 </span>
               </label>
             )}
@@ -419,7 +422,7 @@ export default function OcrScanPanel({
                   size="sm"
                   onClick={onClose}
                 >
-                  Enter manually
+                  {t('ocr.scanPanel.enterManually')}
                 </Button>
                 <Button
                   type="button"
@@ -428,8 +431,8 @@ export default function OcrScanPanel({
                 >
                   <ScanText size={16} />
                   {photoQueue.length > 1
-                    ? `Read all ${photoQueue.length} photos`
-                    : 'Read text'}
+                    ? t('ocr.scanPanel.readAll', { count: photoQueue.length })
+                    : t('ocr.scanPanel.readText')}
                 </Button>
               </div>
             )}
@@ -442,7 +445,7 @@ export default function OcrScanPanel({
             <div className="flex items-center justify-between text-xs font-medium text-slate-700">
               <span className="flex items-center gap-2">
                 <Spinner size="sm" />
-                {progressInfo.label || 'Reading text...'}
+                {progressInfo.label || t('ocr.scanPanel.readingDefault')}
               </span>
               <span className="font-mono">{progressInfo.pct}%</span>
             </div>
@@ -460,7 +463,7 @@ export default function OcrScanPanel({
                 onClick={cancelScan}
               >
                 <XCircle size={14} />
-                Cancel scan
+                {t('ocr.scanPanel.cancelScan')}
               </Button>
             </div>
           </div>
@@ -475,7 +478,7 @@ export default function OcrScanPanel({
             </div>
             <div className="flex justify-end gap-2">
               <Button type="button" size="sm" variant="outline" onClick={onClose}>
-                Enter manually
+                {t('ocr.scanPanel.enterManually')}
               </Button>
             </div>
           </div>

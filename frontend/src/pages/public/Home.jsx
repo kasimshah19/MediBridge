@@ -2,6 +2,7 @@ import HeroSection from '../../components/landing/HeroSection';
 import { ClinicIntakeArtwork } from '../../components/illustrations/EditorialArtwork';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   ShieldCheck,
   Building2,
@@ -29,10 +30,10 @@ function AnimatedStat({ value, label }) {
 }
 
 export default function Home() {
+  const { t } = useTranslation(['public', 'common']);
   usePageMeta({
-    title: 'Turn unused medicines into clinic supply',
-    description:
-      'MediBridge connects verified medicine donors, licensed pharmacists, and non-profit clinics through pharmacist screening, geo-matched clinics, and QR chain of custody.',
+    title: t('public:home.metaTitle'),
+    description: t('public:home.metaDescription'),
   });
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
@@ -82,61 +83,10 @@ export default function Home() {
     stats.verifiedPharmacists === 0 &&
     stats.citiesCovered === 0;
 
-  const faqItems = [
-    {
-      question: 'What medicines are eligible for donation?',
-      answer:
-        'We only accept unused, sealed, and undamaged medicines with clear expiry dates printed on the original blister strip or bottle. Medicines must have at least 60 days of remaining shelf life. Opened strips, loose tablets, injections, narcotics, and refrigerated cold-chain medicines are prohibited.',
-    },
-    {
-      question: 'How are donated medicines verified for safety?',
-      answer:
-        'Every medicine batch is inspected by registered, licensed pharmacists before redistribution. Pharmacists verify batch integrity, packaging seals, expiration dates, and physical condition.',
-    },
-    {
-      question: 'How are NGOs and charitable clinics verified?',
-      answer:
-        'Non-profit organizations and clinics submit official registration certificates, 12A/80G tax records, signatory ID proofs, and clinic licenses. Each profile is audited and approved by compliance administrators.',
-    },
-    {
-      question: 'Is MediBridge free for donors and NGOs?',
-      answer:
-        'Yes. MediBridge is non-commercial and free for both individual donors and receiving charitable clinics.',
-    },
-    {
-      question: 'How is user and location data protected?',
-      answer:
-        'All data is encrypted in transit and at rest. Exact donor home addresses are never shown publicly; only neighborhood radius coordinates are used to match nearby clinics.',
-    },
-    {
-      question: 'How is the chain of custody tracked?',
-      answer:
-        'Each approved medicine batch receives a signed QR passport. Both donor handover and NGO receipt are logged with cryptographic hash chaining.',
-    },
-  ];
-
-  const steps = [
-    {
-      num: '01',
-      title: 'Submit sealed medicines',
-      body: 'Donors log batch numbers, expiry dates, and clear photos of unopened blister strips or bottles.',
-    },
-    {
-      num: '02',
-      title: 'Pharmacist inspection',
-      body: 'Licensed pharmacists verify packaging seals, expiry margins, and manufacturer markings before approval.',
-    },
-    {
-      num: '03',
-      title: 'Geo-radius matching',
-      body: 'Approved stock is matched with verified charitable clinics nearby based on active clinic requirements.',
-    },
-    {
-      num: '04',
-      title: 'QR custody handover',
-      body: 'Donor and clinic representative confirm physical transfer via dual QR scan, sealing the audit record.',
-    },
-  ];
+  const faqItems = t('public:home.faqs', { returnObjects: true }) || [];
+  const steps = t('public:home.steps', { returnObjects: true }) || [];
+  const acceptedRules = t('public:home.accepted', { returnObjects: true }) || [];
+  const prohibitedRules = t('public:home.prohibited', { returnObjects: true }) || [];
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-24">
@@ -147,14 +97,14 @@ export default function Home() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-900/8 pb-4">
           <div>
             <h2 className="text-2xl sm:text-[28px] font-medium text-[#171717] tracking-[-0.01em]">
-              Live network metrics
+              {t('public:home.metricsHeading')}
             </h2>
             <p className="text-sm text-[#525252] mt-1">
-              Counts synced directly from verified database records
+              {t('public:home.metricsSub')}
             </p>
           </div>
           <Link to="/verify" className="text-sm font-medium text-[#0F766E] hover:underline">
-            Verify a medicine ID
+            {t('public:home.verifyMedicineLink')}
           </Link>
         </div>
 
@@ -170,10 +120,10 @@ export default function Home() {
         {statsError && !statsLoading && (
           <Card className="p-6 text-center space-y-3 border-[#DC2626]/20">
             <AlertCircle className="w-6 h-6 text-[#DC2626] mx-auto" strokeWidth={1.5} />
-            <p className="text-sm font-medium text-[#171717]">Unable to load live metrics</p>
+            <p className="text-sm font-medium text-[#171717]">{t('public:home.metricsError')}</p>
             <Button variant="outline" size="sm" onClick={fetchStats}>
               <RefreshCw size={14} strokeWidth={1.5} />
-              Retry
+              {t('common:actions.retry')}
             </Button>
           </Card>
         )}
@@ -184,24 +134,24 @@ export default function Home() {
               <Card className="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-base font-medium text-[#171717]">
-                    Network registrations are open
+                    {t('public:home.openRegTitle')}
                   </h3>
                   <p className="text-sm text-[#525252] mt-0.5">
-                    Join as a donor, licensed pharmacist, or verified non-profit clinic.
+                    {t('public:home.openRegDesc')}
                   </p>
                 </div>
                 <Link to="/register">
                   <Button variant="primary" size="sm">
-                    Register account
+                    {t('public:home.registerAccount')}
                   </Button>
                 </Link>
               </Card>
             ) : (
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <AnimatedStat label="Verified organizations" value={stats.verifiedOrganizations} />
-                <AnimatedStat label="Registered donors" value={stats.registeredDonors} />
-                <AnimatedStat label="Licensed pharmacists" value={stats.verifiedPharmacists} />
-                <AnimatedStat label="Cities covered" value={stats.citiesCovered} />
+                <AnimatedStat label={t('public:home.statOrganizations')} value={stats.verifiedOrganizations} />
+                <AnimatedStat label={t('public:home.statDonors')} value={stats.registeredDonors} />
+                <AnimatedStat label={t('public:home.statPharmacists')} value={stats.verifiedPharmacists} />
+                <AnimatedStat label={t('public:home.statCities')} value={stats.citiesCovered} />
               </div>
             )}
           </>
@@ -212,15 +162,15 @@ export default function Home() {
       <section id="how-it-works" className="space-y-8">
         <div className="max-w-2xl">
           <h2 className="text-2xl sm:text-[28px] font-medium text-[#171717] tracking-[-0.01em]">
-            How MediBridge works
+            {t('public:home.howHeading')}
           </h2>
           <p className="text-sm text-[#525252] mt-1.5">
-            Four gated steps ensure no unverified or compromised strip reaches a patient
+            {t('public:home.howSub')}
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {steps.map((step) => (
+          {(Array.isArray(steps) ? steps : []).map((step) => (
             <Card key={step.num} className="p-5 flex flex-col justify-between gap-4">
               <span className="custody-stamp text-xs font-medium text-[#0F766E]">{step.num}</span>
               <div>
@@ -237,13 +187,13 @@ export default function Home() {
       <section className="grid md:grid-cols-2 items-center gap-8 rounded-2xl border border-neutral-900/8 bg-white p-6 sm:p-8" aria-labelledby="clinic-receipt-heading">
         <div className="space-y-4 max-w-lg">
           <h2 id="clinic-receipt-heading" className="text-2xl sm:text-[28px] font-medium text-[#171717] leading-tight">
-            Received by a clinic, recorded for both sides
+            {t('public:home.intakeHeading')}
           </h2>
           <p className="text-sm text-[#525252] leading-relaxed">
-            Pharmacist review is only part of the journey. The donor and receiving clinic confirm the physical handover, keeping a custody record with the donation.
+            {t('public:home.intakeDesc')}
           </p>
           <Link to="/about" className="inline-flex items-center gap-2 text-sm font-medium text-[#0F766E] hover:underline">
-            How handovers are recorded <ArrowRight size={16} strokeWidth={1.5} />
+            {t('public:home.intakeLink')} <ArrowRight size={16} strokeWidth={1.5} />
           </Link>
         </div>
         <ClinicIntakeArtwork />
@@ -253,10 +203,10 @@ export default function Home() {
       <section className="space-y-8">
         <div className="max-w-2xl">
           <h2 className="text-2xl sm:text-[28px] font-medium text-[#171717] tracking-[-0.01em]">
-            Built for three verified roles
+            {t('public:home.rolesHeading')}
           </h2>
           <p className="text-sm text-[#525252] mt-1.5">
-            Donors, licensed pharmacists, and charitable dispensaries operate in separated permission scopes
+            {t('public:home.rolesSub')}
           </p>
         </div>
 
@@ -264,28 +214,28 @@ export default function Home() {
           <Card className="p-6 flex flex-col justify-between gap-6">
             <div className="space-y-3">
               <HeartHandshake size={18} strokeWidth={1.5} className="text-[#0F766E]" />
-              <h3 className="text-lg font-medium text-[#171717]">For donors</h3>
+              <h3 className="text-lg font-medium text-[#171717]">{t('public:home.forDonors.title')}</h3>
               <p className="text-sm text-[#525252] leading-relaxed">
-                Donate sealed, unexpired surplus medicines instead of discarding them.
+                {t('public:home.forDonors.desc')}
               </p>
               <ul className="space-y-2 text-[13px] text-[#525252] pt-2">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
-                  <span>Guided batch and photo upload</span>
+                  <span>{t('public:home.forDonors.b1')}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
-                  <span>Live status through clinic receipt</span>
+                  <span>{t('public:home.forDonors.b2')}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
-                  <span>Approximate radius privacy</span>
+                  <span>{t('public:home.forDonors.b3')}</span>
                 </li>
               </ul>
             </div>
             <Link to="/register">
               <Button variant="outline" size="md" className="w-full">
-                Join as donor
+                {t('public:home.forDonors.cta')}
               </Button>
             </Link>
           </Card>
@@ -293,28 +243,28 @@ export default function Home() {
           <Card className="p-6 flex flex-col justify-between gap-6">
             <div className="space-y-3">
               <ShieldCheck size={18} strokeWidth={1.5} className="text-[#0F766E]" />
-              <h3 className="text-lg font-medium text-[#171717]">For pharmacists</h3>
+              <h3 className="text-lg font-medium text-[#171717]">{t('public:home.forPharmacists.title')}</h3>
               <p className="text-sm text-[#525252] leading-relaxed">
-                Screen submitted stock against batch, expiry, and packaging rules.
+                {t('public:home.forPharmacists.desc')}
               </p>
               <ul className="space-y-2 text-[13px] text-[#525252] pt-2">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
-                  <span>Dedicated inspection queue</span>
+                  <span>{t('public:home.forPharmacists.b1')}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
-                  <span>Clarification requests for unclear labels</span>
+                  <span>{t('public:home.forPharmacists.b2')}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
-                  <span>Signed audit history per decision</span>
+                  <span>{t('public:home.forPharmacists.b3')}</span>
                 </li>
               </ul>
             </div>
             <Link to="/register">
               <Button variant="primary" size="md" className="w-full">
-                Volunteer as pharmacist
+                {t('public:home.forPharmacists.cta')}
               </Button>
             </Link>
           </Card>
@@ -322,28 +272,28 @@ export default function Home() {
           <Card className="p-6 flex flex-col justify-between gap-6">
             <div className="space-y-3">
               <Building2 size={18} strokeWidth={1.5} className="text-[#0F766E]" />
-              <h3 className="text-lg font-medium text-[#171717]">For NGOs and clinics</h3>
+              <h3 className="text-lg font-medium text-[#171717]">{t('public:home.forNgos.title')}</h3>
               <p className="text-sm text-[#525252] leading-relaxed">
-                Request needed formulations and claim verified donations nearby.
+                {t('public:home.forNgos.desc')}
               </p>
               <ul className="space-y-2 text-[13px] text-[#525252] pt-2">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
-                  <span>Document-verified onboarding</span>
+                  <span>{t('public:home.forNgos.b1')}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
-                  <span>Geo-radius discovery and matching</span>
+                  <span>{t('public:home.forNgos.b2')}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
-                  <span>QR handover confirmation</span>
+                  <span>{t('public:home.forNgos.b3')}</span>
                 </li>
               </ul>
             </div>
             <Link to="/for-ngos">
               <Button variant="outline" size="md" className="w-full">
-                NGO onboarding guide
+                {t('public:home.forNgos.cta')}
               </Button>
             </Link>
           </Card>
@@ -354,10 +304,10 @@ export default function Home() {
       <section className="space-y-8 bg-white p-6 sm:p-10 rounded-2xl border border-neutral-900/8">
         <div className="max-w-2xl">
           <h2 className="text-2xl sm:text-[28px] font-medium text-[#171717] tracking-[-0.01em]">
-            Safety & regulatory rules
+            {t('public:home.safetyHeading')}
           </h2>
           <p className="text-sm text-[#525252] mt-1.5">
-            No batch is cleared for matching without licensed pharmacist approval
+            {t('public:home.safetySub')}
           </p>
         </div>
 
@@ -365,50 +315,34 @@ export default function Home() {
           <div className="bg-[#FAFAFA] rounded-xl p-6 border border-neutral-900/8 space-y-4">
             <div className="flex items-center gap-2 text-[#15803D] font-medium text-sm border-b border-neutral-900/8 pb-3">
               <CheckCircle2 size={16} strokeWidth={1.5} />
-              <span>Accepted for screening</span>
+              <span>{t('public:home.acceptedTitle')}</span>
             </div>
             <ul className="space-y-3 text-sm text-[#525252]">
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} strokeWidth={1.5} className="text-success shrink-0 mt-0.5" />
-                <span><strong className="font-medium text-[#171717]">Intact sealed packaging:</strong> Unopened blister strips, foil packs, and factory-sealed bottles.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} strokeWidth={1.5} className="text-success shrink-0 mt-0.5" />
-                <span><strong className="font-medium text-[#171717]">Minimum shelf life:</strong> At least 60 days remaining from submission date.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} strokeWidth={1.5} className="text-success shrink-0 mt-0.5" />
-                <span><strong className="font-medium text-[#171717]">Legible manufacturer markings:</strong> Clear batch number, manufacture date, and expiry date.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 size={16} strokeWidth={1.5} className="text-success shrink-0 mt-0.5" />
-                <span><strong className="font-medium text-[#171717]">Standard formulations:</strong> Tablets, capsules, sealed syrups, and unopened topical tubes.</span>
-              </li>
+              {(Array.isArray(acceptedRules) ? acceptedRules : []).map((rule, idx) => (
+                <li key={idx} className="flex items-start gap-2.5">
+                  <CheckCircle2 size={16} strokeWidth={1.5} className="text-success shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="font-medium text-[#171717]">{rule.bold}</strong> {rule.rest}
+                  </span>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div className="bg-[#FAFAFA] rounded-xl p-6 border border-neutral-900/8 space-y-4">
             <div className="flex items-center gap-2 text-[#B91C1C] font-medium text-sm border-b border-neutral-900/8 pb-3">
               <XCircle size={16} strokeWidth={1.5} />
-              <span>Strictly prohibited</span>
+              <span>{t('public:home.prohibitedTitle')}</span>
             </div>
             <ul className="space-y-3 text-sm text-[#525252]">
-              <li className="flex items-start gap-2.5">
-                <XCircle size={16} strokeWidth={1.5} className="text-[#DC2626] shrink-0 mt-0.5" />
-                <span><strong className="font-medium text-[#171717]">Opened or cut strips:</strong> Cut foil strips or broken protective seals.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <XCircle size={16} strokeWidth={1.5} className="text-[#DC2626] shrink-0 mt-0.5" />
-                <span><strong className="font-medium text-[#171717]">Loose tablets or capsules:</strong> Unlabelled containers or repacked bags.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <XCircle size={16} strokeWidth={1.5} className="text-[#DC2626] shrink-0 mt-0.5" />
-                <span><strong className="font-medium text-[#171717]">Injections and cold-chain:</strong> Vaccines, insulin, vials, and refrigerated biologicals.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <XCircle size={16} strokeWidth={1.5} className="text-[#DC2626] shrink-0 mt-0.5" />
-                <span><strong className="font-medium text-[#171717]">Controlled substances:</strong> Schedule X and H1 psychotropic or narcotic drugs.</span>
-              </li>
+              {(Array.isArray(prohibitedRules) ? prohibitedRules : []).map((rule, idx) => (
+                <li key={idx} className="flex items-start gap-2.5">
+                  <XCircle size={16} strokeWidth={1.5} className="text-[#DC2626] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="font-medium text-[#171717]">{rule.bold}</strong> {rule.rest}
+                  </span>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
@@ -418,10 +352,10 @@ export default function Home() {
       <section className="space-y-8">
         <div className="max-w-2xl">
           <h2 className="text-2xl sm:text-[28px] font-medium text-[#171717] tracking-[-0.01em]">
-            Verified partner organizations
+            {t('public:home.partnersHeading')}
           </h2>
           <p className="text-sm text-[#525252] mt-1.5">
-            Charitable clinics and non-profits approved after compliance review
+            {t('public:home.partnersSub')}
           </p>
         </div>
 
@@ -434,9 +368,9 @@ export default function Home() {
         ) : partners.length === 0 ? (
           <EmptyState
             icon={Building2}
-            title="Verified partner organizations will appear here"
-            description="Organizations undergoing compliance review are listed once approved."
-            actionLabel="Register your organization"
+            title={t('public:home.partnersEmptyTitle')}
+            description={t('public:home.partnersEmptyDesc')}
+            actionLabel={t('public:home.partnersEmptyCta')}
             onAction={() => (window.location.href = '/register')}
           />
         ) : (
@@ -477,37 +411,37 @@ export default function Home() {
       <section className="space-y-6 max-w-3xl mx-auto">
         <div>
           <h2 className="text-2xl sm:text-[28px] font-medium text-[#171717] tracking-[-0.01em]">
-            Frequently asked questions
+            {t('public:home.faqHeading')}
           </h2>
           <p className="text-sm text-[#525252] mt-1.5">
-            Eligibility, pharmacist review, and custody rules
+            {t('public:home.faqSub')}
           </p>
         </div>
 
-        <Accordion items={faqItems} />
+        <Accordion items={Array.isArray(faqItems) ? faqItems : []} />
       </section>
 
       {/* 8. Final CTA */}
       <section className="rounded-2xl p-8 sm:p-12 bg-[#14201E] text-white flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="max-w-xl space-y-2">
           <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.01em] text-white">
-            Start donating or onboarding your clinic
+            {t('public:home.finalCtaTitle')}
           </h2>
           <p className="text-sm text-[#A3B1AE] leading-relaxed">
-            Submit sealed medicines for pharmacist review or apply as a verified receiving dispensary.
+            {t('public:home.finalCtaDesc')}
           </p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 shrink-0">
           <Link to="/register">
             <Button variant="secondary" size="lg" className="w-full sm:w-auto bg-white text-[#171717] hover:bg-neutral-100 border-transparent">
-              Get started
+              {t('public:home.finalCtaGetStarted')}
               <ArrowRight size={16} strokeWidth={1.5} />
             </Button>
           </Link>
           <Link to="/for-ngos">
             <Button variant="ghost" size="lg" className="w-full sm:w-auto !bg-transparent text-[#EDEDED] border border-white/25 hover:bg-white/10 hover:text-white">
-              NGO onboarding
+              {t('public:home.finalCtaNgo')}
             </Button>
           </Link>
         </div>

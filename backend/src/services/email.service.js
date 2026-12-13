@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import env from '../config/env.js';
+import { getEmailDictionary } from '../i18n/emailDictionaries.js';
 
 let transporter = null;
 
@@ -46,11 +47,11 @@ const sendMailSafe = async ({ to, subject, html, text, devLogSummary }) => {
 };
 
 /**
- * Standardized responsive, light-themed HTML email layout.
- * Features MediBridge branding, structured layout, action button,
- * and transactional compliance notice with zero tracking pixels.
+ * Standardized responsive, light-themed HTML email layout (supports en, hi, mr).
+ * Zero tracking pixels or third-party scripts.
  */
 export const buildTransactionalEmailLayout = ({
+  lang = 'en',
   badge,
   badgeBg = '#ECFDF5',
   badgeColor = '#065F46',
@@ -62,22 +63,23 @@ export const buildTransactionalEmailLayout = ({
   buttonColor = '#0D9488',
   alertBoxHtml,
 }) => {
+  const dict = getEmailDictionary(lang);
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${dict.htmlLang}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${heading}</title>
     <style>
-      body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F0FDFA; margin: 0; padding: 24px; color: #1E293B; }
+      body { font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F0FDFA; margin: 0; padding: 24px; color: #1E293B; }
       .container { max-width: 540px; margin: 0 auto; background: #ffffff; border-radius: 16px; border: 1px solid #CCFBF1; padding: 32px; box-shadow: 0 4px 20px rgba(13, 148, 136, 0.08); }
       .logo { font-size: 20px; font-weight: 800; color: #0D9488; text-decoration: none; display: inline-block; margin-bottom: 20px; letter-spacing: -0.5px; }
       .badge { display: inline-block; padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; background-color: ${badgeBg}; color: ${badgeColor}; }
-      h2 { color: #134E4A; margin-top: 0; font-size: 20px; font-weight: 700; }
-      p { font-size: 14px; line-height: 1.6; color: #475569; margin: 14px 0; }
-      .alert-box { background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px; margin: 18px 0; font-size: 13px; line-height: 1.5; color: #334155; }
+      h2 { color: #134E4A; margin-top: 0; font-size: 20px; font-weight: 700; line-height: 1.4; }
+      p { font-size: 14px; line-height: 1.7; color: #475569; margin: 14px 0; }
+      .alert-box { background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px; margin: 18px 0; font-size: 13px; line-height: 1.6; color: #334155; }
       .btn { display: inline-block; background-color: ${buttonColor}; color: #ffffff !important; padding: 12px 28px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 14px; margin: 18px 0; }
-      .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #F1F5F9; font-size: 12px; color: #94A3B8; line-height: 1.5; }
+      .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #F1F5F9; font-size: 12px; color: #94A3B8; line-height: 1.6; }
     </style>
   </head>
   <body>
@@ -85,7 +87,7 @@ export const buildTransactionalEmailLayout = ({
       <div class="logo">🏥 MediBridge</div>
       ${badge ? `<div><span class="badge">${badge}</span></div>` : ''}
       <h2>${heading}</h2>
-      <p>Hello ${name},</p>
+      <p>${dict.greeting(name)}</p>
       ${alertBoxHtml ? `<div class="alert-box">${alertBoxHtml}</div>` : ''}
       ${contentHtml}
       ${buttonText && buttonUrl ? `
@@ -93,9 +95,9 @@ export const buildTransactionalEmailLayout = ({
         <a href="${buttonUrl}" class="btn" target="_blank">${buttonText}</a>
       </div>` : ''}
       <div class="footer">
-        <p><strong>MediBridge Healthcare Platform</strong> • Regulated Medicine Exchange Network</p>
+        <p><strong>${dict.footerTitle}</strong></p>
         <p style="margin-top: 6px; font-size: 11px; color: #94A3B8;">
-          This is an automated transactional message regarding your MediBridge account. No marketing tracking pixels or third-party cookies are used.
+          ${dict.footerDisclaimer}
         </p>
       </div>
     </div>
@@ -104,171 +106,281 @@ export const buildTransactionalEmailLayout = ({
 };
 
 /**
- * Send password reset email with formatted HTML template and token link.
+ * Pure renderer returning `{ subject, html, lang }` for any transactional email template.
+ * Enables deterministic localization and unit snapshot testing across 'en', 'hi', and 'mr'.
  */
-export const sendPasswordResetEmail = async ({ to, name, resetToken }) => {
-  const resetUrl = `${env.CLIENT_URL}/reset-password/${resetToken}`;
-  const html = buildTransactionalEmailLayout({
-    badge: 'Security Verification',
-    badgeBg: '#E0F2FE',
-    badgeColor: '#0369A1',
-    heading: 'Password Reset Request',
-    name: name || 'User',
-    contentHtml: `
-      <p>We received a request to reset your password for your MediBridge account. Click the button below to choose a new password:</p>
-      <p>This password reset link will expire in <strong>15 minutes</strong>. If you did not request a password reset, you can safely ignore this email.</p>
-    `,
-    buttonText: 'Reset My Password',
-    buttonUrl: resetUrl,
-    buttonColor: '#0D9488',
-  });
+export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') {
+  const dict = getEmailDictionary(lang);
+  const safeLang = dict.htmlLang;
 
+  switch (templateKey) {
+    case 'passwordReset': {
+      const t = dict.passwordReset;
+      const resetUrl = `${env.CLIENT_URL}/reset-password/${params.resetToken || ''}`;
+      return {
+        lang: safeLang,
+        subject: t.subject,
+        html: buildTransactionalEmailLayout({
+          lang: safeLang,
+          badge: t.badge,
+          badgeBg: '#E0F2FE',
+          badgeColor: '#0369A1',
+          heading: t.heading,
+          name: params.name || 'User',
+          contentHtml: `<p>${t.body1}</p><p>${t.body2}</p>`,
+          buttonText: t.button,
+          buttonUrl: resetUrl,
+          buttonColor: '#0D9488',
+        }),
+      };
+    }
+
+    case 'orgVerified': {
+      const t = dict.orgVerified;
+      const dashboardUrl = `${env.CLIENT_URL}/ngo/dashboard`;
+      return {
+        lang: safeLang,
+        subject: t.subject(params.orgName || ''),
+        html: buildTransactionalEmailLayout({
+          lang: safeLang,
+          badge: t.badge,
+          badgeBg: '#ECFDF5',
+          badgeColor: '#047857',
+          heading: t.heading(params.name),
+          name: params.name || 'Partner',
+          contentHtml: `<p>${t.body1(params.orgName || '')}</p><p>${t.body2}</p>`,
+          buttonText: t.button,
+          buttonUrl: dashboardUrl,
+          buttonColor: '#0D9488',
+        }),
+      };
+    }
+
+    case 'orgRejected': {
+      const t = dict.orgRejected;
+      const onboardingUrl = `${env.CLIENT_URL}/ngo/onboarding`;
+      return {
+        lang: safeLang,
+        subject: t.subject(params.orgName || ''),
+        html: buildTransactionalEmailLayout({
+          lang: safeLang,
+          badge: t.badge,
+          badgeBg: '#FFF1F2',
+          badgeColor: '#BE123C',
+          heading: t.heading(params.orgName || ''),
+          name: params.name || 'Partner',
+          alertBoxHtml: `<strong>${t.noteLabel}</strong><br />${params.note || t.defaultNote}`,
+          contentHtml: `<p>${t.body1}</p><p>${t.body2}</p>`,
+          buttonText: t.button,
+          buttonUrl: onboardingUrl,
+          buttonColor: '#E11D48',
+        }),
+      };
+    }
+
+    case 'userApproved': {
+      const t = dict.userApproved;
+      const dashboardUrl = `${env.CLIENT_URL}/${params.role || 'pharmacist'}/dashboard`;
+      return {
+        lang: safeLang,
+        subject: t.subject,
+        html: buildTransactionalEmailLayout({
+          lang: safeLang,
+          badge: t.badge,
+          badgeBg: '#ECFDF5',
+          badgeColor: '#047857',
+          heading: t.heading(params.name || 'Partner'),
+          name: params.name || 'Partner',
+          contentHtml: `<p>${t.body1}</p><p>${t.body2}</p>`,
+          buttonText: t.button,
+          buttonUrl: dashboardUrl,
+          buttonColor: '#0D9488',
+        }),
+      };
+    }
+
+    case 'userRejected': {
+      const t = dict.userRejected;
+      return {
+        lang: safeLang,
+        subject: t.subject,
+        html: buildTransactionalEmailLayout({
+          lang: safeLang,
+          badge: t.badge,
+          badgeBg: '#FFF1F2',
+          badgeColor: '#BE123C',
+          heading: t.heading,
+          name: params.name || 'Applicant',
+          alertBoxHtml: `<strong>${t.noteLabel}</strong><br />${params.note || t.defaultNote}`,
+          contentHtml: `<p>${t.body1(params.role || '')}</p><p>${t.body2}</p>`,
+        }),
+      };
+    }
+
+    case 'expiryAlert': {
+      const t = dict.expiryAlert;
+      const isExpiredType = params.type === 'expired';
+      const count = params.count ?? 0;
+      return {
+        lang: safeLang,
+        subject: isExpiredType ? t.subjectExpired(count) : t.subjectWarning(count),
+        html: buildTransactionalEmailLayout({
+          lang: safeLang,
+          badge: isExpiredType ? t.badgeExpired : t.badgeWarning,
+          badgeBg: isExpiredType ? '#FFE4E6' : '#FEF3C7',
+          badgeColor: isExpiredType ? '#E11D48' : '#D97706',
+          heading: t.heading,
+          name: params.name || 'Donor',
+          contentHtml: `<p>${isExpiredType ? t.bodyExpired(count) : t.bodyWarning(count)}</p><p>${t.body2}</p>`,
+          buttonText: t.button,
+          buttonUrl: `${env.CLIENT_URL}/donor/expiry?priority=critical`,
+          buttonColor: '#0D9488',
+        }),
+      };
+    }
+
+    case 'verificationDecision': {
+      const t = dict.verificationDecision;
+      const donationUrl = `${env.CLIENT_URL}/donor/donations/${params.donationId || ''}`;
+      return {
+        lang: safeLang,
+        subject: t.subject(params.donationCode || ''),
+        html: buildTransactionalEmailLayout({
+          lang: safeLang,
+          badge: t.badge,
+          badgeBg: '#ECFDF5',
+          badgeColor: '#065F46',
+          heading: t.heading,
+          name: params.name || 'Donor',
+          alertBoxHtml: `<strong>${t.approvedLabel}</strong> ${params.approvedCount ?? 0}<br /><strong>${t.rejectedLabel}</strong> ${params.rejectedCount ?? 0}`,
+          contentHtml: `<p>${t.body1(params.donationCode || '')}</p><p>${t.body2}</p>`,
+          buttonText: t.button,
+          buttonUrl: donationUrl,
+          buttonColor: '#0D9488',
+        }),
+      };
+    }
+
+    case 'verificationMoreInfo': {
+      const t = dict.verificationMoreInfo;
+      const donationUrl = `${env.CLIENT_URL}/donor/donations/${params.donationId || ''}`;
+      return {
+        lang: safeLang,
+        subject: t.subject(params.medicineName || '', params.donationCode || ''),
+        html: buildTransactionalEmailLayout({
+          lang: safeLang,
+          badge: t.badge,
+          badgeBg: '#FEF3C7',
+          badgeColor: '#92400E',
+          heading: t.heading,
+          name: params.name || 'Donor',
+          alertBoxHtml: `<strong>${t.questionLabel}</strong><br />"${params.question || ''}"`,
+          contentHtml: `<p>${t.body1(params.medicineName || '', params.donationCode || '')}</p><p>${t.body2}</p>`,
+          buttonText: t.button,
+          buttonUrl: donationUrl,
+          buttonColor: '#D97706',
+        }),
+      };
+    }
+
+    case 'accountStatusChanged': {
+      const t = dict.accountStatusChanged;
+      const action = params.action;
+      const reason = params.reason;
+      let title = t.updatedTitle;
+      let badgeBg = '#E0F2FE';
+      let badgeColor = '#0369A1';
+      let message = t.updatedMsg;
+
+      if (action === 'suspend') {
+        title = t.suspendedTitle;
+        badgeBg = '#FEF3C7';
+        badgeColor = '#92400E';
+        message = t.suspendedMsg(reason);
+      } else if (action === 'block') {
+        title = t.blockedTitle;
+        badgeBg = '#FFE4E6';
+        badgeColor = '#BE123C';
+        message = t.blockedMsg(reason);
+      } else if (action === 'reactivate') {
+        title = t.reactivatedTitle;
+        badgeBg = '#ECFDF5';
+        badgeColor = '#047857';
+        message = t.reactivatedMsg;
+      }
+
+      return {
+        lang: safeLang,
+        subject: `MediBridge - ${title}`,
+        html: buildTransactionalEmailLayout({
+          lang: safeLang,
+          badge: title,
+          badgeBg,
+          badgeColor,
+          heading: title,
+          name: params.name || 'User',
+          contentHtml: `<p>${message}</p><p>${t.body2}</p>`,
+        }),
+      };
+    }
+
+    default:
+      throw new Error(`Unknown email template key: ${templateKey}`);
+  }
+}
+
+export const sendPasswordResetEmail = async ({ to, name, resetToken, lang = 'en' }) => {
+  const { subject, html } = renderTransactionalEmail('passwordReset', { name, resetToken }, lang);
   return sendMailSafe({
     to,
-    subject: 'MediBridge - Password Reset Request',
+    subject,
     html,
-    devLogSummary: `🔗 Reset URL: ${resetUrl}`,
+    devLogSummary: `🔗 Reset URL: ${env.CLIENT_URL}/reset-password/${resetToken}`,
   });
 };
 
-/**
- * Send notification when an organization has been verified.
- */
-export const sendOrgVerifiedEmail = async ({ to, name, orgName }) => {
-  const dashboardUrl = `${env.CLIENT_URL}/ngo/dashboard`;
-  const html = buildTransactionalEmailLayout({
-    badge: '✓ Verification Approved',
-    badgeBg: '#ECFDF5',
-    badgeColor: '#047857',
-    heading: `Congratulations, ${name || 'Partner'}!`,
-    name: name || 'Partner',
-    contentHtml: `
-      <p>Your organization <strong>${orgName}</strong> has been officially verified on the MediBridge platform.</p>
-      <p>You can now request medicines, match with verified donations within your service radius, and manage redistributions securely.</p>
-    `,
-    buttonText: 'Access NGO Dashboard',
-    buttonUrl: dashboardUrl,
-    buttonColor: '#0D9488',
-  });
-
+export const sendOrgVerifiedEmail = async ({ to, name, orgName, lang = 'en' }) => {
+  const { subject, html } = renderTransactionalEmail('orgVerified', { name, orgName }, lang);
   return sendMailSafe({
     to,
-    subject: `MediBridge - Organization Verified (${orgName})`,
+    subject,
     html,
-    devLogSummary: `Organization ${orgName} approved. Login URL: ${dashboardUrl}`,
+    devLogSummary: `Organization ${orgName} approved.`,
   });
 };
 
-/**
- * Send notification when an organization verification is rejected.
- */
-export const sendOrgRejectedEmail = async ({ to, name, orgName, note }) => {
-  const onboardingUrl = `${env.CLIENT_URL}/ngo/onboarding`;
-  const html = buildTransactionalEmailLayout({
-    badge: 'Action Required',
-    badgeBg: '#FFF1F2',
-    badgeColor: '#BE123C',
-    heading: `Verification Update for ${orgName}`,
-    name: name || 'Partner',
-    alertBoxHtml: `<strong>Administrator Note:</strong><br />${note || 'Please review your uploaded documents and details.'}`,
-    contentHtml: `
-      <p>Thank you for submitting your organization documents. During the administrative review, our compliance team noted that further adjustments or documentation are required before approval.</p>
-      <p>You can review the feedback, update your information, and resubmit directly through your portal:</p>
-    `,
-    buttonText: 'Edit & Resubmit Application',
-    buttonUrl: onboardingUrl,
-    buttonColor: '#E11D48',
-  });
-
+export const sendOrgRejectedEmail = async ({ to, name, orgName, note, lang = 'en' }) => {
+  const { subject, html } = renderTransactionalEmail('orgRejected', { name, orgName, note }, lang);
   return sendMailSafe({
     to,
-    subject: `MediBridge - Action Required: Organization Verification (${orgName})`,
+    subject,
     html,
     devLogSummary: `Organization ${orgName} rejected. Reason: ${note}`,
   });
 };
 
-/**
- * Send notification when a pharmacist applicant is approved.
- */
-export const sendUserApprovedEmail = async ({ to, name, role }) => {
-  const dashboardUrl = `${env.CLIENT_URL}/${role}/dashboard`;
-  const html = buildTransactionalEmailLayout({
-    badge: '✓ Credentials Approved',
-    badgeBg: '#ECFDF5',
-    badgeColor: '#047857',
-    heading: `Welcome to MediBridge, ${name}!`,
-    name: name || 'Partner',
-    contentHtml: `
-      <p>Your license credentials have been reviewed and approved by the system administration.</p>
-      <p>Your account is now fully active with complete verification privileges.</p>
-    `,
-    buttonText: 'Open Workspace',
-    buttonUrl: dashboardUrl,
-    buttonColor: '#0D9488',
-  });
-
+export const sendUserApprovedEmail = async ({ to, name, role, lang = 'en' }) => {
+  const { subject, html } = renderTransactionalEmail('userApproved', { name, role }, lang);
   return sendMailSafe({
     to,
-    subject: `MediBridge - Account Approved`,
+    subject,
     html,
     devLogSummary: `User ${name} (${role}) approved.`,
   });
 };
 
-/**
- * Send notification when a user application is rejected.
- */
-export const sendUserRejectedEmail = async ({ to, name, role, note }) => {
-  const html = buildTransactionalEmailLayout({
-    badge: 'Application Update',
-    badgeBg: '#FFF1F2',
-    badgeColor: '#BE123C',
-    heading: 'Application Status Update',
-    name: name || 'Applicant',
-    alertBoxHtml: `<strong>Administrator Note:</strong><br />${note || 'Credentials could not be verified.'}`,
-    contentHtml: `
-      <p>Your registration as a ${role} was reviewed by administration. Please inspect the administrator feedback above.</p>
-      <p>If you have questions, please reach out to MediBridge support.</p>
-    `,
-  });
-
+export const sendUserRejectedEmail = async ({ to, name, role, note, lang = 'en' }) => {
+  const { subject, html } = renderTransactionalEmail('userRejected', { name, role, note }, lang);
   return sendMailSafe({
     to,
-    subject: `MediBridge - Application Status Update`,
+    subject,
     html,
     devLogSummary: `User ${name} rejected. Reason: ${note}`,
   });
 };
 
-/**
- * Send expiry alert notification email to donor (30-day warning or expired).
- */
-export const sendExpiryAlertEmail = async ({ to, name, count, type }) => {
-  const isExpiredType = type === 'expired';
-  const subject = isExpiredType
-    ? `MediBridge Alert - ${count} Medicine${count === 1 ? '' : 's'} Expired`
-    : `MediBridge Alert - ${count} Medicine${count === 1 ? '' : 's'} Expiring in 30 Days`;
-
-  const html = buildTransactionalEmailLayout({
-    badge: isExpiredType ? 'EXPIRED' : 'EXPIRING SOON',
-    badgeBg: isExpiredType ? '#FFE4E6' : '#FEF3C7',
-    badgeColor: isExpiredType ? '#E11D48' : '#D97706',
-    heading: 'Medicine Shelf-Life Update',
-    name: name || 'Donor',
-    contentHtml: `
-      <p>${
-        isExpiredType
-          ? `${count} of your medicine${count === 1 ? '' : 's'} reached expiry and ${count === 1 ? 'has' : 'have'} been retired from the donation network.`
-          : `${count} of your medicine${count === 1 ? '' : 's'} will expire within the next 30 days.`
-      }</p>
-      <p>You can check status and details in your Expiry Tracker dashboard.</p>
-    `,
-    buttonText: 'View Expiry Tracker',
-    buttonUrl: `${env.CLIENT_URL}/donor/expiry?priority=critical`,
-    buttonColor: '#0D9488',
-  });
-
+export const sendExpiryAlertEmail = async ({ to, name, count, type, lang = 'en' }) => {
+  const { subject, html } = renderTransactionalEmail('expiryAlert', { name, count, type }, lang);
   return sendMailSafe({
     to,
     subject,
@@ -277,9 +389,6 @@ export const sendExpiryAlertEmail = async ({ to, name, count, type }) => {
   });
 };
 
-/**
- * Send verification decision notification email to donor.
- */
 export const sendVerificationDecisionEmail = async ({
   to,
   name,
@@ -287,26 +396,13 @@ export const sendVerificationDecisionEmail = async ({
   donationId,
   approvedCount = 0,
   rejectedCount = 0,
+  lang = 'en',
 }) => {
-  const donationUrl = `${env.CLIENT_URL}/donor/donations/${donationId}`;
-  const subject = `MediBridge - Verification Results for Donation ${donationCode}`;
-
-  const html = buildTransactionalEmailLayout({
-    badge: 'Verification Complete',
-    badgeBg: '#ECFDF5',
-    badgeColor: '#065F46',
-    heading: 'Pharmacist Review Complete',
-    name: name || 'Donor',
-    alertBoxHtml: `<strong>Approved medicines:</strong> ${approvedCount}<br /><strong>Rejected medicines:</strong> ${rejectedCount}`,
-    contentHtml: `
-      <p>A licensed pharmacist has completed the medical verification for donation <strong>${donationCode}</strong>.</p>
-      <p>Click below to inspect the details, reasons, and next steps:</p>
-    `,
-    buttonText: 'View Donation Status',
-    buttonUrl: donationUrl,
-    buttonColor: '#0D9488',
-  });
-
+  const { subject, html } = renderTransactionalEmail(
+    'verificationDecision',
+    { name, donationCode, donationId, approvedCount, rejectedCount },
+    lang
+  );
   return sendMailSafe({
     to,
     subject,
@@ -315,9 +411,6 @@ export const sendVerificationDecisionEmail = async ({
   });
 };
 
-/**
- * Send notification when pharmacist requests clarification on a medicine item.
- */
 export const sendVerificationMoreInfoEmail = async ({
   to,
   name,
@@ -325,26 +418,13 @@ export const sendVerificationMoreInfoEmail = async ({
   donationId,
   medicineName,
   question,
+  lang = 'en',
 }) => {
-  const donationUrl = `${env.CLIENT_URL}/donor/donations/${donationId}`;
-  const subject = `MediBridge - Clarification Requested for ${medicineName} (${donationCode})`;
-
-  const html = buildTransactionalEmailLayout({
-    badge: 'Action Required',
-    badgeBg: '#FEF3C7',
-    badgeColor: '#92400E',
-    heading: 'Pharmacist Clarification Needed',
-    name: name || 'Donor',
-    alertBoxHtml: `<strong>Pharmacist Question:</strong><br />"${question}"`,
-    contentHtml: `
-      <p>During the verification of <strong>${medicineName}</strong> in donation <strong>${donationCode}</strong>, the reviewing pharmacist requested additional information.</p>
-      <p>Please log in to your dashboard to answer the question or provide clearer photos.</p>
-    `,
-    buttonText: 'Respond to Pharmacist',
-    buttonUrl: donationUrl,
-    buttonColor: '#D97706',
-  });
-
+  const { subject, html } = renderTransactionalEmail(
+    'verificationMoreInfo',
+    { name, donationCode, donationId, medicineName, question },
+    lang
+  );
   return sendMailSafe({
     to,
     subject,
@@ -353,57 +433,23 @@ export const sendVerificationMoreInfoEmail = async ({
   });
 };
 
-/**
- * Send account status change notification (suspend, reactivate, block)
- */
-export const sendAccountStatusChangedEmail = async ({ to, name, action, reason }) => {
-  const isSuspended = action === 'suspend';
-  const isBlocked = action === 'block';
-  const isReactivated = action === 'reactivate';
-
-  let title = 'Account Status Updated';
-  let badgeBg = '#E0F2FE';
-  let badgeColor = '#0369A1';
-  let message = 'Your account status has been updated.';
-
-  if (isSuspended) {
-    title = 'Account Suspended';
-    badgeBg = '#FEF3C7';
-    badgeColor = '#92400E';
-    message = `Your MediBridge account has been temporarily suspended by an administrator.${reason ? ` Reason: ${reason}` : ''}`;
-  } else if (isBlocked) {
-    title = 'Account Access Terminated';
-    badgeBg = '#FFE4E6';
-    badgeColor = '#BE123C';
-    message = `Your MediBridge account has been permanently blocked.${reason ? ` Reason: ${reason}` : ''}`;
-  } else if (isReactivated) {
-    title = 'Account Reactivated';
-    badgeBg = '#ECFDF5';
-    badgeColor = '#047857';
-    message = 'Your MediBridge account has been reactivated. You may now sign in and resume full platform activities.';
-  }
-
-  const html = buildTransactionalEmailLayout({
-    badge: title,
-    badgeBg,
-    badgeColor,
-    heading: title,
-    name: name || 'User',
-    contentHtml: `
-      <p>${message}</p>
-      <p>If you believe this is in error or have questions, please reach out to MediBridge support.</p>
-    `,
-  });
-
+export const sendAccountStatusChangedEmail = async ({ to, name, action, reason, lang = 'en' }) => {
+  const { subject, html } = renderTransactionalEmail(
+    'accountStatusChanged',
+    { name, action, reason },
+    lang
+  );
   return sendMailSafe({
     to,
-    subject: `MediBridge - ${title}`,
+    subject,
     html,
     devLogSummary: `ℹ️ Status changed to: ${action} for ${to}`,
   });
 };
 
 export default {
+  buildTransactionalEmailLayout,
+  renderTransactionalEmail,
   sendPasswordResetEmail,
   sendOrgVerifiedEmail,
   sendOrgRejectedEmail,

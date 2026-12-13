@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ChevronDown,
   ChevronUp,
@@ -21,13 +22,14 @@ import ExpiryCountdown from '../common/ExpiryCountdown';
 import DecisionChip from './DecisionChip';
 import Lightbox from '../ui/Lightbox';
 import Button from '../ui/Button';
+import { getIntlLocale } from '../../i18n';
 
-const ScanPrefilledBadge = () => (
+const ScanPrefilledBadge = ({ label, title }) => (
   <span
     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200"
-    title="Compare with the photo carefully; automated reading can be wrong"
+    title={title}
   >
-    Prefilled by scan
+    {label}
   </span>
 );
 
@@ -39,6 +41,10 @@ export default function ItemReviewCard({
   onSelect,
   isClaimedByMe = false,
 }) {
+  const { t, i18n } = useTranslation('pharmacist');
+  const intlLocale = getIntlLocale(i18n.language);
+  const prefilledLabel = t('verification.itemCard.prefilledBadge');
+  const prefilledTitle = t('verification.itemCard.prefilledTitle');
   const [isExpanded, setIsExpanded] = useState(index === 0 || isSelected);
   const [photoUrls, setPhotoUrls] = useState({});
   const [activeLightboxSrc, setActiveLightboxSrc] = useState(null);
@@ -79,11 +85,11 @@ export default function ItemReviewCard({
 
   // Format expiry label (e.g. Nov 2026)
   const formattedExpiry = item.expiryDate
-    ? new Date(item.expiryDate).toLocaleDateString('en-IN', {
+    ? new Date(item.expiryDate).toLocaleDateString(intlLocale, {
         month: 'short',
         year: 'numeric',
       })
-    : 'Unknown';
+    : t('verification.itemCard.unknown');
 
   return (
     <>
@@ -123,16 +129,20 @@ export default function ItemReviewCard({
                 <h4 className="text-sm sm:text-base font-semibold text-slate-900 leading-snug">
                   {item.name}
                 </h4>
-                {item.fieldSources?.name === 'scan_device' && <ScanPrefilledBadge />}
+                {item.fieldSources?.name === 'scan_device' && (
+                  <ScanPrefilledBadge label={prefilledLabel} title={prefilledTitle} />
+                )}
                 {item.isPrescriptionOnly && (
                   <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 ">
-                    Rx Only
+                    {t('verification.itemCard.rxOnly')}
                   </span>
                 )}
-                {item.fieldSources?.isPrescriptionOnly === 'scan_device' && <ScanPrefilledBadge />}
+                {item.fieldSources?.isPrescriptionOnly === 'scan_device' && (
+                  <ScanPrefilledBadge label={prefilledLabel} title={prefilledTitle} />
+                )}
                 {isSelected && (
                   <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
-                    Reviewing now
+                    {t('verification.itemCard.reviewingNow')}
                   </span>
                 )}
               </div>
@@ -140,20 +150,25 @@ export default function ItemReviewCard({
               {item.genericName && (
                 <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
                   <span>
-                    Generic: <span className="text-slate-700">{item.genericName}</span>
+                    {t('verification.itemCard.genericLabel')}{' '}
+                    <span className="text-slate-700">{item.genericName}</span>
                   </span>
-                  {item.fieldSources?.genericName === 'scan_device' && <ScanPrefilledBadge />}
+                  {item.fieldSources?.genericName === 'scan_device' && (
+                    <ScanPrefilledBadge label={prefilledLabel} title={prefilledTitle} />
+                  )}
                 </p>
               )}
 
               <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-600 flex-wrap">
                 <span className="font-mono font-medium text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">
-                  Batch: {item.batchNumber || '—'}
+                  {t('verification.itemCard.batchLabel', { batch: item.batchNumber || '—' })}
                 </span>
-                {item.fieldSources?.batch === 'scan_device' && <ScanPrefilledBadge />}
+                {item.fieldSources?.batch === 'scan_device' && (
+                  <ScanPrefilledBadge label={prefilledLabel} title={prefilledTitle} />
+                )}
                 <span>•</span>
                 <span>
-                  Qty: <strong>{item.quantity}</strong> {item.unit}
+                  {t('verification.itemCard.qtyLabel')} <strong>{item.quantity}</strong> {item.unit}
                 </span>
                 <span>•</span>
                 <span className="capitalize">{item.packagingCondition}</span>
@@ -171,7 +186,11 @@ export default function ItemReviewCard({
             <button
               type="button"
               className="p-1 rounded-lg text-text-muted hover:text-slate-600 hover:bg-slate-100 transition-colors"
-              aria-label={isExpanded ? 'Collapse item details' : 'Expand item details'}
+              aria-label={
+                isExpanded
+                  ? t('verification.itemCard.collapseAria')
+                  : t('verification.itemCard.expandAria')
+              }
             >
               {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
             </button>
@@ -183,7 +202,7 @@ export default function ItemReviewCard({
           <div className="px-4 pb-3 pt-0 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100">
             <div className="flex items-center gap-2">
               <Calendar size={13} className="text-text-muted" />
-              <span>Expires {formattedExpiry}</span>
+              <span>{t('verification.itemCard.expiresPrefix', { date: formattedExpiry })}</span>
               <ExpiryCountdown daysLeft={item.daysLeft} isExpired={item.isExpired} />
             </div>
 
@@ -197,7 +216,7 @@ export default function ItemReviewCard({
                 }}
                 className="text-xs py-1 h-7 border-teal-500 text-teal-700 hover:bg-teal-50"
               >
-                Review Item
+                {t('verification.itemCard.reviewItemShort')}
               </Button>
             )}
           </div>
@@ -214,18 +233,13 @@ export default function ItemReviewCard({
                 </div>
                 <div>
                   <p className="font-semibold text-slate-900 flex items-center gap-2 flex-wrap">
-                    <span>Expiry: {formattedExpiry}</span>
+                    <span>{t('verification.itemCard.expiryLabel', { date: formattedExpiry })}</span>
                     {item.fieldSources?.expiry === 'scan_device' && (
-                      <span
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200"
-                        title="Compare with the photo carefully; automated reading can be wrong"
-                      >
-                        Prefilled by scan
-                      </span>
+                      <ScanPrefilledBadge label={prefilledLabel} title={prefilledTitle} />
                     )}
                   </p>
                   <p className="text-slate-500">
-                    Calculated shelf life remaining from Asia/Kolkata reference
+                    {t('verification.itemCard.istReference')}
                   </p>
                 </div>
               </div>
@@ -239,50 +253,78 @@ export default function ItemReviewCard({
             {/* Grid of Medical & Storage Attributes */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
-                <span className="text-text-muted block text-xs">Dosage Form</span>
+                <span className="text-text-muted block text-xs">
+                  {t('verification.itemCard.dosageForm')}
+                </span>
                 <span className="font-semibold text-slate-800 capitalize block">
-                  {item.medicineType || 'Tablet'}
+                  {item.medicineType || t('verification.itemCard.tabletDefault')}
                 </span>
-                {item.fieldSources?.medicineType === 'scan_device' && <ScanPrefilledBadge />}
+                {item.fieldSources?.medicineType === 'scan_device' && (
+                  <ScanPrefilledBadge label={prefilledLabel} title={prefilledTitle} />
+                )}
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
-                <span className="text-text-muted block text-xs">Manufacturer</span>
+                <span className="text-text-muted block text-xs">
+                  {t('verification.itemCard.manufacturer')}
+                </span>
                 <span className="font-semibold text-slate-800 block truncate">
-                  {item.manufacturer || 'Not declared'}
+                  {item.manufacturer || t('verification.itemCard.notDeclared')}
                 </span>
-                {item.fieldSources?.manufacturer === 'scan_device' && <ScanPrefilledBadge />}
+                {item.fieldSources?.manufacturer === 'scan_device' && (
+                  <ScanPrefilledBadge label={prefilledLabel} title={prefilledTitle} />
+                )}
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
-                <span className="text-text-muted block text-xs">Units per Pack</span>
-                <span className="font-semibold text-slate-800 block">
-                  {item.unitsPerPack ? `${item.unitsPerPack} units` : 'Standard pack'}
+                <span className="text-text-muted block text-xs">
+                  {t('verification.itemCard.unitsPerPack')}
                 </span>
-                {item.fieldSources?.unitsPerPack === 'scan_device' && <ScanPrefilledBadge />}
+                <span className="font-semibold text-slate-800 block">
+                  {item.unitsPerPack
+                    ? t('verification.itemCard.unitsCount', { count: item.unitsPerPack })
+                    : t('verification.itemCard.standardPack')}
+                </span>
+                {item.fieldSources?.unitsPerPack === 'scan_device' && (
+                  <ScanPrefilledBadge label={prefilledLabel} title={prefilledTitle} />
+                )}
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="text-text-muted block text-xs">Packaging Condition</span>
+                <span className="text-text-muted block text-xs">
+                  {t('verification.itemCard.packagingCondition')}
+                </span>
                 <span className="font-semibold text-slate-800 capitalize mt-0.5 block">
-                  {item.packagingCondition?.replace(/_/g, ' ') || 'Sealed'}
+                  {item.packagingCondition?.replace(/_/g, ' ') ||
+                    t('verification.itemCard.sealedDefault')}
                 </span>
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
-                <span className="text-text-muted block text-xs">Declared Storage</span>
+                <span className="text-text-muted block text-xs">
+                  {t('verification.itemCard.declaredStorage')}
+                </span>
                 <span className="font-semibold text-slate-800 capitalize block">
-                  {item.storageCondition?.replace(/_/g, ' ') || 'Room temperature'}
+                  {item.storageCondition?.replace(/_/g, ' ') ||
+                    t('verification.itemCard.roomTempDefault')}
                 </span>
-                {item.fieldSources?.storageCondition === 'scan_device' && <ScanPrefilledBadge />}
+                {item.fieldSources?.storageCondition === 'scan_device' && (
+                  <ScanPrefilledBadge label={prefilledLabel} title={prefilledTitle} />
+                )}
               </div>
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
-                <span className="text-text-muted block text-xs">Prescription Flag</span>
-                <span className="font-semibold text-slate-800 block">
-                  {item.isPrescriptionOnly ? 'Requires Rx' : 'OTC / General'}
+                <span className="text-text-muted block text-xs">
+                  {t('verification.itemCard.prescriptionFlag')}
                 </span>
-                {item.fieldSources?.isPrescriptionOnly === 'scan_device' && <ScanPrefilledBadge />}
+                <span className="font-semibold text-slate-800 block">
+                  {item.isPrescriptionOnly
+                    ? t('verification.itemCard.requiresRx')
+                    : t('verification.itemCard.otcGeneral')}
+                </span>
+                {item.fieldSources?.isPrescriptionOnly === 'scan_device' && (
+                  <ScanPrefilledBadge label={prefilledLabel} title={prefilledTitle} />
+                )}
               </div>
             </div>
 
@@ -291,7 +333,7 @@ export default function ItemReviewCard({
               <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-200/70 text-xs">
                 <span className="font-semibold text-amber-900 block flex items-center gap-1.5 mb-1">
                   <Thermometer size={14} className="text-amber-700" />
-                  Donor's Storage Description
+                  {t('verification.itemCard.storageHistoryTitle')}
                 </span>
                 <p className="text-amber-950/90 leading-relaxed">{item.storageHistory}</p>
               </div>
@@ -302,12 +344,12 @@ export default function ItemReviewCard({
               <div className="text-xs">
                 <span className="font-semibold text-slate-700 block mb-1.5 flex items-center gap-1.5">
                   <Sparkles size={14} className="text-primary-700" />
-                  Automated Phase 3 Screening Result
+                  {t('verification.itemCard.automatedScreeningTitle')}
                 </span>
                 {item.screening.status === 'passed' ? (
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium">
                     <CheckCircle2 size={13} className="text-emerald-700" />
-                    Passed all 10 automated pre-screening checks
+                    {t('verification.itemCard.passedChecks')}
                   </div>
                 ) : (
                   <div className="space-y-1">
@@ -329,7 +371,7 @@ export default function ItemReviewCard({
             <div className="space-y-2">
               <span className="font-semibold text-xs text-slate-700 flex items-center gap-1.5">
                 <Camera size={14} className="text-slate-500" />
-                Physical Photo Evidence ({item.photos?.length || 0})
+                {t('verification.itemCard.photoEvidenceTitle', { count: item.photos?.length || 0 })}
               </span>
 
               {item.photos?.length ? (
@@ -345,7 +387,7 @@ export default function ItemReviewCard({
                         {blobUrl ? (
                           <img
                             src={blobUrl}
-                            alt={photo.originalName || 'Medicine photo'}
+                            alt={photo.originalName || t('verification.itemCard.medicinePhotoAlt')}
                             className="w-full h-full object-cover"
                           />
                         ) : (
@@ -354,14 +396,14 @@ export default function ItemReviewCard({
                           </div>
                         )}
                         <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold">
-                          Inspect
+                          {t('verification.itemCard.inspectPhoto')}
                         </div>
                       </div>
                     );
                   })}
                 </div>
               ) : (
-                <p className="text-xs text-text-muted italic">No photographs uploaded for this item.</p>
+                <p className="text-xs text-text-muted italic">{t('verification.itemCard.noPhotos')}</p>
               )}
             </div>
 
@@ -370,7 +412,7 @@ export default function ItemReviewCard({
               <div className="pt-2 border-t border-slate-100 space-y-2.5">
                 <span className="font-semibold text-xs text-slate-700 flex items-center gap-1.5">
                   <Clock size={14} className="text-slate-500" />
-                  Verification Rounds History
+                  {t('verification.itemCard.roundsHistoryTitle')}
                 </span>
 
                 <div className="space-y-2">
@@ -381,11 +423,13 @@ export default function ItemReviewCard({
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-slate-800">Round {v.round}</span>
+                          <span className="font-semibold text-slate-800">
+                            {t('verification.itemCard.roundLabel', { round: v.round })}
+                          </span>
                           <DecisionChip decision={v.decision} size="sm" />
                         </div>
                         <span className="text-xs text-text-muted">
-                          {new Date(v.verifiedAt).toLocaleDateString('en-IN', {
+                          {new Date(v.verifiedAt).toLocaleDateString(intlLocale, {
                             day: 'numeric',
                             month: 'short',
                             hour: '2-digit',
@@ -395,7 +439,10 @@ export default function ItemReviewCard({
                       </div>
 
                       <p className="text-slate-600">
-                        Reviewer: <strong>{v.pharmacist?.firstName || 'Pharmacist'}</strong>
+                        {t('verification.itemCard.reviewerLabel')}{' '}
+                        <strong>
+                          {v.pharmacist?.firstName || t('verification.itemCard.pharmacistFallback')}
+                        </strong>
                         {v.pharmacist?.pharmacyName ? ` (${v.pharmacist.pharmacyName})` : ''}
                       </p>
 
@@ -408,7 +455,7 @@ export default function ItemReviewCard({
 
                       {v.question && (
                         <p className="text-amber-900 bg-amber-50 p-2 rounded-lg border border-amber-200">
-                          <strong>Question asked:</strong> {v.question}
+                          <strong>{t('verification.itemCard.questionAsked')}</strong> {v.question}
                         </p>
                       )}
                     </div>
@@ -422,20 +469,21 @@ export default function ItemReviewCard({
               <div className="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 text-xs space-y-1">
                 <span className="font-semibold text-teal-900 flex items-center gap-1.5">
                   <CheckCircle2 size={14} className="text-teal-700" />
-                  Donor's Latest Clarification Response
+                  {t('verification.itemCard.donorResponseTitle')}
                 </span>
                 <p className="text-teal-950 font-medium leading-relaxed bg-white/80 p-2.5 rounded-lg border border-teal-100">
                   "{item.verificationState.moreInfo.donorResponse.message}"
                 </p>
                 <span className="text-xs text-teal-700 block">
-                  Responded on{' '}
-                  {new Date(
-                    item.verificationState.moreInfo.donorResponse.respondedAt
-                  ).toLocaleDateString('en-IN', {
-                    day: 'numeric',
-                    month: 'short',
-                    hour: '2-digit',
-                    minute: '2-digit',
+                  {t('verification.itemCard.respondedOn', {
+                    date: new Date(
+                      item.verificationState.moreInfo.donorResponse.respondedAt
+                    ).toLocaleDateString(intlLocale, {
+                      day: 'numeric',
+                      month: 'short',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    }),
                   })}
                 </span>
               </div>
@@ -449,7 +497,7 @@ export default function ItemReviewCard({
                   onClick={() => onSelect(item)}
                   className="text-xs bg-primary-700 hover:bg-primary-800 text-white"
                 >
-                  Review Item in Verification Panel
+                  {t('verification.itemCard.reviewInPanelBtn')}
                 </Button>
               </div>
             )}
@@ -462,7 +510,7 @@ export default function ItemReviewCard({
         isOpen={Boolean(activeLightboxSrc)}
         onClose={() => setActiveLightboxSrc(null)}
         src={activeLightboxSrc}
-        title={`Medicine Inspection - ${item.name}`}
+        title={t('verification.itemCard.lightboxTitle', { name: item.name })}
       />
     </>
   );

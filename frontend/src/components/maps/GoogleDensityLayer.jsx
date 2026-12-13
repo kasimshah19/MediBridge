@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Map,
   AdvancedMarker,
@@ -73,8 +74,10 @@ export default function GoogleDensityLayer({
   organizations = [],
   showOrganizations = false,
   height = 'h-[260px] sm:h-[320px]',
-  ariaLabel = 'Regional Donation Density Map',
+  ariaLabel,
 }) {
+  const { t } = useTranslation('common');
+  const resolvedAriaLabel = ariaLabel || t('maps.defaultDensityAria');
   const mapState = useGoogleMapState();
   const mapId = mapState?.mapId || (import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || '').trim();
   const mapIdKey = useId();
@@ -138,7 +141,7 @@ export default function GoogleDensityLayer({
     <div
       ref={containerRef}
       role="region"
-      aria-label={ariaLabel}
+      aria-label={resolvedAriaLabel}
       className={`relative rounded-xl overflow-hidden border border-neutral-900/10 bg-[#F7F6F2] ${height}`}
     >
       {inView ? (
@@ -172,7 +175,7 @@ export default function GoogleDensityLayer({
             <AdvancedMarker
               key={org.id}
               position={{ lat: org.lat, lng: org.lng }}
-              title={`${org.name || 'Organization'}${org.city ? ` (${org.city})` : ''}`}
+              title={`${org.name || t('maps.orgFallback')}${org.city ? ` (${org.city})` : ''}`}
             >
               <span
                 className="block w-3 h-3 rounded-full bg-emerald-700 border-2 border-white shadow-sm"
@@ -189,7 +192,7 @@ export default function GoogleDensityLayer({
               <div className="px-1 py-0.5 text-neutral-900">
                 <p className="font-semibold text-xs text-neutral-900">{activePoint.city}</p>
                 <p className="text-[11px] text-[#0F766E] font-medium">
-                  {activePoint.count} donation{activePoint.count === 1 ? '' : 's'}
+                  {t('maps.infoDonations', { count: activePoint.count })}
                 </p>
               </div>
             </InfoWindow>
@@ -198,13 +201,13 @@ export default function GoogleDensityLayer({
       ) : (
         <div className="w-full h-full flex items-center justify-center text-xs text-[#525252] gap-2">
           <MapPin size={15} className="text-[#0F766E]" />
-          <span>Loading regional map...</span>
+          <span>{t('maps.loadingRegionalMap')}</span>
         </div>
       )}
 
       {/* Circle size legend */}
       <div className="absolute bottom-3 left-3 z-10 bg-white/95 border border-neutral-900/10 rounded-lg px-2.5 py-1.5 shadow-sm flex items-center gap-3 text-[11px] text-[#525252] pointer-events-none">
-        <span className="font-medium text-[#171717]">Volume:</span>
+        <span className="font-medium text-[#171717]">{t('maps.volumeLegend')}</span>
         <span className="inline-flex items-center gap-1">
           <span className="w-2 h-2 rounded-full bg-[#0D9488]/60 border border-[#0F766E]" />
           1–5

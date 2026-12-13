@@ -1,40 +1,18 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, ShieldCheck } from 'lucide-react';
 
 export const CHECKLIST_ITEMS = [
-  {
-    key: 'packagingIntact',
-    title: 'Packaging Intact & Sealed',
-    description: 'Blister strip or bottle is manufacturer-sealed, undamaged, and unopened.',
-  },
-  {
-    key: 'batchReadable',
-    title: 'Batch Number Legible',
-    description: 'Printed batch number clearly matches photo evidence and packaging imprint.',
-  },
-  {
-    key: 'expiryValid',
-    title: 'Expiry Date Verified',
-    description: 'Expiry date is genuine, readable, and meets remaining shelf-life criteria.',
-  },
-  {
-    key: 'storageReliable',
-    title: 'Storage History Reliable',
-    description: 'No history of adverse exposure to high humidity, direct sunlight, or extreme heat.',
-  },
-  {
-    key: 'authenticityEstablished',
-    title: 'Authenticity & Source Established',
-    description: 'Genuine pharmaceutical product with no physical indications of tampering or counterfeit.',
-  },
-  {
-    key: 'policyEligible',
-    title: 'Donation Policy Eligible',
-    description: 'Not a controlled substance (Narcotic/Schedule X), non-refrigerated, and eligible for transfer.',
-  },
+  { key: 'packagingIntact' },
+  { key: 'batchReadable' },
+  { key: 'expiryValid' },
+  { key: 'storageReliable' },
+  { key: 'authenticityEstablished' },
+  { key: 'policyEligible' },
 ];
 
 export default function ChecklistToggle({ values = {}, onChange, disabled = false }) {
+  const { t } = useTranslation('pharmacist');
   const checkedCount = CHECKLIST_ITEMS.filter((item) => Boolean(values[item.key])).length;
   const allChecked = checkedCount === CHECKLIST_ITEMS.length;
 
@@ -52,7 +30,7 @@ export default function ChecklistToggle({ values = {}, onChange, disabled = fals
         <div className="flex items-center gap-2">
           <ShieldCheck size={18} className={allChecked ? 'text-emerald-700' : 'text-primary-700'} />
           <span className="text-xs sm:text-sm font-semibold text-slate-900">
-            Clinical Verification Checklist
+            {t('verification.checklist.title')}
           </span>
         </div>
         <span
@@ -62,7 +40,10 @@ export default function ChecklistToggle({ values = {}, onChange, disabled = fals
               : 'bg-slate-100 text-slate-700'
           }`}
         >
-          {checkedCount} of {CHECKLIST_ITEMS.length} verified
+          {t('verification.checklist.progress', {
+            checked: checkedCount,
+            total: CHECKLIST_ITEMS.length,
+          })}
         </span>
       </div>
 
@@ -80,6 +61,8 @@ export default function ChecklistToggle({ values = {}, onChange, disabled = fals
       <div className="space-y-2 mt-2">
         {CHECKLIST_ITEMS.map((item) => {
           const isChecked = Boolean(values[item.key]);
+          const title = t(`verification.checklist.items.${item.key}.title`);
+          const description = t(`verification.checklist.items.${item.key}.description`);
           return (
             <label
               key={item.key}
@@ -96,7 +79,7 @@ export default function ChecklistToggle({ values = {}, onChange, disabled = fals
                 type="button"
                 role="switch"
                 aria-checked={isChecked}
-                aria-label={item.title}
+                aria-label={title}
                 disabled={disabled}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -116,10 +99,10 @@ export default function ChecklistToggle({ values = {}, onChange, disabled = fals
                     isChecked ? 'text-emerald-950 font-semibold' : 'text-slate-800'
                   }`}
                 >
-                  {item.title}
+                  {title}
                 </p>
                 <p className="text-xs sm:text-xs text-slate-500 mt-0.5 leading-relaxed">
-                  {item.description}
+                  {description}
                 </p>
               </div>
             </label>

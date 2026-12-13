@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   LayoutDashboard,
   User,
@@ -29,28 +30,30 @@ import Badge from '../ui/Badge';
 import { cn } from '../../utils/cn';
 
 export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }) {
+  const { t } = useTranslation('common');
   const { user, logout } = useAuth();
   const location = useLocation();
 
   if (!user) return null;
 
   const dashboardPath = getDashboardPathForUser(user);
+  const roleLabel = t(`roles.${user.role}`, { defaultValue: user.role });
 
   const primaryNav = [
     {
-      name: 'Dashboard',
+      name: t('nav.dashboard'),
       path: dashboardPath,
       icon: LayoutDashboard,
       active: location.pathname === dashboardPath,
     },
     {
-      name: 'Profile & security',
+      name: t('nav.profileAndSecurity'),
       path: '/profile',
       icon: User,
       active: location.pathname === '/profile',
     },
     {
-      name: 'Notifications',
+      name: t('nav.notifications'),
       path: '/notifications',
       icon: Bell,
       active: location.pathname === '/notifications',
@@ -61,50 +64,50 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
 
   if (user.role === 'admin') {
     roleNav.push(
-      { name: 'Analytics', path: '/admin/analytics', icon: BarChart3, active: location.pathname.startsWith('/admin/analytics') },
-      { name: 'Demand Forecast', path: '/admin/forecast', icon: BarChart3, active: location.pathname.startsWith('/admin/forecast') },
-      { name: 'Risk monitor', path: '/admin/risk', icon: ShieldAlert, active: location.pathname.startsWith('/admin/risk') },
-      { name: 'Reports', path: '/admin/reports', icon: FileSpreadsheet, active: location.pathname.startsWith('/admin/reports') },
-      { name: 'Users', path: '/admin/users', icon: Users, active: location.pathname.startsWith('/admin/users') },
-      { name: 'Organizations', path: '/admin/organizations', icon: Building2, active: location.pathname.startsWith('/admin/organizations') },
-      { name: 'Pharmacists', path: '/admin/pharmacists', icon: Stethoscope, active: location.pathname.startsWith('/admin/pharmacists') },
-      { name: 'Matching & claims', path: '/admin/matching', icon: HeartHandshake, active: location.pathname.startsWith('/admin/matching') },
-      { name: 'Expiry tracker', path: '/admin/expiry', icon: Clock, active: location.pathname.startsWith('/admin/expiry') },
-      { name: 'Verification log', path: '/admin/verification', icon: ClipboardCheck, active: location.pathname.startsWith('/admin/verification') },
-      { name: 'Donations', path: '/admin/donations', icon: Heart, active: location.pathname.startsWith('/admin/donations') },
-      { name: 'Handovers & custody', path: '/admin/handovers', icon: ShieldCheck, active: location.pathname.startsWith('/admin/handovers') },
-      { name: 'Audit trail', path: '/admin/audit', icon: ShieldAlert, active: location.pathname.startsWith('/admin/audit') }
+      { name: t('nav.analytics'), path: '/admin/analytics', icon: BarChart3, active: location.pathname.startsWith('/admin/analytics') },
+      { name: t('nav.demandForecast'), path: '/admin/forecast', icon: BarChart3, active: location.pathname.startsWith('/admin/forecast') },
+      { name: t('nav.riskMonitor'), path: '/admin/risk', icon: ShieldAlert, active: location.pathname.startsWith('/admin/risk') },
+      { name: t('nav.reports'), path: '/admin/reports', icon: FileSpreadsheet, active: location.pathname.startsWith('/admin/reports') },
+      { name: t('nav.users'), path: '/admin/users', icon: Users, active: location.pathname.startsWith('/admin/users') },
+      { name: t('nav.organizations'), path: '/admin/organizations', icon: Building2, active: location.pathname.startsWith('/admin/organizations') },
+      { name: t('nav.pharmacists'), path: '/admin/pharmacists', icon: Stethoscope, active: location.pathname.startsWith('/admin/pharmacists') },
+      { name: t('nav.matching'), path: '/admin/matching', icon: HeartHandshake, active: location.pathname.startsWith('/admin/matching') },
+      { name: t('nav.expiryTracker'), path: '/admin/expiry', icon: Clock, active: location.pathname.startsWith('/admin/expiry') },
+      { name: t('nav.verificationLog'), path: '/admin/verification', icon: ClipboardCheck, active: location.pathname.startsWith('/admin/verification') },
+      { name: t('nav.donations'), path: '/admin/donations', icon: Heart, active: location.pathname.startsWith('/admin/donations') },
+      { name: t('nav.handoversAndCustody'), path: '/admin/handovers', icon: ShieldCheck, active: location.pathname.startsWith('/admin/handovers') },
+      { name: t('nav.auditLog'), path: '/admin/audit', icon: ShieldAlert, active: location.pathname.startsWith('/admin/audit') }
     );
   }
 
   if (user.role === 'pharmacist') {
     roleNav.push(
-      { name: 'Verification queue', path: '/pharmacist/verification', icon: ClipboardCheck, active: location.pathname.startsWith('/pharmacist/verification') },
-      { name: 'My history', path: '/pharmacist/history', icon: FileText, active: location.pathname.startsWith('/pharmacist/history') },
-      { name: 'Expiry tracker', path: '/pharmacist/expiry', icon: Clock, active: location.pathname.startsWith('/pharmacist/expiry') }
+      { name: t('nav.verificationQueue'), path: '/pharmacist/verification', icon: ClipboardCheck, active: location.pathname.startsWith('/pharmacist/verification') },
+      { name: t('nav.verificationHistory'), path: '/pharmacist/history', icon: FileText, active: location.pathname.startsWith('/pharmacist/history') },
+      { name: t('nav.expiryTracker'), path: '/pharmacist/expiry', icon: Clock, active: location.pathname.startsWith('/pharmacist/expiry') }
     );
   }
 
   if (user.role === 'ngo') {
     roleNav.push(
-      { name: 'Find medicines', path: '/ngo/find', icon: Search, active: location.pathname.startsWith('/ngo/find') },
-      { name: 'Requirements', path: '/ngo/requirements', icon: FilePlus, active: location.pathname.startsWith('/ngo/requirements') },
-      { name: 'Demand Forecast', path: '/ngo/forecast', icon: BarChart3, active: location.pathname.startsWith('/ngo/forecast') },
-      { name: 'Matches & claims', path: '/ngo/matches', icon: HeartHandshake, active: location.pathname.startsWith('/ngo/matches') },
-      { name: 'Handovers', path: '/ngo/handovers', icon: Package, active: location.pathname === '/ngo/handovers' || location.pathname.startsWith('/ngo/handovers/') },
-      { name: 'Scan handover', path: '/ngo/handover/scan', icon: QrCode, active: location.pathname.startsWith('/ngo/handover/scan') },
-      { name: 'Organization profile', path: '/ngo/onboarding', icon: Building2, active: location.pathname === '/ngo/onboarding' }
+      { name: t('nav.findMedicines'), path: '/ngo/find', icon: Search, active: location.pathname.startsWith('/ngo/find') },
+      { name: t('nav.requirements'), path: '/ngo/requirements', icon: FilePlus, active: location.pathname.startsWith('/ngo/requirements') },
+      { name: t('nav.demandForecast'), path: '/ngo/forecast', icon: BarChart3, active: location.pathname.startsWith('/ngo/forecast') },
+      { name: t('nav.matching'), path: '/ngo/matches', icon: HeartHandshake, active: location.pathname.startsWith('/ngo/matches') },
+      { name: t('nav.handovers'), path: '/ngo/handovers', icon: Package, active: location.pathname === '/ngo/handovers' || location.pathname.startsWith('/ngo/handovers/') },
+      { name: t('nav.scanHandoverQr'), path: '/ngo/handover/scan', icon: QrCode, active: location.pathname.startsWith('/ngo/handover/scan') },
+      { name: t('nav.organizationSetup'), path: '/ngo/onboarding', icon: Building2, active: location.pathname === '/ngo/onboarding' }
     );
   }
 
   if (user.role === 'donor') {
     roleNav.push(
-      { name: 'Donate medicines', path: '/donor/donate', icon: PackagePlus, active: location.pathname.startsWith('/donor/donate') },
-      { name: 'My donations', path: '/donor/donations', icon: Heart, active: location.pathname.startsWith('/donor/donations') },
-      { name: 'Nearby NGOs', path: '/donor/nearby', icon: MapPin, active: location.pathname.startsWith('/donor/nearby') },
-      { name: 'Matches & claims', path: '/donor/matches', icon: HeartHandshake, active: location.pathname.startsWith('/donor/matches') },
-      { name: 'Handovers', path: '/donor/handovers', icon: Package, active: location.pathname.startsWith('/donor/handovers') },
-      { name: 'Expiry tracker', path: '/donor/expiry', icon: Clock, active: location.pathname.startsWith('/donor/expiry') }
+      { name: t('nav.donateMedicines'), path: '/donor/donate', icon: PackagePlus, active: location.pathname.startsWith('/donor/donate') },
+      { name: t('nav.myDonations'), path: '/donor/donations', icon: Heart, active: location.pathname.startsWith('/donor/donations') },
+      { name: t('nav.nearbyOrganizations'), path: '/donor/nearby', icon: MapPin, active: location.pathname.startsWith('/donor/nearby') },
+      { name: t('nav.matching'), path: '/donor/matches', icon: HeartHandshake, active: location.pathname.startsWith('/donor/matches') },
+      { name: t('nav.handovers'), path: '/donor/handovers', icon: Package, active: location.pathname.startsWith('/donor/handovers') },
+      { name: t('nav.expiryTracker'), path: '/donor/expiry', icon: Clock, active: location.pathname.startsWith('/donor/expiry') }
     );
   }
 
@@ -112,7 +115,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
     const Icon = item.icon;
     return (
       <Link
-        key={item.name}
+        key={item.path}
         to={item.path}
         onClick={onCloseMobile}
         className={cn(
@@ -156,7 +159,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
 
           <div className="space-y-0.5">
             <p className="text-xs font-medium text-text-muted px-3 pt-2 pb-2">
-              Workspace
+              {t('nav.workspaceSection')}
             </p>
             {primaryNav.map(renderLink)}
           </div>
@@ -164,7 +167,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
           {roleNav.length > 0 && (
             <div className="space-y-0.5 mt-6">
               <p className="text-xs font-medium text-text-muted px-3 pb-2 capitalize">
-                {user.role} tools
+                {t('nav.roleToolsSection', { role: roleLabel })}
               </p>
               {roleNav.map(renderLink)}
             </div>
@@ -191,7 +194,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
                 dot
                 className="mt-0.5 capitalize"
               >
-                {user.role}
+                {roleLabel}
               </Badge>
             </div>
           </div>
@@ -201,7 +204,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
             className="w-full flex items-center justify-center gap-2 h-8 px-3 rounded-lg text-xs font-medium text-[#DC2626] hover:bg-[#FEF2F2] transition-colors border border-neutral-900/8 bg-white"
           >
             <LogOut size={14} strokeWidth={1.5} />
-            <span>Sign out</span>
+            <span>{t('actions.signOut')}</span>
           </button>
         </div>
       </aside>

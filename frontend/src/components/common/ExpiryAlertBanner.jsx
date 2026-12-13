@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, AlertCircle, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -12,6 +13,8 @@ export default function ExpiryAlertBanner({
   linkTo = '/donor/expiry?priority=critical',
   className = '',
 }) {
+  const { t } = useTranslation('common');
+
   if (criticalCount === 0 && expiringIn7Days === 0 && expiredCount === 0) {
     return null;
   }
@@ -27,11 +30,11 @@ export default function ExpiryAlertBanner({
 
   let message = '';
   if (expiringIn7Days > 0) {
-    message = `${expiringIn7Days} medicine${expiringIn7Days === 1 ? '' : 's'} expire within 7 days.`;
+    message = t('expiry.within7Days', { count: expiringIn7Days });
   } else if (criticalCount > 0) {
-    message = `${criticalCount} medicine${criticalCount === 1 ? '' : 's'} expire within 30 days.`;
+    message = t('expiry.within30Days', { count: criticalCount });
   } else if (expiredCount > 0) {
-    message = `${expiredCount} medicine${expiredCount === 1 ? '' : 's'} reached expiration and must be retired.`;
+    message = t('expiry.expiredRetired', { count: expiredCount });
   }
 
   return (
@@ -44,7 +47,7 @@ export default function ExpiryAlertBanner({
           <Icon size={18} strokeWidth={1.5} />
         </div>
         <div>
-          <h4 className="text-sm font-medium leading-tight">Shelf-life alert</h4>
+          <h4 className="text-sm font-medium leading-tight">{t('expiry.alertTitle')}</h4>
           <p className="text-xs opacity-90 mt-0.5 tabular-nums">{message}</p>
         </div>
       </div>
@@ -54,7 +57,7 @@ export default function ExpiryAlertBanner({
           to={linkTo}
           className="inline-flex items-center gap-1.5 text-xs font-medium h-8 px-3 rounded-lg bg-white text-[#171717] border border-neutral-900/10 hover:bg-[#FAFAFA] transition-colors shrink-0 self-end sm:self-center"
         >
-          <span>Review items</span>
+          <span>{t('expiry.reviewItems')}</span>
           <ArrowRight size={14} strokeWidth={1.5} />
         </Link>
       )}

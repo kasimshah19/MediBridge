@@ -41,6 +41,7 @@ export const register = asyncHandler(async (req, res, next) => {
     city,
     state,
     address,
+    preferredLanguage,
     licenseNumber,
     pharmacyName,
     registrationState,
@@ -73,6 +74,7 @@ export const register = asyncHandler(async (req, res, next) => {
     city,
     state: state || '',
     address: address || '',
+    preferredLanguage: preferredLanguage || 'en',
     approvalStatus:
       role === ROLES.DONOR ? APPROVAL_STATUS.NOT_REQUIRED : APPROVAL_STATUS.PENDING,
   };
@@ -358,6 +360,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
       to: user.email,
       name: user.name,
       resetToken,
+      lang: user.preferredLanguage || 'en',
     });
 
     await recordAuditLog({

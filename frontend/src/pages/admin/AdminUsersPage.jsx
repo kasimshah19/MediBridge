@@ -1,12 +1,9 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Users,
   Search,
-  ShieldAlert,
-  ShieldCheck,
   Ban,
-  RotateCcw,
-  AlertTriangle,
   Eye,
   Building2,
   Pill,
@@ -19,11 +16,11 @@ import { formatDateIST, formatDateTimeIST } from '../../utils/format';
 import { useAuth } from '../../context/AuthContext';
 import Spinner from '../../components/ui/Spinner';
 import Drawer from '../../components/ui/Drawer';
-import ConfirmDialog from '../../components/ui/ConfirmDialog';
-import StatusBadge from '../../components/common/StatusBadge';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 export default function AdminUsersPage() {
-  usePageMeta({ title: 'User Management', noIndex: true });
+  const { t } = useTranslation(['admin', 'common']);
+  usePageMeta({ title: t('admin:users.pageTitle'), noIndex: true });
   const { user: currentAdmin } = useAuth();
 
   const [activeTab, setActiveTab] = useState('all');
@@ -126,7 +123,7 @@ export default function AdminUsersPage() {
     if (['suspend', 'block'].includes(action) && reason.trim().length < 10) {
       setStatusDialog((prev) => ({
         ...prev,
-        error: 'Please provide a detailed reason (at least 10 characters).',
+        error: t('admin:users.statusModal.reasonMinLength'),
       }));
       return;
     }
@@ -144,7 +141,7 @@ export default function AdminUsersPage() {
       setStatusDialog((prev) => ({
         ...prev,
         loading: false,
-        error: err.response?.data?.message || 'Failed to update user status.',
+        error: getApiErrorMessage(err, t('admin:users.statusModal.updateFailed')),
       }));
     }
   };
@@ -157,10 +154,10 @@ export default function AdminUsersPage() {
           <div>
             <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 flex items-center gap-2">
               <Users className="w-6 h-6 text-primary-700" />
-              <span>Platform User Directory</span>
+              <span>{t('admin:users.title')}</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Manage accounts, investigate compliance status, and manage security suspensions
+              {t('admin:users.subtitle')}
             </p>
           </div>
 
@@ -168,7 +165,7 @@ export default function AdminUsersPage() {
             <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search by name, email..."
+              placeholder={t('admin:users.searchPlaceholder')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:border-teal-500 focus:bg-white transition"
@@ -179,11 +176,11 @@ export default function AdminUsersPage() {
         {/* Tab Controls */}
         <div className="flex items-center gap-2 mt-5 pt-4 border-t border-slate-100 overflow-x-auto text-xs font-semibold">
           {[
-            { id: 'all', label: `All Users (${totalUsers})` },
-            { id: 'donor', label: `Donors (${counts.donors || 0})` },
-            { id: 'pharmacist', label: `Pharmacists (${counts.pharmacists || 0})` },
-            { id: 'ngo', label: `NGOs (${counts.ngos || 0})` },
-            { id: 'suspended_blocked', label: `Suspended / Blocked (${(counts.suspended || 0) + (counts.blocked || 0)})` },
+            { id: 'all', label: t('admin:users.tabs.all', { count: totalUsers }) },
+            { id: 'donor', label: t('admin:users.tabs.donor', { count: counts.donors || 0 }) },
+            { id: 'pharmacist', label: t('admin:users.tabs.pharmacist', { count: counts.pharmacists || 0 }) },
+            { id: 'ngo', label: t('admin:users.tabs.ngo', { count: counts.ngos || 0 }) },
+            { id: 'suspended_blocked', label: t('admin:users.tabs.suspended_blocked', { count: (counts.suspended || 0) + (counts.blocked || 0) }) },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -205,16 +202,16 @@ export default function AdminUsersPage() {
 
       {/* Users Table */}
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="record-table overflow-x-auto" role="region" aria-label="User records" tabIndex={0}>
+        <div className="record-table overflow-x-auto" role="region" aria-label={t('admin:users.table.regionAria')} tabIndex={0}>
           <table role="table" className="w-full text-left text-xs sm:text-sm">
             <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100 text-xs ">
               <tr>
-                <th className="py-3.5 px-4">User</th>
-                <th className="py-3.5 px-4">Role</th>
-                <th className="py-3.5 px-4">Status</th>
-                <th className="py-3.5 px-4">Activity</th>
-                <th className="py-3.5 px-4">Joined / Last Login</th>
-                <th className="py-3.5 px-4 text-right">Actions</th>
+                <th className="py-3.5 px-4">{t('admin:users.table.user')}</th>
+                <th className="py-3.5 px-4">{t('admin:users.table.role')}</th>
+                <th className="py-3.5 px-4">{t('admin:users.table.status')}</th>
+                <th className="py-3.5 px-4">{t('admin:users.table.activity')}</th>
+                <th className="py-3.5 px-4">{t('admin:users.table.joinedLastLogin')}</th>
+                <th className="py-3.5 px-4 text-right">{t('admin:users.table.actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -227,7 +224,7 @@ export default function AdminUsersPage() {
               ) : users.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="text-center py-12 text-text-muted">
-                    No users matching criteria found.
+                    {t('admin:users.table.empty')}
                   </td>
                 </tr>
               ) : (
@@ -238,23 +235,23 @@ export default function AdminUsersPage() {
                   return (
                     <tr key={u._id} className="hover:bg-slate-50/60 transition">
                       {/* Name & Email */}
-                      <td data-label="User" className="py-3.5 px-4">
+                      <td data-label={t('admin:users.table.user')} className="py-3.5 px-4">
                         <div className="flex items-start justify-between gap-2">
                           <span className="font-semibold text-slate-900">{u.name}</span>
-                          <button type="button" onClick={() => setSelectedUser(u)} className="md:hidden shrink-0 px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium focus-ring">Inspect</button>
+                          <button type="button" onClick={() => setSelectedUser(u)} className="md:hidden shrink-0 px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium focus-ring">{t('admin:users.table.inspect')}</button>
                         </div>
                         <div className="text-xs text-slate-500">{u.email}</div>
                       </td>
 
                       {/* Role */}
-                      <td data-label="Role" className="py-3.5 px-4">
+                      <td data-label={t('admin:users.table.role')} className="py-3.5 px-4">
                         <span className="capitalize font-medium text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full text-xs">
-                          {u.role}
+                          {t(`common:roles.${u.role}`, { defaultValue: u.role })}
                         </span>
                       </td>
 
                       {/* Status */}
-                      <td data-label="Status" className="py-3.5 px-4">
+                      <td data-label={t('admin:users.table.status')} className="py-3.5 px-4">
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${
                             u.accountStatus === 'active'
@@ -264,48 +261,51 @@ export default function AdminUsersPage() {
                               : 'bg-red-100 text-red-800'
                           }`}
                         >
-                          {u.accountStatus}
+                          {t(`common:statuses.${u.accountStatus}`, { defaultValue: u.accountStatus })}
                         </span>
                       </td>
 
                       {/* Role Activity */}
-                      <td data-label="Activity" className="py-3.5 px-4 text-xs">
+                      <td data-label={t('admin:users.table.activity')} className="py-3.5 px-4 text-xs">
                         {u.role === 'donor' && (
                           <span className="text-slate-600 flex items-center gap-1">
                             <Package className="w-3.5 h-3.5 text-text-muted" />
-                            {u.donationsCount || 0} donations
+                            {t('admin:users.table.donationsCount', { count: u.donationsCount || 0 })}
                           </span>
                         )}
                         {u.role === 'pharmacist' && (
                           <span className="text-slate-600 flex items-center gap-1">
                             <Pill className="w-3.5 h-3.5 text-text-muted" />
-                            {u.decisionsCount || 0} decisions
+                            {t('admin:users.table.decisionsCount', { count: u.decisionsCount || 0 })}
                           </span>
                         )}
                         {u.role === 'ngo' && (
                           <span className="text-slate-600 flex items-center gap-1">
                             <Building2 className="w-3.5 h-3.5 text-text-muted" />
-                            {u.organizationName || 'Affiliated Clinic'}
+                            {u.organizationName || t('admin:users.table.affiliatedClinic')}
                           </span>
                         )}
-                        {u.role === 'admin' && <span className="text-text-muted">System Admin</span>}
+                        {u.role === 'admin' && <span className="text-text-muted">{t('admin:users.table.systemAdmin')}</span>}
                       </td>
 
                       {/* Joined / Last Login */}
-                      <td data-label="Joined / last login" className="py-3.5 px-4 text-xs text-slate-500">
+                      <td data-label={t('admin:users.table.joinedLastLogin')} className="py-3.5 px-4 text-xs text-slate-500">
                         <div>{formatDateIST(u.createdAt)}</div>
                         <div className="text-xs text-text-muted">
-                          Login: {u.lastLoginAt ? formatDateIST(u.lastLoginAt) : 'Never'}
+                          {t('admin:users.table.loginPrefix', {
+                            date: u.lastLoginAt ? formatDateIST(u.lastLoginAt) : t('admin:users.table.never'),
+                          })}
                         </div>
                       </td>
 
                       {/* Actions */}
-                      <td data-label="Actions" data-record-action="true" className="py-3.5 px-4 text-right">
+                      <td data-label={t('admin:users.table.actions')} data-record-action="true" className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => setSelectedUser(u)}
                             className="hidden md:inline-flex p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition"
-                            title="View Profile Details"
+                            title={t('admin:users.table.viewDetailsTitle')}
+                            aria-label={t('admin:users.table.viewDetailsTitle')}
                           >
                             <Eye className="w-4 h-4" />
                           </button>
@@ -318,14 +318,14 @@ export default function AdminUsersPage() {
                                   onClick={() => openStatusAction(u, 'suspend')}
                                   className="px-2 py-1 text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-lg transition"
                                 >
-                                  Suspend
+                                  {t('admin:users.table.suspend')}
                                 </button>
                               ) : (
                                 <button
                                   onClick={() => openStatusAction(u, 'reactivate')}
                                   className="px-2 py-1 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition"
                                 >
-                                  Reactivate
+                                  {t('admin:users.table.reactivate')}
                                 </button>
                               )}
 
@@ -333,7 +333,8 @@ export default function AdminUsersPage() {
                                 <button
                                   onClick={() => openStatusAction(u, 'block')}
                                   className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition"
-                                  title="Permanently Block"
+                                  title={t('admin:users.table.blockTitle')}
+                                  aria-label={t('admin:users.table.blockTitle')}
                                 >
                                   <Ban className="w-4 h-4" />
                                 </button>
@@ -354,7 +355,7 @@ export default function AdminUsersPage() {
         {totalPages > 1 && (
           <div className="p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
             <span>
-              Page {page} of {totalPages}
+              {t('admin:users.pagination.summary', { page, totalPages })}
             </span>
             <div className="flex gap-2">
               <button
@@ -362,14 +363,14 @@ export default function AdminUsersPage() {
                 onClick={() => setPage((p) => Math.max(p - 1, 1))}
                 className="px-3 py-1.5 border border-slate-200 rounded-lg disabled:opacity-40"
               >
-                Previous
+                {t('admin:users.pagination.previous')}
               </button>
               <button
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
                 className="px-3 py-1.5 border border-slate-200 rounded-lg disabled:opacity-40"
               >
-                Next
+                {t('admin:users.pagination.next')}
               </button>
             </div>
           </div>
@@ -380,30 +381,32 @@ export default function AdminUsersPage() {
       <Drawer
         isOpen={Boolean(selectedUser)}
         onClose={() => setSelectedUser(null)}
-        title="User Account Details"
+        title={t('admin:users.drawer.title')}
       >
         {selectedUser && (
           <div className="space-y-5 text-sm">
             <div>
-              <span className="text-xs text-text-muted">Full Name</span>
+              <span className="text-xs text-text-muted">{t('admin:users.drawer.fullName')}</span>
               <div className="font-semibold text-slate-900 text-base">{selectedUser.name}</div>
             </div>
 
             <div>
-              <span className="text-xs text-text-muted">Email Address</span>
+              <span className="text-xs text-text-muted">{t('admin:users.drawer.emailAddress')}</span>
               <div className="text-slate-700 font-mono text-xs">{selectedUser.email}</div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <span className="text-xs text-text-muted">Role</span>
-                <div className="font-semibold capitalize text-slate-800">{selectedUser.role}</div>
+                <span className="text-xs text-text-muted">{t('admin:users.drawer.role')}</span>
+                <div className="font-semibold capitalize text-slate-800">
+                  {t(`common:roles.${selectedUser.role}`, { defaultValue: selectedUser.role })}
+                </div>
               </div>
               <div>
-                <span className="text-xs text-text-muted">Account Status</span>
+                <span className="text-xs text-text-muted">{t('admin:users.drawer.accountStatus')}</span>
                 <div>
                   <span className="capitalize font-semibold text-slate-800">
-                    {selectedUser.accountStatus}
+                    {t(`common:statuses.${selectedUser.accountStatus}`, { defaultValue: selectedUser.accountStatus })}
                   </span>
                 </div>
               </div>
@@ -411,25 +414,29 @@ export default function AdminUsersPage() {
 
             {selectedUser.statusReason && (
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
-                <span className="font-semibold block mb-1">Status Reason:</span>
+                <span className="font-semibold block mb-1">{t('admin:users.drawer.statusReason')}</span>
                 {selectedUser.statusReason}
               </div>
             )}
 
             <div className="border-t border-slate-100 pt-4 space-y-2 text-xs text-slate-500">
-              <div>Joined: {formatDateTimeIST(selectedUser.createdAt)}</div>
-              <div>Last Active: {selectedUser.lastLoginAt ? formatDateTimeIST(selectedUser.lastLoginAt) : 'Never'}</div>
-              <div>User ID: <span className="font-mono text-xs">{selectedUser._id}</span></div>
+              <div>{t('admin:users.drawer.joined', { date: formatDateTimeIST(selectedUser.createdAt) })}</div>
+              <div>
+                {t('admin:users.drawer.lastActive', {
+                  date: selectedUser.lastLoginAt ? formatDateTimeIST(selectedUser.lastLoginAt) : t('admin:users.table.never'),
+                })}
+              </div>
+              <div>{t('admin:users.drawer.userId')} <span className="font-mono text-xs">{selectedUser._id}</span></div>
             </div>
 
             <div className="border-t border-slate-100 pt-4">
               <h4 className="text-xs font-semibold  text-slate-500 mb-2">
-                Recent Audit Activity
+                {t('admin:users.drawer.auditTitle')}
               </h4>
               {loadingAudit ? (
                 <div className="py-3"><Spinner size="sm" /></div>
               ) : userAuditLogs.length === 0 ? (
-                <p className="text-xs text-text-muted">No recent audit entries recorded.</p>
+                <p className="text-xs text-text-muted">{t('admin:users.drawer.noAudit')}</p>
               ) : (
                 <ul className="space-y-2 text-xs">
                   {userAuditLogs.map((log) => (
@@ -453,21 +460,25 @@ export default function AdminUsersPage() {
         <div className="fixed inset-0 z-50 bg-slate-900/40  flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100">
             <h3 className="text-lg font-semibold text-slate-900 mb-2 capitalize">
-              {statusDialog.action} Account Access
+              {statusDialog.action === 'suspend'
+                ? t('admin:users.statusModal.titleSuspend')
+                : statusDialog.action === 'block'
+                ? t('admin:users.statusModal.titleBlock')
+                : t('admin:users.statusModal.titleReactivate')}
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
-              Are you sure you want to <strong>{statusDialog.action}</strong> account access for{' '}
+              {t('admin:users.statusModal.confirmLeadPrefix')}{' '}
+              <strong>{t(`admin:users.actionsLabels.${statusDialog.action}`, { defaultValue: statusDialog.action })}</strong>{' '}
+              {t('admin:users.statusModal.confirmLeadSuffix')}{' '}
               <strong>{statusDialog.user?.name}</strong>?
-              {statusDialog.action === 'suspend' &&
-                ' This will immediately invalidate their active session and prevent login until reactivated.'}
-              {statusDialog.action === 'block' &&
-                ' This will revoke all sessions and automatically release any active verification claims.'}
+              {statusDialog.action === 'suspend' && ` ${t('admin:users.statusModal.suspendNote')}`}
+              {statusDialog.action === 'block' && ` ${t('admin:users.statusModal.blockNote')}`}
             </p>
 
             {['suspend', 'block'].includes(statusDialog.action) && (
               <div className="mb-4">
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Reason for Action (Required, min 10 characters):
+                  {t('admin:users.statusModal.reasonLabel')}
                 </label>
                 <textarea
                   rows={3}
@@ -475,7 +486,7 @@ export default function AdminUsersPage() {
                   onChange={(e) =>
                     setStatusDialog((prev) => ({ ...prev, reason: e.target.value }))
                   }
-                  placeholder="Explain why this action is being taken for compliance logging..."
+                  placeholder={t('admin:users.statusModal.placeholder')}
                   className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:border-teal-500 focus:bg-white"
                 />
               </div>
@@ -494,7 +505,7 @@ export default function AdminUsersPage() {
                 }
                 className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
               >
-                Cancel
+                {t('admin:users.statusModal.cancel')}
               </button>
               <button
                 onClick={handleStatusSubmit}
@@ -507,7 +518,11 @@ export default function AdminUsersPage() {
                     : 'bg-emerald-700 hover:bg-emerald-800'
                 }`}
               >
-                {statusDialog.loading ? 'Updating...' : `Confirm ${statusDialog.action}`}
+                {statusDialog.loading
+                  ? t('admin:users.statusModal.updating')
+                  : t('admin:users.statusModal.confirmAction', {
+                      action: t(`admin:users.actionsLabels.${statusDialog.action}`, { defaultValue: statusDialog.action }),
+                    })}
               </button>
             </div>
           </div>

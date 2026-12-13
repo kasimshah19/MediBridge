@@ -1,15 +1,13 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
   Building2,
   User,
   ArrowRight,
-  Package,
-  Calendar,
   ChevronDown,
   ChevronUp,
   ShieldCheck,
-  Ban,
   CheckCircle2,
   XCircle,
   QrCode,
@@ -34,13 +32,13 @@ export default function ClaimCard({
   onViewHandover,
   className = '',
 }) {
+  const { t } = useTranslation('common');
   const [showTimeline, setShowTimeline] = useState(false);
 
   if (!claim) return null;
 
   const isDonor = userRole === 'donor';
   const isNgo = userRole === 'ngo';
-  const isAdmin = userRole === 'admin';
   const flowState = deriveClaimFlowState(claim, transfer);
   const isClosedForRetry = ['declined', 'expired', 'cancelled', 'withdrawn', 'superseded'].includes(
     claim.status
@@ -57,12 +55,12 @@ export default function ClaimCard({
 
   // Counterparty display
   const counterpartyName = isDonor
-    ? claim.organizationId?.name || 'Verified NGO'
-    : claim.donorId?.name || 'Donor';
+    ? claim.organizationId?.name || t('matching.claimCard.verifiedNgo')
+    : claim.donorId?.name || t('matching.claimCard.donor');
 
   const counterpartySub = isDonor
-    ? `${claim.organizationId?.type?.replace('_', ' ') || 'NGO'} • ${claim.organizationId?.city || ''}`
-    : `${claim.donorId?.city || 'Local area'}`;
+    ? `${claim.organizationId?.type?.replace('_', ' ') || t('matching.claimCard.ngoFallback')} • ${claim.organizationId?.city || ''}`
+    : `${claim.donorId?.city || t('matching.claimCard.localArea')}`;
 
   return (
     <div className={`bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs transition hover:shadow-sm ${className}`}>
@@ -97,7 +95,7 @@ export default function ClaimCard({
 
         {claim.donationId && (
           <div className="text-left sm:text-right text-xs">
-            <span className="text-text-muted block text-xs font-medium">Donation Ref</span>
+            <span className="text-text-muted block text-xs font-medium">{t('matching.claimCard.donationRef')}</span>
             <span className="font-mono font-semibold text-slate-700">
               {claim.donationId.donationCode || claim.donationId}
             </span>
@@ -108,8 +106,8 @@ export default function ClaimCard({
       {/* Items Snapshot Preview */}
       <div className="bg-slate-50/70 border border-slate-100 rounded-lg p-3 my-2 space-y-1.5">
         <div className="flex items-center justify-between text-xs text-slate-500 font-semibold  mb-1">
-          <span>Requested Medicines</span>
-          <span>{claim.itemsSnapshot?.length || 0} item(s)</span>
+          <span>{t('matching.claimCard.requestedMedicines')}</span>
+          <span>{t('matching.claimCard.itemsCount', { count: claim.itemsSnapshot?.length || 0 })}</span>
         </div>
         <div className="divide-y divide-slate-100 text-xs">
           {claim.itemsSnapshot?.map((item, idx) => (
@@ -145,7 +143,7 @@ export default function ClaimCard({
           onClick={() => setShowTimeline(!showTimeline)}
           className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800 transition"
         >
-          <span>Timeline</span>
+          <span>{t('matching.claimCard.timeline')}</span>
           {showTimeline ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
         </button>
 
@@ -161,7 +159,7 @@ export default function ClaimCard({
                   onClick={() => onViewHandover(claim)}
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>View contact details</span>
+                  <span>{t('matching.claimCard.viewContactDetails')}</span>
                 </Button>
               )}
               {flowState.stateKey === 'completed' ? (
@@ -170,7 +168,7 @@ export default function ClaimCard({
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
                 >
                   <FileCheck2 className="w-3.5 h-3.5" />
-                  <span>View receipt & completion</span>
+                  <span>{t('matching.claimCard.viewReceiptCompletion')}</span>
                 </Link>
               ) : (
                 <Link
@@ -178,7 +176,7 @@ export default function ClaimCard({
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold transition-colors"
                 >
                   <QrCode className="w-3.5 h-3.5" />
-                  <span>Generate handover QR</span>
+                  <span>{t('matching.claimCard.generateHandoverQr')}</span>
                 </Link>
               )}
             </>
@@ -189,7 +187,7 @@ export default function ClaimCard({
               to="/donor/nearby"
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold transition-colors"
             >
-              <span>Choose another NGO</span>
+              <span>{t('matching.claimCard.chooseAnotherNgo')}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           )}
@@ -203,7 +201,7 @@ export default function ClaimCard({
               onClick={() => onViewHandover(claim)}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Handover Coordinates</span>
+              <span>{t('matching.claimCard.handoverCoordinates')}</span>
             </Button>
           )}
 
@@ -218,7 +216,7 @@ export default function ClaimCard({
                   onClick={() => onDecline(claim)}
                 >
                   <XCircle className="w-3.5 h-3.5 mr-1" />
-                  Decline
+                  {t('matching.claimCard.decline')}
                 </Button>
               )}
               {onAccept && (
@@ -229,7 +227,7 @@ export default function ClaimCard({
                   onClick={() => onAccept(claim)}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                  Accept Match
+                  {t('matching.claimCard.acceptMatch')}
                 </Button>
               )}
             </>
@@ -243,7 +241,7 @@ export default function ClaimCard({
               className="text-slate-600"
               onClick={() => onWithdraw(claim)}
             >
-              Withdraw
+              {t('matching.claimCard.withdraw')}
             </Button>
           )}
 
@@ -255,7 +253,7 @@ export default function ClaimCard({
               className="text-slate-500 hover:text-rose-600 hover:bg-rose-50"
               onClick={() => onCancel(claim)}
             >
-              Cancel
+              {t('matching.claimCard.cancel')}
             </Button>
           )}
         </div>
@@ -264,7 +262,7 @@ export default function ClaimCard({
       {/* Expanded Timeline Drawer/Section */}
       {showTimeline && (
         <div className="mt-4 pt-4 border-t border-slate-100 bg-slate-50/50 p-3 rounded-lg">
-          <h5 className="text-xs font-semibold text-slate-700 mb-3">Status Audit History</h5>
+          <h5 className="text-xs font-semibold text-slate-700 mb-3">{t('matching.claimCard.statusAuditHistory')}</h5>
           <ClaimTimeline statusHistory={claim.statusHistory} />
         </div>
       )}

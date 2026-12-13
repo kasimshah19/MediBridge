@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import usePublicConfig from '../../hooks/usePublicConfig';
 
@@ -9,6 +10,7 @@ export default function RadiusSelector({
   disabled = false,
   className = '',
 }) {
+  const { t } = useTranslation('common');
   const { config } = usePublicConfig();
   const options =
     Array.isArray(radiiProp) && radiiProp.length > 0
@@ -19,10 +21,10 @@ export default function RadiusSelector({
 
   return (
     <div className={`flex flex-col sm:flex-row sm:items-center gap-2 min-w-0 w-full sm:w-auto max-w-full ${className}`}>
-      <span className="text-xs font-medium text-slate-500 shrink-0">Radius:</span>
+      <span className="text-xs font-medium text-slate-500 shrink-0">{t('matching.radius.label')}</span>
       <div
         role="group"
-        aria-label="Search radius"
+        aria-label={t('matching.radius.ariaLabel')}
         className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200/70 min-w-0 max-w-full"
       >
         {options.map((r) => {
@@ -41,7 +43,7 @@ export default function RadiusSelector({
               } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               {isActive && <Check size={14} className="shrink-0 text-[#0F766E]" aria-hidden="true" />}
-              <span>{r} km</span>
+              <span>{t('matching.radius.optionKm', { r })}</span>
             </button>
           );
         })}

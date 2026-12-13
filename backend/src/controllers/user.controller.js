@@ -25,6 +25,7 @@ export const updateMe = asyncHandler(async (req, res, next) => {
     'pincode',
     'address',
     'avatarUrl',
+    'preferredLanguage',
     'pharmacistProfile',
     'ngoContact',
   ];

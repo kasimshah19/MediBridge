@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Download, RefreshCw, Search, MapPin } from 'lucide-react';
 import PageHeader from '../../components/layout/PageHeader';
 import Card from '../../components/ui/Card';
@@ -21,6 +22,8 @@ import {
   getAdminForecastGeo,
   downloadAdminForecastCsv,
 } from '../../api/forecast.api';
+import usePageMeta from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 const GAP_BADGE = {
   'likely shortage': 'bg-rose-50 text-rose-800 border-rose-200',
@@ -30,6 +33,8 @@ const GAP_BADGE = {
 };
 
 export default function AdminForecastPage() {
+  const { t, i18n } = useTranslation(['admin', 'common']);
+  usePageMeta({ title: t('admin:forecast.pageTitle'), noIndex: true });
   const [granularity, setGranularity] = useState('month');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -74,11 +79,11 @@ export default function AdminForecastPage() {
         setSelectedKey(null);
       }
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to load platform demand forecast.');
+      setError(getApiErrorMessage(err, t('admin:forecast.loadError')));
     } finally {
       setLoading(false);
     }
-  }, [granularity, debouncedSearch, selectedKey]);
+  }, [granularity, debouncedSearch, selectedKey, t]);
 
   useEffect(() => {
     loadData();
@@ -129,8 +134,8 @@ export default function AdminForecastPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Demand Forecast"
-        subtitle="Platform-wide statistical demand, approved supply gap view, and privacy-safe regional overview."
+        title={t('admin:forecast.title')}
+        subtitle={t('admin:forecast.subtitle')}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
@@ -141,7 +146,7 @@ export default function AdminForecastPage() {
                   granularity === 'month' ? 'bg-teal-700 text-white' : 'text-slate-700 hover:bg-slate-50'
                 }`}
               >
-                Monthly
+                {t('admin:forecast.monthly')}
               </button>
               <button
                 type="button"
@@ -150,7 +155,7 @@ export default function AdminForecastPage() {
                   granularity === 'week' ? 'bg-teal-700 text-white' : 'text-slate-700 hover:bg-slate-50'
                 }`}
               >
-                Weekly
+                {t('admin:forecast.weekly')}
               </button>
             </div>
             <Button
@@ -162,7 +167,7 @@ export default function AdminForecastPage() {
               className="min-h-[44px]"
             >
               <Download size={14} />
-              Export CSV
+              {t('admin:forecast.exportCsv')}
             </Button>
             <Button
               type="button"
@@ -172,11 +177,17 @@ export default function AdminForecastPage() {
               className="min-h-[44px]"
             >
               <RefreshCw size={14} />
-              Refresh
+              {t('admin:forecast.refresh')}
             </Button>
           </div>
         }
       />
+
+      {i18n.language !== 'en' && (
+        <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
+          {t('common:banners.receiptEnglishNote')}
+        </p>
+      )}
 
       <ForecastNotice />
 
@@ -186,7 +197,7 @@ export default function AdminForecastPage() {
           <Skeleton className="h-64 w-full rounded-2xl" />
         </div>
       ) : error ? (
-        <RequestError title="Unable to load Demand Forecast" message={error} onRetry={loadData} />
+        <RequestError title={t('admin:forecast.errorTitle')} message={error} onRetry={loadData} />
       ) : (
         <>
           <DataHealthCard
@@ -197,31 +208,31 @@ export default function AdminForecastPage() {
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <StatCard
-              title="Requirements (6m)"
+              title={t('admin:forecast.kpis.req6mTitle')}
               value={summary?.totalsLast6Months?.requirementsCreated ?? 0}
-              description="Platform requests"
+              description={t('admin:forecast.kpis.req6mDesc')}
             />
             <StatCard
-              title="Units requested (6m)"
+              title={t('admin:forecast.kpis.units6mTitle')}
               value={summary?.totalsLast6Months?.unitsRequested ?? 0}
-              description="Total declared demand"
+              description={t('admin:forecast.kpis.units6mDesc')}
             />
             <StatCard
-              title="Approved supply (6m)"
+              title={t('admin:forecast.kpis.supply6mTitle')}
               value={summary?.totalsLast6Months?.unitsApproved ?? 0}
-              description="Pharmacist cleared units"
+              description={t('admin:forecast.kpis.supply6mDesc')}
             />
             <StatCard
-              title="Sufficient medicines"
+              title={t('admin:forecast.kpis.sufficientTitle')}
               value={summary?.medicinesWithSufficientData ?? 0}
-              description={`${summary?.totalsLast6Months?.activeOrganizations ?? 0} active orgs (6m)`}
+              description={t('admin:forecast.kpis.sufficientDesc', { count: summary?.totalsLast6Months?.activeOrganizations ?? 0 })}
             />
           </div>
 
           {/* Rising & Falling Trends */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card className="p-4 space-y-2.5">
-              <h3 className="text-sm font-semibold text-slate-900">Top rising demand</h3>
+              <h3 className="text-sm font-semibold text-slate-900">{t('admin:forecast.movers.topRising')}</h3>
               {summary?.topRising?.length > 0 ? (
                 <ul className="space-y-2">
                   {summary.topRising.map((item) => (
@@ -236,13 +247,13 @@ export default function AdminForecastPage() {
                 </ul>
               ) : (
                 <p className="text-xs text-slate-500">
-                  No medicines with medium/good reliability show a rising trend yet.
+                  {t('admin:forecast.movers.noRising')}
                 </p>
               )}
             </Card>
 
             <Card className="p-4 space-y-2.5">
-              <h3 className="text-sm font-semibold text-slate-900">Top easing demand</h3>
+              <h3 className="text-sm font-semibold text-slate-900">{t('admin:forecast.movers.topFalling')}</h3>
               {summary?.topFalling?.length > 0 ? (
                 <ul className="space-y-2">
                   {summary.topFalling.map((item) => (
@@ -257,7 +268,7 @@ export default function AdminForecastPage() {
                 </ul>
               ) : (
                 <p className="text-xs text-slate-500">
-                  No medicines with medium/good reliability show a falling trend yet.
+                  {t('admin:forecast.movers.noFalling')}
                 </p>
               )}
             </Card>
@@ -270,15 +281,15 @@ export default function AdminForecastPage() {
               {/* Filter + Table */}
               <Card className="p-4 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h3 className="text-sm font-semibold text-slate-900">Medicines &amp; demand/supply gap</h3>
+                  <h3 className="text-sm font-semibold text-slate-900">{t('admin:forecast.table.title')}</h3>
                   <div className="relative w-full sm:w-72">
                     <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Filter normalized medicine..."
-                      aria-label="Filter medicines"
+                      placeholder={t('admin:forecast.table.searchPlaceholder')}
+                      aria-label={t('admin:forecast.table.searchAria')}
                       className="w-full min-h-[44px] pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-none"
                     />
                   </div>
@@ -287,7 +298,7 @@ export default function AdminForecastPage() {
                 {!hasReady && (
                   <EmptyInsufficientData
                     progress={medicinesData?.progress || summary?.progress}
-                    description="Historical demand is listed below; statistical estimates and gap classifications will unlock once minimum history is collected."
+                    description={t('admin:forecast.table.partialNote')}
                   />
                 )}
 
@@ -295,12 +306,12 @@ export default function AdminForecastPage() {
                   <table className="min-w-full text-xs text-left">
                     <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                       <tr>
-                        <th className="px-3.5 py-2.5 font-medium">Medicine</th>
-                        <th className="px-3.5 py-2.5 font-medium">Reliability</th>
-                        <th className="px-3.5 py-2.5 font-medium">Trend</th>
-                        <th className="px-3.5 py-2.5 font-medium">Next estimate</th>
-                        <th className="px-3.5 py-2.5 font-medium">Gap outlook</th>
-                        <th className="px-3.5 py-2.5 font-medium text-right">Chart</th>
+                        <th className="px-3.5 py-2.5 font-medium">{t('admin:forecast.table.medicine')}</th>
+                        <th className="px-3.5 py-2.5 font-medium">{t('admin:forecast.table.reliability')}</th>
+                        <th className="px-3.5 py-2.5 font-medium">{t('admin:forecast.table.trend')}</th>
+                        <th className="px-3.5 py-2.5 font-medium">{t('admin:forecast.table.nextEstimate')}</th>
+                        <th className="px-3.5 py-2.5 font-medium">{t('admin:forecast.table.gapOutlook')}</th>
+                        <th className="px-3.5 py-2.5 font-medium text-right">{t('admin:forecast.table.chart')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 bg-white">
@@ -327,8 +338,8 @@ export default function AdminForecastPage() {
                           </td>
                           <td className="px-3.5 py-2.5 font-mono">
                             {med.status === 'ready' && med.nextPeriod
-                              ? `${med.nextPeriod.estimate} units`
-                              : 'Insufficient data'}
+                              ? t('admin:forecast.table.unitsEstimate', { count: med.nextPeriod.estimate })
+                              : t('admin:forecast.table.insufficientData')}
                           </td>
                           <td className="px-3.5 py-2.5">
                             <span
@@ -336,7 +347,7 @@ export default function AdminForecastPage() {
                                 GAP_BADGE[med.gapStatus] || GAP_BADGE['insufficient data']
                               }`}
                             >
-                              {med.gapStatus}
+                              {t(`admin:forecast.gapStatus.${med.gapStatus}`, { defaultValue: med.gapStatus })}
                             </span>
                           </td>
                           <td className="px-3.5 py-2.5 text-right">
@@ -347,7 +358,7 @@ export default function AdminForecastPage() {
                               onClick={() => setSelectedKey(med.nameKey)}
                               className="min-h-[40px]"
                             >
-                              Inspect
+                              {t('admin:forecast.table.inspect')}
                             </Button>
                           </td>
                         </tr>
@@ -367,7 +378,7 @@ export default function AdminForecastPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <h3 className="text-base font-semibold text-slate-900">
-                            {detail.displayName} — Demand vs Approved Supply &amp; Fulfilment
+                            {t('admin:forecast.detail.title', { name: detail.displayName })}
                           </h3>
                           <p className="text-xs text-slate-600 mt-0.5">{detail.explanation}</p>
                         </div>
@@ -396,11 +407,11 @@ export default function AdminForecastPage() {
                         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs space-y-2">
                           <div className="flex items-center justify-between">
                             <span className="font-semibold text-slate-800">
-                              Organization demand share (%)
+                              {t('admin:forecast.detail.orgShareTitle')}
                             </span>
                             {detail.organizationNamesHidden && (
                               <span className="text-slate-500">
-                                Names omitted (below minimum contributor threshold)
+                                {t('admin:forecast.detail.namesOmitted')}
                               </span>
                             )}
                           </div>
@@ -410,7 +421,7 @@ export default function AdminForecastPage() {
                                 key={idx}
                                 className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700"
                               >
-                                {c.label}: <strong>{c.percentage}%</strong>
+                                {c.label}: <strong>{t('admin:forecast.detail.sharePercent', { pct: c.percentage })}</strong>
                               </span>
                             ))}
                           </div>
@@ -429,12 +440,12 @@ export default function AdminForecastPage() {
               <div className="flex items-center gap-2">
                 <MapPin size={16} className="text-teal-700" aria-hidden="true" />
                 <h3 className="text-sm font-semibold text-slate-900">
-                  City-level demand totals (last 6 months)
+                  {t('admin:forecast.cityTable.title')}
                 </h3>
               </div>
               {geoData?.minContributors && (
                 <span className="text-xs text-slate-500">
-                  Minimum {geoData.minContributors} contributing organizations per city
+                  {t('admin:forecast.cityTable.minContributors', { count: geoData.minContributors })}
                 </span>
               )}
             </div>
@@ -450,10 +461,10 @@ export default function AdminForecastPage() {
                 <table className="min-w-full text-xs text-left">
                   <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                     <tr>
-                      <th className="px-3.5 py-2.5 font-medium">City</th>
-                      <th className="px-3.5 py-2.5 font-medium">State</th>
-                      <th className="px-3.5 py-2.5 font-medium">Contributing orgs</th>
-                      <th className="px-3.5 py-2.5 font-medium">Units requested (6m)</th>
+                      <th className="px-3.5 py-2.5 font-medium">{t('admin:forecast.cityTable.colCity')}</th>
+                      <th className="px-3.5 py-2.5 font-medium">{t('admin:forecast.cityTable.colState')}</th>
+                      <th className="px-3.5 py-2.5 font-medium">{t('admin:forecast.cityTable.colContributors')}</th>
+                      <th className="px-3.5 py-2.5 font-medium">{t('admin:forecast.cityTable.colUnitsRequested')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 bg-white">
@@ -470,8 +481,8 @@ export default function AdminForecastPage() {
               </div>
             ) : (
               <EmptyInsufficientData
-                title="Not enough city-level contributors to display safely"
-                description={`Cities appear only once at least ${geoData?.minContributors ?? 3} verified organizations submit requirements in that city.`}
+                title={t('admin:forecast.cityTable.emptyTitle')}
+                description={t('admin:forecast.cityTable.emptyDescription', { count: geoData?.minContributors ?? 3 })}
               />
             )}
           </Card>

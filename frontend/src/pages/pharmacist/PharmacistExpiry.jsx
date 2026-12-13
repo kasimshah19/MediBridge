@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Calendar,
   Search,
@@ -31,8 +32,15 @@ import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
 import Skeleton from '../../components/ui/Skeleton';
 import EmptyState from '../../components/ui/EmptyState';
+import { usePageMeta } from '../../hooks/usePageMeta.js';
+import { getIntlLocale } from '../../i18n';
 
 export default function PharmacistExpiry() {
+  const { t, i18n } = useTranslation(['pharmacist', 'common']);
+  const intlLocale = getIntlLocale(i18n.language);
+
+  usePageMeta({ title: t('expiry.pageTitle') });
+
   const [searchParams, setSearchParams] = useSearchParams();
 
   const priorityParam = searchParams.get('priority') || 'all';
@@ -123,12 +131,12 @@ export default function PharmacistExpiry() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-heading font-medium text-slate-900 tracking-tight">
-              Network Expiry Oversight
+              {t('expiry.title')}
             </h1>
             <PriorityLegendPopover />
           </div>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            System-wide shelf-life monitoring across verified and pending medicines.
+            {t('expiry.subtitle')}
           </p>
         </div>
 
@@ -142,7 +150,7 @@ export default function PharmacistExpiry() {
           className="text-xs self-start sm:self-center"
         >
           <RefreshCw size={13} className="mr-1.5" />
-          Refresh Status
+          {t('expiry.refreshStatus')}
         </Button>
       </div>
 
@@ -156,27 +164,27 @@ export default function PharmacistExpiry() {
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <StatCard
-            title="Critical Shelf-Life"
+            title={t('expiry.statCritical')}
             value={summary?.counts?.critical ?? 0}
-            description="≤ 30 days remaining"
+            description={t('expiry.statCriticalDesc')}
             color="danger"
           />
           <StatCard
-            title="High Priority"
+            title={t('expiry.statHigh')}
             value={summary?.counts?.high ?? 0}
-            description="31 to 90 days remaining"
+            description={t('expiry.statHighDesc')}
             color="warning"
           />
           <StatCard
-            title="Medium Priority"
+            title={t('expiry.statMedium')}
             value={summary?.counts?.medium ?? 0}
-            description="91 to 180 days remaining"
+            description={t('expiry.statMediumDesc')}
             color="info"
           />
           <StatCard
-            title="Normal Priority"
+            title={t('expiry.statNormal')}
             value={summary?.counts?.normal ?? 0}
-            description="> 180 days remaining"
+            description={t('expiry.statNormalDesc')}
             color="success"
           />
         </div>
@@ -189,10 +197,10 @@ export default function PharmacistExpiry() {
             <div className="flex items-center gap-2">
               <BarChart2 size={16} className="text-primary-700" />
               <h3 className="text-sm font-semibold text-slate-900">
-                6-Month Expiry Forecast Distribution
+                {t('expiry.chartTitle')}
               </h3>
             </div>
-            <span className="text-xs text-text-muted">Monthly breakdown</span>
+            <span className="text-xs text-text-muted">{t('expiry.chartSub')}</span>
           </div>
 
           <div className="h-56 w-full">
@@ -209,10 +217,10 @@ export default function PharmacistExpiry() {
                     boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
                   }}
                 />
-                <Bar dataKey="critical" stackId="a" fill="#f43f5e" name="Critical (≤30d)" />
-                <Bar dataKey="high" stackId="a" fill="#f59e0b" name="High (31-90d)" />
-                <Bar dataKey="medium" stackId="a" fill="#0ea5e9" name="Medium (91-180d)" />
-                <Bar dataKey="normal" stackId="a" fill="#10b981" name="Normal (>180d)" />
+                <Bar dataKey="critical" stackId="a" fill="#f43f5e" name={t('common:priorities.critical')} />
+                <Bar dataKey="high" stackId="a" fill="#f59e0b" name={t('common:priorities.high')} />
+                <Bar dataKey="medium" stackId="a" fill="#0ea5e9" name={t('common:priorities.medium')} />
+                <Bar dataKey="normal" stackId="a" fill="#10b981" name={t('common:priorities.normal')} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -234,12 +242,12 @@ export default function PharmacistExpiry() {
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search by medicine name, generic name, batch number, or donor..."
+              placeholder={t('expiry.searchPlaceholder')}
               className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
             />
           </div>
           <Button type="submit" size="sm" className="text-xs">
-            Filter
+            {t('expiry.filterBtn')}
           </Button>
         </form>
       </Card>
@@ -255,22 +263,22 @@ export default function PharmacistExpiry() {
         <Card className="p-8 bg-white border border-slate-200 shadow-soft">
           <EmptyState
             icon={Calendar}
-            title="No tracked medicines found"
-            description="No medicines in inventory match the chosen priority or search criteria."
+            title={t('expiry.emptyTitle')}
+            description={t('expiry.emptyDesc')}
           />
         </Card>
       ) : (
         <Card className="bg-white border border-slate-200 shadow-soft overflow-hidden">
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('expiry.tableAria')}>
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500  text-xs font-semibold">
-                  <th className="py-3 px-4">Medicine Item</th>
-                  <th className="py-3 px-4">Batch Number</th>
-                  <th className="py-3 px-4">Expiry Date</th>
-                  <th className="py-3 px-4">Shelf-Life Priority</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Donor Name</th>
+                  <th className="py-3 px-4">{t('expiry.colItem')}</th>
+                  <th className="py-3 px-4">{t('expiry.colBatch')}</th>
+                  <th className="py-3 px-4">{t('expiry.colExpiry')}</th>
+                  <th className="py-3 px-4">{t('expiry.colPriority')}</th>
+                  <th className="py-3 px-4">{t('expiry.colStatus')}</th>
+                  <th className="py-3 px-4">{t('expiry.colDonor')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -291,7 +299,7 @@ export default function PharmacistExpiry() {
 
                     <td className="py-3 px-4 whitespace-nowrap">
                       <div>
-                        {new Date(item.expiryDate).toLocaleDateString('en-IN', {
+                        {new Date(item.expiryDate).toLocaleDateString(intlLocale, {
                           month: 'short',
                           year: 'numeric',
                         })}
@@ -308,7 +316,7 @@ export default function PharmacistExpiry() {
                     </td>
 
                     <td className="py-3 px-4 text-slate-700">
-                      {item.donor?.name || item.donor?.firstName || 'Community Donor'}
+                      {item.donor?.name || item.donor?.firstName || t('expiry.communityDonor')}
                     </td>
                   </tr>
                 ))}
@@ -320,7 +328,11 @@ export default function PharmacistExpiry() {
           {pagination.pages > 1 && (
             <div className="flex items-center justify-between p-4 border-t border-slate-200 text-xs text-slate-500">
               <span>
-                Showing page {pagination.page} of {pagination.pages} ({pagination.total} medicines)
+                {t('expiry.pagination', {
+                  page: pagination.page,
+                  pages: pagination.pages,
+                  total: pagination.total,
+                })}
               </span>
               <div className="flex items-center gap-2">
                 <Button
@@ -330,7 +342,7 @@ export default function PharmacistExpiry() {
                   onClick={() => updateFilters({ page: pagination.page - 1 })}
                   className="text-xs"
                 >
-                  Previous
+                  {t('common:pagination.previous')}
                 </Button>
                 <Button
                   size="sm"
@@ -339,7 +351,7 @@ export default function PharmacistExpiry() {
                   onClick={() => updateFilters({ page: pagination.page + 1 })}
                   className="text-xs"
                 >
-                  Next
+                  {t('common:pagination.next')}
                 </Button>
               </div>
             </div>

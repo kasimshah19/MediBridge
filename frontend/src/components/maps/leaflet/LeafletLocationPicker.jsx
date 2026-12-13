@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useId, useMemo, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   MapContainer,
   TileLayer,
@@ -88,6 +89,7 @@ export default function LeafletLocationPicker({
   disabled = false,
   error = null,
 }) {
+  const { t } = useTranslation('common');
   const resolved = toLatLng(value) || toLatLng(location);
   const [markerPos, setMarkerPos] = useState(resolved);
   const [mapCenter, setMapCenter] = useState(resolved || INDIA_CENTER);
@@ -172,7 +174,7 @@ export default function LeafletLocationPicker({
   const commitValidCoordinate = useCallback(
     (coords, { reverse = true, preResolvedParts = null, keepAccuracy = false } = {}) => {
       if (!isWithinIndiaBounds(coords.lat, coords.lng)) {
-        setLocalError('Selected coordinates are outside India (6°–38°N, 68°–98°E).');
+        setLocalError(t('maps.outsideIndiaError'));
         return false;
       }
 
@@ -228,12 +230,12 @@ export default function LeafletLocationPicker({
         setSuggestions(Array.isArray(items) ? items : []);
         setSearchOpen(true);
         if (!items || items.length === 0) {
-          setSearchNotice('No matching Indian places found. Try a nearby town, district, or pincode.');
+          setSearchNotice(t('maps.noPlacesFound'));
         }
       } catch {
         setSuggestions([]);
         setSearchOpen(false);
-        setSearchNotice('Place search is temporarily busy. Click on the map or enter your address below.');
+        setSearchNotice(t('maps.searchBusy'));
       } finally {
         setSearching(false);
       }
@@ -327,7 +329,7 @@ export default function LeafletLocationPicker({
             htmlFor={inputId}
             className="block text-xs font-medium text-[#525252] mb-1"
           >
-            Search village, town, area, or pincode
+            {t('maps.pickerLabel')}
           </label>
           <div className="relative">
             <Search
@@ -339,7 +341,7 @@ export default function LeafletLocationPicker({
               id={inputId}
               type="text"
               role="combobox"
-              aria-label="Search pickup address or landmark"
+              aria-label={t('maps.pickerAria')}
               aria-expanded={searchOpen}
               aria-controls={listboxId}
               aria-autocomplete="list"
@@ -353,7 +355,7 @@ export default function LeafletLocationPicker({
               onFocus={() => {
                 if (suggestions.length > 0) setSearchOpen(true);
               }}
-              placeholder="e.g. Dondaicha 425408, Andheri West, Dhule..."
+              placeholder={t('maps.pickerPlaceholder')}
               className="w-full min-h-[44px] pl-9 pr-11 py-2 text-xs rounded-xl bg-white border border-neutral-900/15 text-[#171717] placeholder:text-text-muted outline-none focus-visible:border-[#0F766E] focus-visible:ring-2 focus-visible:ring-[#0F766E]/25 disabled:bg-neutral-100"
             />
             {searching && (
@@ -366,7 +368,7 @@ export default function LeafletLocationPicker({
             {query && !disabled && (
               <button
                 type="button"
-                aria-label="Clear address search"
+                aria-label={t('maps.clearSearchAria')}
                 onClick={handleClearSearch}
                 className="absolute right-0 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-[#525252] hover:text-[#171717] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
@@ -379,7 +381,7 @@ export default function LeafletLocationPicker({
             <ul
               id={listboxId}
               role="listbox"
-              aria-label="Place suggestions"
+              aria-label={t('maps.suggestionsAria')}
               className="absolute left-0 right-0 mt-1 z-[500] bg-white rounded-xl border border-teal-900/15 shadow-lg max-h-64 overflow-y-auto py-1"
             >
               {suggestions.map((item, idx) => {
@@ -424,7 +426,7 @@ export default function LeafletLocationPicker({
             aria-hidden="true"
             className={locating ? 'animate-spin text-[#0F766E]' : 'text-[#0F766E]'}
           />
-          <span>{locating ? 'Getting your location...' : 'Use my current location'}</span>
+          <span>{locating ? t('maps.locatingProgress') : t('maps.useCurrentLocation')}</span>
         </Button>
       </div>
 
@@ -436,7 +438,7 @@ export default function LeafletLocationPicker({
 
       <div
         role="region"
-        aria-label="Interactive pickup location map"
+        aria-label={t('maps.interactivePickerAria')}
         className={`relative rounded-2xl overflow-hidden border border-teal-900/15 shadow-[0_8px_24px_-6px_rgba(15,118,110,0.14)] bg-[#F7F6F2] ${height}`}
       >
         <MapContainer
@@ -494,24 +496,24 @@ export default function LeafletLocationPicker({
             className="absolute top-3 right-3 z-[400] min-h-[44px] px-3 py-1.5 rounded-xl bg-white/95 border border-teal-900/15 shadow-sm text-[11px] font-medium text-[#171717] inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           >
             <Move size={13} className="text-[#0F766E]" aria-hidden="true" />
-            <span>{touchPanEnabled ? 'Lock page scroll' : 'Tap to pan map'}</span>
+            <span>{touchPanEnabled ? t('maps.lockPageScroll') : t('maps.tapToPan')}</span>
           </button>
         )}
 
         <div className="hidden sm:flex absolute bottom-3 left-3 z-[400] bg-white/95 px-2.5 py-1.5 rounded-lg border border-teal-900/10 text-[11px] text-[#525252] shadow-sm pointer-events-none items-center gap-1.5">
           <MapPin size={13} className="text-[#0F766E] shrink-0" aria-hidden="true" />
-          <span>Drag the pin or search to set the exact pickup point</span>
+          <span>{t('maps.dragHint')}</span>
         </div>
       </div>
 
       <p className="sm:hidden text-[11px] text-[#525252] flex items-center gap-1.5">
         <MapPin size={12} className="text-[#0F766E] shrink-0" aria-hidden="true" />
-        <span>Drag the pin or search to set the exact pickup point</span>
+        <span>{t('maps.dragHint')}</span>
       </p>
 
       {gpsAccuracy !== null && Number.isFinite(gpsAccuracy) && (
         <p className="text-xs text-[#0F766E] font-medium" aria-live="polite">
-          Accuracy about {gpsAccuracy} m
+          {t('maps.accuracyMeters', { meters: gpsAccuracy })}
         </p>
       )}
 
@@ -527,7 +529,7 @@ export default function LeafletLocationPicker({
 
       {pincodeHint && !displayedError && (
         <p className="text-xs text-amber-800 bg-amber-50/70 border border-amber-200/80 rounded-lg px-2.5 py-1.5">
-          Please enter your pincode
+          {t('maps.pincodeMissingHint')}
         </p>
       )}
 

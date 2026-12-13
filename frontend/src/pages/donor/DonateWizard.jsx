@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useDropzone } from 'react-dropzone';
 import {
   Pill,
@@ -58,15 +59,18 @@ import {
 } from '../../api/donation.api';
 import { getPublicConfig } from '../../api/public.api';
 import { suggestMedicines } from '../../api/medicine.api';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
+import { getIntlLocale } from '../../i18n';
 
 const OcrScanPanel = lazy(() => import('../../components/ocr/OcrScanPanel'));
 
 const isScanSourced = (src) => src === 'scan_device';
 
-const ScanVerifiedChip = ({ show }) =>
+const ScanVerifiedChip = ({ show, label }) =>
   show ? (
     <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 mt-1">
-      Filled by scan, please verify
+      {label}
     </span>
   ) : null;
 
@@ -91,59 +95,39 @@ function sanitizeFieldSourcesForApi(src = {}) {
   return out;
 }
 
-const MEDICINE_TYPES = [
-  { id: 'tablet', label: 'Tablet' },
-  { id: 'capsule', label: 'Capsule' },
-  { id: 'syrup', label: 'Syrup / Liquid' },
-  { id: 'ointment', label: 'Ointment / Gel' },
-  { id: 'drops', label: 'Drops (Eye/Ear)' },
-  { id: 'inhaler', label: 'Inhaler / Resp.' },
-  { id: 'powder', label: 'Powder' },
-  { id: 'injection', label: 'Injection (Non-accepted)' },
-  { id: 'other', label: 'Other Form' },
+const MEDICINE_TYPE_IDS = [
+  'tablet',
+  'capsule',
+  'syrup',
+  'ointment',
+  'drops',
+  'inhaler',
+  'powder',
+  'injection',
+  'other',
 ];
 
-const PACKAGING_CONDITIONS = [
-  {
-    id: 'sealed',
-    label: 'Sealed & Intact',
-    desc: 'Unbroken blister strip or untampered bottle seal',
-    accepted: true,
-  },
-  {
-    id: 'opened',
-    label: 'Opened / Partially Used',
-    desc: 'Broken seal or used portions from strip/bottle',
-    accepted: false,
-  },
-  {
-    id: 'damaged',
-    label: 'Damaged Packaging',
-    desc: 'Torn foil, crushed packaging, or illegible details',
-    accepted: false,
-  },
-  {
-    id: 'loose_tablets',
-    label: 'Loose Tablets / Cut Strips',
-    desc: 'Tablets separated from identifiable blister packs',
-    accepted: false,
-  },
+const PACKAGING_CONDITION_DEFS = [
+  { id: 'sealed', accepted: true },
+  { id: 'opened', accepted: false },
+  { id: 'damaged', accepted: false },
+  { id: 'loose_tablets', accepted: false },
 ];
 
-const STORAGE_CONDITIONS = [
-  { id: 'room_temperature', label: 'Room Temperature (Clean & Dry, <25°C)' },
-  { id: 'refrigerated', label: 'Refrigerated (2°C - 8°C, Cold Chain)' },
-  { id: 'unknown', label: 'Unknown or Unmonitored Storage' },
-  { id: 'exposed_heat_or_moisture', label: 'Exposed to Heat, Direct Sun, or Dampness' },
+const STORAGE_CONDITION_IDS = [
+  'room_temperature',
+  'refrigerated',
+  'unknown',
+  'exposed_heat_or_moisture',
 ];
 
-const MEDICINE_UNITS = [
-  { id: 'strip', label: 'Strip(s)' },
-  { id: 'box', label: 'Box(es)' },
-  { id: 'bottle', label: 'Bottle(s)' },
-  { id: 'tube', label: 'Tube(s)' },
-  { id: 'pack', label: 'Pack(s)' },
-  { id: 'vial', label: 'Vial(s)' },
+const MEDICINE_UNIT_IDS = ['strip', 'box', 'bottle', 'tube', 'pack', 'vial'];
+
+const TIME_SLOT_DEFS = [
+  { value: 'Morning (9 AM - 12 PM)', key: 'morning' },
+  { value: 'Afternoon (12 PM - 4 PM)', key: 'afternoon' },
+  { value: 'Evening (4 PM - 7 PM)', key: 'evening' },
+  { value: 'Anytime (9 AM - 6 PM)', key: 'anytime' },
 ];
 
 const COLD_CHAIN_KEYWORDS = [
@@ -212,6 +196,10 @@ export default function DonateWizard() {
   const { id: draftIdFromUrl } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t, i18n } = useTranslation(['donor', 'common']);
+  const intlLocale = getIntlLocale(i18n.language);
+
+  usePageMeta({ title: t('wizard.pageTitle') });
 
   const [activeStep, setActiveStep] = useState(0);
   const [draftId, setDraftId] = useState(draftIdFromUrl || null);
@@ -367,12 +355,12 @@ export default function DonateWizard() {
           }
         })
         .catch((err) => {
-          toast.error(err.response?.data?.message || 'Failed to load draft donation.');
+          toast.error(getApiErrorMessage(err, t('wizard.toasts.loadDraftError')));
           navigate('/donor/donations');
         })
         .finally(() => setLoading(false));
     }
-  }, [draftIdFromUrl, navigate]);
+  }, [draftIdFromUrl, navigate, t]);
 
   // Client-side rule warnings helper
   const getClientSideWarnings = (item) => {
@@ -396,13 +384,16 @@ export default function DonateWizard() {
         warnings.push({
           type: 'danger',
           code: 'EXPIRED',
-          text: 'This medicine has expired. Expired medicines cannot be accepted under any circumstance.',
+          text: t('wizard.warnings.expired'),
         });
       } else if (remainingDays < config.minShelfLifeDays) {
         warnings.push({
           type: 'danger',
           code: 'SHELF_LIFE_TOO_SHORT',
-          text: `Expires in ${remainingDays} days. Minimum remaining shelf life required is ${config.minShelfLifeDays} days.`,
+          text: t('wizard.warnings.shelfLifeShort', {
+            days: remainingDays,
+            minDays: config.minShelfLifeDays,
+          }),
         });
       }
     }
@@ -412,13 +403,13 @@ export default function DonateWizard() {
       warnings.push({
         type: 'danger',
         code: 'LOOSE_TABLETS',
-        text: 'Loose tablets or cut strips cannot be accepted due to hygiene and batch traceability rules.',
+        text: t('wizard.warnings.looseTablets'),
       });
     } else if (item.packagingCondition === 'opened' || item.packagingCondition === 'damaged') {
       warnings.push({
         type: 'danger',
         code: 'PACKAGING_NOT_SEALED',
-        text: 'Only sealed, intact blister strips and untampered original bottles are accepted.',
+        text: t('wizard.warnings.packagingNotSealed'),
       });
     }
 
@@ -427,7 +418,7 @@ export default function DonateWizard() {
       warnings.push({
         type: 'danger',
         code: 'INJECTION_NOT_ACCEPTED',
-        text: 'Injectables and vials cannot be accepted through domestic community donations.',
+        text: t('wizard.warnings.injectionNotAccepted'),
       });
     }
 
@@ -438,7 +429,9 @@ export default function DonateWizard() {
       warnings.push({
         type: 'danger',
         code: 'COLD_CHAIN_NOT_ACCEPTED',
-        text: `Refrigerated items and insulins/vaccines (${isColdKeyword || 'cold chain'}) require unbroken cold chain that cannot be verified.`,
+        text: t('wizard.warnings.coldChainNotAccepted', {
+          keyword: isColdKeyword || t('wizard.warnings.coldChainDefault'),
+        }),
       });
     }
 
@@ -448,7 +441,7 @@ export default function DonateWizard() {
       warnings.push({
         type: 'danger',
         code: 'CONTROLLED_SUBSTANCE',
-        text: `Controlled/narcotic substance detected (${isControlled}). Strictly restricted under drug control acts.`,
+        text: t('wizard.warnings.controlledSubstance', { keyword: isControlled }),
       });
     }
 
@@ -457,7 +450,7 @@ export default function DonateWizard() {
       warnings.push({
         type: 'danger',
         code: 'BAD_STORAGE',
-        text: 'Medicines exposed to extreme heat or dampness cannot be safely redistributed.',
+        text: t('wizard.warnings.badStorage'),
       });
     }
 
@@ -479,21 +472,21 @@ export default function DonateWizard() {
     const remainingDays = Math.ceil((expiryTime - Date.now()) / (1000 * 60 * 60 * 24));
 
     if (remainingDays <= 0) {
-      return <Badge color="danger">Expired</Badge>;
+      return <Badge color="danger">{t('wizard.shelfChip.expired')}</Badge>;
     }
     if (remainingDays < config.minShelfLifeDays) {
-      return <Badge color="danger">{remainingDays}d (Too short)</Badge>;
+      return <Badge color="danger">{t('wizard.shelfChip.tooShort', { days: remainingDays })}</Badge>;
     }
     if (remainingDays <= 180) {
-      return <Badge color="warning">{remainingDays}d remaining</Badge>;
+      return <Badge color="warning">{t('wizard.shelfChip.remaining', { days: remainingDays })}</Badge>;
     }
-    return <Badge color="success">{remainingDays}d shelf life</Badge>;
+    return <Badge color="success">{t('wizard.shelfChip.shelfLife', { days: remainingDays })}</Badge>;
   };
 
   // Item management in Step 1
   const handleAddItem = () => {
     if (items.length >= config.maxItems) {
-      toast.error(`Maximum ${config.maxItems} items allowed per donation.`);
+      toast.error(t('wizard.toasts.maxItemsError', { max: config.maxItems }));
       return;
     }
     const newItem = createDefaultItem();
@@ -503,7 +496,7 @@ export default function DonateWizard() {
 
   const handleDuplicateItem = (index) => {
     if (items.length >= config.maxItems) {
-      toast.error(`Maximum ${config.maxItems} items allowed per donation.`);
+      toast.error(t('wizard.toasts.maxItemsError', { max: config.maxItems }));
       return;
     }
     const target = items[index];
@@ -516,12 +509,12 @@ export default function DonateWizard() {
     };
     setItems((prev) => [...prev, duplicated]);
     setExpandedIndex(items.length);
-    toast.success('Medicine item duplicated. Please enter the batch number.');
+    toast.success(t('wizard.toasts.duplicatedToast'));
   };
 
   const handleRemoveItem = (index) => {
     if (items.length <= 1) {
-      toast.error('At least 1 medicine item is required.');
+      toast.error(t('wizard.toasts.minOneItemError'));
       return;
     }
     setItems((prev) => prev.filter((_, i) => i !== index));
@@ -637,7 +630,7 @@ export default function DonateWizard() {
       });
       handleOpenOcrForItem(itemIdx, file, false, null);
     } catch {
-      toast.error('Could not load photo into reader.');
+      toast.error(t('wizard.step2.noPhotoReaderError'));
     }
   };
 
@@ -656,15 +649,15 @@ export default function DonateWizard() {
         const file = new File([blob], p.originalName || `side-${i + 1}.jpg`, {
           type: p.mimeType || blob.type || 'image/jpeg',
         });
-        entries.push({ file, label: `Photo ${i + 1}` });
+        entries.push({ file, label: t('ocr.scanPanel.photoLabel', { num: i + 1 }) });
       }
       if (entries.length === 0) {
-        toast.error('Photos are still loading. Please wait a moment and retry.');
+        toast.error(t('wizard.step2.photosStillLoadingError'));
         return;
       }
       handleOpenOcrForItem(itemIdx, null, false, entries);
     } catch {
-      toast.error('Could not load photos into reader.');
+      toast.error(t('wizard.step2.noPhotoReaderError'));
     }
   };
 
@@ -778,23 +771,23 @@ export default function DonateWizard() {
       const missingLabels = [];
       if (!mergedItem.name?.trim()) {
         missingKeys.push('name');
-        missingLabels.push('medicine name');
+        missingLabels.push(t('wizard.missingFieldLabels.name'));
       }
       if (!mergedItem.batchNumber?.trim()) {
         missingKeys.push('batchNumber');
-        missingLabels.push('batch number');
+        missingLabels.push(t('wizard.missingFieldLabels.batchNumber'));
       }
       if (!mergedItem.expiryDate) {
         missingKeys.push('expiryDate');
-        missingLabels.push('expiry date');
+        missingLabels.push(t('wizard.missingFieldLabels.expiryDate'));
       }
       if (!mergedItem.quantity || Number(mergedItem.quantity) < 1) {
         missingKeys.push('quantity');
-        missingLabels.push('quantity');
+        missingLabels.push(t('wizard.missingFieldLabels.quantity'));
       }
       if (!mergedItem.packagingCondition) {
         missingKeys.push('packagingCondition');
-        missingLabels.push('packaging condition');
+        missingLabels.push(t('wizard.missingFieldLabels.packagingCondition'));
       }
 
       nextFillSummary = {
@@ -865,7 +858,7 @@ export default function DonateWizard() {
       }
     }
 
-    toast.success('Scanned values applied. Please verify them and enter quantity & packaging.');
+    toast.success(t('wizard.toasts.appliedToast'));
   };
 
   // Autosave Draft
@@ -874,27 +867,27 @@ export default function DonateWizard() {
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
       if (!item.name?.trim()) {
-        toast.error(`Please provide medicine name for item #${i + 1}`);
+        toast.error(t('wizard.toasts.nameRequired', { num: i + 1 }));
         setExpandedIndex(i);
         return false;
       }
       if (!item.batchNumber?.trim()) {
-        toast.error(`Please enter batch number for "${item.name}"`);
+        toast.error(t('wizard.toasts.batchRequired', { name: item.name }));
         setExpandedIndex(i);
         return false;
       }
       if (!item.expiryDate) {
-        toast.error(`Please select expiry date (MM/YYYY) for "${item.name}"`);
+        toast.error(t('wizard.toasts.expiryRequired', { name: item.name }));
         setExpandedIndex(i);
         return false;
       }
       if (!item.quantity || Number(item.quantity) < 1) {
-        toast.error(`Please enter donation quantity for "${item.name}"`);
+        toast.error(t('wizard.toasts.quantityRequired', { name: item.name }));
         setExpandedIndex(i);
         return false;
       }
       if (!item.packagingCondition) {
-        toast.error(`Please select packaging condition for "${item.name}"`);
+        toast.error(t('wizard.toasts.packagingRequired', { name: item.name }));
         setExpandedIndex(i);
         return false;
       }
@@ -954,7 +947,7 @@ export default function DonateWizard() {
           savedItems = created.items;
           setItems(created.items);
         }
-        toast.success('Donation draft autosaved!');
+        toast.success(t('wizard.toasts.draftAutosaved'));
       } else {
         const res = await updateDraftDonation(draftId, payload);
         const updated = res.data;
@@ -1023,7 +1016,7 @@ export default function DonateWizard() {
       }
       return true;
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to autosave donation draft.');
+      toast.error(getApiErrorMessage(err, t('wizard.toasts.autosaveError')));
       return false;
     } finally {
       setSaving(false);
@@ -1041,12 +1034,12 @@ export default function DonateWizard() {
 
     const currentItemId = items[itemIndex]._id;
     if (!currentItemId || !draftId) {
-      toast.error('Please save your medicines before uploading photos.');
+      toast.error(t('wizard.step2.saveBeforePhotosError'));
       return;
     }
 
     if ((item.photos || []).length >= config.maxPhotos) {
-      toast.error(`Maximum ${config.maxPhotos} photos per medicine.`);
+      toast.error(t('wizard.step2.maxPhotosError', { max: config.maxPhotos }));
       return;
     }
 
@@ -1066,9 +1059,9 @@ export default function DonateWizard() {
       // Fetch blob URL for preview
       const blobUrl = await getItemPhotoBlob(draftId, currentItemId, newPhoto._id);
       setPhotoBlobMap((prev) => ({ ...prev, [newPhoto._id]: blobUrl }));
-      toast.success('Photo uploaded and verified.');
+      toast.success(t('wizard.step2.photoUploadedToast'));
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to upload photo.');
+      toast.error(getApiErrorMessage(err, t('wizard.step2.photoUploadError')));
     }
   };
 
@@ -1085,9 +1078,9 @@ export default function DonateWizard() {
         copy[itemIndex] = targetItem;
         return copy;
       });
-      toast.success('Photo deleted.');
+      toast.success(t('wizard.step2.photoDeletedToast'));
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to delete photo.');
+      toast.error(getApiErrorMessage(err, t('wizard.step2.photoDeleteError')));
     }
   };
 
@@ -1102,7 +1095,7 @@ export default function DonateWizard() {
       // Validate photos step: require at least 1 photo per item
       const missingPhotos = items.some((i) => !i.photos || i.photos.length === 0);
       if (missingPhotos) {
-        toast.error('Each medicine item requires at least 1 clear photograph of the packaging.');
+        toast.error(t('wizard.step2.requireOnePhotoError'));
         return;
       }
       setActiveStep(2);
@@ -1110,23 +1103,23 @@ export default function DonateWizard() {
     } else if (activeStep === 2) {
       // Validate pickup address and location
       if (!pickupAddress.line1?.trim()) {
-        toast.error('Please enter pickup street address.');
+        toast.error(t('wizard.step3.enterLine1'));
         return;
       }
       if (!pickupAddress.city?.trim() || !pickupAddress.state?.trim()) {
-        toast.error('Please enter city and state.');
+        toast.error(t('wizard.step3.enterCityState'));
         return;
       }
       if (!/^[1-9]\d{5}$/.test(pickupAddress.pincode?.trim())) {
-        toast.error('Please enter a valid 6-digit Indian PIN code.');
+        toast.error(t('wizard.step3.enterValidPin'));
         return;
       }
       if (!location?.lat || !location?.lng) {
-        toast.error('Please set a pickup location pin on the map.');
+        toast.error(t('wizard.step3.setMapPin'));
         return;
       }
       if (!/^[6-9]\d{9}$/.test(contactPhone?.trim())) {
-        toast.error('Please enter a valid 10-digit Indian contact phone number.');
+        toast.error(t('wizard.step3.enterValidPhone'));
         return;
       }
 
@@ -1149,7 +1142,7 @@ export default function DonateWizard() {
       !declarations.notControlled ||
       !declarations.genuineInfo
     ) {
-      toast.error('You must tick and agree to all four compliance declarations.');
+      toast.error(t('wizard.result.mustAgreeDeclarations'));
       return;
     }
 
@@ -1160,7 +1153,7 @@ export default function DonateWizard() {
       setSubmitConfirmOpen(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Submission failed. Please check item details.');
+      toast.error(getApiErrorMessage(err, t('wizard.result.submitError')));
     } finally {
       setSubmitting(false);
     }
@@ -1170,7 +1163,7 @@ export default function DonateWizard() {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-8">
         <Spinner size="lg" />
-        <p className="text-xs text-text-muted mt-3 font-semibold">Loading donation details...</p>
+        <p className="text-xs text-text-muted mt-3 font-semibold">{t('detail.loading')}</p>
       </div>
     );
   }
@@ -1178,9 +1171,6 @@ export default function DonateWizard() {
   // SUBMIT RESULT SCREEN
   if (submitResult) {
     const isScreeningRejected = submitResult.status === 'screening_rejected';
-    const passedItems = submitResult.items?.filter((i) => i.screening?.status === 'passed') || [];
-    const rejectedItems =
-      submitResult.items?.filter((i) => i.screening?.status === 'rejected') || [];
 
     return (
       <div className="max-w-3xl mx-auto space-y-6 py-6">
@@ -1196,35 +1186,40 @@ export default function DonateWizard() {
           </div>
 
           <h2 className="text-2xl font-medium text-[#171717]">
-            {isScreeningRejected ? 'Donation safety notice' : 'Donation submitted'}
+            {isScreeningRejected ? t('wizard.result.safetyNoticeTitle') : t('wizard.result.submittedTitle')}
           </h2>
 
           <p className="text-sm text-[#525252] max-w-lg mx-auto mt-2 leading-relaxed">
             {isScreeningRejected ? (
               <>
-                Donation <strong className="custody-stamp font-medium text-[#991B1B]">{submitResult.donationCode}</strong> could not be approved for redistribution because it failed automated safety screening.
+                {t('wizard.result.rejectedDescBefore')}
+                <strong className="custody-stamp font-medium text-[#991B1B]">{submitResult.donationCode}</strong>
+                {t('wizard.result.rejectedDescAfter')}
               </>
             ) : (
               <>
-                Donation <strong className="custody-stamp font-medium text-[#0F766E]">{submitResult.donationCode}</strong> passed automated screening and is queued for inspection by a licensed pharmacist.
+                {t('wizard.result.submittedDescBefore')}
+                <strong className="custody-stamp font-medium text-[#0F766E]">{submitResult.donationCode}</strong>
+                {t('wizard.result.submittedDescAfter')}
               </>
             )}
           </p>
 
           <div className="inline-flex items-center gap-2 mt-4 px-3 py-1 rounded-md bg-[#F4F4F5] border border-neutral-900/8 text-xs custody-stamp font-medium text-[#171717]">
-            <span>Reference {submitResult.donationCode}</span>
+            <span>{t('wizard.result.reference', { code: submitResult.donationCode })}</span>
           </div>
 
           {!isScreeningRejected && (
             <p className="text-xs text-[#525252] max-w-lg mx-auto mt-3">
-              <strong className="font-medium text-[#171717]">What happens next:</strong> Next: pharmacist verification, then you can offer it to a nearby NGO.
+              <strong className="font-medium text-[#171717]">{t('wizard.result.whatHappensNextLabel')}</strong>{' '}
+              {t('wizard.result.nextHint')}
             </p>
           )}
 
           {/* Breakdown of items */}
           <div className="mt-8 text-left space-y-3">
             <h4 className="text-xs font-medium text-text-muted">
-              Screening breakdown ({submitResult.items?.length} items)
+              {t('wizard.result.breakdownTitle', { count: submitResult.items?.length || 0 })}
             </h4>
 
             <div className="space-y-3">
@@ -1244,22 +1239,27 @@ export default function DonateWizard() {
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-semibold text-xs text-text-heading">{item.name}</span>
                           <span className="text-xs font-mono text-slate-500">
-                            ({item.medicineId || `Item #${idx + 1}`})
+                            ({item.medicineId || t('wizard.result.itemFallback', { num: idx + 1 })})
                           </span>
                         </div>
                         <p className="text-xs text-text-muted">
-                          Batch: {item.batchNumber} • Expiry: {new Date(item.expiryDate).toLocaleDateString()} • Qty: {item.quantity} {item.unit}
+                          {t('wizard.result.metaLine', {
+                            batch: item.batchNumber,
+                            expiry: new Date(item.expiryDate).toLocaleDateString(intlLocale),
+                            qty: item.quantity,
+                            unit: item.unit,
+                          })}
                         </p>
                       </div>
 
                       <Badge color={passed ? 'success' : 'danger'}>
-                        {passed ? 'Screening Passed' : 'Not Accepted'}
+                        {passed ? t('wizard.result.passedBadge') : t('wizard.result.notAcceptedBadge')}
                       </Badge>
                     </div>
 
                     {!passed && item.screening?.reasons && item.screening.reasons.length > 0 && (
                       <div className="mt-3 pt-3 border-t border-rose-200/60 space-y-1">
-                        <p className="text-xs font-semibold text-rose-800">Regulatory Reasons:</p>
+                        <p className="text-xs font-semibold text-rose-800">{t('wizard.result.regulatoryReasons')}</p>
                         <ul className="text-xs text-rose-700 space-y-1 list-disc pl-5">
                           {item.screening.reasons.map((r, rIdx) => (
                             <li key={rIdx}>{r.message}</li>
@@ -1279,7 +1279,7 @@ export default function DonateWizard() {
               to={`/donor/donations/${submitResult._id}`}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold transition-colors shadow-xs"
             >
-              <span>View Donation Details</span>
+              <span>{t('wizard.result.viewDetails')}</span>
               <ArrowRight size={14} aria-hidden="true" />
             </Link>
             <Button
@@ -1295,7 +1295,7 @@ export default function DonateWizard() {
               className="w-full sm:w-auto text-xs"
             >
               <RotateCcw size={14} className="mr-1.5" />
-              <span>Donate More Medicines</span>
+              <span>{t('wizard.result.donateMore')}</span>
             </Button>
           </div>
         </Card>
@@ -1358,7 +1358,7 @@ export default function DonateWizard() {
       state: false,
       pincode: false,
     });
-    toast.success('Address updated from map pin.');
+    toast.success(t('wizard.step3.addressAppliedToast'));
   };
 
   const pinMismatch = hasPinAddressMismatch(pickupAddress, lastPinAddress);
@@ -1372,26 +1372,26 @@ export default function DonateWizard() {
             to="/donor/dashboard"
             className="text-xs text-text-muted hover:text-teal-700 transition-colors flex items-center gap-1"
           >
-            <span>Dashboard</span>
+            <span>{t('wizard.breadcrumbDashboard')}</span>
             <span>/</span>
           </Link>
-          <span className="text-xs font-semibold text-text-heading">Donate Medicines</span>
+          <span className="text-xs font-semibold text-text-heading">{t('wizard.breadcrumbDonate')}</span>
         </div>
         <h1 className="text-2xl font-heading font-medium text-text-heading">
-          {draftId ? 'Resume Medicine Donation' : 'New Medicine Donation'}
+          {draftId ? t('wizard.titleResume') : t('wizard.titleNew')}
         </h1>
         <p className="text-xs text-text-muted mt-0.5">
-          Step-by-step submission with automated safety and shelf-life screening.
+          {t('wizard.subtitle')}
         </p>
       </div>
 
       {/* Stepper Progress */}
       <Stepper
         steps={[
-          { title: 'Medicines', description: 'Item details' },
-          { title: 'Photos', description: 'Packaging verification' },
-          { title: 'Pickup & Map', description: 'Location details' },
-          { title: 'Review', description: 'Declarations & submit' },
+          { title: t('wizard.steps.medicinesTitle'), description: t('wizard.steps.medicinesDesc') },
+          { title: t('wizard.steps.photosTitle'), description: t('wizard.steps.photosDesc') },
+          { title: t('wizard.steps.pickupTitle'), description: t('wizard.steps.pickupDesc') },
+          { title: t('wizard.steps.reviewTitle'), description: t('wizard.steps.reviewDesc') },
         ]}
         activeStep={activeStep}
       />
@@ -1401,7 +1401,7 @@ export default function DonateWizard() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-text-heading">
-              Medicine Items ({items.length} of {config.maxItems})
+              {t('wizard.step1.itemsCount', { count: items.length, max: config.maxItems })}
             </p>
             <Button
               type="button"
@@ -1412,7 +1412,7 @@ export default function DonateWizard() {
               className="text-xs py-1 px-3"
             >
               <Plus size={13} className="mr-1" />
-              <span>Add Another Medicine</span>
+              <span>{t('wizard.step1.addAnother')}</span>
             </Button>
           </div>
 
@@ -1439,10 +1439,14 @@ export default function DonateWizard() {
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-text-heading truncate">
-                          {item.name || 'Untitled Medicine Item'}
+                          {item.name || t('wizard.step1.untitledItem')}
                         </p>
                         <p className="text-xs text-text-muted">
-                          Batch: {item.batchNumber || '—'} • Qty: {item.quantity} {item.unit}
+                          {t('wizard.step1.batchQtySummary', {
+                            batch: item.batchNumber || '—',
+                            qty: item.quantity,
+                            unit: item.unit,
+                          })}
                         </p>
                       </div>
                     </div>
@@ -1450,7 +1454,10 @@ export default function DonateWizard() {
                     <div className="flex items-center gap-2 flex-shrink-0">
                       {getShelfLifeChip(item.expiryDate)}
                       {warnings.length > 0 && (
-                        <span className="p-1 rounded-full bg-amber-100 text-amber-700" title="Has screening warnings">
+                        <span
+                          className="p-1 rounded-full bg-amber-100 text-amber-700"
+                          title={t('wizard.step1.hasWarningsTitle')}
+                        >
                           <AlertTriangle size={14} />
                         </span>
                       )}
@@ -1460,7 +1467,7 @@ export default function DonateWizard() {
                           e.stopPropagation();
                           handleDuplicateItem(index);
                         }}
-                        title="Duplicate item"
+                        title={t('wizard.step1.duplicateTitle')}
                         className="p-1.5 text-text-muted hover:text-teal-700 rounded-lg hover:bg-slate-200/50"
                       >
                         <Copy size={14} />
@@ -1472,7 +1479,7 @@ export default function DonateWizard() {
                             e.stopPropagation();
                             handleRemoveItem(index);
                           }}
-                          title="Remove item"
+                          title={t('wizard.step1.removeTitle')}
                           className="p-1.5 text-text-muted hover:text-rose-600 rounded-lg hover:bg-slate-200/50"
                         >
                           <Trash2 size={14} />
@@ -1492,7 +1499,7 @@ export default function DonateWizard() {
                         <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs space-y-1">
                           <p className="font-semibold text-rose-800 flex items-center gap-1.5">
                             <AlertOctagon size={14} className="text-rose-600 flex-shrink-0" />
-                            <span>This item will likely be rejected during automated screening:</span>
+                            <span>{t('wizard.warnings.likelyRejectedHeader')}</span>
                           </p>
                           <ul className="text-rose-700 text-xs list-disc pl-5 space-y-0.5">
                             {warnings.map((w, wIdx) => (
@@ -1510,11 +1517,16 @@ export default function DonateWizard() {
                         >
                           <span>
                             <strong>
-                              Filled {item._ocrFillSummary.filledCount} of {item._ocrFillSummary.totalFields} fields.
+                              {t('wizard.fillSummary', {
+                                filled: item._ocrFillSummary.filledCount,
+                                total: item._ocrFillSummary.totalFields,
+                              })}
                             </strong>{' '}
                             {item._ocrFillSummary.missingLabels?.length > 0
-                              ? `Please enter: ${item._ocrFillSummary.missingLabels.join(', ')}.`
-                              : 'All required fields look ready — verify carefully.'}
+                              ? t('wizard.missingList', {
+                                  fields: item._ocrFillSummary.missingLabels.join(', '),
+                                })
+                              : t('wizard.allReadyVerify')}
                           </span>
                           <button
                             type="button"
@@ -1527,7 +1539,7 @@ export default function DonateWizard() {
                             }
                             className="text-[11px] font-medium text-teal-800 hover:underline"
                           >
-                            Dismiss
+                            {t('wizard.dismiss')}
                           </button>
                         </div>
                       )}
@@ -1537,8 +1549,8 @@ export default function DonateWizard() {
                         <div className="relative space-y-1">
                           <Input
                             id={`item-${index}-name`}
-                            label="Medicine Brand Name"
-                            placeholder="e.g. Augmentin 625 Duo, Dolo 650"
+                            label={t('wizard.step1.brandLabel')}
+                            placeholder={t('wizard.step1.brandPlaceholder')}
                             value={item.name}
                             onFocus={() =>
                               setAutocompleteState({ itemIndex: index, field: 'name', options: [] })
@@ -1558,7 +1570,7 @@ export default function DonateWizard() {
                             autocompleteState.options.length > 0 && (
                               <ul
                                 role="listbox"
-                                aria-label="Suggested medicine names"
+                                aria-label={t('wizard.step1.suggestedNamesAria')}
                                 className="absolute z-20 left-0 right-0 mt-1 rounded-xl border border-slate-200 bg-white shadow-md max-h-44 overflow-y-auto py-1 text-xs"
                               >
                                 {autocompleteState.options.map((opt) => (
@@ -1581,19 +1593,19 @@ export default function DonateWizard() {
                                 ))}
                               </ul>
                             )}
-                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.name)} />
+                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.name)} label={t('wizard.scanChip')} />
                         </div>
 
                         <div className="space-y-1">
                           <Input
-                            label="Generic / Salt Name (Optional)"
-                            placeholder="e.g. Amoxicillin and Potassium Clavulanate"
+                            label={t('wizard.step1.genericLabel')}
+                            placeholder={t('wizard.step1.genericPlaceholder')}
                             value={item.genericName}
                             onChange={(e) =>
                               handleItemFieldChange(index, 'genericName', e.target.value)
                             }
                           />
-                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.genericName)} />
+                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.genericName)} label={t('wizard.scanChip')} />
                         </div>
                       </div>
 
@@ -1602,12 +1614,11 @@ export default function DonateWizard() {
                         <div className="text-xs text-teal-900">
                           <span className="font-semibold flex items-center gap-1.5">
                             <ScanText size={14} className="text-teal-700" />
-                            Autofill form from packaging photos
+                            {t('wizard.step1.ocrBannerTitle')}
                           </span>
                           <p className="text-[11px] text-teal-800 mt-0.5">
-                            Runs free on your device. Scan up to 3 sides (e.g. box front + strip back). Quantity and packaging always stay yours to enter.
-                            {pendingScanFiles[item._id || item._tempId] &&
-                              ' (Scan photos queued to attach automatically in Step 2.)'}
+                            {t('wizard.step1.ocrBannerDesc')}
+                            {pendingScanFiles[item._id || item._tempId] && t('wizard.step1.ocrQueuedNote')}
                           </p>
                         </div>
                         <Button
@@ -1618,15 +1629,15 @@ export default function DonateWizard() {
                           className="min-h-[44px] border-teal-600 text-teal-800 hover:bg-teal-100/70"
                         >
                           <Camera size={15} />
-                          Scan from photo
+                          {t('wizard.step1.scanFromPhoto')}
                         </Button>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div className="relative space-y-1">
                           <Input
-                            label="Manufacturer (Optional)"
-                            placeholder="e.g. Sun Pharma, Cipla"
+                            label={t('wizard.step1.manufacturerLabel')}
+                            placeholder={t('wizard.step1.manufacturerPlaceholder')}
                             value={item.manufacturer}
                             onFocus={() =>
                               setAutocompleteState({
@@ -1649,7 +1660,7 @@ export default function DonateWizard() {
                             autocompleteState.options.length > 0 && (
                               <ul
                                 role="listbox"
-                                aria-label="Suggested manufacturers"
+                                aria-label={t('wizard.step1.suggestedMfgAria')}
                                 className="absolute z-20 left-0 right-0 mt-1 rounded-xl border border-slate-200 bg-white shadow-md max-h-44 overflow-y-auto py-1 text-xs"
                               >
                                 {autocompleteState.options.map((opt) => (
@@ -1672,33 +1683,33 @@ export default function DonateWizard() {
                                 ))}
                               </ul>
                             )}
-                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.manufacturer)} />
+                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.manufacturer)} label={t('wizard.scanChip')} />
                         </div>
                         <div className="space-y-1">
                           <Input
                             id={`item-${index}-batchNumber`}
-                            label="Batch Number"
-                            placeholder="e.g. B240987"
+                            label={t('wizard.step1.batchLabel')}
+                            placeholder={t('wizard.step1.batchPlaceholder')}
                             value={item.batchNumber}
                             onChange={(e) =>
                               handleItemFieldChange(index, 'batchNumber', e.target.value.toUpperCase())
                             }
                             required
                           />
-                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.batch)} />
+                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.batch)} label={t('wizard.scanChip')} />
                         </div>
                         <div className="space-y-1">
                           <MonthYearPicker
-                            label="Expiration (MM/YYYY)"
+                            label={t('wizard.step1.expiryLabel')}
                             value={item.expiryDate}
                             onChange={(val) => handleItemFieldChange(index, 'expiryDate', val)}
                             required
                           />
-                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.expiry)} />
+                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.expiry)} label={t('wizard.scanChip')} />
                         </div>
                         <div className="space-y-1">
                           <MonthYearPicker
-                            label="Mfg Date (Optional)"
+                            label={t('wizard.step1.mfgDateLabel')}
                             value={item.manufacturingDate || ''}
                             onChange={(val) =>
                               handleItemFieldChange(index, 'manufacturingDate', val)
@@ -1708,6 +1719,7 @@ export default function DonateWizard() {
                           />
                           <ScanVerifiedChip
                             show={isScanSourced(item.fieldSources?.manufacturing)}
+                            label={t('wizard.scanChip')}
                           />
                         </div>
                       </div>
@@ -1724,31 +1736,31 @@ export default function DonateWizard() {
                           <Input
                             id={`item-${index}-quantity`}
                             type="number"
-                            label="Donation Quantity"
-                            placeholder="Enter count (e.g. 2)"
+                            label={t('wizard.step1.quantityLabel')}
+                            placeholder={t('wizard.step1.quantityPlaceholder')}
                             min={1}
                             value={item.quantity}
                             onChange={(e) => handleItemFieldChange(index, 'quantity', e.target.value)}
                             required
                           />
                           <p className="text-[11px] text-amber-800 font-medium">
-                            Please enter this yourself
+                            {t('wizard.step1.enterYourselfHint')}
                           </p>
                         </div>
 
                         <div>
                           <label className="block text-xs font-semibold text-text-heading mb-1.5">
-                            Packaging Unit
+                            {t('wizard.step1.unitLabel')}
                           </label>
                           <select
-                            aria-label="Packaging Unit"
+                            aria-label={t('wizard.step1.unitLabel')}
                             value={item.unit}
                             onChange={(e) => handleItemFieldChange(index, 'unit', e.target.value)}
                             className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-slate-200 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20"
                           >
-                            {MEDICINE_UNITS.map((u) => (
-                              <option key={u.id} value={u.id}>
-                                {u.label}
+                            {MEDICINE_UNIT_IDS.map((uid) => (
+                              <option key={uid} value={uid}>
+                                {t(`wizard.units.${uid}`)}
                               </option>
                             ))}
                           </select>
@@ -1757,14 +1769,14 @@ export default function DonateWizard() {
                         <div className="space-y-1">
                           <Input
                             type="number"
-                            label="Units per Pack (Optional)"
-                            placeholder="e.g. 10 tablets/strip"
+                            label={t('wizard.step1.unitsPerPackLabel')}
+                            placeholder={t('wizard.step1.unitsPerPackPlaceholder')}
                             value={item.unitsPerPack || ''}
                             onChange={(e) =>
                               handleItemFieldChange(index, 'unitsPerPack', e.target.value)
                             }
                           />
-                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.unitsPerPack)} />
+                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.unitsPerPack)} label={t('wizard.scanChip')} />
                         </div>
                       </div>
 
@@ -1772,23 +1784,23 @@ export default function DonateWizard() {
                       <div>
                         <div className="flex flex-wrap items-center gap-2 mb-2">
                           <label className="block text-xs font-semibold text-text-heading">
-                            Medicine Dosage Form
+                            {t('wizard.step1.dosageFormLabel')}
                           </label>
-                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.medicineType)} />
+                          <ScanVerifiedChip show={isScanSourced(item.fieldSources?.medicineType)} label={t('wizard.scanChip')} />
                         </div>
                         <div className="flex flex-wrap gap-2">
-                          {MEDICINE_TYPES.map((t) => (
+                          {MEDICINE_TYPE_IDS.map((tid) => (
                             <button
-                              key={t.id}
+                              key={tid}
                               type="button"
-                              onClick={() => handleItemFieldChange(index, 'medicineType', t.id)}
+                              onClick={() => handleItemFieldChange(index, 'medicineType', tid)}
                               className={`px-3 py-1.5 text-xs rounded-xl font-medium border transition-colors ${
-                                item.medicineType === t.id
+                                item.medicineType === tid
                                   ? 'bg-teal-700 text-white border-teal-700 shadow-sm'
                                   : 'bg-white text-text-body border-slate-200 hover:border-teal-300'
-                              } ${t.id === 'injection' ? 'border-rose-200 text-rose-700' : ''}`}
+                              } ${tid === 'injection' ? 'border-rose-200 text-rose-700' : ''}`}
                             >
-                              {t.label}
+                              {t(`wizard.types.${tid}`)}
                             </button>
                           ))}
                         </div>
@@ -1806,14 +1818,14 @@ export default function DonateWizard() {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                           <label className="block text-xs font-semibold text-text-heading">
-                            Packaging Condition <span className="text-rose-500">*</span>
+                            {t('wizard.step1.packagingLabel')} <span className="text-rose-500">*</span>
                           </label>
                           <span className="text-[11px] font-medium text-amber-800">
-                            Please enter this yourself
+                            {t('wizard.step1.enterYourselfHint')}
                           </span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          {PACKAGING_CONDITIONS.map((cond) => {
+                          {PACKAGING_CONDITION_DEFS.map((cond) => {
                             const isSelected = item.packagingCondition === cond.id;
                             return (
                               <button
@@ -1832,15 +1844,15 @@ export default function DonateWizard() {
                               >
                                 <div className="flex items-center justify-between mb-0.5">
                                   <span className="text-xs font-semibold text-text-heading">
-                                    {cond.label}
+                                    {t(`wizard.packaging.${cond.id}Label`)}
                                   </span>
                                   {cond.accepted ? (
-                                    <Badge color="success">Eligible</Badge>
+                                    <Badge color="success">{t('wizard.packaging.eligibleBadge')}</Badge>
                                   ) : (
-                                    <Badge color="danger">Rejected</Badge>
+                                    <Badge color="danger">{t('wizard.packaging.rejectedBadge')}</Badge>
                                   )}
                                 </div>
-                                <p className="text-xs text-text-muted">{cond.desc}</p>
+                                <p className="text-xs text-text-muted">{t(`wizard.packaging.${cond.id}Desc`)}</p>
                               </button>
                             );
                           })}
@@ -1850,24 +1862,25 @@ export default function DonateWizard() {
                       {/* Storage Condition */}
                       <div className="space-y-1">
                         <label className="block text-xs font-semibold text-text-heading mb-1.5">
-                          Domestic Storage Condition
+                          {t('wizard.step1.storageLabel')}
                         </label>
                         <select
-                          aria-label="Domestic Storage Condition"
+                          aria-label={t('wizard.step1.storageLabel')}
                           value={item.storageCondition}
                           onChange={(e) =>
                             handleItemFieldChange(index, 'storageCondition', e.target.value)
                           }
                           className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-slate-200 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20"
                         >
-                          {STORAGE_CONDITIONS.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.label}
+                          {STORAGE_CONDITION_IDS.map((sid) => (
+                            <option key={sid} value={sid}>
+                              {t(`wizard.storage.${sid}`)}
                             </option>
                           ))}
                         </select>
                         <ScanVerifiedChip
                           show={isScanSourced(item.fieldSources?.storageCondition)}
+                          label={t('wizard.scanChip')}
                         />
                       </div>
 
@@ -1875,8 +1888,8 @@ export default function DonateWizard() {
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
                         <div className="sm:col-span-2">
                           <Input
-                            label="Storage History Notes (Optional)"
-                            placeholder="e.g. Stored in medicine cabinet away from moisture"
+                            label={t('wizard.step1.storageHistoryLabel')}
+                            placeholder={t('wizard.step1.storageHistoryPlaceholder')}
                             value={item.storageHistory}
                             onChange={(e) =>
                               handleItemFieldChange(index, 'storageHistory', e.target.value)
@@ -1895,11 +1908,12 @@ export default function DonateWizard() {
                               className="rounded text-primary-700 focus:ring-teal-500 w-4 h-4"
                             />
                             <span className="text-xs font-semibold text-text-heading">
-                              Prescription Drug (Rx)
+                              {t('wizard.step1.rxLabel')}
                             </span>
                           </label>
                           <ScanVerifiedChip
                             show={isScanSourced(item.fieldSources?.isPrescriptionOnly)}
+                            label={t('wizard.scanChip')}
                           />
                         </div>
                       </div>
@@ -1918,11 +1932,9 @@ export default function DonateWizard() {
           <Card className="p-4 bg-teal-50/50 border border-teal-200 text-xs text-teal-900 flex items-start gap-3">
             <Camera size={18} className="text-teal-700 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold">Photograph Verification Guidelines:</p>
+              <p className="font-semibold">{t('wizard.step2.guidelinesTitle')}</p>
               <p className="text-xs text-teal-800 leading-relaxed mt-0.5">
-                Please take clear, high-resolution photos of each medicine. We require at least 1 photo
-                showing the brand name, batch number, and expiration date on the original packaging.
-                Max {config.maxPhotos} photos per item (JPG, PNG, WebP up to 5MB).
+                {t('wizard.step2.guidelinesDesc', { max: config.maxPhotos })}
               </p>
             </div>
           </Card>
@@ -1936,7 +1948,11 @@ export default function DonateWizard() {
                       #{itemIdx + 1} {item.name}
                     </span>
                     <p className="text-xs text-text-muted">
-                      Batch: {item.batchNumber} • Photos: {item.photos?.length || 0} of {config.maxPhotos}
+                      {t('wizard.step2.photosCount', {
+                        batch: item.batchNumber,
+                        count: item.photos?.length || 0,
+                        max: config.maxPhotos,
+                      })}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -1949,13 +1965,13 @@ export default function DonateWizard() {
                         className="text-xs min-h-[36px]"
                       >
                         <ScanText size={13} />
-                        Scan all photos of this medicine
+                        {t('wizard.step2.scanAllPhotos')}
                       </Button>
                     )}
                     {(item.photos?.length || 0) >= 1 ? (
-                      <Badge color="success">Photo Attached</Badge>
+                      <Badge color="success">{t('wizard.step2.photoAttached')}</Badge>
                     ) : (
-                      <Badge color="danger">Photo Required</Badge>
+                      <Badge color="danger">{t('wizard.step2.photoRequired')}</Badge>
                     )}
                   </div>
                 </div>
@@ -1988,7 +2004,7 @@ export default function DonateWizard() {
                         ) : (
                           <div className="p-4 text-center">
                             <Spinner size="sm" />
-                            <p className="text-xs text-text-muted mt-1">Loading photo...</p>
+                            <p className="text-xs text-text-muted mt-1">{t('wizard.step2.loadingPhoto')}</p>
                           </div>
                         )}
 
@@ -2000,10 +2016,10 @@ export default function DonateWizard() {
                                 type="button"
                                 onClick={() => handleReadUploadedPhoto(itemIdx, photo, blobUrl)}
                                 className="px-2 py-1 rounded-full bg-teal-600 text-white text-[11px] font-medium hover:bg-teal-700 inline-flex items-center gap-1"
-                                title="Read details from this photo"
+                                title={t('wizard.step2.readDetailsTitle')}
                               >
                                 <ScanText size={12} />
-                                Read details
+                                {t('wizard.step2.readDetailsBtn')}
                               </button>
                               <button
                                 type="button"
@@ -2015,7 +2031,7 @@ export default function DonateWizard() {
                                   })
                                 }
                                 className="p-1.5 rounded-full bg-white/90 text-slate-800 hover:bg-white"
-                                title="View photo"
+                                title={t('wizard.step2.viewPhotoTitle')}
                               >
                                 <Eye size={13} />
                               </button>
@@ -2025,7 +2041,7 @@ export default function DonateWizard() {
                             type="button"
                             onClick={() => handlePhotoDelete(itemIdx, photo._id)}
                             className="p-1.5 rounded-full bg-rose-600 text-white hover:bg-rose-700"
-                            title="Delete photo"
+                            title={t('wizard.step2.deletePhotoTitle')}
                           >
                             <Trash2 size={13} />
                           </button>
@@ -2046,10 +2062,10 @@ export default function DonateWizard() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-heading font-semibold text-text-heading">
-                Pickup Address & Contact Details
+                {t('wizard.step3.title')}
               </h3>
               <p className="text-xs text-text-muted mt-0.5">
-                Specify where a volunteer or clinic courier can collect the verified medicines.
+                {t('wizard.step3.subtitle')}
               </p>
             </div>
             {lastPinAddress && (
@@ -2060,7 +2076,7 @@ export default function DonateWizard() {
                 onClick={handleApplyPinAddress}
                 className="min-h-[36px] text-xs whitespace-nowrap self-start sm:self-auto"
               >
-                Update address from pin
+                {t('wizard.step3.updateFromPin')}
               </Button>
             )}
           </div>
@@ -2073,7 +2089,7 @@ export default function DonateWizard() {
             >
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <AlertTriangle size={14} className="text-amber-600 shrink-0" aria-hidden="true" />
-                <span>Address does not match the pin</span>
+                <span>{t('wizard.step3.pinMismatch')}</span>
               </span>
               <Button
                 type="button"
@@ -2082,7 +2098,7 @@ export default function DonateWizard() {
                 onClick={handleApplyPinAddress}
                 className="min-h-[36px] text-xs bg-white border-amber-300 text-amber-900 hover:bg-amber-100/60 self-start sm:self-auto"
               >
-                Update address from pin
+                {t('wizard.step3.updateFromPin')}
               </Button>
             </div>
           )}
@@ -2090,8 +2106,8 @@ export default function DonateWizard() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
               <Input
-                label="Address Line / House or Landmark"
-                placeholder="e.g. Plot 12, Near Civil Hospital Road"
+                label={t('wizard.step3.line1Label')}
+                placeholder={t('wizard.step3.line1Placeholder')}
                 value={pickupAddress.line1}
                 onChange={(e) => handlePickupFieldChange('line1', e.target.value)}
                 required
@@ -2099,8 +2115,8 @@ export default function DonateWizard() {
             </div>
 
             <Input
-              label="Area / Village / Locality"
-              placeholder="e.g. Dondaicha, Andheri West"
+              label={t('wizard.step3.areaLabel')}
+              placeholder={t('wizard.step3.areaPlaceholder')}
               maxLength={80}
               value={pickupAddress.area || ''}
               onChange={(e) => handlePickupFieldChange('area', e.target.value)}
@@ -2108,8 +2124,8 @@ export default function DonateWizard() {
 
             <div>
               <Input
-                label="City / Town"
-                placeholder="e.g. Dondaicha, Solapur, Mumbai"
+                label={t('wizard.step3.cityLabel')}
+                placeholder={t('wizard.step3.cityPlaceholder')}
                 list="donate-city-suggestions"
                 value={pickupAddress.city}
                 onChange={(e) => handlePickupFieldChange('city', e.target.value)}
@@ -2123,8 +2139,8 @@ export default function DonateWizard() {
             </div>
 
             <Input
-              label="District"
-              placeholder="e.g. Dhule, Solapur"
+              label={t('wizard.step3.districtLabel')}
+              placeholder={t('wizard.step3.districtPlaceholder')}
               maxLength={80}
               value={pickupAddress.district || ''}
               onChange={(e) => handlePickupFieldChange('district', e.target.value)}
@@ -2135,17 +2151,17 @@ export default function DonateWizard() {
                 htmlFor="pickup-state-select"
                 className="block text-xs font-semibold text-text-heading mb-1.5"
               >
-                State / Union Territory <span className="text-rose-500">*</span>
+                {t('wizard.step3.stateLabel')} <span className="text-rose-500">*</span>
               </label>
               <select
                 id="pickup-state-select"
-                aria-label="State"
+                aria-label={t('wizard.step3.stateAria')}
                 value={pickupAddress.state}
                 onChange={(e) => handlePickupFieldChange('state', e.target.value)}
                 required
                 className="w-full min-h-[42px] px-3 py-2 text-xs rounded-xl bg-white border border-slate-200 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20"
               >
-                <option value="">Select state or UT...</option>
+                <option value="">{t('wizard.step3.selectState')}</option>
                 {INDIAN_STATES.map((st) => (
                   <option key={st} value={st}>
                     {st}
@@ -2155,8 +2171,8 @@ export default function DonateWizard() {
             </div>
 
             <Input
-              label="PIN Code (6 Digits)"
-              placeholder="e.g. 425408"
+              label={t('wizard.step3.pincodeLabel')}
+              placeholder={t('wizard.step3.pincodePlaceholder')}
               maxLength={6}
               inputMode="numeric"
               value={pickupAddress.pincode}
@@ -2167,8 +2183,8 @@ export default function DonateWizard() {
             />
 
             <Input
-              label="Contact Phone Number"
-              placeholder="e.g. 9876543210"
+              label={t('wizard.step3.phoneLabel')}
+              placeholder={t('wizard.step3.phonePlaceholder')}
               maxLength={10}
               value={contactPhone}
               onChange={(e) => setContactPhone(e.target.value)}
@@ -2177,25 +2193,26 @@ export default function DonateWizard() {
 
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-text-heading mb-1.5">
-                Preferred Pickup Time Window
+                {t('wizard.step3.timeSlotLabel')}
               </label>
               <select
-                aria-label="Preferred Pickup Time Window"
+                aria-label={t('wizard.step3.timeSlotAria')}
                 value={preferredTimeSlot}
                 onChange={(e) => setPreferredTimeSlot(e.target.value)}
                 className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-slate-200 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20"
               >
-                <option value="Morning (9 AM - 12 PM)">Morning (9 AM - 12 PM)</option>
-                <option value="Afternoon (12 PM - 4 PM)">Afternoon (12 PM - 4 PM)</option>
-                <option value="Evening (4 PM - 7 PM)">Evening (4 PM - 7 PM)</option>
-                <option value="Anytime (9 AM - 6 PM)">Anytime (9 AM - 6 PM)</option>
+                {TIME_SLOT_DEFS.map((slot) => (
+                  <option key={slot.value} value={slot.value}>
+                    {t(`wizard.timeSlots.${slot.key}`)}
+                  </option>
+                ))}
               </select>
             </div>
 
             <div className="sm:col-span-2">
               <Input
-                label="Pickup Landmark or Special Notes (Optional)"
-                placeholder="e.g. Near Community Park gate, ring doorbell"
+                label={t('wizard.step3.notesLabel')}
+                placeholder={t('wizard.step3.notesPlaceholder')}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
@@ -2205,10 +2222,15 @@ export default function DonateWizard() {
           {/* Interactive Pickup Map Picker (Google Maps with Leaflet backup) */}
           <div>
             <div className="text-xs font-semibold text-text-heading mb-1.5 flex items-center justify-between">
-              <span>Pinpoint Exact Pickup Location <span className="text-rose-500">*</span></span>
+              <span>
+                {t('wizard.step3.pinLocationLabel')} <span className="text-rose-500">*</span>
+              </span>
               {location && (
                 <span className="text-xs font-mono text-teal-800">
-                  {location.lat.toFixed(4)}° N, {location.lng.toFixed(4)}° E
+                  {t('wizard.step3.coordsFormat', {
+                    lat: location.lat.toFixed(4),
+                    lng: location.lng.toFixed(4),
+                  })}
                 </span>
               )}
             </div>
@@ -2228,9 +2250,9 @@ export default function DonateWizard() {
           <Card className="p-6 bg-white border border-slate-200 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-sm font-heading font-semibold text-text-heading">
-                Donation Summary Review
+                {t('wizard.step4.summaryTitle')}
               </h3>
-              <Badge color="info">{items.length} Medicine(s)</Badge>
+              <Badge color="info">{t('wizard.step4.medicinesCount', { count: items.length })}</Badge>
             </div>
 
             {/* Warnings Alert if any items will be rejected */}
@@ -2239,11 +2261,14 @@ export default function DonateWizard() {
                 <p className="font-semibold text-amber-800 flex items-center gap-1.5">
                   <AlertTriangle size={14} className="text-amber-600 flex-shrink-0" />
                   <span>
-                    Notice: {itemsWithWarningsCount} of your {items.length} item(s) violate donation safety rules.
+                    {t('wizard.step4.noticeTitle', {
+                      warnCount: itemsWithWarningsCount,
+                      total: items.length,
+                    })}
                   </span>
                 </p>
                 <p className="text-amber-700 text-xs">
-                  You can still submit; our automated engine will review each item individually. Non-compliant items will be rejected while safe items continue to pharmacist inspection.
+                  {t('wizard.step4.noticeDesc')}
                 </p>
               </div>
             )}
@@ -2260,17 +2285,24 @@ export default function DonateWizard() {
                     <div>
                       <p className="font-semibold text-text-heading">{item.name}</p>
                       <p className="text-xs text-text-muted mt-0.5">
-                        Batch: {item.batchNumber} • Expiry: {item.expiryDate} • Qty: {item.quantity} {item.unit}
+                        {t('wizard.step4.itemSummaryLine', {
+                          batch: item.batchNumber,
+                          expiry: item.expiryDate,
+                          qty: item.quantity,
+                          unit: item.unit,
+                        })}
                       </p>
                       {warnings.length > 0 && (
                         <p className="text-xs text-rose-600 font-semibold mt-1">
-                          Warning: {warnings[0].text}
+                          {t('wizard.step4.warningPrefix', { text: warnings[0].text })}
                         </p>
                       )}
                     </div>
                     <div className="text-right flex-shrink-0">
                       {getShelfLifeChip(item.expiryDate)}
-                      <p className="text-xs text-text-muted mt-1">{item.photos?.length || 0} photo(s)</p>
+                      <p className="text-xs text-text-muted mt-1">
+                        {t('wizard.step4.photoCountLine', { count: item.photos?.length || 0 })}
+                      </p>
                     </div>
                   </div>
                 );
@@ -2280,13 +2312,15 @@ export default function DonateWizard() {
             {/* Pickup Location Preview */}
             <div className="p-4 rounded-2xl bg-teal-50/40 border border-teal-100 text-xs space-y-3">
               <div>
-                <p className="font-semibold text-teal-900 mb-1">Pickup Information</p>
+                <p className="font-semibold text-teal-900 mb-1">{t('wizard.step4.pickupInfoTitle')}</p>
                 <p className="text-text-body">
                   {[
                     pickupAddress.line1,
                     pickupAddress.area,
                     pickupAddress.city,
-                    pickupAddress.district ? `${pickupAddress.district} District` : '',
+                    pickupAddress.district
+                      ? t('detail.districtSuffix', { district: pickupAddress.district })
+                      : '',
                     pickupAddress.state,
                   ]
                     .filter(Boolean)
@@ -2294,14 +2328,17 @@ export default function DonateWizard() {
                   {pickupAddress.pincode ? `- ${pickupAddress.pincode}` : ''}
                 </p>
                 <p className="text-xs text-text-muted mt-1">
-                  Phone: {contactPhone} • Window: {preferredTimeSlot}
+                  {t('wizard.step4.phoneWindowLine', {
+                    phone: contactPhone,
+                    window: preferredTimeSlot,
+                  })}
                 </p>
               </div>
               {location && (
                 <PreviewSwitch
                   value={location}
                   height="h-44"
-                  title="Pickup location preview"
+                  title={t('wizard.step4.pickupPreviewTitle')}
                 />
               )}
             </div>
@@ -2312,10 +2349,10 @@ export default function DonateWizard() {
             <div>
               <h3 className="text-sm font-heading font-semibold text-text-heading flex items-center gap-2">
                 <CheckSquare size={16} className="text-teal-700" />
-                <span>Mandatory Compliance Declarations</span>
+                <span>{t('wizard.step4.declarationsTitle')}</span>
               </h3>
               <p className="text-xs text-text-muted mt-0.5">
-                All declarations must be explicitly checked to guarantee pharmaceutical safety.
+                {t('wizard.step4.declarationsSub')}
               </p>
             </div>
 
@@ -2330,7 +2367,9 @@ export default function DonateWizard() {
                   className="rounded text-primary-700 focus:ring-teal-500 w-4 h-4 mt-0.5"
                 />
                 <span className="text-text-body leading-relaxed">
-                  I confirm that all donated medicines are in their <strong>original, sealed, and unused blister strips or bottles</strong> with no broken seals.
+                  {t('wizard.step4.decl1Before')}
+                  <strong>{t('wizard.step4.decl1Bold')}</strong>
+                  {t('wizard.step4.decl1After')}
                 </span>
               </label>
 
@@ -2344,7 +2383,9 @@ export default function DonateWizard() {
                   className="rounded text-primary-700 focus:ring-teal-500 w-4 h-4 mt-0.5"
                 />
                 <span className="text-text-body leading-relaxed">
-                  I confirm that all items have been stored in <strong>clean, dry room-temperature conditions</strong> away from extreme heat, moisture, or direct sunlight.
+                  {t('wizard.step4.decl2Before')}
+                  <strong>{t('wizard.step4.decl2Bold')}</strong>
+                  {t('wizard.step4.decl2After')}
                 </span>
               </label>
 
@@ -2358,7 +2399,9 @@ export default function DonateWizard() {
                   className="rounded text-primary-700 focus:ring-teal-500 w-4 h-4 mt-0.5"
                 />
                 <span className="text-text-body leading-relaxed">
-                  I confirm that none of these items are <strong>controlled, narcotic, habit-forming, or Schedule X pharmaceuticals</strong>.
+                  {t('wizard.step4.decl3Before')}
+                  <strong>{t('wizard.step4.decl3Bold')}</strong>
+                  {t('wizard.step4.decl3After')}
                 </span>
               </label>
 
@@ -2372,16 +2415,16 @@ export default function DonateWizard() {
                   className="rounded text-primary-700 focus:ring-teal-500 w-4 h-4 mt-0.5"
                 />
                 <span className="text-text-body leading-relaxed">
-                  I certify that all details, batch numbers, and photographs submitted are <strong>genuine and accurate to the best of my knowledge</strong>.
+                  {t('wizard.step4.decl4Before')}
+                  <strong>{t('wizard.step4.decl4Bold')}</strong>
+                  {t('wizard.step4.decl4After')}
                 </span>
               </label>
             </div>
 
             {/* Platform legal disclaimer */}
             <p className="text-xs text-text-muted leading-relaxed pt-2 border-t border-slate-100">
-              <strong>Compliance Notice:</strong> MediBridge is a software exchange platform. Donated
-              medicines are redistributed strictly through verified, licensed charitable institutions
-              and clinics following mandatory pharmacist physical inspection.
+              <strong>{t('wizard.step4.complianceTitle')}</strong> {t('wizard.step4.complianceBody')}
             </p>
           </Card>
         </div>
@@ -2399,7 +2442,7 @@ export default function DonateWizard() {
             className="text-xs"
           >
             <ArrowLeft size={14} className="mr-1.5" />
-            <span>Back</span>
+            <span>{t('wizard.nav.back')}</span>
           </Button>
         ) : (
           <div />
@@ -2417,11 +2460,11 @@ export default function DonateWizard() {
             {saving ? (
               <>
                 <Spinner size="xs" />
-                <span className="ml-1.5">Autosaving...</span>
+                <span className="ml-1.5">{t('wizard.nav.autosaving')}</span>
               </>
             ) : (
               <>
-                <span>Next Step</span>
+                <span>{t('wizard.nav.nextStep')}</span>
                 <ArrowRight size={14} className="ml-1.5" />
               </>
             )}
@@ -2444,12 +2487,12 @@ export default function DonateWizard() {
             {submitting ? (
               <>
                 <Spinner size="xs" />
-                <span className="ml-1.5">Screening Items...</span>
+                <span className="ml-1.5">{t('wizard.nav.screeningItems')}</span>
               </>
             ) : (
               <>
                 <ShieldCheck size={15} className="mr-1.5" />
-                <span>Submit donation</span>
+                <span>{t('wizard.nav.submitDonation')}</span>
               </>
             )}
           </Button>
@@ -2460,15 +2503,16 @@ export default function DonateWizard() {
       <Modal
         isOpen={submitConfirmOpen}
         onClose={() => setSubmitConfirmOpen(false)}
-        title="Submit Donation for Verification"
+        title={t('wizard.nav.confirmTitle')}
       >
         <div className="space-y-4 text-xs text-text-body">
           <p>
-            Are you sure you are ready to submit <strong>{items.length} medicine item(s)</strong>?
+            {t('wizard.nav.confirmDescBefore')}
+            <strong>{t('wizard.nav.confirmCount', { count: items.length })}</strong>
+            {t('wizard.nav.confirmDescAfter')}
           </p>
           <p className="text-text-muted">
-            Upon submission, our automated screening engine will verify expiry dates and regulatory
-            policies. Safe items will be immediately queued for inspection by licensed pharmacists.
+            {t('wizard.nav.confirmSub')}
           </p>
           <div className="flex justify-end gap-2 pt-3">
             <Button
@@ -2477,7 +2521,7 @@ export default function DonateWizard() {
               onClick={() => setSubmitConfirmOpen(false)}
               disabled={submitting}
             >
-              Review Details
+              {t('wizard.nav.reviewDetails')}
             </Button>
             <Button
               variant="primary"
@@ -2486,7 +2530,7 @@ export default function DonateWizard() {
               disabled={submitting}
               className="font-semibold"
             >
-              {submitting ? 'Screening...' : 'Submit donation'}
+              {submitting ? t('wizard.nav.screening') : t('wizard.nav.submitDonation')}
             </Button>
           </div>
         </div>
@@ -2538,7 +2582,7 @@ export default function DonateWizard() {
             allowAttachAsMedicinePhoto={ocrScanner.allowAttach}
             itemLabel={
               items[ocrScanner.itemIndex]?.name?.trim() ||
-              `Item #${ocrScanner.itemIndex + 1}`
+              t('wizard.result.itemFallback', { num: ocrScanner.itemIndex + 1 })
             }
           />
         </Suspense>
@@ -2549,6 +2593,7 @@ export default function DonateWizard() {
 
 // Sub-component: Item Dropzone
 function DropzoneItem({ onFileSelect, disabled }) {
+  const { t } = useTranslation('donor');
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: {
       'image/jpeg': ['.jpg', '.jpeg'],
@@ -2566,9 +2611,9 @@ function DropzoneItem({ onFileSelect, disabled }) {
     onDropRejected: (fileRejections) => {
       const err = fileRejections[0]?.errors[0];
       if (err?.code === 'file-too-large') {
-        toast.error('File size exceeds 5MB limit.');
+        toast.error(t('wizard.step2.fileTooLarge'));
       } else {
-        toast.error('Please upload a valid JPG, PNG, or WebP image.');
+        toast.error(t('wizard.step2.invalidImageType'));
       }
     },
   });
@@ -2585,9 +2630,10 @@ function DropzoneItem({ onFileSelect, disabled }) {
       <input {...getInputProps()} />
       <UploadCloud size={24} className="mx-auto text-teal-700 mb-1.5" />
       <p className="text-xs font-semibold text-text-heading">
-        Drag & drop packaging photo or <span className="text-teal-700 underline">browse</span>
+        {t('wizard.step2.dropzoneTextBefore')}
+        <span className="text-teal-700 underline">{t('wizard.step2.dropzoneBrowse')}</span>
       </p>
-      <p className="text-xs text-text-muted mt-0.5">JPG, PNG, WebP up to 5MB</p>
+      <p className="text-xs text-text-muted mt-0.5">{t('wizard.step2.dropzoneMax')}</p>
     </div>
   );
 }

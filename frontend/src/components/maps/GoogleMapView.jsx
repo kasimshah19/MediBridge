@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Map,
   AdvancedMarker,
@@ -208,7 +209,7 @@ export default function GoogleMapView({
   center = null,
   origin = null,
   circle = null,
-  originLabel = 'Your Location',
+  originLabel,
   radiusKm = null,
   fitBounds = true,
   markers = [],
@@ -223,8 +224,11 @@ export default function GoogleMapView({
   onCenterOnMe,
   locating = false,
   height = 'h-80 sm:h-96',
-  ariaLabel = 'Interactive locations map',
+  ariaLabel,
 }) {
+  const { t } = useTranslation('common');
+  const resolvedOriginLabel = originLabel || t('maps.defaultOriginLabel');
+  const resolvedAriaLabel = ariaLabel || t('maps.defaultMapViewAria');
   const mapState = useGoogleMapState();
   const mapId = mapState?.mapId || (import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || '').trim();
   const mapIdKey = useId();
@@ -299,7 +303,7 @@ export default function GoogleMapView({
     <div
       ref={containerRef}
       role="region"
-      aria-label={ariaLabel}
+      aria-label={resolvedAriaLabel}
       className={`relative rounded-2xl overflow-hidden border border-teal-900/15 shadow-[0_8px_24px_-6px_rgba(15,118,110,0.12)] bg-[#F7F6F2] ${height}`}
     >
       {inView ? (
@@ -339,7 +343,7 @@ export default function GoogleMapView({
           {originPoint && (
             <AdvancedMarker
               position={originPoint}
-              title={originLabel}
+              title={resolvedOriginLabel}
               zIndex={40}
             >
               <TeardropMarkerIcon kind="user" selected={false} />
@@ -360,7 +364,7 @@ export default function GoogleMapView({
                 <AdvancedMarker
                   key={marker.id}
                   position={{ lat: marker.lat, lng: marker.lng }}
-                  title={marker.label || 'Location'}
+                  title={marker.label || t('maps.nearbyLocationAlt')}
                   zIndex={isSelected ? 50 : 20}
                   onClick={() => handleMarkerSelect(marker)}
                 >
@@ -394,7 +398,7 @@ export default function GoogleMapView({
       ) : (
         <div className="w-full h-full flex items-center justify-center text-xs text-[#525252] gap-2">
           <MapPin size={15} className="text-[#0F766E]" />
-          <span>Loading map...</span>
+          <span>{t('maps.loadingMap')}</span>
         </div>
       )}
 
@@ -403,12 +407,12 @@ export default function GoogleMapView({
           type="button"
           onClick={onCenterOnMe}
           disabled={locating}
-          aria-label="Center on me"
-          title="Center on me"
+          aria-label={t('maps.centerOnMe')}
+          title={t('maps.centerOnMe')}
           className="absolute top-3 left-3 z-10 min-h-[40px] px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white border border-teal-900/15 shadow-sm text-xs font-medium text-[#171717] inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] disabled:opacity-60"
         >
           <Crosshair size={14} className={`text-[#0F766E] ${locating ? 'animate-spin' : ''}`} />
-          <span>Center on me</span>
+          <span>{t('maps.centerOnMe')}</span>
         </button>
       )}
     </div>

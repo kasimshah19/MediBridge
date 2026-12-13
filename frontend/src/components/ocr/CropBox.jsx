@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Crop, Maximize2 } from 'lucide-react';
 
 /**
@@ -6,6 +7,7 @@ import { Crop, Maximize2 } from 'lucide-react';
  * with "Scan whole photo" as the default mode.
  */
 export default function CropBox({ imageSrc, cropRect, onChange }) {
+  const { t } = useTranslation('donor');
   const containerRef = useRef(null);
   const imgRef = useRef(null);
   const [cropMode, setCropMode] = useState(Boolean(cropRect));
@@ -78,7 +80,7 @@ export default function CropBox({ imageSrc, cropRect, onChange }) {
             }`}
           >
             <Maximize2 size={14} />
-            Scan whole photo
+            {t('ocr.cropBox.scanWhole')}
           </button>
           <button
             type="button"
@@ -90,15 +92,15 @@ export default function CropBox({ imageSrc, cropRect, onChange }) {
             }`}
           >
             <Crop size={14} />
-            Crop text area
+            {t('ocr.cropBox.cropArea')}
           </button>
         </div>
 
         {naturalSize.width > 0 && (
           <span className="text-[11px] text-slate-500">
             {cropMode
-              ? 'Drag over the stamped expiry / batch region'
-              : `Full image (${naturalSize.width}x${naturalSize.height})`}
+              ? t('ocr.cropBox.dragHint')
+              : t('ocr.cropBox.fullImage', { width: naturalSize.width, height: naturalSize.height })}
           </span>
         )}
       </div>
@@ -116,7 +118,7 @@ export default function CropBox({ imageSrc, cropRect, onChange }) {
           <img
             ref={imgRef}
             src={imageSrc}
-            alt="Medicine packaging preview for scanning"
+            alt={t('ocr.cropBox.previewAlt')}
             onLoad={(e) =>
               setNaturalSize({
                 width: e.currentTarget.naturalWidth,

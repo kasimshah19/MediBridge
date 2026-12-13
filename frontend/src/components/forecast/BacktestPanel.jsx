@@ -1,13 +1,16 @@
+import { useTranslation } from 'react-i18next';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 
 /**
  * Displays rolling one-step-ahead backtest metrics vs naive baseline.
  */
 export default function BacktestPanel({ backtest, method = null }) {
+  const { t } = useTranslation('common');
+
   if (!backtest || backtest.count === 0) {
     return (
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
-        Not enough historical points to run a rolling accuracy check yet.
+        {t('forecast.backtest.notEnough')}
       </div>
     );
   }
@@ -18,9 +21,9 @@ export default function BacktestPanel({ backtest, method = null }) {
     <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900">Historical accuracy check (backtest)</h3>
+          <h3 className="text-sm font-semibold text-slate-900">{t('forecast.backtest.title')}</h3>
           <p className="text-xs text-slate-600">
-            Tested across {backtest.count} prior periods using one-step-ahead rolling estimates.
+            {t('forecast.backtest.testedAcross', { count: backtest.count })}
           </p>
         </div>
         <span
@@ -33,12 +36,12 @@ export default function BacktestPanel({ backtest, method = null }) {
           {backtest.beatsNaive ? (
             <>
               <CheckCircle2 size={13} aria-hidden="true" />
-              <span>Matches or beats last-period baseline</span>
+              <span>{t('forecast.backtest.beatsNaive')}</span>
             </>
           ) : (
             <>
               <AlertCircle size={13} aria-hidden="true" />
-              <span>Showing moving average fallback</span>
+              <span>{t('forecast.backtest.wmaFallback')}</span>
             </>
           )}
         </span>
@@ -46,25 +49,29 @@ export default function BacktestPanel({ backtest, method = null }) {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
         <div className="rounded-lg bg-slate-50 p-2.5 border border-slate-200/70">
-          <span className="text-slate-500 block">Backtest error (MAPE)</span>
+          <span className="text-slate-500 block">{t('forecast.backtest.mapeLabel')}</span>
           <strong className="text-slate-900 text-sm">
-            {errorValue !== null ? `about ${Math.round(errorValue)}%` : 'N/A'}
+            {errorValue !== null
+              ? t('forecast.backtest.aboutPct', { pct: Math.round(errorValue) })
+              : t('forecast.backtest.na')}
           </strong>
         </div>
         <div className="rounded-lg bg-slate-50 p-2.5 border border-slate-200/70">
-          <span className="text-slate-500 block">Symmetric error (sMAPE)</span>
+          <span className="text-slate-500 block">{t('forecast.backtest.smapeLabel')}</span>
           <strong className="text-slate-900 text-sm">
-            {backtest.smape !== null ? `${Math.round(backtest.smape)}%` : 'N/A'}
+            {backtest.smape !== null ? `${Math.round(backtest.smape)}%` : t('forecast.backtest.na')}
           </strong>
         </div>
         <div className="rounded-lg bg-slate-50 p-2.5 border border-slate-200/70">
-          <span className="text-slate-500 block">Mean error (MAE)</span>
+          <span className="text-slate-500 block">{t('forecast.backtest.maeLabel')}</span>
           <strong className="text-slate-900 text-sm">
-            {backtest.mae !== null ? `${backtest.mae} units` : 'N/A'}
+            {backtest.mae !== null
+              ? t('forecast.backtest.maeUnits', { mae: backtest.mae })
+              : t('forecast.backtest.na')}
           </strong>
         </div>
         <div className="rounded-lg bg-slate-50 p-2.5 border border-slate-200/70">
-          <span className="text-slate-500 block">Method</span>
+          <span className="text-slate-500 block">{t('forecast.backtest.methodLabel')}</span>
           <strong className="text-slate-900 font-mono text-xs">{method || 'wma'}</strong>
         </div>
       </div>

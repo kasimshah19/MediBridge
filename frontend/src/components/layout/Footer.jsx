@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Logo from '../common/Logo';
 
 export default function Footer() {
+  const { t } = useTranslation('common');
+
   return (
     <footer className="border-t border-neutral-900/8 bg-[#F7F6F2] mt-auto">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -9,41 +12,41 @@ export default function Footer() {
           <div className="md:col-span-2 space-y-3">
             <Logo size="md" />
             <p className="text-sm text-[#525252] max-w-md leading-relaxed">
-              MediBridge connects medicine donors, licensed pharmacists, and non-profit healthcare clinics with documented batch screening and QR custody records.
+              {t('footer.description')}
             </p>
           </div>
 
           <div>
-            <h5 className="text-xs font-medium text-[#171717] mb-3">Platform</h5>
+            <h5 className="text-xs font-medium text-[#171717] mb-3">{t('footer.platform')}</h5>
             <ul className="space-y-2 text-sm text-[#525252]">
-              <li><Link to="/#how-it-works" className="hover:text-[#171717] transition-colors">How it works</Link></li>
-              <li><Link to="/verify" className="hover:text-[#171717] transition-colors">Verify medicine QR</Link></li>
-              <li><Link to="/for-ngos" className="hover:text-[#171717] transition-colors">For NGOs and clinics</Link></li>
-
-              <li><Link to="/about" className="hover:text-[#171717] transition-colors">About</Link></li>
-              <li><Link to="/register" className="hover:text-[#171717] transition-colors">Register</Link></li>
+              <li><Link to="/#how-it-works" className="hover:text-[#171717] transition-colors">{t('footer.howItWorks')}</Link></li>
+              <li><Link to="/verify" className="hover:text-[#171717] transition-colors">{t('footer.verifyQr')}</Link></li>
+              <li><Link to="/for-ngos" className="hover:text-[#171717] transition-colors">{t('footer.forNgos')}</Link></li>
+              <li><Link to="/about" className="hover:text-[#171717] transition-colors">{t('footer.about')}</Link></li>
+              <li><Link to="/register" className="hover:text-[#171717] transition-colors">{t('footer.register')}</Link></li>
             </ul>
           </div>
 
           <div>
-            <h5 className="text-xs font-medium text-[#171717] mb-3">Compliance & legal</h5>
+            <h5 className="text-xs font-medium text-[#171717] mb-3">{t('footer.legal')}</h5>
             <ul className="space-y-2 text-sm text-[#525252]">
-              <li><Link to="/terms" className="hover:text-[#171717] transition-colors">Terms of service</Link></li>
-              <li><Link to="/privacy" className="hover:text-[#171717] transition-colors">Privacy policy</Link></li>
-              <li className="text-text-muted">Sealed packaging only</li>
-              <li className="text-text-muted">Minimum 60 days shelf life</li>
+              <li><Link to="/terms" className="hover:text-[#171717] transition-colors">{t('footer.terms')}</Link></li>
+              <li><Link to="/privacy" className="hover:text-[#171717] transition-colors">{t('footer.privacy')}</Link></li>
+              <li className="text-text-muted">{t('footer.sealedOnly')}</li>
+              <li className="text-text-muted">{t('footer.minShelfLife')}</li>
             </ul>
           </div>
         </div>
 
         <div className="pt-8 border-t border-neutral-900/8">
           <div className="p-4 rounded-xl bg-white border border-neutral-900/8 text-xs text-[#525252] leading-relaxed mb-6">
-            <strong className="font-medium text-[#171717]">Regulatory notice:</strong> MediBridge is an academic and technology demonstration platform. Medicines are redistributed only through licensed, verified institutions in line with applicable rules. Open strips, loose tablets, injections, narcotics, and cold-chain items are prohibited.
+            <strong className="font-medium text-[#171717]">{t('footer.regulatoryPrefix')}</strong>{' '}
+            {t('footer.regulatoryBody')}
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-text-muted gap-4">
-            <p>© {new Date().getFullYear()} MediBridge</p>
-            <p>Pharmacist-verified healthcare redistribution</p>
+            <p>{t('footer.copyright', { year: new Date().getFullYear() })}</p>
+            <p>{t('footer.taglineBottom')}</p>
           </div>
         </div>
       </div>

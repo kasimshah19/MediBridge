@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ShieldCheck, Clock, UserCheck, AlertCircle, Play, RefreshCw, Lock } from 'lucide-react';
 import Button from '../ui/Button';
 
@@ -10,6 +11,7 @@ export default function ClaimBanner({
   onRelease,
   loading = false,
 }) {
+  const { t } = useTranslation('pharmacist');
   const [timeLeftMinutes, setTimeLeftMinutes] = useState(claim?.minutesLeft || 0);
 
   useEffect(() => {
@@ -48,17 +50,17 @@ export default function ClaimBanner({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-xs sm:text-sm">Reserved for your review</span>
+              <span className="font-semibold text-xs sm:text-sm">{t('verification.claimBanner.reservedTitle')}</span>
               <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-white/80 border border-current">
-                Active session
+                {t('verification.claimBanner.activeSession')}
               </span>
             </div>
             <p className="text-xs text-slate-600 mt-0.5 flex items-center gap-1.5">
               <Clock size={12} className="text-slate-500" />
               <span>
                 {timeLeftMinutes > 0
-                  ? `${timeLeftMinutes} minutes remaining in verification lock`
-                  : 'Claim lock expired — please extend session to proceed'}
+                  ? t('verification.claimBanner.minsRemaining', { minutes: timeLeftMinutes })
+                  : t('verification.claimBanner.lockExpired')}
               </span>
             </p>
           </div>
@@ -73,7 +75,7 @@ export default function ClaimBanner({
             className="text-xs bg-white hover:bg-slate-50 border-slate-300"
           >
             <RefreshCw size={13} className="mr-1.5" />
-            Extend (60m)
+            {t('verification.claimBanner.extendBtn')}
           </Button>
           <Button
             size="sm"
@@ -82,7 +84,7 @@ export default function ClaimBanner({
             disabled={loading}
             className="text-xs text-slate-600 hover:text-rose-600 hover:bg-rose-50"
           >
-            Release Lock
+            {t('verification.claimBanner.releaseBtn')}
           </Button>
         </div>
       </div>
@@ -100,16 +102,20 @@ export default function ClaimBanner({
           <div>
             <div className="flex items-center gap-2">
               <span className="font-semibold text-xs sm:text-sm">
-                Under active review by {claim.claimedByName || 'another pharmacist'}
+                {t('verification.claimBanner.underReviewBy', {
+                  name: claim.claimedByName || t('verification.claimBanner.anotherPharmacist'),
+                })}
               </span>
               <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-white/80 border border-sky-300 text-sky-700">
-                Read-only mode
+                {t('verification.claimBanner.readOnlyBadge')}
               </span>
             </div>
             <p className="text-xs text-sky-800/80 mt-0.5 flex items-center gap-1.5">
               <Clock size={12} />
               <span>
-                {claim.minutesLeft || 0} minutes left in current claim session. If inactive, you can take over.
+                {t('verification.claimBanner.minsLeftInSession', {
+                  minutes: claim.minutesLeft || 0,
+                })}
               </span>
             </p>
           </div>
@@ -127,10 +133,10 @@ export default function ClaimBanner({
         </div>
         <div>
           <p className="font-semibold text-xs sm:text-sm text-slate-900">
-            Ready for Clinical Verification
+            {t('verification.claimBanner.readyTitle')}
           </p>
           <p className="text-xs text-slate-600 mt-0.5">
-            Claim this donation to reserve exclusive review rights for 60 minutes.
+            {t('verification.claimBanner.readyDesc')}
           </p>
         </div>
       </div>
@@ -142,7 +148,7 @@ export default function ClaimBanner({
         className="self-end sm:self-center text-xs bg-primary-700 hover:bg-primary-800 text-white shadow-sm"
       >
         <Play size={13} className="mr-1.5 fill-current" />
-        Start Review
+        {t('verification.claimBanner.startReviewBtn')}
       </Button>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   ClipboardCheck,
   Clock,
@@ -17,10 +18,16 @@ import EmptyState from '../../components/ui/EmptyState';
 import RequestError from '../../components/ui/RequestError';
 import PageHeader from '../../components/layout/PageHeader';
 import DecisionChip from '../../components/verification/DecisionChip';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getIntlLocale } from '../../i18n';
 
 export default function PharmacistDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation('pharmacist');
+  const intlLocale = getIntlLocale(i18n.language);
+
+  usePageMeta({ title: t('dashboard.pageTitle') });
 
   const [summary, setSummary] = useState(null);
   const [recentDecisions, setRecentDecisions] = useState([]);
@@ -47,13 +54,13 @@ export default function PharmacistDashboard() {
         setSummary(sumResult.value.data);
       } else {
         setSummary(null);
-        setSummaryError('Review summary could not be loaded. Your queue is still available.');
+        setSummaryError(t('dashboard.summaryLoadError'));
       }
       if (historyResult.status === 'fulfilled' && historyResult.value?.data) {
         setRecentDecisions(historyResult.value.data.history || []);
       } else {
         setRecentDecisions([]);
-        setHistoryError('Recent verification decisions could not be loaded.');
+        setHistoryError(t('dashboard.historyLoadError'));
       }
       setLoading(false);
     }
@@ -62,7 +69,7 @@ export default function PharmacistDashboard() {
     return () => {
       active = false;
     };
-  }, [attempt]);
+  }, [attempt, t]);
 
   if (loading) {
     return (
@@ -88,17 +95,23 @@ export default function PharmacistDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Clinical review workspace"
-        subtitle={`${pharmacyPrefix}License #${user?.pharmacistProfile?.licenseNumber || 'Active'} · ${user?.firstName || user?.name}`}
+        title={t('dashboard.title')}
+        subtitle={t('dashboard.subtitle', {
+          pharmacyPrefix,
+          license: user?.pharmacistProfile?.licenseNumber || t('dashboard.defaultLicense'),
+          name: user?.firstName || user?.name,
+        })}
         action={
           <Button variant="primary" size="md" onClick={() => navigate('/pharmacist/verification')}>
             <ClipboardCheck size={15} strokeWidth={1.5} />
-            <span>Open queue</span>
+            <span>{t('dashboard.openQueue')}</span>
           </Button>
         }
       />
 
-      {summaryError && <RequestError title="Unable to load review summary" message={summaryError} onRetry={retry} />}
+      {summaryError && (
+        <RequestError title={t('dashboard.unableLoadSummary')} message={summaryError} onRetry={retry} />
+      )}
 
       {summary?.criticalExpiryInQueue > 0 && (
         <div className="p-4 rounded-xl border border-[#DC2626]/20 bg-[#FEF2F2] text-[#991B1B] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -108,10 +121,10 @@ export default function PharmacistDashboard() {
             </div>
             <div>
               <p className="font-medium text-sm text-[#7F1D1D]">
-                {summary.criticalExpiryInQueue} medicine item{summary.criticalExpiryInQueue === 1 ? '' : 's'} with urgent expiry in queue
+                {t('dashboard.urgentExpiryCount', { count: summary.criticalExpiryInQueue })}
               </p>
               <p className="text-xs text-[#991B1B]/90 mt-0.5">
-                Pending batches with 90 or fewer days remaining shelf life.
+                {t('dashboard.urgentExpiryDesc')}
               </p>
             </div>
           </div>
@@ -122,7 +135,7 @@ export default function PharmacistDashboard() {
             onClick={() => navigate('/pharmacist/verification?sort=expiry_soonest')}
             className="self-end sm:self-center shrink-0"
           >
-            Review urgent items
+            {t('dashboard.reviewUrgentBtn')}
             <ArrowRight size={14} strokeWidth={1.5} />
           </Button>
         </div>
@@ -137,14 +150,15 @@ export default function PharmacistDashboard() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-medium text-sm text-[#171717]">
-                  Active review: <span className="custody-stamp">{primaryClaim.donationCode}</span>
+                  {t('dashboard.activeReviewPrefix')}{' '}
+                  <span className="custody-stamp">{primaryClaim.donationCode}</span>
                 </span>
                 <span className="custody-stamp text-xs font-medium px-2 py-0.5 rounded-md bg-white border border-[#0F766E]/20 text-[#0F766E]">
-                  {primaryClaim.minutesLeft} min left
+                  {t('dashboard.minutesLeft', { count: primaryClaim.minutesLeft })}
                 </span>
               </div>
               <p className="text-xs text-[#115E59]/90 mt-0.5">
-                Exclusive review reservation is active for this donation.
+                {t('dashboard.activeReviewDesc')}
               </p>
             </div>
           </div>
@@ -156,55 +170,59 @@ export default function PharmacistDashboard() {
             className="self-end sm:self-center shrink-0"
           >
             <Play size={13} strokeWidth={1.5} />
-            Resume verification
+            {t('dashboard.resumeVerification')}
           </Button>
         </div>
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          title="Awaiting review"
+          title={t('dashboard.statAwaiting')}
           value={summary?.awaitingReview ?? '—'}
-          description="Unclaimed donations in queue"
+          description={t('dashboard.statAwaitingDesc')}
         />
         <StatCard
-          title="In review by me"
+          title={t('dashboard.statInReview')}
           value={summary?.inReviewByMe ?? '—'}
-          description="Currently reserved"
+          description={t('dashboard.statInReviewDesc')}
         />
         <StatCard
-          title="Awaiting donor info"
+          title={t('dashboard.statAwaitingDonor')}
           value={summary?.awaitingDonorInfo ?? '—'}
-          description="Pending donor clarification"
+          description={t('dashboard.statAwaitingDonorDesc')}
         />
         <StatCard
-          title="Decided today"
+          title={t('dashboard.statDecidedToday')}
           value={summary?.decidedToday ?? '—'}
-          description="Reviews completed today"
+          description={t('dashboard.statDecidedTodayDesc')}
         />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <StatCard
-          title="Approved by me"
+          title={t('dashboard.statApproved')}
           value={summary?.approvedByMe ?? '—'}
-          description="Medicines cleared"
+          description={t('dashboard.statApprovedDesc')}
         />
         <StatCard
-          title="Rejected by me"
+          title={t('dashboard.statRejected')}
           value={summary?.rejectedByMe ?? '—'}
-          description="Non-compliant items blocked"
+          description={t('dashboard.statRejectedDesc')}
         />
         <StatCard
-          title="Avg turnaround (30d)"
-          value={Number.isFinite(summary?.avgReviewHoursLast30Days) ? `${summary.avgReviewHoursLast30Days}h` : '—'}
-          description="Submission to decision"
+          title={t('dashboard.statTurnaround')}
+          value={
+            Number.isFinite(summary?.avgReviewHoursLast30Days)
+              ? t('dashboard.hoursUnit', { hours: summary.avgReviewHoursLast30Days })
+              : '—'
+          }
+          description={t('dashboard.statTurnaroundDesc')}
         />
         <Link to="/pharmacist/verification?risk=flagged" className="block">
           <StatCard
-            title="Flagged in queue"
+            title={t('dashboard.statFlagged')}
             value={summary?.flaggedInQueue ?? '—'}
-            description="Automated attention hints"
+            description={t('dashboard.statFlaggedDesc')}
             className="h-full hover:border-neutral-900/20 transition-colors"
           />
         </Link>
@@ -213,27 +231,27 @@ export default function PharmacistDashboard() {
       <Card className="p-6">
         <div className="flex items-center justify-between pb-4 border-b border-neutral-900/8 mb-4">
           <div>
-            <h3 className="text-base font-medium text-[#171717]">Recent verification decisions</h3>
-            <p className="text-xs text-text-muted mt-0.5">Latest inspection records</p>
+            <h3 className="text-base font-medium text-[#171717]">{t('dashboard.recentTitle')}</h3>
+            <p className="text-xs text-text-muted mt-0.5">{t('dashboard.recentSubtitle')}</p>
           </div>
           <Link
             to="/pharmacist/history"
             className="text-xs font-medium text-[#0F766E] hover:underline flex items-center gap-1"
           >
-            View history
+            {t('dashboard.viewHistory')}
             <ArrowRight size={13} strokeWidth={1.5} />
           </Link>
         </div>
 
         {historyError ? (
-          <RequestError title="Unable to load recent decisions" message={historyError} onRetry={retry} />
+          <RequestError title={t('dashboard.unableLoadDecisions')} message={historyError} onRetry={retry} />
         ) : recentDecisions.length === 0 ? (
           <EmptyState
             variant="inset"
             icon={ClipboardCheck}
-            title="No decisions recorded yet"
-            description="Verified donations from the queue will appear in your decision log."
-            actionLabel="Go to verification queue"
+            title={t('dashboard.noDecisionsTitle')}
+            description={t('dashboard.noDecisionsDesc')}
+            actionLabel={t('dashboard.goToQueue')}
             onAction={() => navigate('/pharmacist/verification')}
           />
         ) : (
@@ -263,7 +281,7 @@ export default function PharmacistDashboard() {
                 <div className="flex items-center gap-3 self-end sm:self-center shrink-0">
                   <DecisionChip decision={item.decision} size="sm" />
                   <span className="text-text-muted custody-stamp text-xs">
-                    {new Date(item.verifiedAt).toLocaleDateString('en-IN', {
+                    {new Date(item.verifiedAt).toLocaleDateString(intlLocale, {
                       day: 'numeric',
                       month: 'short',
                     })}

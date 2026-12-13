@@ -1,25 +1,25 @@
 import RequestError from '../../components/ui/RequestError';
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Bell,
   CheckCircle2,
   Trash2,
   Clock,
   ExternalLink,
-  ShieldCheck,
-  AlertTriangle,
-  HeartHandshake,
-  Truck,
 } from 'lucide-react';
 import notificationApi from '../../api/notification.api';
 import usePageMeta from '../../hooks/usePageMeta';
 import { formatDateTimeIST } from '../../utils/format';
+import { getLocalizedNotification } from '../../utils/notifyI18n';
+import { getApiErrorMessage } from '../../utils/apiError';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
 
 export default function NotificationsPage() {
-  usePageMeta({ title: 'Notifications', noIndex: true });
+  const { t, i18n } = useTranslation(['notifications', 'common']);
+  usePageMeta({ title: t('notifications:title'), noIndex: true });
 
   const [notifications, setNotifications] = useState([]);
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -37,7 +37,7 @@ export default function NotificationsPage() {
     const request = ++requestSequence.current;
     try {
       setLoading(true);
-    setError(null);
+      setError(null);
       const res = await notificationApi.getNotifications({
         page,
         limit: 15,
@@ -51,7 +51,7 @@ export default function NotificationsPage() {
       setTotalPages(res.data.totalPages || 1);
     } catch (err) {
       if (request !== requestSequence.current) return;
-      setError(err.response?.data?.message || 'The request failed. Please try again.');
+      setError(getApiErrorMessage(err, t('notifications:loadErrorFallback')));
     } finally {
       if (request === requestSequence.current) setLoading(false);
     }
@@ -87,7 +87,7 @@ export default function NotificationsPage() {
     try {
       await notificationApi.deleteNotification(id);
       setNotifications((prev) => prev.filter((n) => n._id !== id));
-      setTotal((t) => Math.max(t - 1, 0));
+      setTotal((c) => Math.max(c - 1, 0));
     } catch (err) {
       console.error('Failed to delete notification:', err);
     }
@@ -108,10 +108,10 @@ export default function NotificationsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-[28px] font-medium text-[#171717] leading-[1.15]">
-            Notifications
+            {t('notifications:title')}
           </h1>
           <p className="text-sm text-[#525252] mt-1">
-            Updates on verifications, match requests, expiry alerts, and handovers
+            {t('notifications:pageSubtitle')}
           </p>
         </div>
 
@@ -122,7 +122,7 @@ export default function NotificationsPage() {
               disabled={loading || !!error}
               className="text-xs font-medium h-8 px-3 rounded-lg border border-neutral-900/10 bg-white text-[#171717] hover:bg-[#F4F4F5] transition-colors"
             >
-              Mark all read
+              {t('notifications:markAllRead')}
             </button>
           )}
 
@@ -131,7 +131,7 @@ export default function NotificationsPage() {
             disabled={loading || !!error}
             className="text-xs font-medium h-8 px-3 rounded-lg border border-neutral-900/10 bg-white text-[#525252] hover:bg-[#F4F4F5] transition-colors"
           >
-            Clear read
+            {t('notifications:clearRead')}
           </button>
         </div>
       </div>
@@ -150,7 +150,7 @@ export default function NotificationsPage() {
                 : 'bg-white border border-neutral-900/10 text-[#525252] hover:text-[#171717]'
             }`}
           >
-            All ({loading || error ? '—' : total})
+            {t('notifications:allCount', { count: loading || error ? '—' : total })}
           </button>
           <button
             onClick={() => {
@@ -163,7 +163,7 @@ export default function NotificationsPage() {
                 : 'bg-white border border-neutral-900/10 text-[#525252] hover:text-[#171717]'
             }`}
           >
-            <span>Unread</span>
+            <span>{t('notifications:unreadLabel')}</span>
             {!loading && !error && unreadCount > 0 && (
               <span className="px-1.5 py-0.5 bg-[#0F766E] text-white text-xs rounded">
                 {unreadCount}
@@ -173,7 +173,7 @@ export default function NotificationsPage() {
         </div>
 
         <select
-          aria-label="Filter notifications by type"
+          aria-label={t('notifications:filterCategoryAria')}
           value={typeFilter}
           onChange={(e) => {
             setTypeFilter(e.target.value);
@@ -181,14 +181,14 @@ export default function NotificationsPage() {
           }}
           className="h-8 px-3 rounded-lg border border-neutral-900/12 bg-white text-[#171717] text-xs font-normal outline-none focus:border-[#0F766E]"
         >
-          <option value="">All categories</option>
-          <option value="verification">Verification</option>
-          <option value="expiry_warning">Expiry warnings</option>
-          <option value="expiry_critical">Critical expiry</option>
-          <option value="expiry_expired">Expired items</option>
-          <option value="claim_received">Claims & matches</option>
-          <option value="handover_reminder">Handovers</option>
-          <option value="system">System & security</option>
+          <option value="">{t('notifications:categories.all')}</option>
+          <option value="verification">{t('notifications:categories.verification')}</option>
+          <option value="expiry_warning">{t('notifications:categories.expiry_warning')}</option>
+          <option value="expiry_critical">{t('notifications:categories.expiry_critical')}</option>
+          <option value="expiry_expired">{t('notifications:categories.expiry_expired')}</option>
+          <option value="claim_received">{t('notifications:categories.claim_received')}</option>
+          <option value="handover_reminder">{t('notifications:categories.handover_reminder')}</option>
+          <option value="system">{t('notifications:categories.system')}</option>
         </select>
       </div>
 
@@ -199,17 +199,19 @@ export default function NotificationsPage() {
             <Spinner size="md" />
           </div>
         ) : error ? (
-          <RequestError title="Unable to load notifications" message={error} onRetry={loadNotifications} />
+          <RequestError title={t('notifications:loadErrorTitle')} message={error} onRetry={loadNotifications} />
         ) : notifications.length === 0 ? (
           <div className="p-6">
             <EmptyState
-            variant="inset"
-              title={unreadOnly ? 'No unread notifications' : 'No notifications'}
-              description="Updates will appear here as donations and requests progress."
+              variant="inset"
+              title={unreadOnly ? t('notifications:emptyUnreadTitle') : t('notifications:emptyPageTitle')}
+              description={t('notifications:emptyPageDesc')}
             />
           </div>
         ) : (
-          notifications.map((item) => (
+          notifications.map((item) => {
+            const localized = getLocalizedNotification(item, t);
+            return (
             <div
               key={item._id}
               className={`p-4 sm:p-5 flex items-start justify-between gap-4 transition-colors ${
@@ -229,16 +231,16 @@ export default function NotificationsPage() {
 
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-[#171717]">{item.title}</span>
+                    <span className="text-sm font-medium text-[#171717]">{localized.title}</span>
                     {!item.isRead && (
                       <span className="w-1.5 h-1.5 rounded-full bg-[#0F766E] inline-block" />
                     )}
                   </div>
-                  <p className="text-sm text-[#525252] leading-relaxed">{item.message}</p>
+                  <p className="text-sm text-[#525252] leading-relaxed">{localized.message}</p>
                   <div className="flex items-center gap-3 pt-1 text-xs text-text-muted">
                     <span className="flex items-center gap-1 custody-stamp">
                       <Clock size={12} strokeWidth={1.5} />
-                      {formatDateTimeIST(item.createdAt)}
+                      {formatDateTimeIST(item.createdAt, i18n.language)}
                     </span>
 
                     {(item.link ||
@@ -248,7 +250,7 @@ export default function NotificationsPage() {
                         onClick={() => !item.isRead && handleMarkAsRead(item._id)}
                         className="text-[#0F766E] font-medium hover:underline inline-flex items-center gap-1"
                       >
-                        <span>Details</span>
+                        <span>{t('notifications:details')}</span>
                         <ExternalLink size={12} strokeWidth={1.5} />
                       </Link>
                     )}
@@ -261,7 +263,8 @@ export default function NotificationsPage() {
                   <button
                     onClick={() => handleMarkAsRead(item._id)}
                     className="p-1.5 text-text-muted hover:text-[#0F766E] rounded-lg hover:bg-[#F4F4F5] transition-colors"
-                    title="Mark as read"
+                    title={t('notifications:markRead')}
+                    aria-label={t('notifications:markRead')}
                   >
                     <CheckCircle2 size={16} strokeWidth={1.5} />
                   </button>
@@ -269,20 +272,22 @@ export default function NotificationsPage() {
                 <button
                   onClick={() => handleDelete(item._id)}
                   className="p-1.5 text-text-muted hover:text-[#DC2626] rounded-lg hover:bg-[#F4F4F5] transition-colors"
-                  title="Delete notification"
+                  title={t('notifications:deleteAria')}
+                  aria-label={t('notifications:deleteAria')}
                 >
                   <Trash2 size={16} strokeWidth={1.5} />
                 </button>
               </div>
             </div>
-          ))
+            );
+          })
         )}
       </div>
 
       {totalPages > 1 && (
         <div className="flex justify-between items-center text-xs text-text-muted px-1">
           <span className="tabular-nums">
-            Page {page} of {totalPages}
+            {t('common:pagination.pageOf', { page, total: totalPages })}
           </span>
           <div className="flex gap-2">
             <button
@@ -290,14 +295,14 @@ export default function NotificationsPage() {
               onClick={() => setPage((p) => Math.max(p - 1, 1))}
               className="h-8 px-3 border border-neutral-900/10 rounded-lg bg-white text-[#171717] disabled:opacity-40"
             >
-              Previous
+              {t('common:pagination.previous')}
             </button>
             <button
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
               className="h-8 px-3 border border-neutral-900/10 rounded-lg bg-white text-[#171717] disabled:opacity-40"
             >
-              Next
+              {t('common:pagination.next')}
             </button>
           </div>
         </div>

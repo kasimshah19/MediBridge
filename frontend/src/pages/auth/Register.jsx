@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -26,71 +27,75 @@ import usePageMeta from '../../hooks/usePageMeta';
 import AuthLayout from '../../layouts/AuthLayout';
 import Button from '../../components/ui/Button';
 import { useAuth, getDashboardPathForUser } from '../../context/AuthContext';
-
-const passwordPolicy = z
-  .string()
-  .min(8, 'Password must be at least 8 characters')
-  .regex(/[A-Z]/, 'Must contain at least 1 letter')
-  .regex(/[a-z]/, 'Must contain at least 1 lowercase letter')
-  .regex(/[0-9]/, 'Must contain at least 1 number');
+import { normalizeLanguageCode } from '../../i18n';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 const phoneRegex = /^[6-9]\d{9}$/;
 
-const registerSchema = z
-  .object({
-    role: z.enum(['donor', 'pharmacist', 'ngo']),
-    name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60),
-    email: z.string().trim().email('Please provide a valid email address'),
-    phone: z.string().trim().regex(phoneRegex, 'Enter a valid 10-digit Indian mobile number'),
-    city: z.string().trim().min(2, 'City is required'),
-    password: passwordPolicy,
-    confirmPassword: z.string().min(1, 'Please confirm your password'),
-
-    // Pharmacist fields
-    licenseNumber: z.string().trim().optional(),
-    pharmacyName: z.string().trim().optional(),
-    registrationState: z.string().trim().optional(),
-    experienceYears: z.coerce.number().min(0).optional(),
-
-    // NGO fields
-    organizationName: z.string().trim().optional(),
-    designation: z.string().trim().optional(),
-
-    terms: z.boolean().refine((val) => val === true, {
-      message: 'You must accept the terms and safety policy to register',
-    }),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  })
-  .refine(
-    (data) => {
-      if (data.role === 'pharmacist') {
-        return Boolean(data.licenseNumber && data.pharmacyName && data.registrationState);
-      }
-      return true;
-    },
-    {
-      message: 'License number, pharmacy name, and registration state are required',
-      path: ['licenseNumber'],
-    }
-  )
-  .refine(
-    (data) => {
-      if (data.role === 'ngo') {
-        return Boolean(data.organizationName && data.designation);
-      }
-      return true;
-    },
-    {
-      message: 'Organization name and designation are required for NGOs',
-      path: ['organizationName'],
-    }
-  );
-
 export default function Register() {
-  usePageMeta({ title: 'Create Account', noIndex: true });
+  const { t, i18n } = useTranslation(['auth', 'common']);
+  usePageMeta({ title: t('auth:register.pageTitle'), noIndex: true });
+
+  const registerSchema = useMemo(() => {
+    const passwordPolicy = z
+      .string()
+      .min(8, t('auth:register.validation.passwordMin'))
+      .regex(/[A-Z]/, t('auth:register.validation.passwordUpper'))
+      .regex(/[a-z]/, t('auth:register.validation.passwordLower'))
+      .regex(/[0-9]/, t('auth:register.validation.passwordNumber'));
+
+    return z
+      .object({
+        role: z.enum(['donor', 'pharmacist', 'ngo']),
+        name: z.string().trim().min(2, t('auth:register.validation.nameMin')).max(60),
+        email: z.string().trim().email(t('auth:register.validation.email')),
+        phone: z.string().trim().regex(phoneRegex, t('auth:register.validation.phone')),
+        city: z.string().trim().min(2, t('auth:register.validation.city')),
+        password: passwordPolicy,
+        confirmPassword: z.string().min(1, t('auth:register.validation.confirmRequired')),
+
+        licenseNumber: z.string().trim().optional(),
+        pharmacyName: z.string().trim().optional(),
+        registrationState: z.string().trim().optional(),
+        experienceYears: z.coerce.number().min(0).optional(),
+
+        organizationName: z.string().trim().optional(),
+        designation: z.string().trim().optional(),
+
+        terms: z.boolean().refine((val) => val === true, {
+          message: t('auth:register.validation.termsRequired'),
+        }),
+      })
+      .refine((data) => data.password === data.confirmPassword, {
+        message: t('auth:register.validation.passwordMismatch'),
+        path: ['confirmPassword'],
+      })
+      .refine(
+        (data) => {
+          if (data.role === 'pharmacist') {
+            return Boolean(data.licenseNumber && data.pharmacyName && data.registrationState);
+          }
+          return true;
+        },
+        {
+          message: t('auth:register.validation.pharmacistRequired'),
+          path: ['licenseNumber'],
+        }
+      )
+      .refine(
+        (data) => {
+          if (data.role === 'ngo') {
+            return Boolean(data.organizationName && data.designation);
+          }
+          return true;
+        },
+        {
+          message: t('auth:register.validation.ngoRequired'),
+          path: ['organizationName'],
+        }
+      );
+  }, [t]);
+
   const [step, setStep] = useState(1);
   const [selectedRole, setSelectedRole] = useState('donor');
   const [showPassword, setShowPassword] = useState(false);
@@ -126,7 +131,6 @@ export default function Register() {
 
   const watchedPassword = watch('password', '');
 
-  // Password strength meter calculation
   const getPasswordStrength = (pwd) => {
     let score = 0;
     if (pwd.length >= 8) score++;
@@ -135,33 +139,34 @@ export default function Register() {
     if (/[0-9]/.test(pwd)) score++;
     if (/[^A-Za-z0-9]/.test(pwd)) score++;
 
-    if (score <= 2) return { label: 'Weak', percent: 33, color: 'bg-rose-500' };
-    if (score <= 4) return { label: 'Medium', percent: 66, color: 'bg-amber-500' };
-    return { label: 'Strong', percent: 100, color: 'bg-emerald-500' };
+    if (score <= 2) return { label: t('auth:register.strength.weak'), percent: 33, color: 'bg-rose-500' };
+    if (score <= 4) return { label: t('auth:register.strength.medium'), percent: 66, color: 'bg-amber-500' };
+    return { label: t('auth:register.strength.strong'), percent: 100, color: 'bg-emerald-500' };
   };
 
   const strength = getPasswordStrength(watchedPassword);
+  const selectedRoleLabel = t(`common:roles.${selectedRole}`, { defaultValue: selectedRole });
 
   const roleCards = [
     {
       id: 'donor',
-      title: 'Medicine donor',
-      tagline: 'Donate unused, sealed medicines from home',
-      desc: 'Submit unopened blister strips or bottles and track redistribution.',
+      title: t('auth:register.roles.donor.title'),
+      tagline: t('auth:register.roles.donor.tagline'),
+      desc: t('auth:register.roles.donor.desc'),
       icon: Heart,
     },
     {
       id: 'pharmacist',
-      title: 'Licensed pharmacist',
-      tagline: 'Inspect and verify donated medicine packs',
-      desc: 'Review batch numbers, seal integrity, and expiry dates before approval.',
+      title: t('auth:register.roles.pharmacist.title'),
+      tagline: t('auth:register.roles.pharmacist.tagline'),
+      desc: t('auth:register.roles.pharmacist.desc'),
       icon: ShieldCheck,
     },
     {
       id: 'ngo',
-      title: 'NGO or charitable clinic',
-      tagline: 'Receive verified stock for patients',
-      desc: 'Request and claim pharmacist-cleared medicines matched nearby.',
+      title: t('auth:register.roles.ngo.title'),
+      tagline: t('auth:register.roles.ngo.tagline'),
+      desc: t('auth:register.roles.ngo.desc'),
       icon: Building2,
     },
   ];
@@ -174,25 +179,26 @@ export default function Register() {
   const onSubmit = async (values) => {
     setRegError('');
     try {
-      const user = await authRegister(values);
-      toast.success('Registration completed');
+      const preferredLanguage = normalizeLanguageCode(i18n.language);
+      const payload =
+        preferredLanguage !== 'en-XA' ? { ...values, preferredLanguage } : values;
+      const user = await authRegister(payload);
+      toast.success(t('auth:register.successToast'));
       const targetPath = getDashboardPathForUser(user);
       navigate(targetPath, { replace: true });
     } catch (err) {
-      const msg =
-        err.response?.data?.message || err.message || 'Registration failed. Please check your inputs.';
-      setRegError(msg);
+      setRegError(getApiErrorMessage(err, t('auth:register.fallbackError')));
     }
   };
 
   return (
     <AuthLayout
       artwork="network"
-      heading={step === 1 ? 'Create an account' : 'Account details'}
+      heading={step === 1 ? t('auth:register.headingStep1') : t('auth:register.headingStep2')}
       subheading={
         step === 1
-          ? 'Choose your role in the MediBridge exchange'
-          : `Completing registration for your ${selectedRole} account`
+          ? t('auth:register.subheadingStep1')
+          : t('auth:register.subheadingStep2', { role: selectedRoleLabel })
       }
     >
       {/* Progress Step Indicator */}
@@ -206,7 +212,7 @@ export default function Register() {
             {step === 2 ? <Check size={12} strokeWidth={2} /> : '1'}
           </span>
           <span className={step === 1 ? 'font-medium text-[#171717]' : 'text-text-muted'}>
-            Select role
+            {t('auth:register.step1Label')}
           </span>
         </div>
         <div className="h-px flex-1 bg-neutral-900/8 mx-3" />
@@ -219,7 +225,7 @@ export default function Register() {
             2
           </span>
           <span className={step === 2 ? 'font-medium text-[#171717]' : 'text-text-muted'}>
-            Account details
+            {t('auth:register.step2Label')}
           </span>
         </div>
       </div>
@@ -236,7 +242,7 @@ export default function Register() {
       {step === 1 && (
         <div className="space-y-3">
         <fieldset className="space-y-3">
-          <legend className="sr-only">Choose your role</legend>
+          <legend className="sr-only">{t('auth:register.chooseRoleSr')}</legend>
           {roleCards.map((card) => {
             const Icon = card.icon;
             const isSelected = selectedRole === card.id;
@@ -288,19 +294,19 @@ export default function Register() {
               onClick={() => setStep(2)}
               className="w-full"
             >
-              <span>Continue as {selectedRole}</span>
+              <span>{t('auth:register.continueAs', { role: selectedRoleLabel })}</span>
               <ArrowRight size={16} strokeWidth={1.5} />
             </Button>
           </div>
 
           <div className="pt-3 text-center">
             <p className="text-xs text-[#525252]">
-              Already have an account?{' '}
+              {t('auth:register.hasAccount')}{' '}
               <Link
                 to="/login"
                 className="font-medium text-[#0F766E] hover:text-[#115E59] hover:underline"
               >
-                Sign in
+                {t('auth:register.signIn')}
               </Link>
             </p>
           </div>
@@ -316,13 +322,13 @@ export default function Register() {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#525252] hover:text-[#171717] transition-colors mb-1"
           >
             <ArrowLeft size={14} strokeWidth={1.5} />
-            <span>Change role ({selectedRole})</span>
+            <span>{t('auth:register.changeRole', { role: selectedRoleLabel })}</span>
           </button>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[13px] font-medium text-[#171717] mb-1">
-                Full name
+                {t('auth:register.nameLabel')}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
@@ -331,7 +337,7 @@ export default function Register() {
                 <input
                   type="text"
                   {...register('name')}
-                  placeholder="Dr. Sunita Rao"
+                  placeholder={t('auth:register.namePlaceholder')}
                   className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                     errors.name ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
@@ -342,7 +348,7 @@ export default function Register() {
 
             <div>
               <label className="block text-[13px] font-medium text-[#171717] mb-1">
-                Email address
+                {t('auth:register.emailLabel')}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
@@ -351,7 +357,7 @@ export default function Register() {
                 <input
                   type="email"
                   {...register('email')}
-                  placeholder="user@example.com"
+                  placeholder={t('auth:register.emailPlaceholder')}
                   className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                     errors.email ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
@@ -364,7 +370,7 @@ export default function Register() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[13px] font-medium text-[#171717] mb-1">
-                Mobile number
+                {t('auth:register.phoneLabel')}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
@@ -373,7 +379,7 @@ export default function Register() {
                 <input
                   type="tel"
                   {...register('phone')}
-                  placeholder="9876543210"
+                  placeholder={t('auth:register.phonePlaceholder')}
                   className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                     errors.phone ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
@@ -384,7 +390,7 @@ export default function Register() {
 
             <div>
               <label className="block text-[13px] font-medium text-[#171717] mb-1">
-                City
+                {t('auth:register.cityLabel')}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
@@ -393,7 +399,7 @@ export default function Register() {
                 <input
                   type="text"
                   {...register('city')}
-                  placeholder="Pune"
+                  placeholder={t('auth:register.cityPlaceholder')}
                   className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                     errors.city ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
@@ -407,17 +413,17 @@ export default function Register() {
             <div className="p-4 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-3">
               <div className="flex items-center gap-2 text-xs font-medium text-[#171717]">
                 <FileBadge size={15} strokeWidth={1.5} className="text-[#0F766E]" />
-                <span>Pharmacist licensing credentials</span>
+                <span>{t('auth:register.pharmacistSection')}</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-[#525252] mb-1">
-                    Pharmacy license number *
+                    {t('auth:register.licenseNumberLabel')}
                   </label>
                   <input
                     type="text"
                     {...register('licenseNumber')}
-                    placeholder="MH-PHARM-2024-XXXX"
+                    placeholder={t('auth:register.licenseNumberPlaceholder')}
                     className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717] custody-stamp"
                   />
                   {errors.licenseNumber && (
@@ -426,24 +432,24 @@ export default function Register() {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#525252] mb-1">
-                    State council *
+                    {t('auth:register.registrationStateLabel')}
                   </label>
                   <input
                     type="text"
                     {...register('registrationState')}
-                    placeholder="Maharashtra"
+                    placeholder={t('auth:register.registrationStatePlaceholder')}
                     className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717]"
                   />
                 </div>
               </div>
               <div>
                 <label className="block text-xs font-medium text-[#525252] mb-1">
-                  Affiliated pharmacy or hospital *
+                  {t('auth:register.pharmacyNameLabel')}
                 </label>
                 <input
                   type="text"
                   {...register('pharmacyName')}
-                  placeholder="Apex Community Chemist"
+                  placeholder={t('auth:register.pharmacyNamePlaceholder')}
                   className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717]"
                 />
               </div>
@@ -454,17 +460,17 @@ export default function Register() {
             <div className="p-4 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-3">
               <div className="flex items-center gap-2 text-xs font-medium text-[#171717]">
                 <Briefcase size={15} strokeWidth={1.5} className="text-[#0F766E]" />
-                <span>Organization representation</span>
+                <span>{t('auth:register.ngoSection')}</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-[#525252] mb-1">
-                    Organization or clinic name *
+                    {t('auth:register.organizationNameLabel')}
                   </label>
                   <input
                     type="text"
                     {...register('organizationName')}
-                    placeholder="Seva Health Trust"
+                    placeholder={t('auth:register.organizationNamePlaceholder')}
                     className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717]"
                   />
                   {errors.organizationName && (
@@ -475,12 +481,12 @@ export default function Register() {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#525252] mb-1">
-                    Designation *
+                    {t('auth:register.designationLabel')}
                   </label>
                   <input
                     type="text"
                     {...register('designation')}
-                    placeholder="Medical Coordinator"
+                    placeholder={t('auth:register.designationPlaceholder')}
                     className="w-full h-9 px-3 rounded-lg border border-neutral-900/12 bg-white text-xs text-[#171717]"
                   />
                 </div>
@@ -491,7 +497,7 @@ export default function Register() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[13px] font-medium text-[#171717] mb-1">
-                Password
+                {t('auth:register.passwordLabel')}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
@@ -500,7 +506,7 @@ export default function Register() {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   {...register('password')}
-                  placeholder="Minimum 8 characters"
+                  placeholder={t('auth:register.passwordPlaceholder')}
                   className={`w-full h-10 pl-9 pr-9 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                     errors.password ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
@@ -508,6 +514,7 @@ export default function Register() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={t('auth:login.togglePasswordAria')}
                   className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-muted hover:text-[#171717]"
                 >
                   {showPassword ? <EyeOff size={15} strokeWidth={1.5} /> : <Eye size={15} strokeWidth={1.5} />}
@@ -520,7 +527,7 @@ export default function Register() {
 
             <div>
               <label className="block text-[13px] font-medium text-[#171717] mb-1">
-                Confirm password
+                {t('auth:register.confirmPasswordLabel')}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
@@ -529,7 +536,7 @@ export default function Register() {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   {...register('confirmPassword')}
-                  placeholder="Re-enter password"
+                  placeholder={t('auth:register.confirmPasswordPlaceholder')}
                   className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                     errors.confirmPassword ? 'border-[#DC2626]' : 'border-neutral-900/12'
                   }`}
@@ -546,7 +553,7 @@ export default function Register() {
           {watchedPassword && (
             <div className="p-2.5 rounded-lg bg-[#FAFAFA] border border-neutral-900/8 space-y-1.5">
               <div className="flex justify-between text-xs">
-                <span className="text-text-muted">Strength</span>
+                <span className="text-text-muted">{t('auth:register.strengthLabel')}</span>
                 <span className="font-medium text-[#171717]">{strength.label}</span>
               </div>
               <div className="h-1 w-full bg-neutral-200 rounded-full overflow-hidden">
@@ -557,13 +564,13 @@ export default function Register() {
               </div>
               <div className="grid grid-cols-3 gap-1 text-xs text-text-muted pt-0.5">
                 <span className={watchedPassword.length >= 8 ? 'text-success' : ''}>
-                  8+ chars
+                  {t('auth:register.ruleChars')}
                 </span>
                 <span className={/[A-Z]/.test(watchedPassword) ? 'text-success' : ''}>
-                  1 uppercase
+                  {t('auth:register.ruleUpper')}
                 </span>
                 <span className={/[0-9]/.test(watchedPassword) ? 'text-success' : ''}>
-                  1 number
+                  {t('auth:register.ruleNumber')}
                 </span>
               </div>
             </div>
@@ -577,7 +584,7 @@ export default function Register() {
                 className="w-4 h-4 rounded text-[#0F766E] border-neutral-300 focus:ring-[#0F766E]/30 mt-0.5"
               />
               <span className="text-xs text-[#525252] leading-snug">
-                I certify that registered medicines donated or verified are sealed and unexpired.
+                {t('auth:register.termsLabel')}
               </span>
             </label>
             {errors.terms && (
@@ -593,7 +600,7 @@ export default function Register() {
               loading={isSubmitting}
               className="w-full"
             >
-              <span>Create {selectedRole} account</span>
+              <span>{t('auth:register.submit', { role: selectedRoleLabel })}</span>
               <ArrowRight size={16} strokeWidth={1.5} />
             </Button>
           </div>

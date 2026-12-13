@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getIntlLocale } from '../../i18n';
 import { Clock, AlertTriangle } from 'lucide-react';
 
 export default function ResponseCountdown({ expiresAt, className = '' }) {
+  const { t, i18n } = useTranslation('common');
+  const intlLocale = getIntlLocale(i18n.language);
   const [timeLeft, setTimeLeft] = useState('');
   const [isUrgent, setIsUrgent] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
@@ -16,7 +20,7 @@ export default function ResponseCountdown({ expiresAt, className = '' }) {
 
       if (diff <= 0) {
         setIsExpired(true);
-        setTimeLeft('Window Expired');
+        setTimeLeft(t('matching.countdown.expired'));
         return;
       }
 
@@ -28,16 +32,16 @@ export default function ResponseCountdown({ expiresAt, className = '' }) {
       if (hours > 24) {
         const days = Math.floor(hours / 24);
         const remHours = hours % 24;
-        setTimeLeft(`${days}d ${remHours}h left`);
+        setTimeLeft(t('matching.countdown.daysHoursLeft', { days, hours: remHours }));
       } else {
-        setTimeLeft(`${hours}h ${minutes}m left`);
+        setTimeLeft(t('matching.countdown.hoursMinutesLeft', { hours, minutes }));
       }
     };
 
     calculate();
     const interval = setInterval(calculate, 60000);
     return () => clearInterval(interval);
-  }, [expiresAt]);
+  }, [expiresAt, t]);
 
   if (!expiresAt) return null;
 
@@ -50,7 +54,7 @@ export default function ResponseCountdown({ expiresAt, className = '' }) {
           ? 'bg-rose-50 text-rose-700 border border-rose-200/80  font-semibold'
           : 'bg-amber-50 text-amber-800 border border-amber-200/80'
       } ${className}`}
-      title={new Date(expiresAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+      title={new Date(expiresAt).toLocaleString(intlLocale, { timeZone: 'Asia/Kolkata' })}
     >
       {isUrgent ? (
         <AlertTriangle className="w-3.5 h-3.5 text-rose-600 flex-shrink-0" />

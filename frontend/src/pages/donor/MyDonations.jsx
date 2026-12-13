@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Package,
   Search,
@@ -26,19 +27,27 @@ import Modal from '../../components/ui/Modal';
 import StatusBadge from '../../components/common/StatusBadge';
 import { getMyDonations, deleteDraftDonation } from '../../api/donation.api';
 import { useDebounce } from '../../hooks/useDebounce';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
+import { getIntlLocale } from '../../i18n';
 
 const TABS = [
-  { id: 'all', label: 'All', countKey: 'all' },
-  { id: 'draft', label: 'Drafts', countKey: 'draft' },
-  { id: 'under_verification', label: 'In Review', countKey: 'under_verification' },
-  { id: 'more_info_required', label: 'Needs Response', countKey: 'needsResponse' },
-  { id: 'approved', label: 'Approved', countKey: 'approved' },
-  { id: 'rejected', label: 'Rejected', countKey: 'rejected' },
-  { id: 'cancelled', label: 'Cancelled', countKey: 'cancelled' },
+  { id: 'all', countKey: 'all' },
+  { id: 'draft', countKey: 'draft' },
+  { id: 'under_verification', countKey: 'under_verification' },
+  { id: 'more_info_required', countKey: 'needsResponse' },
+  { id: 'approved', countKey: 'approved' },
+  { id: 'rejected', countKey: 'rejected' },
+  { id: 'cancelled', countKey: 'cancelled' },
 ];
 
 export default function MyDonations() {
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation(['donor', 'common']);
+  const intlLocale = getIntlLocale(i18n.language);
+
+  usePageMeta({ title: t('myDonations.pageTitle') });
+
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get('tab') || searchParams.get('status') || 'all';
 
@@ -73,7 +82,7 @@ export default function MyDonations() {
         setCounts(res.data.counts || {});
       }
     } catch (err) {
-      const msg = err.response?.data?.message || 'Failed to fetch donations.';
+      const msg = getApiErrorMessage(err, t('myDonations.fetchError'));
       setError(msg);
       toast.error(msg);
     } finally {
@@ -90,11 +99,11 @@ export default function MyDonations() {
     try {
       setDeleting(true);
       await deleteDraftDonation(deleteTarget._id);
-      toast.success('Draft donation deleted.');
+      toast.success(t('myDonations.deletedToast'));
       setDeleteTarget(null);
       fetchDonations(pagination.page);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to delete draft.');
+      toast.error(getApiErrorMessage(err, t('myDonations.deleteError')));
     } finally {
       setDeleting(false);
     }
@@ -105,17 +114,17 @@ export default function MyDonations() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-[28px] font-medium text-[#171717] leading-[1.15] tracking-[-0.01em]">
-            My donations
+            {t('myDonations.title')}
           </h1>
           <p className="text-sm text-[#525252] mt-1">
-            Verification status, screening results, and handover history
+            {t('myDonations.subtitle')}
           </p>
         </div>
 
         <Link to="/donor/donate">
           <Button variant="primary" size="md">
             <PlusCircle size={15} strokeWidth={1.5} />
-            <span>New donation</span>
+            <span>{t('myDonations.newDonation')}</span>
           </Button>
         </Link>
       </div>
@@ -125,14 +134,14 @@ export default function MyDonations() {
           <div className="flex items-center gap-2.5">
             <AlertTriangle size={16} strokeWidth={1.5} className="text-[#B45309] shrink-0" />
             <span className="text-[#92400E]">
-              <strong className="font-medium tabular-nums">{counts.needsResponse} donation(s)</strong> awaiting clarification or photos requested by a pharmacist.
+              {t('myDonations.needsResponseBanner', { count: counts.needsResponse })}
             </span>
           </div>
           <button
             onClick={() => setActiveTab('more_info_required')}
             className="h-8 px-3 rounded-lg bg-white border border-neutral-900/10 hover:bg-[#FAFAFA] text-[#171717] font-medium text-xs shrink-0 transition-colors"
           >
-            Review
+            {t('myDonations.reviewAction')}
           </button>
         </div>
       )}
@@ -156,7 +165,7 @@ export default function MyDonations() {
                       : 'bg-[#F4F4F5] text-[#525252] hover:text-[#171717]'
                   }`}
                 >
-                  <span>{tab.label}</span>
+                  <span>{t(`myDonations.tabs.${tab.id}`)}</span>
                   <span
                     className={`px-1.5 py-0.5 rounded text-xs tabular-nums ${
                       isActive
@@ -177,7 +186,7 @@ export default function MyDonations() {
             <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
             <input
               type="text"
-              placeholder="Search"
+              placeholder={t('myDonations.searchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full h-8 pl-8 pr-3 text-xs rounded-lg bg-white border border-neutral-900/12 outline-none focus:border-[#0F766E]"
@@ -189,7 +198,7 @@ export default function MyDonations() {
       {loading ? (
         <Card className="p-12 flex flex-col items-center gap-2">
           <Spinner size="md" />
-          <p className="text-xs text-text-muted">Loading donations</p>
+          <p className="text-xs text-text-muted">{t('myDonations.loading')}</p>
         </Card>
       ) : error ? (
         <Card role="alert" className="p-8 text-center space-y-3 border-[#B91C1C]/20 bg-[#FEF2F2]/60">
@@ -197,7 +206,7 @@ export default function MyDonations() {
             <AlertOctagon size={18} strokeWidth={1.5} />
           </div>
           <div className="space-y-1 max-w-md mx-auto">
-            <h2 className="text-sm font-medium text-[#991B1B]">Unable to load donations</h2>
+            <h2 className="text-sm font-medium text-[#991B1B]">{t('myDonations.unableLoad')}</h2>
             <p className="text-xs text-[#7F1D1D]">{error}</p>
           </div>
           <div>
@@ -207,7 +216,7 @@ export default function MyDonations() {
               size="sm"
               onClick={() => fetchDonations(pagination.page || 1)}
             >
-              Retry
+              {t('common:actions.retry')}
             </Button>
           </div>
         </Card>
@@ -217,24 +226,30 @@ export default function MyDonations() {
             variant="inset"
             icon={Package}
             illustration={!search && activeTab === 'all' ? <DonationRecordArtwork /> : null}
-            title={search ? 'No matching donations' : activeTab === 'all' ? 'Your donation record starts here' : 'No donations in this tab'}
+            title={
+              search
+                ? t('myDonations.emptySearchTitle')
+                : activeTab === 'all'
+                ? t('myDonations.emptyAllTitle')
+                : t('myDonations.emptyTabTitle')
+            }
             description={
               search
-                ? `No donations found matching "${search}".`
+                ? t('myDonations.emptySearchDesc', { search })
                 : activeTab === 'all'
-                  ? 'Submit sealed medicines to start your donation history. Follow each review and handover here.'
-                  : 'No donations recorded under this status.'
+                  ? t('myDonations.emptyAllDesc')
+                  : t('myDonations.emptyTabDesc')
             }
             action={
               search || activeTab !== 'all' ? (
                 <Button variant="outline" size="sm" onClick={() => { if (!search) setActiveTab('all'); setSearch(''); }}>
-                  {search ? 'Clear search' : 'Reset filters'}
+                  {search ? t('myDonations.clearSearch') : t('myDonations.resetFilters')}
                 </Button>
               ) : (
               <Link to="/donor/donate">
                 <Button variant="outline" size="sm">
                   <PlusCircle size={14} strokeWidth={1.5} />
-                  Submit donation
+                  {t('myDonations.submitDonation')}
                 </Button>
               </Link>
               )
@@ -247,12 +262,12 @@ export default function MyDonations() {
             <table className="w-full text-left text-xs">
               <thead className="bg-[#FAFAFA] border-b border-neutral-900/8 text-text-muted">
                 <tr>
-                  <th className="py-3 px-5 font-medium">Donation code</th>
-                  <th className="py-3 px-5 font-medium">Medicines</th>
-                  <th className="py-3 px-5 font-medium">Pickup location</th>
-                  <th className="py-3 px-5 font-medium">Status</th>
-                  <th className="py-3 px-5 font-medium">Submitted</th>
-                  <th className="py-3 px-5 font-medium text-right">Actions</th>
+                  <th className="py-3 px-5 font-medium">{t('myDonations.colCode')}</th>
+                  <th className="py-3 px-5 font-medium">{t('myDonations.colMedicines')}</th>
+                  <th className="py-3 px-5 font-medium">{t('myDonations.colPickup')}</th>
+                  <th className="py-3 px-5 font-medium">{t('myDonations.colStatus')}</th>
+                  <th className="py-3 px-5 font-medium">{t('myDonations.colSubmitted')}</th>
+                  <th className="py-3 px-5 font-medium text-right">{t('myDonations.colActions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-900/8">
@@ -260,17 +275,19 @@ export default function MyDonations() {
                   <tr key={don._id} className="hover:bg-slate-50/60 transition-colors">
                     {/* Code */}
                     <td className="py-3.5 px-5 font-mono font-semibold text-teal-900">
-                      {don.donationCode || <span className="text-amber-700 italic">DRAFT</span>}
+                      {don.donationCode || <span className="text-amber-700 italic">{t('dashboard.draftBadge')}</span>}
                     </td>
 
                     {/* Medicines */}
                     <td className="py-3.5 px-5">
                       <p className="font-semibold text-text-heading line-clamp-1 max-w-xs">
-                        {don.items?.map((i) => i.name).join(', ') || 'No medicines'}
+                        {don.items?.map((i) => i.name).join(', ') || t('myDonations.noMedicines')}
                       </p>
                       <p className="text-xs text-text-muted">
-                        {don.items?.length || 0} item(s) • Total Qty:{' '}
-                        {don.items?.reduce((acc, curr) => acc + (curr.quantity || 0), 0)}
+                        {t('myDonations.totalQty', {
+                          count: don.items?.length || 0,
+                          qty: don.items?.reduce((acc, curr) => acc + (curr.quantity || 0), 0) || 0,
+                        })}
                       </p>
                     </td>
 
@@ -289,7 +306,7 @@ export default function MyDonations() {
 
                     {/* Date */}
                     <td className="py-3.5 px-5 text-text-muted">
-                      {new Date(don.submittedAt || don.createdAt).toLocaleDateString('en-IN', {
+                      {new Date(don.submittedAt || don.createdAt).toLocaleDateString(intlLocale, {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',
@@ -302,7 +319,7 @@ export default function MyDonations() {
                         <>
                           <Link to={`/donor/donate/${don._id}`}>
                             <Button variant="outline" size="xs" className="text-teal-700">
-                              Continue
+                              {t('myDonations.continueBtn')}
                             </Button>
                           </Link>
                           <Button
@@ -318,7 +335,7 @@ export default function MyDonations() {
                         <Link to={`/donor/donations/${don._id}`}>
                           <Button variant="outline" size="xs" className="text-slate-700">
                             <Eye size={12} className="mr-1" />
-                            Details
+                            {t('myDonations.detailsBtn')}
                           </Button>
                         </Link>
                       )}
@@ -335,23 +352,23 @@ export default function MyDonations() {
               <Card key={don._id} className="p-4 bg-white border border-slate-200 shadow-soft space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-semibold text-teal-900">
-                    {don.donationCode || <span className="text-amber-700">DRAFT</span>}
+                    {don.donationCode || <span className="text-amber-700">{t('dashboard.draftBadge')}</span>}
                   </span>
                   <StatusBadge status={don.status} size="xs" />
                 </div>
 
                 <div>
                   <p className="text-xs font-semibold text-text-heading">
-                    {don.items?.map((i) => i.name).join(', ') || 'No medicines added'}
+                    {don.items?.map((i) => i.name).join(', ') || t('myDonations.noMedicinesAdded')}
                   </p>
                   <p className="text-xs text-text-muted mt-0.5">
-                    {don.items?.length || 0} item(s) • {don.pickupAddress?.city}
+                    {t('dashboard.itemCount', { count: don.items?.length || 0 })} • {don.pickupAddress?.city}
                   </p>
                 </div>
 
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
                   <span className="text-text-muted text-xs">
-                    {new Date(don.createdAt).toLocaleDateString()}
+                    {new Date(don.createdAt).toLocaleDateString(intlLocale)}
                   </span>
 
                   <div className="flex items-center gap-2">
@@ -359,7 +376,7 @@ export default function MyDonations() {
                       <>
                         <Link to={`/donor/donate/${don._id}`}>
                           <Button variant="outline" size="xs" className="text-teal-700 py-1">
-                            Continue
+                            {t('myDonations.continueBtn')}
                           </Button>
                         </Link>
                         <Button
@@ -374,7 +391,7 @@ export default function MyDonations() {
                     ) : (
                       <Link to={`/donor/donations/${don._id}`}>
                         <Button variant="outline" size="xs" className="text-slate-700 py-1">
-                          Details
+                          {t('myDonations.detailsBtn')}
                           <ArrowRight size={12} className="ml-1" />
                         </Button>
                       </Link>
@@ -389,13 +406,17 @@ export default function MyDonations() {
           {pagination.totalPages > 1 && (
             <div className="flex items-center justify-between pt-2">
               <p className="text-xs text-text-muted">
-                Showing page {pagination.page} of {pagination.totalPages} ({pagination.total} donations)
+                {t('myDonations.paginationSummary', {
+                  page: pagination.page,
+                  totalPages: pagination.totalPages,
+                  total: pagination.total,
+                })}
               </p>
               <div className="flex items-center gap-1.5">
                 <Button
                   variant="outline"
                   size="sm"
-                  aria-label="Previous page"
+                  aria-label={t('myDonations.prevPageAria')}
                   onClick={() => fetchDonations(pagination.page - 1)}
                   disabled={pagination.page <= 1}
                   className="px-2.5 py-1 text-xs"
@@ -405,7 +426,7 @@ export default function MyDonations() {
                 <Button
                   variant="outline"
                   size="sm"
-                  aria-label="Next page"
+                  aria-label={t('myDonations.nextPageAria')}
                   onClick={() => fetchDonations(pagination.page + 1)}
                   disabled={pagination.page >= pagination.totalPages}
                   className="px-2.5 py-1 text-xs"
@@ -422,13 +443,10 @@ export default function MyDonations() {
       <Modal
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
-        title="Delete Draft Donation"
+        title={t('myDonations.deleteModalTitle')}
       >
         <div className="space-y-4 text-xs text-text-body">
-          <p>
-            Are you sure you want to permanently delete this draft donation? Any uploaded medicine
-            photographs will also be removed from storage.
-          </p>
+          <p>{t('myDonations.deleteModalDesc')}</p>
           <div className="flex justify-end gap-2 pt-3">
             <Button
               variant="outline"
@@ -436,7 +454,7 @@ export default function MyDonations() {
               onClick={() => setDeleteTarget(null)}
               disabled={deleting}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               variant="primary"
@@ -445,7 +463,7 @@ export default function MyDonations() {
               disabled={deleting}
               className="bg-rose-600 hover:bg-rose-700 font-semibold"
             >
-              {deleting ? 'Deleting...' : 'Confirm Delete'}
+              {deleting ? t('myDonations.deleting') : t('myDonations.confirmDelete')}
             </Button>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { Crosshair, Move } from 'lucide-react';
@@ -62,7 +63,7 @@ function TouchPanSync({ enabled }) {
 export default function LeafletMapView({
   center = null,
   origin = null,
-  originLabel = 'Your Location',
+  originLabel,
   radiusKm = null,
   circle = null,
   fitBounds = true,
@@ -77,8 +78,11 @@ export default function LeafletMapView({
   locating = false,
   interactive = true,
   height = 'h-80 sm:h-96',
-  ariaLabel = 'Interactive locations map',
+  ariaLabel,
 }) {
+  const { t } = useTranslation('common');
+  const resolvedOriginLabel = originLabel || t('maps.defaultOriginLabel');
+  const resolvedAriaLabel = ariaLabel || t('maps.defaultMapViewAria');
   const originPoint = useMemo(() => toLatLng(origin), [origin]);
   const circleObj = circle && toLatLng(circle.center) ? circle : null;
   const effectiveRadiusKm = radiusKm ?? circleObj?.radiusKm ?? null;
@@ -129,7 +133,7 @@ export default function LeafletMapView({
   return (
     <div
       role="region"
-      aria-label={ariaLabel}
+      aria-label={resolvedAriaLabel}
       data-testid="leaflet-map-view"
       className={`relative rounded-2xl overflow-hidden border border-teal-900/15 shadow-[0_8px_24px_-6px_rgba(15,118,110,0.14)] bg-[#F7F6F2] ${height}`}
     >
@@ -170,9 +174,9 @@ export default function LeafletMapView({
         )}
 
         {originPoint && (
-          <Marker position={[originPoint.lat, originPoint.lng]} icon={userIcon} title={originLabel || 'Search origin'} alt={originLabel || 'Search origin'}>
+          <Marker position={[originPoint.lat, originPoint.lng]} icon={userIcon} title={resolvedOriginLabel || t('maps.searchOriginAlt')} alt={resolvedOriginLabel || t('maps.searchOriginAlt')}>
             <Popup>
-              <div className="text-xs font-semibold text-neutral-900">{originLabel}</div>
+              <div className="text-xs font-semibold text-neutral-900">{resolvedOriginLabel}</div>
             </Popup>
           </Marker>
         )}
@@ -186,8 +190,8 @@ export default function LeafletMapView({
 
           return (
             <Marker
-              title={marker.label || 'Nearby location'}
-              alt={marker.label || 'Nearby location'}
+              title={marker.label || t('maps.nearbyLocationAlt')}
+              alt={marker.label || t('maps.nearbyLocationAlt')}
               key={marker.id}
               position={[marker.lat, marker.lng]}
               icon={icon}
@@ -211,8 +215,8 @@ export default function LeafletMapView({
           type="button"
           onClick={onCenterOnMe}
           disabled={locating}
-          aria-label="Center on me"
-          title="Center on me"
+          aria-label={t('maps.centerOnMe')}
+          title={t('maps.centerOnMe')}
           className="absolute top-3 right-3 z-[400] min-h-[44px] px-3.5 py-2 rounded-xl bg-white/95 hover:bg-white border border-teal-900/15 shadow-sm text-xs font-medium text-[#171717] inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] disabled:opacity-60"
         >
           <Crosshair
@@ -220,7 +224,7 @@ export default function LeafletMapView({
             aria-hidden="true"
             className={`text-[#0F766E] ${locating ? 'animate-spin' : ''}`}
           />
-          <span>Center on me</span>
+          <span>{t('maps.centerOnMe')}</span>
         </button>
       )}
 
@@ -231,7 +235,7 @@ export default function LeafletMapView({
           className="absolute bottom-8 left-3 z-[400] min-h-[44px] px-3 py-1.5 rounded-xl bg-white/95 border border-teal-900/15 shadow-sm text-[11px] font-medium text-[#171717] inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
         >
           <Move size={13} className="text-[#0F766E]" aria-hidden="true" />
-          <span>{touchPanEnabled ? 'Lock page scroll' : 'Tap to pan map'}</span>
+          <span>{touchPanEnabled ? t('maps.lockPageScroll') : t('maps.tapToPan')}</span>
         </button>
       )}
     </div>

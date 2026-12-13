@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
@@ -8,6 +9,8 @@ import CustodyTimeline from '../../components/custody/CustodyTimeline';
 import IntegrityBadge from '../../components/common/IntegrityBadge';
 import { verifyMedicinePublic } from '../../api/publicVerify.api';
 import usePageMeta from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
+import { getIntlLocale } from '../../i18n';
 import {
   ShieldCheck,
   ShieldAlert,
@@ -17,9 +20,10 @@ import {
 } from 'lucide-react';
 
 export const VerifyPage = () => {
+  const { t, i18n } = useTranslation(['public', 'common']);
   usePageMeta({
-    title: 'Verify medicine authenticity',
-    description: 'Scan or enter a MediBridge Medicine ID to verify pharmacist approval and chain of custody.',
+    title: t('public:verify.metaTitle'),
+    description: t('public:verify.metaDescription'),
     noIndex: true,
   });
   const { medicineId: urlMedicineId } = useParams();
@@ -43,10 +47,7 @@ export const VerifyPage = () => {
       setShowScanner(false);
     } catch (err) {
       console.error('Public verification error:', err);
-      setError(
-        err.response?.data?.message ||
-          'Medicine ID was not found in the verified MediBridge registry.'
-      );
+      setError(getApiErrorMessage(err, t('public:verify.notFoundDefault')));
       setVerificationData(null);
     } finally {
       setLoading(false);
@@ -64,9 +65,9 @@ export const VerifyPage = () => {
       const match = decodedText.match(/\/verify\/([^?]+)(?:\?t=([^&]+))?/);
       if (match) {
         const id = match[1];
-        const t = match[2] || '';
+        const tokenVal = match[2] || '';
         setInputCode(id);
-        handleVerify(id, t);
+        handleVerify(id, tokenVal);
         return;
       }
     }
@@ -79,21 +80,24 @@ export const VerifyPage = () => {
   const medicine = verificationData?.medicine;
   const custody = verificationData?.custody;
   const tokenValid = verificationData?.tokenValid;
+  const intlLocale = getIntlLocale(i18n.language);
 
   return (
     <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-12">
         <div className="max-w-2xl mb-8">
           <h1 className="text-[32px] font-medium text-[#171717] tracking-[-0.015em] leading-[1.15]">
-            Verify medicine authenticity
+            {t('public:verify.heading')}
           </h1>
           <p className="mt-2 text-sm text-[#525252] leading-relaxed">
-            Scan a MediBridge QR code or enter the Medicine ID printed on the label to inspect pharmacist approval and custody history.
+            {t('public:verify.subtitle')}
           </p>
         </div>
 
         <Card className="p-5 mb-8">
-          <label htmlFor="verify-medicine-id" className="block text-sm font-medium text-[#171717] mb-2">Medicine ID</label>
-          <p id="verify-id-hint" className="text-xs text-[#525252] mb-3">Enter the MED identifier printed on the package label</p>
+          <label htmlFor="verify-medicine-id" className="block text-sm font-medium text-[#171717] mb-2">
+            {t('public:verify.label')}
+          </label>
+          <p id="verify-id-hint" className="text-xs text-[#525252] mb-3">{t('public:verify.hint')}</p>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -107,7 +111,7 @@ export const VerifyPage = () => {
                 id="verify-medicine-id"
                 aria-describedby="verify-id-hint"
                 type="text"
-                placeholder="MED-2026-000001"
+                placeholder={t('public:verify.placeholder')}
                 value={inputCode}
                 onChange={(e) => setInputCode(e.target.value.toUpperCase())}
                 className="w-full h-10 pl-9 pr-3 text-sm custody-stamp border border-neutral-900/12 rounded-lg focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 bg-white text-[#171717]"
@@ -115,7 +119,7 @@ export const VerifyPage = () => {
             </div>
 
             <Button type="submit" variant="primary" size="md" className="h-10" disabled={loading || !inputCode.trim()}>
-              {loading ? <Spinner size="sm" /> : 'Verify medicine'}
+              {loading ? <Spinner size="sm" /> : t('public:verify.verifyBtn')}
             </Button>
 
             <Button
@@ -126,14 +130,14 @@ export const VerifyPage = () => {
               className="h-10"
             >
               <QrCode className="w-4 h-4 text-[#525252]" strokeWidth={1.5} />
-              <span>{showScanner ? 'Hide camera' : 'Scan QR'}</span>
+              <span>{showScanner ? t('public:verify.hideCamera') : t('public:verify.scanQr')}</span>
             </Button>
           </form>
 
           {showScanner && (
             <div className="mt-6 pt-6 border-t border-neutral-900/8">
               <h3 className="text-xs font-medium text-center text-[#525252] mb-3">
-                Scan medicine package QR code
+                {t('public:verify.scannerHeading')}
               </h3>
               <QrScanner onScanSuccess={handleScanSuccess} />
             </div>
@@ -143,17 +147,17 @@ export const VerifyPage = () => {
         {loading && (
           <div className="py-16 flex flex-col items-center justify-center gap-3">
             <Spinner size="lg" />
-            <p className="text-sm text-[#525252]">Querying custody ledger</p>
+            <p className="text-sm text-[#525252]">{t('public:verify.loading')}</p>
           </div>
         )}
 
         {error && !loading && (
           <Card className="p-8 text-center border-[#DC2626]/20 bg-[#FEF2F2]/60 max-w-md mx-auto">
             <ShieldAlert className="w-10 h-10 text-[#DC2626] mx-auto mb-3" strokeWidth={1.5} />
-            <h3 className="text-base font-medium text-[#171717]">Record not found</h3>
+            <h3 className="text-base font-medium text-[#171717]">{t('public:verify.notFoundTitle')}</h3>
             <p className="text-xs text-[#B91C1C] mt-1 mb-3">{error}</p>
             <p className="text-xs text-[#525252]">
-              Check that the full Medicine ID is entered or scan the package QR label.
+              {t('public:verify.notFoundHint')}
             </p>
           </Card>
         )}
@@ -178,14 +182,14 @@ export const VerifyPage = () => {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-base font-medium text-[#171717]">
-                      {tokenValid ? 'Authentic verified medicine' : 'MediBridge registry record'}
+                      {tokenValid ? t('public:verify.authenticTitle') : t('public:verify.registryTitle')}
                     </h2>
                     <IntegrityBadge valid={custody?.chainValid ?? true} />
                   </div>
                   <p className="text-xs text-[#525252] mt-1">
                     {tokenValid
-                      ? 'Cryptographic HMAC security token confirmed genuine.'
-                      : 'Public registry details matched (no dynamic QR token provided).'}
+                      ? t('public:verify.authenticDesc')
+                      : t('public:verify.registryDesc')}
                   </p>
                 </div>
               </div>
@@ -197,7 +201,7 @@ export const VerifyPage = () => {
 
             <Card className="p-6">
               <h3 className="text-xs font-medium text-text-muted mb-4">
-                Product profile
+                {t('public:verify.productProfile')}
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -208,14 +212,15 @@ export const VerifyPage = () => {
                   )}
                   {medicine.manufacturer && (
                     <p className="text-xs text-[#525252] mt-1.5">
-                      Manufacturer: <strong className="font-medium text-[#171717]">{medicine.manufacturer}</strong>
+                      {t('public:verify.manufacturer')}{' '}
+                      <strong className="font-medium text-[#171717]">{medicine.manufacturer}</strong>
                     </p>
                   )}
 
                   <div className="mt-4 pt-4 border-t border-neutral-900/8 flex items-center gap-2 text-xs">
-                    <span className="text-text-muted">Custody status:</span>
+                    <span className="text-text-muted">{t('public:verify.custodyStatus')}</span>
                     <span className="font-medium text-[#0F766E] capitalize bg-[#F0FDFA] px-2 py-0.5 rounded-md border border-[#0F766E]/20">
-                      {medicine.status}
+                      {t(`common:statuses.${medicine.status}`, { defaultValue: medicine.status })}
                     </span>
                   </div>
 
@@ -223,7 +228,8 @@ export const VerifyPage = () => {
                     <div className="mt-2 flex items-center gap-1.5 text-xs text-[#525252]">
                       <Building className="w-3.5 h-3.5 text-text-muted" strokeWidth={1.5} />
                       <span>
-                        Held by <strong className="font-medium text-[#171717]">{medicine.currentHolder.name}</strong>
+                        {t('public:verify.heldBy')}{' '}
+                        <strong className="font-medium text-[#171717]">{medicine.currentHolder.name}</strong>
                       </span>
                     </div>
                   )}
@@ -231,41 +237,41 @@ export const VerifyPage = () => {
 
                 <div className="bg-[#FAFAFA] p-4 rounded-xl border border-neutral-900/8 grid grid-cols-2 gap-4 text-xs">
                   <div>
-                    <span className="text-text-muted block">Batch number</span>
+                    <span className="text-text-muted block">{t('public:verify.batchNumber')}</span>
                     <span className="custody-stamp font-medium text-[#171717] text-sm mt-0.5 block">
-                      {medicine.batchNumber || 'N/A'}
+                      {medicine.batchNumber || t('public:verify.na')}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-text-muted block">Expiry date</span>
+                    <span className="text-text-muted block">{t('public:verify.expiryDate')}</span>
                     <span className="custody-stamp font-medium text-[#171717] text-sm mt-0.5 block">
                       {medicine.expiryDate
-                        ? new Date(medicine.expiryDate).toLocaleDateString('en-IN', {
+                        ? new Date(medicine.expiryDate).toLocaleDateString(intlLocale, {
                             month: 'short',
                             year: 'numeric',
                           })
-                        : 'N/A'}
+                        : t('public:verify.na')}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-text-muted block">Verified quantity</span>
+                    <span className="text-text-muted block">{t('public:verify.verifiedQuantity')}</span>
                     <span className="tabular-nums font-medium text-[#171717] mt-0.5 block">
                       {medicine.quantity} {medicine.unit}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-text-muted block">QR passport issued</span>
+                    <span className="text-text-muted block">{t('public:verify.qrIssued')}</span>
                     <span className="tabular-nums font-medium text-[#171717] mt-0.5 block">
                       {medicine.qrIssuedAt
-                        ? new Date(medicine.qrIssuedAt).toLocaleDateString('en-IN', {
+                        ? new Date(medicine.qrIssuedAt).toLocaleDateString(intlLocale, {
                             month: 'short',
                             day: 'numeric',
                             year: 'numeric',
                           })
-                        : 'Yes'}
+                        : t('public:verify.yes')}
                     </span>
                   </div>
                 </div>
@@ -275,10 +281,10 @@ export const VerifyPage = () => {
             <Card className="p-6">
               <div className="mb-6">
                 <h3 className="text-base font-medium text-[#171717]">
-                  Chain of custody
+                  {t('public:verify.custodyHeading')}
                 </h3>
                 <p className="text-xs text-text-muted mt-0.5">
-                  Logged from donor submission through pharmacist inspection and handover
+                  {t('public:verify.custodySub')}
                 </p>
               </div>
 

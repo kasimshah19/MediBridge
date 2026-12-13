@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   ClipboardCheck,
   Search,
@@ -25,31 +26,24 @@ import ExpiryCountdown from '../../components/common/ExpiryCountdown';
 import StatusBadge from '../../components/common/StatusBadge';
 import RiskBadge from '../../components/risk/RiskBadge';
 import { ReviewQueueArtwork } from '../../components/illustrations/EditorialArtwork';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
-const TABS = [
-  { id: 'awaiting', label: 'Awaiting Review' },
-  { id: 'mine', label: 'My Reviews' },
-  { id: 'needs_info', label: 'Needs Donor Info' },
-  { id: 'all', label: 'All Active' },
-];
-
-const SORT_OPTIONS = [
-  { value: 'oldest', label: 'Oldest First (FIFO)' },
-  { value: 'expiry_soonest', label: 'Expiry Soonest (Critical First)' },
-  { value: 'newest', label: 'Newest First' },
-  { value: 'risk_first', label: 'Risk First (Flagged)' },
-];
-
+const TAB_IDS = ['awaiting', 'mine', 'needs_info', 'all'];
+const SORT_VALUES = ['oldest', 'expiry_soonest', 'newest', 'risk_first'];
 const PRIORITY_OPTIONS = [
-  { value: '', label: 'All Priorities' },
-  { value: 'critical', label: 'Critical (≤30d)' },
-  { value: 'high', label: 'High (31-90d)' },
-  { value: 'medium', label: 'Medium (91-180d)' },
-  { value: 'normal', label: 'Normal (>180d)' },
+  { value: '', key: 'all' },
+  { value: 'critical', key: 'critical' },
+  { value: 'high', key: 'high' },
+  { value: 'medium', key: 'medium' },
+  { value: 'normal', key: 'normal' },
 ];
 
 export default function VerificationQueue() {
   const navigate = useNavigate();
+  const { t } = useTranslation(['pharmacist', 'common']);
+
+  usePageMeta({ title: t('queue.pageTitle') });
+
   const [searchParams] = useSearchParams();
 
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'awaiting');
@@ -121,24 +115,24 @@ export default function VerificationQueue() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-heading font-medium text-slate-900 tracking-tight">
-            Verification queue
+            {t('queue.title')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Clinical inspection pipeline for medicine donations across India.
+            {t('queue.subtitle')}
           </p>
         </div>
       </div>
 
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto pb-px">
-        {TABS.map((tab) => {
-          const isActive = activeTab === tab.id;
-          const count = counts[tab.id] ?? 0;
+        {TAB_IDS.map((tabId) => {
+          const isActive = activeTab === tabId;
+          const count = counts[tabId] ?? 0;
           return (
             <button
-              key={tab.id}
+              key={tabId}
               onClick={() => {
-                setActiveTab(tab.id);
+                setActiveTab(tabId);
                 setPage(1);
               }}
               className={`pb-3 px-3 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
@@ -147,7 +141,7 @@ export default function VerificationQueue() {
                   : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
               }`}
             >
-              <span>{tab.label}</span>
+              <span>{t(`queue.tabs.${tabId}`)}</span>
               <span
                 className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                   isActive
@@ -172,8 +166,8 @@ export default function VerificationQueue() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by donation code (e.g. DON-202611)..."
-              aria-label="Search donations"
+              placeholder={t('queue.searchPlaceholder')}
+              aria-label={t('queue.searchAria')}
               className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors"
             />
           </div>
@@ -181,7 +175,7 @@ export default function VerificationQueue() {
           {/* Sort Select */}
           <div className="sm:col-span-4 relative">
             <select
-              aria-label="Sort verification queue"
+              aria-label={t('queue.sortAria')}
               value={sortBy}
               onChange={(e) => {
                 setSortBy(e.target.value);
@@ -189,9 +183,9 @@ export default function VerificationQueue() {
               }}
               className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors"
             >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  Sort: {opt.label}
+              {SORT_VALUES.map((val) => (
+                <option key={val} value={val}>
+                  {t('queue.sortPrefix', { label: t(`queue.sortOptions.${val}`) })}
                 </option>
               ))}
             </select>
@@ -200,7 +194,7 @@ export default function VerificationQueue() {
           {/* Priority Filter */}
           <div className="sm:col-span-3 relative">
             <select
-              aria-label="Filter by priority"
+              aria-label={t('queue.priorityAria')}
               value={priorityFilter}
               onChange={(e) => {
                 setPriorityFilter(e.target.value);
@@ -209,8 +203,8 @@ export default function VerificationQueue() {
               className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors"
             >
               {PRIORITY_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
+                <option key={opt.key} value={opt.value}>
+                  {t(`queue.priorityOptions.${opt.key}`)}
                 </option>
               ))}
             </select>
@@ -232,13 +226,13 @@ export default function VerificationQueue() {
             }`}
           >
             <ShieldAlert size={14} className="text-amber-700" aria-hidden="true" />
-            <span>Needs extra attention</span>
+            <span>{t('queue.needsAttentionBtn')}</span>
             <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900">
               {counts.flagged ?? 0}
             </span>
           </button>
           <span className="text-[11px] text-slate-500">
-            Risk flags are automated hints — check packaging, batch and expiry as usual.
+            {t('queue.riskHint')}
           </span>
         </div>
       </Card>
@@ -252,19 +246,23 @@ export default function VerificationQueue() {
         </div>
       ) : loadError ? (
         <Card className="p-6 space-y-3">
-          <p role="alert" className="text-sm text-[#525252]">The verification queue could not be loaded</p>
-          <Button variant="outline" size="sm" onClick={() => setRefreshKey(key => key + 1)}>Try again</Button>
+          <p role="alert" className="text-sm text-[#525252]">{t('queue.loadErrorMsg')}</p>
+          <Button variant="outline" size="sm" onClick={() => setRefreshKey(key => key + 1)}>
+            {t('queue.tryAgain')}
+          </Button>
         </Card>
       ) : queue.length === 0 ? (
         <Card className="p-8 bg-white border border-slate-200/90 shadow-soft">
           <EmptyState
             icon={ClipboardCheck}
             illustration={isUnfilteredQueue ? <ReviewQueueArtwork /> : null}
-            title={isUnfilteredQueue ? 'No donations awaiting review' : 'No matching donations'}
-            description={isUnfilteredQueue
-              ? 'New submissions will appear here for pharmacist inspection. Refresh the queue to check for updates.'
-              : 'There are no donations for this tab and these filters. Return to the awaiting review queue to check new submissions.'}
-            actionLabel={isUnfilteredQueue ? 'Refresh queue' : 'Reset filters'}
+            title={
+              isUnfilteredQueue ? t('queue.emptyUnfilteredTitle') : t('queue.emptyFilteredTitle')
+            }
+            description={
+              isUnfilteredQueue ? t('queue.emptyUnfilteredDesc') : t('queue.emptyFilteredDesc')
+            }
+            actionLabel={isUnfilteredQueue ? t('queue.refreshQueue') : t('queue.resetFilters')}
             onAction={() => {
               setSearch('');
               setPriorityFilter('');
@@ -308,24 +306,29 @@ export default function VerificationQueue() {
                       }`}
                     >
                       <Clock size={11} />
-                      Waiting {waitingHours}h
+                      {t('queue.waitingHours', { hours: waitingHours })}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
                     <span>
-                      Donor: <strong className="text-slate-700">{card.donor?.firstName}</strong> ({card.donor?.city})
+                      {t('queue.donorLabel')}{' '}
+                      <strong className="text-slate-700">{card.donor?.firstName}</strong> ({card.donor?.city})
                     </span>
                     <span>•</span>
                     <span>
-                      Items: <strong>{card.itemCount}</strong> total ({card.pendingItemCount} pending)
+                      {t('queue.itemsLabel')}{' '}
+                      {t('queue.itemsTotalPending', {
+                        total: card.itemCount,
+                        pending: card.pendingItemCount,
+                      })}
                     </span>
                   </div>
 
                   {/* Most urgent item display */}
                   {card.mostUrgentItem && (
                     <div className="flex items-center gap-2 pt-1 flex-wrap">
-                      <span className="text-xs text-text-muted">Most Urgent:</span>
+                      <span className="text-xs text-text-muted">{t('queue.mostUrgent')}</span>
                       <span className="text-xs font-semibold text-slate-800">
                         {card.mostUrgentItem.name}
                       </span>
@@ -349,19 +352,19 @@ export default function VerificationQueue() {
                       {card.claim.claimedByMe ? (
                         <>
                           <UserCheck size={14} className="text-primary-700" />
-                          <span>Reserved for you</span>
+                          <span>{t('queue.reservedForYou')}</span>
                         </>
                       ) : (
                         <>
                           <Lock size={13} className="text-sky-600" />
-                          <span>In review by {card.claim.claimedByName}</span>
+                          <span>{t('queue.inReviewBy', { name: card.claim.claimedByName })}</span>
                         </>
                       )}
                     </div>
                   ) : (
                     <span className="text-xs text-text-muted flex items-center gap-1">
                       <Clock size={13} />
-                      Unclaimed
+                      {t('queue.unclaimed')}
                     </span>
                   )}
 
@@ -370,7 +373,7 @@ export default function VerificationQueue() {
                     onClick={() => navigate(`/pharmacist/verification/${card.donationId}`)}
                     className="w-full sm:w-auto text-xs bg-primary-700 hover:bg-primary-800 text-white font-semibold"
                   >
-                    <span>Inspect & Review</span>
+                    <span>{t('queue.inspectReview')}</span>
                     <ArrowRight size={13} className="ml-1.5" />
                   </Button>
                 </div>
@@ -382,7 +385,11 @@ export default function VerificationQueue() {
           {pagination.totalPages > 1 && (
             <div className="flex items-center justify-between pt-4 border-t border-slate-200 text-xs text-slate-500">
               <span>
-                Showing page {page} of {pagination.totalPages} ({pagination.total} donations)
+                {t('queue.pagination', {
+                  page,
+                  totalPages: pagination.totalPages,
+                  total: pagination.total,
+                })}
               </span>
               <div className="flex items-center gap-2">
                 <Button
@@ -392,7 +399,7 @@ export default function VerificationQueue() {
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   className="text-xs"
                 >
-                  Previous
+                  {t('common:pagination.previous')}
                 </Button>
                 <Button
                   size="sm"
@@ -401,7 +408,7 @@ export default function VerificationQueue() {
                   onClick={() => setPage((p) => p + 1)}
                   className="text-xs"
                 >
-                  Next
+                  {t('common:pagination.next')}
                 </Button>
               </div>
             </div>

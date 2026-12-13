@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer, Marker } from 'react-leaflet';
 import { ExternalLink, MapPin } from 'lucide-react';
 import './leafletSetup';
@@ -16,10 +17,12 @@ import { isValidCoord, buildGoogleMapsSearchUrl } from '../indiaGeo';
 export default function LeafletStaticPreview({
   value,
   height = 'h-52',
-  title = 'Pickup location preview',
+  title,
   zoom = 15,
   showCoordinates = true,
 }) {
+  const { t } = useTranslation('common');
+  const resolvedTitle = title || t('maps.defaultPreviewTitle');
   const containerRef = useRef(null);
   const [inView, setInView] = useState(typeof IntersectionObserver === 'undefined');
 
@@ -55,7 +58,7 @@ export default function LeafletStaticPreview({
       <div
         ref={containerRef}
         role="region"
-        aria-label={title}
+        aria-label={resolvedTitle}
         className={`rounded-2xl overflow-hidden border border-teal-900/15 shadow-[0_8px_24px_-6px_rgba(15,118,110,0.14)] bg-[#F7F6F2] ${height}`}
       >
         {inView ? (
@@ -70,12 +73,12 @@ export default function LeafletStaticPreview({
             className="mb-leaflet-map w-full h-full"
           >
             <TileLayer attribution={OSM_ATTRIBUTION} url={OSM_TILE_URL} />
-            <Marker title={title} alt={title} keyboard={false} interactive={false} position={[coords.lat, coords.lng]} icon={pinIcon} />
+            <Marker title={resolvedTitle} alt={resolvedTitle} keyboard={false} interactive={false} position={[coords.lat, coords.lng]} icon={pinIcon} />
           </MapContainer>
         ) : (
           <div className="w-full h-full flex items-center justify-center text-xs text-[#525252] gap-2">
             <MapPin size={15} className="text-[#0F766E]" aria-hidden="true" />
-            <span>Loading map preview...</span>
+            <span>{t('maps.loadingPreview')}</span>
           </div>
         )}
       </div>
@@ -94,7 +97,7 @@ export default function LeafletStaticPreview({
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 font-medium text-[#0F766E] hover:text-[#115E59] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded min-h-[36px] px-1"
         >
-          <span>Open in Google Maps</span>
+          <span>{t('maps.openInGoogleMaps')}</span>
           <ExternalLink size={13} aria-hidden="true" />
         </a>
       </div>

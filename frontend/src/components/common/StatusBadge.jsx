@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   FileText,
   Clock,
@@ -16,147 +17,48 @@ import {
 } from 'lucide-react';
 import Badge from '../ui/Badge';
 
-const STATUS_CONFIGS = {
-  // Donation Statuses
-  draft: {
-    label: 'Draft',
-    color: 'neutral',
-    icon: FileText,
-  },
-  submitted: {
-    label: 'Submitted',
-    color: 'info',
-    icon: Clock,
-  },
-  under_verification: {
-    label: 'Under Verification',
-    color: 'info',
-    icon: ShieldAlert,
-  },
-  more_info_required: {
-    label: 'More Info Needed',
-    color: 'warning',
-    icon: HelpCircle,
-  },
-  more_info_requested: {
-    label: 'More Info Requested',
-    color: 'warning',
-    icon: HelpCircle,
-  },
-  approved: {
-    label: 'Approved',
-    color: 'success',
-    icon: CheckCircle2,
-  },
-  screening_rejected: {
-    label: 'Screening Rejected',
-    color: 'danger',
-    icon: AlertOctagon,
-  },
-  rejected: {
-    label: 'Rejected',
-    color: 'danger',
-    icon: XCircle,
-  },
-  matched: {
-    label: 'Matched with NGO',
-    color: 'info',
-    icon: HeartHandshake,
-  },
-  handed_over: {
-    label: 'Handed Over',
-    color: 'info',
-    icon: Package,
-  },
-  completed: {
-    label: 'Completed',
-    color: 'success',
-    icon: Award,
-  },
-  cancelled: {
-    label: 'Cancelled',
-    color: 'neutral',
-    icon: Ban,
-  },
-
-  // Medicine Inventory Statuses
-  pending: {
-    label: 'Pending',
-    color: 'warning',
-    icon: Clock,
-  },
-  expired: {
-    label: 'Expired',
-    color: 'danger',
-    icon: CalendarX,
-  },
-  reserved: {
-    label: 'Reserved',
-    color: 'info',
-    icon: Package,
-  },
-  transferred: {
-    label: 'Transferred',
-    color: 'info',
-    icon: Package,
-  },
-  disposed: {
-    label: 'Disposed',
-    color: 'neutral',
-    icon: Ban,
-  },
-
-  // Priority Levels
-  normal: {
-    label: 'Normal Priority (>180d)',
-    color: 'success',
-    icon: CheckCircle2,
-  },
-  medium: {
-    label: 'Medium Priority (91-180d)',
-    color: 'info',
-    icon: Clock,
-  },
-  high: {
-    label: 'High Priority (31-90d)',
-    color: 'warning',
-    icon: AlertTriangle,
-  },
-  critical: {
-    label: 'Critical Shelf Life (≤30d)',
-    color: 'danger',
-    icon: Flame,
-  },
-
-  // Screening Statuses
-  passed: {
-    label: 'Screening Passed',
-    color: 'success',
-    icon: CheckCircle2,
-  },
-  not_checked: {
-    label: 'Not Screened',
-    color: 'neutral',
-    icon: Clock,
-  },
+const STATUS_STYLE = {
+  draft: { color: 'neutral', icon: FileText, key: 'statuses.draft' },
+  submitted: { color: 'info', icon: Clock, key: 'statuses.submitted' },
+  under_verification: { color: 'info', icon: ShieldAlert, key: 'statuses.under_verification' },
+  more_info_required: { color: 'warning', icon: HelpCircle, key: 'statuses.more_info_required' },
+  more_info_requested: { color: 'warning', icon: HelpCircle, key: 'statuses.more_info_requested' },
+  approved: { color: 'success', icon: CheckCircle2, key: 'statuses.approved' },
+  screening_rejected: { color: 'danger', icon: AlertOctagon, key: 'statuses.screening_rejected' },
+  rejected: { color: 'danger', icon: XCircle, key: 'statuses.rejected' },
+  matched: { color: 'info', icon: HeartHandshake, key: 'statuses.matched' },
+  handed_over: { color: 'info', icon: Package, key: 'statuses.handed_over' },
+  completed: { color: 'success', icon: Award, key: 'statuses.completed' },
+  cancelled: { color: 'neutral', icon: Ban, key: 'statuses.cancelled' },
+  pending: { color: 'warning', icon: Clock, key: 'statuses.pending' },
+  expired: { color: 'danger', icon: CalendarX, key: 'statuses.expired' },
+  reserved: { color: 'info', icon: Package, key: 'statuses.reserved' },
+  transferred: { color: 'info', icon: Package, key: 'statuses.transferred' },
+  disposed: { color: 'neutral', icon: Ban, key: 'statuses.disposed' },
+  normal: { color: 'success', icon: CheckCircle2, key: 'priorities.badgeLabel.normal' },
+  medium: { color: 'info', icon: Clock, key: 'priorities.badgeLabel.medium' },
+  high: { color: 'warning', icon: AlertTriangle, key: 'priorities.badgeLabel.high' },
+  critical: { color: 'danger', icon: Flame, key: 'priorities.badgeLabel.critical' },
+  passed: { color: 'success', icon: CheckCircle2, key: 'statuses.passed' },
+  not_checked: { color: 'neutral', icon: Clock, key: 'statuses.not_checked' },
 };
 
 export default function StatusBadge({ status, className, showIcon = true, size = 'sm' }) {
+  const { t } = useTranslation('common');
   if (!status) return null;
 
-  const config = STATUS_CONFIGS[status] || {
-    label: status.replace(/_/g, ' '),
-    color: 'neutral',
-    icon: Clock,
-  };
-
-  const IconComponent = config.icon;
+  const config = STATUS_STYLE[status];
+  const label = config
+    ? t(config.key)
+    : t(`statuses.${status}`, { defaultValue: status.replace(/_/g, ' ') });
+  const color = config?.color || 'neutral';
+  const IconComponent = config?.icon || Clock;
   const iconSize = size === 'xs' ? 10 : 12;
 
   return (
-    <Badge color={config.color} className={`gap-1.5 font-medium ${className || ''}`}>
+    <Badge color={color} className={`gap-1.5 font-medium ${className || ''}`}>
       {showIcon && IconComponent && <IconComponent size={iconSize} strokeWidth={1.5} className="shrink-0" />}
-      <span>{config.label}</span>
+      <span>{label}</span>
     </Badge>
   );
 }

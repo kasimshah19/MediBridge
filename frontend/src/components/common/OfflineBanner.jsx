@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
-import { WifiOff, RefreshCw } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { WifiOff } from 'lucide-react';
 
 export default function OfflineBanner() {
+  const { t } = useTranslation('common');
   const [isOnline, setIsOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
@@ -24,7 +26,7 @@ export default function OfflineBanner() {
   return (
     <div className="bg-amber-600 text-white text-xs sm:text-sm py-2 px-4 flex items-center justify-center gap-2 font-medium sticky top-0 z-50 shadow-md">
       <WifiOff className="w-4 h-4 " />
-      <span>You are currently offline. MediBridge will automatically reconnect when your internet returns.</span>
+      <span>{t('banners.offline')}</span>
     </div>
   );
 }

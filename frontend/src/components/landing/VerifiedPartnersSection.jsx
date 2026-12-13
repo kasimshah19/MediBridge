@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Building2, MapPin, Stethoscope, ArrowRight } from 'lucide-react';
 import { getVerifiedOrganizations } from '../../api/public.api';
 import Badge from '../ui/Badge';
@@ -7,6 +8,7 @@ import Button from '../ui/Button';
 import EmptyState from '../ui/EmptyState';
 
 export default function VerifiedPartnersSection() {
+  const { t } = useTranslation('public');
   const [orgs, setOrs] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -35,19 +37,19 @@ export default function VerifiedPartnersSection() {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div className="max-w-xl">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold tracking-normal mb-2">
-              <span>Verified Health Partners</span>
+              <span>{t('legacyLanding.partnersBadge')}</span>
             </div>
             <h2 className="text-3xl font-semibold text-text-heading tracking-tight">
-              Our Community Healthcare Network
+              {t('legacyLanding.partnersTitle')}
             </h2>
             <p className="text-sm text-text-body mt-2 leading-relaxed">
-              Transparent roster of verified non-profit dispensaries and charitable clinics operating across the country.
+              {t('legacyLanding.partnersDesc')}
             </p>
           </div>
 
           <Link to="/for-ngos" className="flex-shrink-0">
             <Button variant="outline" size="sm">
-              <span>NGO Requirements & Docs</span>
+              <span>{t('legacyLanding.partnersCta')}</span>
               <ArrowRight size={14} className="ml-1" />
             </Button>
           </Link>
@@ -67,9 +69,9 @@ export default function VerifiedPartnersSection() {
           <div className="p-8 sm:p-12 rounded-2xl bg-white border border-teal-100 shadow-soft max-w-2xl mx-auto text-center">
             <EmptyState
               icon={Building2}
-              title="Our first partner organizations will appear here after verification"
-              description="Be the first charitable clinic or non-profit foundation to onboard and receive verified medicine donations."
-              actionLabel="Register your organization"
+              title={t('legacyLanding.partnersNoneTitle')}
+              description={t('legacyLanding.partnersNoneDesc')}
+              actionLabel={t('forNgos.registerCta')}
               onAction={() => {
                 window.location.href = '/register';
               }}
@@ -88,7 +90,9 @@ export default function VerifiedPartnersSection() {
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <Badge color={org.type === 'charitable_clinic' ? 'info' : 'primary'}>
-                      {org.type === 'charitable_clinic' ? 'Charitable Clinic' : 'Non-Profit NGO'}
+                      {org.type === 'charitable_clinic'
+                        ? t('legacyLanding.partnersClinic')
+                        : t('legacyLanding.partnersNgo')}
                     </Badge>
                     <div className="flex items-center gap-1 text-xs text-text-muted">
                       <MapPin size={13} className="text-primary-700" />
@@ -117,9 +121,9 @@ export default function VerifiedPartnersSection() {
                 <div className="pt-5 mt-5 border-t border-slate-100 flex items-center justify-between text-xs text-teal-700 font-semibold">
                   <div className="flex items-center gap-1">
                     <Stethoscope size={14} />
-                    <span>Verified Dispenser</span>
+                    <span>{t('legacyLanding.partnersDispenser')}</span>
                   </div>
-                  <span className="text-xs text-emerald-700 font-semibold">Active Member</span>
+                  <span className="text-xs text-emerald-700 font-semibold">{t('legacyLanding.partnersActive')}</span>
                 </div>
               </div>
             ))}

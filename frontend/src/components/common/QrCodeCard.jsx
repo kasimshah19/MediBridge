@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import { QRCodeSVG } from 'qrcode.react';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
 import { ExternalLink, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { getIntlLocale } from '../../i18n';
 
 export const QrCodeCard = ({
   medicine,
@@ -10,6 +12,7 @@ export const QrCodeCard = ({
   showVerifyLink = true,
   className = '',
 }) => {
+  const { t, i18n } = useTranslation('common');
   const medicineId = medicine.medicineId || medicine._id;
   const targetUrl = verifyUrl || `${window.location.origin}/verify/${medicineId}`;
 
@@ -35,7 +38,7 @@ export const QrCodeCard = ({
       <div className="w-full">
         <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F766E] bg-[#F0FDFA] border border-[#0F766E]/20 py-1 px-2.5 rounded-md mb-2">
           <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} />
-          <span>Verified package QR</span>
+          <span>{t('qrCard.verifiedBadge')}</span>
         </div>
 
         <h4 className="font-medium text-[#171717] text-sm truncate">{medicine.name}</h4>
@@ -43,20 +46,20 @@ export const QrCodeCard = ({
 
         <div className="grid grid-cols-2 gap-2 text-left text-xs bg-[#FAFAFA] p-2.5 rounded-lg border border-neutral-900/8 mt-3">
           <div>
-            <span className="text-text-muted block text-xs">Batch</span>
+            <span className="text-text-muted block text-xs">{t('qrCard.batch')}</span>
             <span className="custody-stamp font-medium text-[#171717] truncate block">
-              {medicine.batchNumber || 'N/A'}
+              {medicine.batchNumber || t('qrCard.na')}
             </span>
           </div>
           <div>
-            <span className="text-text-muted block text-xs">Expiry</span>
+            <span className="text-text-muted block text-xs">{t('qrCard.expiry')}</span>
             <span className="custody-stamp font-medium text-[#171717] truncate block">
               {medicine.expiryDate
-                ? new Date(medicine.expiryDate).toLocaleDateString('en-IN', {
+                ? new Date(medicine.expiryDate).toLocaleDateString(getIntlLocale(i18n.language), {
                     month: 'short',
                     year: 'numeric',
                   })
-                : 'N/A'}
+                : t('qrCard.na')}
             </span>
           </div>
         </div>
@@ -65,7 +68,7 @@ export const QrCodeCard = ({
           <Link to={`/verify/${medicineId}`} target="_blank" className="mt-3 block">
             <Button variant="outline" size="sm" className="w-full">
               <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
-              Test public verification
+              {t('qrCard.testPublicVerification')}
             </Button>
           </Link>
         )}

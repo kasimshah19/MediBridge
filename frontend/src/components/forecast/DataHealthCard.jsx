@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { BarChart3, CheckCircle2, Clock } from 'lucide-react';
 import Card from '../ui/Card';
 
@@ -10,6 +11,7 @@ export default function DataHealthCard({
   granularity = 'month',
   publicForecastConfig = null,
 }) {
+  const { t } = useTranslation('common');
   const minMonths = dataHealth?.minMonths ?? publicForecastConfig?.minMonths ?? 6;
   const minWeeks = dataHealth?.minWeeks ?? publicForecastConfig?.minWeeks ?? 8;
   const seasonalMinMonths = dataHealth?.seasonalMinMonths ?? 24;
@@ -17,7 +19,7 @@ export default function DataHealthCard({
   const isWeekly = granularity === 'week';
   const have = isWeekly ? dataHealth?.weeksWithData ?? 0 : dataHealth?.monthsWithData ?? 0;
   const need = isWeekly ? minWeeks : minMonths;
-  const unitLabel = isWeekly ? 'weeks' : 'months';
+  const unitLabel = t(`forecast.${isWeekly ? 'weeks' : 'months'}`);
   const pct = need > 0 ? Math.min(100, Math.round((have / need) * 100)) : 0;
   const sufficient = have >= need;
 
@@ -27,9 +29,9 @@ export default function DataHealthCard({
         <div className="flex items-center gap-2">
           <BarChart3 size={18} className="text-teal-700 shrink-0" aria-hidden="true" />
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">Data readiness</h2>
+            <h2 className="text-sm font-semibold text-slate-900">{t('forecast.dataHealth.title')}</h2>
             <p className="text-xs text-slate-600">
-              {have} of {need} {unitLabel} collected
+              {t('forecast.dataHealth.collected', { have, need, unit: unitLabel })}
             </p>
           </div>
         </div>
@@ -44,12 +46,12 @@ export default function DataHealthCard({
           {sufficient ? (
             <>
               <CheckCircle2 size={13} aria-hidden="true" />
-              <span>Minimum threshold met</span>
+              <span>{t('forecast.dataHealth.metBadge')}</span>
             </>
           ) : (
             <>
               <Clock size={13} aria-hidden="true" />
-              <span>Collecting history</span>
+              <span>{t('forecast.dataHealth.collectingBadge')}</span>
             </>
           )}
         </span>
@@ -60,7 +62,7 @@ export default function DataHealthCard({
         aria-valuenow={have}
         aria-valuemin={0}
         aria-valuemax={need}
-        aria-label={`${have} of ${need} ${unitLabel} collected`}
+        aria-label={t('forecast.dataHealth.progressAria', { have, need, unit: unitLabel })}
         className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden"
       >
         <div
@@ -71,16 +73,20 @@ export default function DataHealthCard({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
         <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5">
-          <p className="font-semibold text-slate-900">{minMonths} months / {minWeeks} weeks</p>
-          <p className="text-slate-600 mt-0.5">Unlocks moving-average &amp; baseline estimates</p>
+          <p className="font-semibold text-slate-900">
+            {t('forecast.dataHealth.tier1Title', { minMonths, minWeeks })}
+          </p>
+          <p className="text-slate-600 mt-0.5">{t('forecast.dataHealth.tier1Desc')}</p>
         </div>
         <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5">
-          <p className="font-semibold text-slate-900">12 months</p>
-          <p className="text-slate-600 mt-0.5">Improves trend stability and reliability rating</p>
+          <p className="font-semibold text-slate-900">{t('forecast.dataHealth.tier2Title')}</p>
+          <p className="text-slate-600 mt-0.5">{t('forecast.dataHealth.tier2Desc')}</p>
         </div>
         <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5">
-          <p className="font-semibold text-slate-900">{seasonalMinMonths} months</p>
-          <p className="text-slate-600 mt-0.5">Unlocks ratio-to-average seasonal pattern</p>
+          <p className="font-semibold text-slate-900">
+            {t('forecast.dataHealth.tier3Title', { seasonalMinMonths })}
+          </p>
+          <p className="text-slate-600 mt-0.5">{t('forecast.dataHealth.tier3Desc')}</p>
         </div>
       </div>
     </Card>

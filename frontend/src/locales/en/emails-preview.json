@@ -1,0 +1,36 @@
+{
+  "previewBadge": "Localized Email Preview",
+  "footerNote": "Automated transactional message regarding your MediBridge account.",
+  "templates": {
+    "passwordReset": {
+      "subject": "MediBridge - Password Reset Request",
+      "heading": "Password Reset Request",
+      "action": "Reset My Password"
+    },
+    "orgVerified": {
+      "subject": "MediBridge - Organization Verified",
+      "heading": "Congratulations!",
+      "action": "Access NGO Dashboard"
+    },
+    "orgRejected": {
+      "subject": "MediBridge - Action Required: Organization Verification",
+      "heading": "Verification Update",
+      "action": "Edit & Resubmit Application"
+    },
+    "userApproved": {
+      "subject": "MediBridge - Account Approved",
+      "heading": "Welcome to MediBridge",
+      "action": "Open Workspace"
+    },
+    "expiryAlert": {
+      "subject": "MediBridge Alert - Medicines Expiring Soon",
+      "heading": "Medicine Shelf-Life Update",
+      "action": "View Expiry Tracker"
+    },
+    "verificationDecision": {
+      "subject": "MediBridge - Verification Results Ready",
+      "heading": "Pharmacist Review Complete",
+      "action": "View Donation Status"
+    }
+  }
+}

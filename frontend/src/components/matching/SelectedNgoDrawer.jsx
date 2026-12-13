@@ -1,4 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getIntlLocale } from '../../i18n';
+import { getApiErrorMessage } from '../../utils/apiError';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Building2,
@@ -39,6 +42,8 @@ export default function SelectedNgoDrawer({
   fixedDonation = null,
   onOfferSuccess,
 }) {
+  const { t, i18n } = useTranslation('common');
+  const intlLocale = getIntlLocale(i18n.language);
   const navigate = useNavigate();
   const { config } = usePublicConfig();
   const ttlHours = config?.claimResponseTtlHours;
@@ -90,11 +95,11 @@ export default function SelectedNgoDrawer({
     e.preventDefault();
     if (!organization?._id) return;
     if (!selectedDonationId) {
-      toast.error('Please select an approved donation to offer.');
+      toast.error(t('matching.selectedNgo.selectApprovedErr'));
       return;
     }
     if (selectedMedicineIds.length === 0) {
-      toast.error('Please select at least 1 medicine to offer.');
+      toast.error(t('matching.selectedNgo.selectMedicineErr'));
       return;
     }
 
@@ -108,10 +113,10 @@ export default function SelectedNgoDrawer({
       });
       const createdClaim = res?.data?.claim || res?.data || {};
       setSentClaim(createdClaim);
-      toast.success(`Medicine offer sent to ${organization.name}`);
+      toast.success(t('matching.selectedNgo.offerSentToast', { name: organization.name }));
       onOfferSuccess?.(createdClaim, organization);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to submit offer.');
+      toast.error(getApiErrorMessage(err, t('matching.selectedNgo.offerSubmitFail')));
     } finally {
       setSubmittingOffer(false);
     }
@@ -124,13 +129,13 @@ export default function SelectedNgoDrawer({
   };
 
   const formattedDeadline = sentClaim?.expiresAt
-    ? new Date(sentClaim.expiresAt).toLocaleString('en-IN', {
+    ? new Date(sentClaim.expiresAt).toLocaleString(intlLocale, {
         dateStyle: 'medium',
         timeStyle: 'short',
       })
     : ttlHours
-      ? `Within ${ttlHours} hours`
-      : 'Within the response window';
+      ? t('matching.selectedNgo.withinHours', { hours: ttlHours })
+      : t('matching.selectedNgo.withinWindow');
 
   return (
     <>
@@ -139,10 +144,10 @@ export default function SelectedNgoDrawer({
         onClose={() => {
           if (!modalOpen) onClose?.();
         }}
-        title={organization?.name || 'Selected Organization'}
+        title={organization?.name || t('matching.selectedNgo.defaultTitle')}
         subtitle={
           organization
-            ? `${organization.type?.replace(/_/g, ' ') || 'NGO'} • ${organization.city}, ${organization.state}`
+            ? `${organization.type?.replace(/_/g, ' ') || t('matching.selectedNgo.ngoFallback')} • ${organization.city}, ${organization.state}`
             : ''
         }
         width="max-w-lg"
@@ -161,7 +166,7 @@ export default function SelectedNgoDrawer({
                       {organization.name}
                     </h4>
                     <p className="text-xs text-slate-500 capitalize">
-                      {organization.type?.replace(/_/g, ' ') || 'NGO'} • {organization.city},{' '}
+                      {organization.type?.replace(/_/g, ' ') || t('matching.selectedNgo.ngoFallback')} • {organization.city},{' '}
                       {organization.state}
                     </p>
                   </div>
@@ -195,7 +200,9 @@ export default function SelectedNgoDrawer({
                 organization.openRequirements.length > 0 && (
                   <div className="pt-3 border-t border-slate-100 space-y-1.5">
                     <p className="text-xs font-semibold text-slate-600">
-                      Active Medicine Requests ({organization.openRequirementsCount || organization.openRequirements.length})
+                      {t('matching.selectedNgo.activeRequests', {
+                        count: organization.openRequirementsCount || organization.openRequirements.length,
+                      })}
                     </p>
                     {organization.openRequirements.slice(0, 4).map((req) => (
                       <div
@@ -204,7 +211,7 @@ export default function SelectedNgoDrawer({
                       >
                         <span className="font-medium text-slate-800">{req.medicineName}</span>
                         <span className="text-[#0F766E] font-medium">
-                          Needs {req.quantityNeeded} {req.unit}
+                          {t('matching.selectedNgo.needsQty', { qty: req.quantityNeeded, unit: req.unit })}
                         </span>
                       </div>
                     ))}
@@ -223,7 +230,7 @@ export default function SelectedNgoDrawer({
                 className="w-full min-h-[44px] bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold justify-center gap-2"
               >
                 <Send size={15} aria-hidden="true" />
-                <span>Offer medicines to this NGO</span>
+                <span>{t('matching.selectedNgo.offerCta')}</span>
               </Button>
 
               {!donationsLoading && !hasApproved && (
@@ -235,14 +242,14 @@ export default function SelectedNgoDrawer({
                     <AlertCircle size={15} className="text-amber-600 shrink-0 mt-0.5" />
                     <div className="space-y-1">
                       <p className="font-semibold">
-                        Your donation must be verified by a pharmacist first.
+                        {t('matching.selectedNgo.mustVerify')}
                       </p>
                       {latestDonation ? (
                         <div className="flex flex-wrap items-center gap-2 text-[11px] text-amber-900">
                           <span>
-                            Latest donation{' '}
+                            {t('matching.selectedNgo.latestDonationLabel')}{' '}
                             <strong className="font-mono">
-                              {latestDonation.donationCode || 'Draft'}
+                              {latestDonation.donationCode || t('matching.selectedNgo.draftCode')}
                             </strong>
                             :
                           </span>
@@ -250,7 +257,7 @@ export default function SelectedNgoDrawer({
                         </div>
                       ) : (
                         <p className="text-[11px] text-amber-900">
-                          You have not submitted a medicine donation yet.
+                          {t('matching.selectedNgo.noDonationYet')}
                         </p>
                       )}
                     </div>
@@ -262,7 +269,7 @@ export default function SelectedNgoDrawer({
                         to={`/donor/donations/${latestDonation._id}`}
                         className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:text-[#115E59] underline"
                       >
-                        <span>View latest donation</span>
+                        <span>{t('matching.selectedNgo.viewLatestDonation')}</span>
                         <ArrowRight size={13} aria-hidden="true" />
                       </Link>
                     ) : (
@@ -271,7 +278,7 @@ export default function SelectedNgoDrawer({
                         className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold"
                       >
                         <Package size={13} aria-hidden="true" />
-                        <span>Donate medicines</span>
+                        <span>{t('matching.selectedNgo.donateMedicines')}</span>
                       </Link>
                     )}
                   </div>
@@ -294,10 +301,10 @@ export default function SelectedNgoDrawer({
         }}
         title={
           sentClaim
-            ? 'Offer Sent Successfully'
+            ? t('matching.selectedNgo.modalTitleSuccess')
             : organization
-              ? `Offer medicines to ${organization.name}`
-              : 'Send Medicine Offer'
+              ? t('matching.selectedNgo.modalTitleOffer', { name: organization.name })
+              : t('matching.selectedNgo.modalTitleFallback')
         }
         maxWidth="max-w-lg"
       >
@@ -307,17 +314,17 @@ export default function SelectedNgoDrawer({
               <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
               <div className="text-xs space-y-1">
                 <p className="text-sm font-semibold text-emerald-950">
-                  Your offer was sent to {organization?.name}
+                  {t('matching.selectedNgo.sentTo', { name: organization?.name })}
                 </p>
                 <p className="text-emerald-900">
-                  Claim code:{' '}
+                  {t('matching.selectedNgo.claimCodeLabel')}{' '}
                   <strong className="font-mono bg-white px-1.5 py-0.5 rounded border border-emerald-200">
-                    {sentClaim.claimCode || 'Pending'}
+                    {sentClaim.claimCode || t('matching.selectedNgo.pendingCode')}
                   </strong>
                 </p>
                 <p className="text-emerald-800 inline-flex items-center gap-1.5">
                   <Clock size={12} aria-hidden="true" />
-                  <span>Response deadline: {formattedDeadline}</span>
+                  <span>{t('matching.selectedNgo.responseDeadline', { deadline: formattedDeadline })}</span>
                 </p>
               </div>
             </div>
@@ -332,7 +339,7 @@ export default function SelectedNgoDrawer({
                 onClick={handleFindAnother}
                 className="w-full sm:w-auto min-h-[44px]"
               >
-                Find another NGO
+                {t('matching.selectedNgo.findAnotherNgo')}
               </Button>
               <Button
                 type="button"
@@ -345,7 +352,7 @@ export default function SelectedNgoDrawer({
                 }}
                 className="w-full sm:w-auto min-h-[44px] bg-[#0F766E] hover:bg-[#115E59] font-semibold"
               >
-                <span>View my matches</span>
+                <span>{t('matching.selectedNgo.viewMyMatches')}</span>
                 <ArrowRight size={14} className="ml-1.5" aria-hidden="true" />
               </Button>
             </div>
@@ -353,17 +360,15 @@ export default function SelectedNgoDrawer({
         ) : (
           <form onSubmit={handleSubmitOffer} className="space-y-4">
             <p className="text-xs text-slate-600">
-              Select the medicines from your verified donation to offer to{' '}
-              <strong>{organization?.name}</strong>.
+              {t('matching.selectedNgo.selectPrompt', { name: organization?.name })}
             </p>
 
             {fixedDonation ? (
               <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-700">
-                Donation:{' '}
-                <strong className="font-mono text-slate-900">
-                  {fixedDonation.donationCode}
-                </strong>{' '}
-                ({activeAvailableItems.length} verified item(s) ready)
+                {t('matching.selectedNgo.donationSummary', {
+                  code: fixedDonation.donationCode,
+                  count: activeAvailableItems.length,
+                })}
               </div>
             ) : (
               <div>
@@ -371,19 +376,22 @@ export default function SelectedNgoDrawer({
                   htmlFor="offer-donation-select"
                   className="block text-xs font-semibold text-slate-700 mb-1.5"
                 >
-                  Choose Approved Donation
+                  {t('matching.selectedNgo.chooseApprovedLabel')}
                 </label>
                 <select
                   id="offer-donation-select"
-                  aria-label="Select donation to match"
+                  aria-label={t('matching.selectedNgo.chooseApprovedAria')}
                   value={selectedDonationId}
                   onChange={handleDonationChange}
                   className="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                 >
                   {approvedDonations.map((d) => (
                     <option key={d._id} value={d._id}>
-                      {d.donationCode} - {d.pickupAddress?.city || 'Local'} (
-                      {getUnreservedApprovedItems(d).length} items)
+                      {t('matching.selectedNgo.optionLabel', {
+                        code: d.donationCode,
+                        city: d.pickupAddress?.city || t('matching.selectedNgo.localCityFallback'),
+                        count: getUnreservedApprovedItems(d).length,
+                      })}
                     </option>
                   ))}
                 </select>
@@ -398,7 +406,7 @@ export default function SelectedNgoDrawer({
               />
             ) : (
               <p className="text-xs text-slate-500 italic p-2 bg-slate-50 rounded">
-                No unreserved approved items in this donation.
+                {t('matching.selectedNgo.noUnreservedItems')}
               </p>
             )}
 
@@ -407,19 +415,19 @@ export default function SelectedNgoDrawer({
                 htmlFor="offer-ngo-message"
                 className="block text-xs font-semibold text-slate-700 mb-1.5"
               >
-                Optional Note for NGO
+                {t('matching.selectedNgo.optionalNoteLabel')}
               </label>
               <textarea
                 id="offer-ngo-message"
                 rows={2}
                 maxLength={300}
-                placeholder="e.g. Can arrange pickup on weekdays between 10 AM and 2 PM..."
+                placeholder={t('matching.selectedNgo.optionalNotePlaceholder')}
                 value={offerMessage}
                 onChange={(e) => setOfferMessage(e.target.value)}
                 className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
               />
               <span className="text-xs text-slate-400 block text-right">
-                {offerMessage.length}/300 characters
+                {t('matching.selectedNgo.charCount', { count: offerMessage.length })}
               </span>
             </div>
 
@@ -431,7 +439,7 @@ export default function SelectedNgoDrawer({
                 onClick={() => setModalOpen(false)}
                 disabled={submittingOffer}
               >
-                Cancel
+                {t('matching.selectedNgo.cancel')}
               </Button>
               <Button
                 type="submit"
@@ -440,7 +448,7 @@ export default function SelectedNgoDrawer({
                 disabled={submittingOffer || selectedMedicineIds.length === 0}
                 className="bg-[#0F766E] hover:bg-[#115E59] font-semibold"
               >
-                {submittingOffer ? 'Sending Offer...' : 'Send Medicine Offer'}
+                {submittingOffer ? t('matching.selectedNgo.sendingOffer') : t('matching.selectedNgo.sendOfferBtn')}
               </Button>
             </div>
           </form>

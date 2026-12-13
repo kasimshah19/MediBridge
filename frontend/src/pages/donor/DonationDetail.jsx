@@ -1,6 +1,7 @@
 import DonationTimeline from '../../components/common/DonationTimeline';
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Package,
   Clock,
@@ -58,8 +59,12 @@ import RadiusSelector from '../../components/matching/RadiusSelector';
 import DistanceBadge from '../../components/matching/DistanceBadge';
 import SelectedNgoDrawer from '../../components/matching/SelectedNgoDrawer';
 import usePublicConfig from '../../hooks/usePublicConfig';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
+import { getIntlLocale } from '../../i18n';
 
 function ItemClarificationForm({ donationId, item, onSubmitted }) {
+  const { t } = useTranslation(['donor', 'common']);
   const [message, setMessage] = useState('');
   const [batchNumber, setBatchNumber] = useState(item.batchNumber || '');
   const [storageHistory, setStorageHistory] = useState('');
@@ -69,7 +74,7 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
   const requestedTypes = item.verification?.requestedTypes || [];
   const needsBatch = requestedTypes.includes('batch_number_correction');
   const needsStorage = requestedTypes.includes('storage_history');
-  const needsPhoto = requestedTypes.some((t) => t.includes('photo'));
+  const needsPhoto = requestedTypes.some((req) => req.includes('photo'));
 
   const handleFileUpload = async (e) => {
     const files = Array.from(e.target.files || []);
@@ -78,11 +83,11 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
       setUploadingPhotos(true);
       for (const file of files) {
         await uploadItemPhoto(donationId, item._id, file);
-        toast.success(`Uploaded ${file.name}`);
+        toast.success(t('detail.clarification.uploadedToast', { name: file.name }));
       }
       onSubmitted();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to upload photo.');
+      toast.error(getApiErrorMessage(err, t('detail.clarification.uploadError')));
     } finally {
       setUploadingPhotos(false);
     }
@@ -91,7 +96,7 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!message.trim() || message.trim().length < 5) {
-      toast.error('Clarification message must be at least 5 characters.');
+      toast.error(t('detail.clarification.minError'));
       return;
     }
     try {
@@ -106,10 +111,10 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
         payload.storageHistory = storageHistory.trim();
       }
       await respondToClarification(donationId, item._id, payload);
-      toast.success('Clarification response sent! Item returned to review queue.');
+      toast.success(t('detail.clarification.successToast'));
       onSubmitted();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to submit response.');
+      toast.error(getApiErrorMessage(err, t('detail.clarification.submitError')));
     } finally {
       setSubmitting(false);
     }
@@ -123,51 +128,53 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
       <div className="flex items-center gap-2">
         <HelpCircle size={16} className="text-amber-700" />
         <h4 className="text-xs font-heading font-semibold text-amber-950">
-          Respond to Verifying Pharmacist
+          {t('detail.clarification.title')}
         </h4>
       </div>
 
       <div>
         <label className="block text-xs font-semibold text-amber-900 mb-1">
-          Your Response / Clarification <span className="text-rose-500">*</span>
+          {t('detail.clarification.responseLabel')} <span className="text-rose-500">*</span>
         </label>
         <textarea
           rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Explain the packaging condition, address the pharmacist's question, or provide details..."
+          placeholder={t('detail.clarification.placeholder')}
           maxLength={500}
           className="w-full text-xs p-2.5 rounded-xl bg-white border border-amber-300 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20"
           required
         />
         <div className="flex justify-between text-xs text-amber-800/80 mt-0.5">
-          <span>Minimum 5 characters</span>
-          <span>{message.length} / 500</span>
+          <span>{t('detail.clarification.minChars')}</span>
+          <span>{t('detail.clarification.charCount', { count: message.length })}</span>
         </div>
       </div>
 
       <div>
         <label className="block text-xs font-semibold text-amber-900 mb-1">
-          Batch Number {needsBatch && <span className="text-amber-700 font-normal">(correction requested)</span>}
+          {t('detail.clarification.batchLabel')}{' '}
+          {needsBatch && <span className="text-amber-700 font-normal">{t('detail.clarification.correctionRequested')}</span>}
         </label>
         <input
           type="text"
           value={batchNumber}
           onChange={(e) => setBatchNumber(e.target.value)}
-          placeholder="e.g. BATCH-9921"
+          placeholder={t('detail.clarification.batchPlaceholder')}
           className="w-full text-xs px-3 py-2 rounded-xl bg-white border border-amber-300 outline-none focus:border-amber-600 font-mono"
         />
       </div>
 
       <div>
         <label className="block text-xs font-semibold text-amber-900 mb-1">
-          Storage Conditions History {needsStorage && <span className="text-amber-700 font-normal">(requested)</span>}
+          {t('detail.clarification.storageLabel')}{' '}
+          {needsStorage && <span className="text-amber-700 font-normal">{t('detail.clarification.requestedTag')}</span>}
         </label>
         <input
           type="text"
           value={storageHistory}
           onChange={(e) => setStorageHistory(e.target.value)}
-          placeholder="e.g. Stored in dry medicine cabinet at room temperature (< 25°C), away from sunlight."
+          placeholder={t('detail.clarification.storagePlaceholder')}
           maxLength={300}
           className="w-full text-xs px-3 py-2 rounded-xl bg-white border border-amber-300 outline-none focus:border-amber-600"
         />
@@ -176,12 +183,15 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
       {/* Upload Additional Photos */}
       <div>
         <label className="block text-xs font-semibold text-amber-900 mb-1">
-          Upload Additional Photos {needsPhoto && <span className="text-amber-700 font-normal">(requested by pharmacist)</span>}
+          {t('detail.clarification.uploadPhotosLabel')}{' '}
+          {needsPhoto && <span className="text-amber-700 font-normal">{t('detail.clarification.requestedByPharm')}</span>}
         </label>
         <div className="flex flex-wrap items-center gap-3">
           <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 hover:bg-amber-50 text-xs font-semibold shadow-xs">
             <UploadCloud size={14} className="text-amber-700" />
-            <span>{uploadingPhotos ? 'Uploading...' : 'Choose Photos to Upload'}</span>
+            <span>
+              {uploadingPhotos ? t('detail.clarification.uploading') : t('detail.clarification.choosePhotos')}
+            </span>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
@@ -191,7 +201,7 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
               className="hidden"
             />
           </label>
-          <span className="text-xs text-amber-800/80">JPEG, PNG, WebP (max 5 MB)</span>
+          <span className="text-xs text-amber-800/80">{t('detail.clarification.fileFormats')}</span>
         </div>
       </div>
 
@@ -204,11 +214,11 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
           className="bg-amber-600 hover:bg-amber-700 font-semibold text-xs"
         >
           {submitting ? (
-            'Submitting...'
+            t('detail.clarification.submitting')
           ) : (
             <>
               <Send size={12} className="mr-1.5" />
-              <span>Submit Clarification to Pharmacist</span>
+              <span>{t('detail.clarification.submitBtn')}</span>
             </>
           )}
         </Button>
@@ -220,6 +230,10 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
 export default function DonationDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation(['donor', 'common']);
+  const intlLocale = getIntlLocale(i18n.language);
+
+  usePageMeta({ title: t('detail.pageTitle') });
 
   const [donation, setDonation] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -277,7 +291,7 @@ export default function DonationDetail() {
         });
       });
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to load donation details.');
+      toast.error(getApiErrorMessage(err, t('detail.loadError')));
       navigate('/donor/donations');
     } finally {
       setLoading(false);
@@ -347,9 +361,9 @@ export default function DonationDetail() {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
-      toast.success('Printable labels downloaded successfully.');
+      toast.success(t('detail.labelsDownloadedToast'));
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to generate labels PDF.');
+      toast.error(getApiErrorMessage(err, t('detail.labelsError')));
     } finally {
       setDownloadingLabels(false);
     }
@@ -357,18 +371,18 @@ export default function DonationDetail() {
 
   const handleCancel = async () => {
     if (!cancelReason.trim() || cancelReason.trim().length < 5) {
-      toast.error('Please enter a cancellation reason (minimum 5 characters).');
+      toast.error(t('detail.cancelMinError'));
       return;
     }
 
     try {
       setCancelling(true);
       await cancelDonation(donation._id, cancelReason.trim());
-      toast.success('Donation cancelled successfully.');
+      toast.success(t('detail.cancelSuccess'));
       setCancelModalOpen(false);
       fetchDetails();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to cancel donation.');
+      toast.error(getApiErrorMessage(err, t('detail.cancelError')));
     } finally {
       setCancelling(false);
     }
@@ -378,7 +392,7 @@ export default function DonationDetail() {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-8">
         <Spinner size="lg" />
-        <p className="text-xs text-text-muted mt-2 font-medium">Loading donation details...</p>
+        <p className="text-xs text-text-muted mt-2 font-medium">{t('detail.loading')}</p>
       </div>
     );
   }
@@ -398,17 +412,19 @@ export default function DonationDetail() {
             className="text-xs text-text-muted hover:text-teal-700 transition-colors flex items-center gap-1 mb-1.5"
           >
             <ArrowLeft size={13} />
-            <span>Back to My Donations</span>
+            <span>{t('detail.backToMyDonations')}</span>
           </Link>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-heading font-medium text-text-heading font-mono">
-              {donation.donationCode || 'DRAFT DONATION'}
+              {donation.donationCode || t('detail.draftTitleFallback')}
             </h1>
             <StatusBadge status={donation.status} />
           </div>
           {donation.submittedAt && !Number.isNaN(new Date(donation.submittedAt).getTime()) && (
             <p className="text-xs text-text-muted mt-1">
-              Submitted on {new Date(donation.submittedAt).toLocaleDateString('en-IN')}
+              {t('detail.submittedOn', {
+                date: new Date(donation.submittedAt).toLocaleDateString(intlLocale),
+              })}
             </p>
           )}
         </div>
@@ -423,14 +439,14 @@ export default function DonationDetail() {
               className="text-xs text-teal-700 border-teal-200 hover:bg-teal-50"
             >
               <Printer size={13} className="mr-1.5" />
-              <span>{downloadingLabels ? 'Generating Labels...' : 'Download Labels (PDF)'}</span>
+              <span>{downloadingLabels ? t('detail.generatingLabels') : t('detail.downloadLabels')}</span>
             </Button>
           )}
 
           {donation.status === 'draft' && (
             <Link to={`/donor/donate/${donation._id}`}>
               <Button variant="primary" size="sm" className="text-xs font-semibold">
-                Continue Editing Draft
+                {t('detail.continueDraft')}
               </Button>
             </Link>
           )}
@@ -443,7 +459,7 @@ export default function DonationDetail() {
               className="text-xs text-rose-600 border-rose-200 hover:bg-rose-50"
             >
               <Ban size={13} className="mr-1" />
-              <span>Cancel Donation</span>
+              <span>{t('detail.cancelDonation')}</span>
             </Button>
           )}
         </div>
@@ -454,10 +470,11 @@ export default function DonationDetail() {
       {['submitted', 'under_verification', 'more_info_required'].includes(donation.status) && (
         <div className="rounded-xl bg-[#F0FDFA] border border-[#0F766E]/20 px-4 py-3 text-xs text-[#115E59] space-y-1">
           <p>
-            <strong className="font-medium">What happens next:</strong> Next: pharmacist verification, then you can offer it to a nearby NGO.
+            <strong className="font-medium">{t('detail.whatHappensNextTitle')}</strong>{' '}
+            {t('detail.whatHappensNextBody')}
           </p>
           <p className="text-[11px] text-[#115E59]/80">
-            A licensed pharmacist will verify it, then nearby verified NGOs can request it.
+            {t('detail.whatHappensNextSub')}
           </p>
         </div>
       )}
@@ -475,9 +492,11 @@ export default function DonationDetail() {
                   <HeartHandshake className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-emerald-950">Matched with Healthcare Organization</h3>
+                  <h3 className="text-sm font-semibold text-emerald-950">
+                    {t('detail.matchedTitle')}
+                  </h3>
                   <p className="text-xs text-emerald-800 mt-0.5 leading-relaxed">
-                    This donation has been matched and accepted. Mutual pickup and handover details are unlocked.
+                    {t('detail.matchedDesc')}
                   </p>
                 </div>
               </div>
@@ -495,7 +514,7 @@ export default function DonationDetail() {
                   }}
                 >
                   <ShieldCheck className="w-4 h-4" />
-                  <span>View Handover Details</span>
+                  <span>{t('detail.viewHandoverDetails')}</span>
                 </Button>
               )}
             </div>
@@ -510,9 +529,11 @@ export default function DonationDetail() {
                     <Building2 className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-teal-950">Ready for Healthcare Matching</h3>
+                    <h3 className="text-sm font-semibold text-teal-950">
+                      {t('detail.readyTitle')}
+                    </h3>
                     <p className="text-xs text-teal-800 mt-0.5 leading-relaxed">
-                      All verified items in this donation are approved. Explore nearby verified NGOs around your donation pin or open the full explorer.
+                      {t('detail.readyDesc')}
                     </p>
                   </div>
                 </div>
@@ -524,11 +545,11 @@ export default function DonationDetail() {
                     className="bg-white border-teal-300 text-teal-800 hover:bg-teal-50 font-semibold"
                     onClick={() => setShowNearbyPanel((prev) => !prev)}
                   >
-                    {showNearbyPanel ? 'Hide Nearby Map' : 'Find a nearby organization'}
+                    {showNearbyPanel ? t('detail.hideNearbyMap') : t('detail.findNearbyOrg')}
                   </Button>
                   <Link to="/donor/nearby">
                     <Button size="sm" variant="primary" className="bg-primary-700 hover:bg-primary-800 font-semibold">
-                      Open Full Explorer
+                      {t('detail.openFullExplorer')}
                     </Button>
                   </Link>
                 </div>
@@ -538,7 +559,7 @@ export default function DonationDetail() {
                 <div className="pt-3 border-t border-teal-200/70 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-medium text-teal-900">
-                      Showing organizations near this donation ({nearbyOrgs.length})
+                      {t('detail.showingOrgsNear', { count: nearbyOrgs.length })}
                     </span>
                     <RadiusSelector value={nearbyRadius} onChange={setNearbyRadius} />
                   </div>
@@ -552,14 +573,14 @@ export default function DonationDetail() {
                       <div className="lg:col-span-7">
                         <MapViewSwitch
                           origin={{ lat: position[0], lng: position[1] }}
-                          originLabel="Donation Pickup Pin"
+                          originLabel={t('detail.donationPickupPin')}
                           radiusKm={nearbyRadius}
                           markers={nearbyOrgs.map((org) => ({
                             id: org._id,
                             lat: org.location?.coordinates?.[1],
                             lng: org.location?.coordinates?.[0],
                             label: org.name,
-                            sublabel: `${org.type?.replace(/_/g, ' ') || 'NGO'} • ${org.city}`,
+                            sublabel: `${org.type?.replace(/_/g, ' ') || t('detail.ngoFallback')} • ${org.city}`,
                             type: 'organization',
                             data: org,
                           }))}
@@ -578,7 +599,7 @@ export default function DonationDetail() {
                             }
                           }}
                           height="h-64 sm:h-72"
-                          ariaLabel="Nearby verified organizations for this donation"
+                          ariaLabel={t('detail.nearbyMapAria')}
                           renderPopupContent={(marker) => (
                             <div className="space-y-1 text-xs">
                               <p className="font-semibold text-slate-900">{marker.data.name}</p>
@@ -587,7 +608,7 @@ export default function DonationDetail() {
                               </p>
                               {marker.data.distanceKm !== undefined && (
                                 <p className="text-[11px] font-medium text-[#0F766E]">
-                                  {marker.data.distanceKm.toFixed(1)} km away
+                                  {t('detail.kmAway', { km: marker.data.distanceKm.toFixed(1) })}
                                 </p>
                               )}
                             </div>
@@ -607,14 +628,16 @@ export default function DonationDetail() {
                             return (
                               <div className="p-4 rounded-xl bg-white border border-teal-200/60 text-xs text-slate-600 space-y-2.5">
                                 <p className="font-medium text-slate-800">
-                                  No verified organizations within {nearbyRadius} km.
+                                  {t('detail.noOrgsWithin', { radius: nearbyRadius })}
                                 </p>
                                 {nearestNearbyOrg ? (
                                   <>
                                     <p>
-                                      The nearest verified organization is{' '}
-                                      <strong>{nearestNearbyOrg.name}</strong> in {nearestNearbyOrg.city},{' '}
-                                      {nearestNearbyOrg.distanceKm} km away.
+                                      {t('detail.nearestOrgDesc', {
+                                        name: nearestNearbyOrg.name,
+                                        city: nearestNearbyOrg.city,
+                                        km: nearestNearbyOrg.distanceKm,
+                                      })}
                                     </p>
                                     {coveringRadius && Number(coveringRadius) > Number(nearbyRadius) && (
                                       <Button
@@ -623,13 +646,13 @@ export default function DonationDetail() {
                                         variant="primary"
                                         onClick={() => setNearbyRadius(coveringRadius)}
                                       >
-                                        Search {coveringRadius} km
+                                        {t('detail.searchRadius', { radius: coveringRadius })}
                                       </Button>
                                     )}
                                   </>
                                 ) : (
                                   <p>
-                                    No verified organizations found within {maxNearbyRadius} km yet.
+                                    {t('detail.noOrgsMax', { max: maxNearbyRadius })}
                                   </p>
                                 )}
                               </div>
@@ -674,7 +697,7 @@ export default function DonationDetail() {
               <div className="flex items-center gap-2">
                 <Package size={17} className="text-teal-700" />
                 <h3 className="text-sm font-heading font-semibold text-text-heading">
-                  Donated Medicines ({donation.items?.length || 0})
+                  {t('detail.donatedMedicinesTitle', { count: donation.items?.length || 0 })}
                 </h3>
               </div>
             </div>
@@ -719,17 +742,17 @@ export default function DonationDetail() {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-text-muted">
                       <div>
                         <span className="block text-xs font-semibold text-text-muted">
-                          Batch No.
+                          {t('detail.batchNo')}
                         </span>
                         <span className="font-mono font-semibold text-slate-700 break-all">{item.batchNumber}</span>
                       </div>
                       <div>
                         <span className="block text-xs font-semibold text-text-muted">
-                          Expiration & Shelf-Life
+                          {t('detail.expiryShelfLife')}
                         </span>
                         <div className="flex flex-col gap-1 mt-0.5">
                           <span className="font-medium text-slate-700">
-                            {new Date(item.expiryDate).toLocaleDateString('en-IN', {
+                            {new Date(item.expiryDate).toLocaleDateString(intlLocale, {
                               month: 'short',
                               year: 'numeric',
                             })}
@@ -744,7 +767,7 @@ export default function DonationDetail() {
                       </div>
                       <div>
                         <span className="block text-xs font-semibold text-text-muted">
-                          Quantity
+                          {t('detail.quantity')}
                         </span>
                         <span className="font-medium text-slate-700">
                           {item.quantity} {item.unit}
@@ -752,7 +775,7 @@ export default function DonationDetail() {
                       </div>
                       <div>
                         <span className="block text-xs font-semibold text-text-muted">
-                          Condition
+                          {t('detail.condition')}
                         </span>
                         <span className="capitalize font-medium text-slate-700">
                           {item.packagingCondition?.replace(/_/g, ' ')}
@@ -764,7 +787,7 @@ export default function DonationDetail() {
                     {(item.isExpired || item.status === 'expired') && (
                       <div className="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 flex items-center gap-2">
                         <AlertCircle size={14} className="text-slate-500 shrink-0" />
-                        <span>This medicine reached expiration before distribution and was retired from active circulation.</span>
+                        <span>{t('detail.expiredNotice')}</span>
                       </div>
                     )}
 
@@ -781,12 +804,12 @@ export default function DonationDetail() {
                           {isPassed ? (
                             <>
                               <CheckCircle2 size={13} className="text-emerald-700" />
-                              <span>Automated Screening Passed</span>
+                              <span>{t('detail.screeningPassed')}</span>
                             </>
                           ) : (
                             <>
                               <AlertOctagon size={13} className="text-rose-600" />
-                              <span>Automated Screening Not Passed</span>
+                              <span>{t('detail.screeningFailed')}</span>
                             </>
                           )}
                         </div>
@@ -817,28 +840,37 @@ export default function DonationDetail() {
                             {item.verification.latestDecision === 'approved' && (
                               <>
                                 <CheckCircle2 size={15} className="text-emerald-700" />
-                                <span>Verified & Approved by Pharmacist</span>
+                                <span>{t('detail.verifiedApproved')}</span>
                               </>
                             )}
                             {item.verification.latestDecision === 'rejected' && (
                               <>
                                 <XCircle size={15} className="text-rose-600" />
-                                <span>Verification Rejected: {item.verification.reasonLabel || item.verification.reasonCode}</span>
+                                <span>
+                                  {t('detail.verificationRejected', {
+                                    reason:
+                                      item.verification.reasonLabel || item.verification.reasonCode,
+                                  })}
+                                </span>
                               </>
                             )}
                             {item.verification.latestDecision === 'more_info_required' && (
                               <>
                                 <HelpCircle size={15} className="text-amber-700" />
-                                <span>Clarification Requested (Round {item.verification.round})</span>
+                                <span>
+                                  {t('detail.clarificationRound', { round: item.verification.round })}
+                                </span>
                               </>
                             )}
                           </div>
 
                           <span className="text-xs font-semibold opacity-75">
                             {item.verification.pharmacist?.firstName && (
-                              <span>By Pharm. {item.verification.pharmacist.firstName} • </span>
+                              <span>
+                                {t('detail.byPharm', { name: item.verification.pharmacist.firstName })}
+                              </span>
                             )}
-                            {new Date(item.verification.decidedAt).toLocaleDateString('en-IN', {
+                            {new Date(item.verification.decidedAt).toLocaleDateString(intlLocale, {
                               month: 'short',
                               day: 'numeric',
                               year: 'numeric',
@@ -848,7 +880,7 @@ export default function DonationDetail() {
 
                         {item.verification.reason && (
                           <p className="text-xs leading-relaxed opacity-90 pl-5">
-                            <strong>Notes:</strong> {item.verification.reason}
+                            <strong>{t('detail.notesLabel')}</strong> {item.verification.reason}
                           </p>
                         )}
 
@@ -856,20 +888,24 @@ export default function DonationDetail() {
                           <div className="pl-5 space-y-2">
                             {item.verification.question && (
                               <div className="p-2.5 rounded-xl bg-white/80 border border-amber-200 text-xs">
-                                <span className="font-semibold text-amber-900 block mb-0.5">Pharmacist's Question:</span>
+                                <span className="font-semibold text-amber-900 block mb-0.5">
+                                  {t('detail.pharmacistQuestion')}
+                                </span>
                                 <p className="text-amber-950 font-medium">{item.verification.question}</p>
                               </div>
                             )}
 
                             {item.verification.requestedTypes && item.verification.requestedTypes.length > 0 && (
                               <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                                <span className="text-xs font-semibold text-amber-800">Requested Items:</span>
-                                {item.verification.requestedTypes.map((t) => (
+                                <span className="text-xs font-semibold text-amber-800">
+                                  {t('detail.requestedItems')}
+                                </span>
+                                {item.verification.requestedTypes.map((reqType) => (
                                   <span
-                                    key={t}
+                                    key={reqType}
                                     className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-200/70 text-amber-900 capitalize"
                                   >
-                                    {t.replace(/_/g, ' ')}
+                                    {reqType.replace(/_/g, ' ')}
                                   </span>
                                 ))}
                               </div>
@@ -880,7 +916,7 @@ export default function DonationDetail() {
                         {item.verification.latestDecision === 'rejected' && (
                           <div className="pl-5 pt-1 space-y-2">
                             <p className="text-xs text-rose-800 leading-relaxed">
-                              This medicine cannot be accepted for distribution under safety guidelines. We recommend safe local pharmaceutical disposal.
+                              {t('detail.rejectedGuidance')}
                             </p>
                             <Link to="/donor/donate">
                               <Button
@@ -888,7 +924,7 @@ export default function DonationDetail() {
                                 size="xs"
                                 className="border-rose-300 text-rose-700 hover:bg-rose-100/50 text-xs"
                               >
-                                Donate another medicine
+                                {t('detail.donateAnother')}
                               </Button>
                             </Link>
                           </div>
@@ -897,7 +933,11 @@ export default function DonationDetail() {
                         {item.verification.latestDecision === 'approved' && item.verification.checksPassedCount > 0 && (
                           <div className="pl-5 flex items-center gap-1.5 text-xs text-emerald-800 font-medium">
                             <ShieldCheck size={13} className="text-emerald-700" />
-                            <span>{item.verification.checksPassedCount} of 6 safety points verified passed</span>
+                            <span>
+                              {t('detail.safetyPointsVerified', {
+                                count: item.verification.checksPassedCount,
+                              })}
+                            </span>
                           </div>
                         )}
                       </div>
@@ -917,7 +957,7 @@ export default function DonationDetail() {
                       <div className="pt-2">
                         <p className="text-xs font-semibold  text-text-muted mb-1.5 flex items-center gap-1">
                           <Camera size={11} />
-                          <span>Verification Photographs ({item.photos.length})</span>
+                          <span>{t('detail.verificationPhotos', { count: item.photos.length })}</span>
                         </p>
                         <div className="flex flex-wrap gap-2">
                           {item.photos.map((p) => {
@@ -968,10 +1008,10 @@ export default function DonationDetail() {
                   </div>
                   <div>
                     <h3 className="text-sm font-heading font-semibold text-text-heading">
-                      Package QR Codes & Verification Seals
+                      {t('detail.qrTitle')}
                     </h3>
                     <p className="text-xs text-text-muted">
-                      Affix these cryptographic QR labels to individual medicine packages prior to physical handover.
+                      {t('detail.qrDesc')}
                     </p>
                   </div>
                 </div>
@@ -983,7 +1023,7 @@ export default function DonationDetail() {
                   className="bg-primary-700 hover:bg-primary-800 text-xs shrink-0 font-semibold"
                 >
                   <Printer size={13} className="mr-1.5" />
-                  <span>{downloadingLabels ? 'Generating...' : 'Print All Labels (PDF)'}</span>
+                  <span>{downloadingLabels ? t('detail.generatingShort') : t('detail.printAllLabels')}</span>
                 </Button>
               </div>
 
@@ -1009,10 +1049,10 @@ export default function DonationDetail() {
                   </div>
                   <div>
                     <h3 className="text-sm font-heading font-semibold text-text-heading">
-                      Immutable Chain of Custody
+                      {t('detail.custodyTitle')}
                     </h3>
                     <p className="text-xs text-text-muted">
-                      Tamper-evident SHA-256 hash ledger verifying every event from submission to receipt.
+                      {t('detail.custodyDesc')}
                     </p>
                   </div>
                 </div>
@@ -1026,7 +1066,7 @@ export default function DonationDetail() {
                         {med.medicineCode || med.medicineId}
                       </span>
                       <span className="text-xs text-slate-500 font-medium">
-                        {med.events?.length || 0} Ledger Events
+                        {t('detail.ledgerEvents', { count: med.events?.length || 0 })}
                       </span>
                     </div>
                     <CustodyTimeline
@@ -1045,7 +1085,7 @@ export default function DonationDetail() {
             <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
               <MapPin size={17} className="text-teal-700" />
               <h3 className="text-sm font-heading font-semibold text-text-heading">
-                Pickup Location Details
+                {t('detail.pickupTitle')}
               </h3>
             </div>
 
@@ -1054,12 +1094,16 @@ export default function DonationDetail() {
                 {donation.pickupAddress?.line1}
               </p>
               {donation.pickupAddress?.area && (
-                <p className="text-text-muted">Area / Village: {donation.pickupAddress.area}</p>
+                <p className="text-text-muted">
+                  {t('detail.areaVillage', { area: donation.pickupAddress.area })}
+                </p>
               )}
               <p className="text-text-muted">
                 {[
                   donation.pickupAddress?.city,
-                  donation.pickupAddress?.district ? `${donation.pickupAddress.district} District` : '',
+                  donation.pickupAddress?.district
+                    ? t('detail.districtSuffix', { district: donation.pickupAddress.district })
+                    : '',
                   donation.pickupAddress?.state,
                 ]
                   .filter(Boolean)
@@ -1067,20 +1111,23 @@ export default function DonationDetail() {
                 {donation.pickupAddress?.pincode ? `- ${donation.pickupAddress.pincode}` : ''}
               </p>
               <p className="text-text-muted pt-1">
-                Contact: <strong className="text-text-heading">{donation.contactPhone}</strong>
+                {t('detail.contactLabel')}{' '}
+                <strong className="text-text-heading">{donation.contactPhone}</strong>
                 {donation.preferredTimeSlot && (
-                  <span> • Preferred Time: {donation.preferredTimeSlot}</span>
+                  <span>{t('detail.preferredTime', { slot: donation.preferredTimeSlot })}</span>
                 )}
               </p>
               {donation.notes && (
-                <p className="text-text-muted italic pt-1">Notes: "{donation.notes}"</p>
+                <p className="text-text-muted italic pt-1">
+                  {t('detail.notesPrefix', { notes: donation.notes })}
+                </p>
               )}
             </div>
 
             <PreviewSwitch
               value={{ lat: position[0], lng: position[1] }}
               height="h-52"
-              title="Pickup location preview"
+              title={t('detail.pickupPreviewTitle')}
             />
           </Card>
         </div>
@@ -1090,18 +1137,17 @@ export default function DonationDetail() {
           <Card className="p-6 bg-white border border-slate-200 shadow-soft">
             <h3 className="text-sm font-heading font-semibold text-text-heading pb-3 border-b border-slate-100 mb-4 flex items-center gap-2">
               <Clock size={16} className="text-teal-700" />
-              <span>Status History Timeline</span>
+              <span>{t('detail.statusHistoryTitle')}</span>
             </h3>
 
             {donation.status === 'more_info_required' && (
               <div className="mb-4 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-300 text-xs text-amber-950 space-y-1">
                 <div className="flex items-center gap-1.5 font-semibold text-amber-900">
                   <AlertTriangle size={14} className="text-amber-600 shrink-0" />
-                  <span>Action Needed</span>
+                  <span>{t('detail.actionNeeded')}</span>
                 </div>
                 <p className="text-xs leading-relaxed text-amber-900/90">
-                  The verifying pharmacist has asked for clarification on one or more medicines above.
-                  Please review and submit your responses to resume verification.
+                  {t('detail.actionNeededDesc')}
                 </p>
               </div>
             )}
@@ -1111,7 +1157,9 @@ export default function DonationDetail() {
                 <div key={idx} className="relative pl-7 text-xs">
                   <span className="absolute left-1.5 top-1 -translate-x-1/2 w-3 h-3 rounded-full bg-primary-700 border-2 border-white shadow-xs" />
                   <p className="font-semibold text-text-heading capitalize">
-                    {entry.status?.replace(/_/g, ' ')}
+                    {t(`common:statuses.${entry.status}`, {
+                      defaultValue: entry.status?.replace(/_/g, ' '),
+                    })}
                   </p>
                   {entry.note && (
                     <p className="text-xs text-text-muted mt-0.5 leading-relaxed">
@@ -1119,7 +1167,7 @@ export default function DonationDetail() {
                     </p>
                   )}
                   <p className="text-xs text-text-muted mt-1">
-                    {new Date(entry.at).toLocaleString('en-IN', {
+                    {new Date(entry.at).toLocaleString(intlLocale, {
                       month: 'short',
                       day: 'numeric',
                       hour: '2-digit',
@@ -1132,7 +1180,7 @@ export default function DonationDetail() {
 
             {donation.cancelReason && (
               <div className="mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
-                <p className="font-semibold">Cancellation Reason:</p>
+                <p className="font-semibold">{t('detail.cancellationReason')}</p>
                 <p className="text-xs mt-0.5">{donation.cancelReason}</p>
               </div>
             )}
@@ -1144,21 +1192,18 @@ export default function DonationDetail() {
       <Modal
         isOpen={cancelModalOpen}
         onClose={() => setCancelModalOpen(false)}
-        title="Cancel Medicine Donation"
+        title={t('detail.cancelModalTitle')}
       >
         <div className="space-y-4 text-xs text-text-body">
-          <p>
-            Are you sure you want to cancel this donation? This action cannot be reversed, and any
-            active review check will be closed.
-          </p>
+          <p>{t('detail.cancelModalDesc')}</p>
 
           <div>
             <label className="block text-xs font-semibold text-text-heading mb-1.5">
-              Reason for Cancellation <span className="text-rose-500">*</span>
+              {t('detail.cancelReasonLabel')} <span className="text-rose-500">*</span>
             </label>
             <textarea
               rows={3}
-              placeholder="e.g. Relocated to another city, already donated locally, etc."
+              placeholder={t('detail.cancelPlaceholder')}
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
               className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-slate-200 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20"
@@ -1172,7 +1217,7 @@ export default function DonationDetail() {
               onClick={() => setCancelModalOpen(false)}
               disabled={cancelling}
             >
-              Keep Donation
+              {t('detail.keepDonation')}
             </Button>
             <Button
               variant="primary"
@@ -1181,7 +1226,7 @@ export default function DonationDetail() {
               disabled={cancelling}
               className="bg-rose-600 hover:bg-rose-700 font-semibold"
             >
-              {cancelling ? 'Cancelling...' : 'Confirm Cancellation'}
+              {cancelling ? t('detail.cancelling') : t('detail.confirmCancellation')}
             </Button>
           </div>
         </div>

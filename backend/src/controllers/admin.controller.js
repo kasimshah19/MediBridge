@@ -197,6 +197,7 @@ export const reviewOrganization = asyncHandler(async (req, res, next) => {
       to: owner.email,
       name: owner.name,
       orgName: organization.name,
+      lang: owner.preferredLanguage || 'en',
     });
 
     await recordAuditLog({
@@ -230,6 +231,7 @@ export const reviewOrganization = asyncHandler(async (req, res, next) => {
       name: owner.name,
       orgName: organization.name,
       note,
+      lang: owner.preferredLanguage || 'en',
     });
 
     await recordAuditLog({
@@ -344,6 +346,7 @@ export const reviewUser = asyncHandler(async (req, res, next) => {
       to: user.email,
       name: user.name,
       role: user.role,
+      lang: user.preferredLanguage || 'en',
     });
 
     await recordAuditLog({
@@ -371,6 +374,7 @@ export const reviewUser = asyncHandler(async (req, res, next) => {
       name: user.name,
       role: user.role,
       note,
+      lang: user.preferredLanguage || 'en',
     });
 
     await recordAuditLog({
@@ -1026,6 +1030,7 @@ export const updateUserStatus = asyncHandler(async (req, res, next) => {
       name: targetUser.name,
       action,
       reason,
+      lang: targetUser.preferredLanguage || 'en',
     }).catch(() => {});
   }
 

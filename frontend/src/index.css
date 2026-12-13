@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-heading: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
-  --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: 'IBM Plex Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-body: 'IBM Plex Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Noto Sans Devanagari', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Clinical Teal Accent Ramp (primary action = 700 for >=4.5:1 white text contrast) */
   --color-primary-50: #F0FDFA;
@@ -59,6 +59,11 @@
 }
 
 @layer base {
+  html:lang(hi),
+  html:lang(mr) {
+    line-height: 1.72;
+  }
+
   body {
     font-family: var(--font-body);
     color: var(--color-text-body);
@@ -68,11 +73,32 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  html:lang(hi) body,
+  html:lang(mr) body {
+    line-height: 1.72;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
     color: var(--color-text-heading);
     font-weight: 500;
   }
+
+  html:lang(hi) h1,
+  html:lang(hi) h2,
+  html:lang(hi) h3,
+  html:lang(hi) h4,
+  html:lang(mr) h1,
+  html:lang(mr) h2,
+  html:lang(mr) h3,
+  html:lang(mr) h4 {
+    line-height: 1.45;
+  }
+}
+
+html:lang(hi) :is(h1, h2, h3, h4, .leading-tight, .leading-snug, .leading-none),
+html:lang(mr) :is(h1, h2, h3, h4, .leading-tight, .leading-snug, .leading-none) {
+  line-height: 1.45;
 }
 
 @layer utilities {

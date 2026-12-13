@@ -1,0 +1,1145 @@
+{
+  "dashboard": {
+    "pageTitle": "प्रशासन अवलोकन",
+    "title": "प्रशासन अवलोकन",
+    "subtitle": "{{name}} के रूप में साइन इन। संगठन आवेदनों, फार्मासिस्ट लाइसेंस और प्लेटफ़ॉर्म ऑडिट लॉग की समीक्षा करें।",
+    "loading": "प्रशासन अवलोकन लोड हो रहा है",
+    "auditTrail": "ऑडिट ट्रेल",
+    "analytics": "विश्लेषण",
+    "alertNoPharmacistTitle_one": "{{count}} दान प्रतीक्षा में है लेकिन कोई स्वीकृत फार्मासिस्ट नहीं है",
+    "alertNoPharmacistTitle_other": "{{count}} दान प्रतीक्षा में हैं लेकिन कोई स्वीकृत फार्मासिस्ट नहीं है",
+    "alertNoPharmacistBody": "एक लाइसेंस प्राप्त फार्मासिस्ट को स्वीकृत करें ताकि सबमिट किए गए दान सत्यापित होकर एनजीओ तक पहुंच सकें।",
+    "alertNoPharmacistReview": "फार्मासिस्ट की समीक्षा करें",
+    "kpis": {
+      "awaitingVerification": "सत्यापन प्रतीक्षारत",
+      "oldestWaiting": "सबसे पुराना {{hours}}घं प्रतीक्षारत",
+      "queueClear": "कतार खाली है",
+      "summaryUnavailable": "सारांश अनुपलब्ध",
+      "pendingOrganizations": "लंबित संगठन",
+      "awaitingReview": "समीक्षा प्रतीक्षारत",
+      "verifiedOrganizations": "सत्यापित संगठन",
+      "activeClinicsNgos": "सक्रिय क्लिनिक और एनजीओ",
+      "pendingPharmacists": "लंबित फार्मासिस्ट",
+      "licenseReview": "लाइसेंस समीक्षा",
+      "criticalExpiring": "गंभीर समाप्ति",
+      "daysRemaining": "≤ 30 दिन शेष",
+      "highRiskToReview": "समीक्षा हेतु उच्च-जोखिम",
+      "flaggedAwaitingCheck": "जांच प्रतीक्षारत चिह्नित दान",
+      "totalDonors": "कुल दाता",
+      "fromUsers": "{{count}} उपयोगकर्ताओं में से",
+      "demandOutlook": "मांग दृष्टिकोण",
+      "readyCount": "{{count}} तैयार",
+      "monthsProgress": "{{have}}/{{need}} माह",
+      "forecastActive": "सांख्यिकीय पूर्वानुमान सक्रिय",
+      "collectingHistory": "इतिहास एकत्र हो रहा है",
+      "statisticalEstimate": "सांख्यिकीय अनुमान"
+    },
+    "expiryErrorTitle": "समाप्ति सारांश लोड करने में असमर्थ",
+    "expiryErrorMsg": "समाप्ति संख्याएं उपलब्ध नहीं हैं।",
+    "overviewErrorTitle": "प्रशासन अवलोकन लोड करने में असमर्थ",
+    "overviewErrorMsg": "कतार संख्या और समीक्षा स्थिति उपलब्ध नहीं है।",
+    "orgQueue": {
+      "title": "संगठन सत्यापन कतार",
+      "viewAll": "सभी देखें",
+      "pendingTitle": "समीक्षा प्रतीक्षारत संगठन",
+      "description": "पंजीकरण प्रमाणपत्रों और क्लिनिक लाइसेंस के सत्यापन की आवश्यकता है।",
+      "cta": "कतार की समीक्षा करें",
+      "emptyTitle": "सभी संगठनों की समीक्षा पूर्ण",
+      "emptyDescription": "कोई संगठन प्रोफ़ाइल समीक्षा के लिए लंबित नहीं है।"
+    },
+    "pharmQueue": {
+      "title": "फार्मासिस्ट लाइसेंसिंग कतार",
+      "viewAll": "सभी देखें",
+      "pendingTitle": "स्वीकृति की प्रतीक्षा में फार्मासिस्ट",
+      "description": "राज्य पंजीकरण संख्या और फ़ार्मेसी संबद्धता सत्यापित करें।",
+      "cta": "लाइसेंस की समीक्षा करें",
+      "emptyTitle": "सभी फार्मासिस्टों की समीक्षा पूर्ण",
+      "emptyDescription": "कोई फार्मासिस्ट खाता समीक्षा के लिए लंबित नहीं है।"
+    },
+    "activity": {
+      "title": "हाल की प्लेटफ़ॉर्म गतिविधियां",
+      "fullLog": "पूर्ण लॉग",
+      "emptyTitle": "कोई गतिविधि दर्ज नहीं",
+      "emptyDescription": "प्लेटफ़ॉर्म गतिविधि यहां दिखाई देगी।",
+      "systemUser": "सिस्टम",
+      "systemRole": "सिस्टम"
+    }
+  },
+  "organizations": {
+    "pageTitle": "संगठन सत्यापन प्रबंधन",
+    "title": "संगठन सत्यापन प्रबंधन",
+    "subtitle": "गैर-लाभकारी पंजीकरण, सुविधा लाइसेंस और आवेदक प्रमाणपत्रों का ऑडिट करें।",
+    "tabs": {
+      "pending": "समीक्षा लंबित",
+      "verified": "सत्यापित",
+      "rejected": "अस्वीकृत",
+      "all": "सभी संगठन"
+    },
+    "searchPlaceholder": "नाम, पंजीकरण संख्या या शहर से खोजें...",
+    "filterAria": "प्रकार के अनुसार संगठन फ़िल्टर करें",
+    "categories": {
+      "all": "सभी श्रेणियां",
+      "ngo": "पंजीकृत एनजीओ",
+      "charitable_clinic": "चैरिटेबल क्लिनिक"
+    },
+    "loading": "संगठन लोड हो रहे हैं...",
+    "emptyTitle": "कोई संगठन नहीं मिला",
+    "emptyDescription": "वर्तमान स्थिति \"{{status}}\" और फ़िल्टर मानदंड से मेल खाने वाला कोई संगठन नहीं मिला।",
+    "table": {
+      "organization": "संगठन",
+      "category": "श्रेणी",
+      "location": "स्थान",
+      "contactPerson": "संपर्क व्यक्ति",
+      "documents": "दस्तावेज़",
+      "status": "स्थिति",
+      "actions": "कार्रवाई",
+      "regPrefix": "पंजीकरण: {{reg}}",
+      "filesCount": "{{count}} फ़ाइलें",
+      "documentsCount": "{{count}} दस्तावेज़",
+      "inspect": "जांचें"
+    },
+    "pagination": {
+      "summary": "पृष्ठ {{page}} / {{totalPages}} ({{total}} संगठन)",
+      "prev": "पिछला",
+      "next": "अगला"
+    },
+    "drawer": {
+      "defaultTitle": "संगठन निरीक्षण",
+      "subtitle": "श्रेणी: {{category}} • पंजीकरण सं.: {{reg}}",
+      "loading": "ऑडिट विवरण लोड हो रहा है...",
+      "actionRequiredTitle": "समीक्षा कार्रवाई आवश्यक",
+      "actionRequiredDesc": "राज्य डेटाबेस के साथ प्रस्तुत प्रमाणपत्रों की जांच करें।",
+      "reject": "अस्वीकार करें",
+      "verifyOrganization": "संगठन सत्यापित करें",
+      "verificationStatus": "सत्यापन स्थिति:",
+      "mapHeading": "सुविधा मानचित्र निर्देशांक",
+      "mapPreviewTitle": "{{name}} स्थान पूर्वावलोकन",
+      "mapEmpty": "कोई मानचित्र निर्देशांक पंजीकृत नहीं है",
+      "profileHeading": "प्रोफ़ाइल जानकारी",
+      "contactPersonLabel": "संपर्क व्यक्ति:",
+      "officialEmailLabel": "आधिकारिक ईमेल:",
+      "officialPhoneLabel": "आधिकारिक फ़ोन:",
+      "beneficiariesLabel": "लाभार्थी / माह:",
+      "operatingHoursLabel": "कार्य समय:",
+      "websiteLabel": "वेबसाइट:",
+      "missionLabel": "उद्देश्य:",
+      "notAvailable": "उपलब्ध नहीं",
+      "documentsHeading": "अपलोड किए गए सत्यापन दस्तावेज़ ({{count}})",
+      "noDocuments": "कोई दस्तावेज़ अपलोड नहीं किया गया।",
+      "sizeKb": "{{size}} KB",
+      "viewDocument": "दस्तावेज़ देखें",
+      "historyHeading": "ऑडिट और समीक्षा इतिहास",
+      "noHistory": "कोई पिछली समीक्षा दर्ज नहीं है।",
+      "reviewerLabel": "समीक्षक: {{name}}",
+      "reviewerFallback": "एडमिन"
+    },
+    "verifyModal": {
+      "title": "संगठन सत्यापन स्वीकृत करें",
+      "body": "क्या आप वाकई {{name}} को स्वीकृत करना चाहते हैं? इससे उनका खाता सक्रिय हो जाएगा, एनजीओ डैशबोर्ड एक्सेस मिलेगा, पुष्टिकरण ईमेल भेजा जाएगा और वे सार्वजनिक सत्यापित सूची में दिखाई देंगे।",
+      "cancel": "रद्द करें",
+      "confirm": "सत्यापन की पुष्टि करें",
+      "defaultNote": "अनुपालन प्रशासन द्वारा सभी प्रमाणपत्रों और दस्तावेज़ों का सफलतापूर्वक ऑडिट किया गया।"
+    },
+    "rejectModal": {
+      "title": "संगठन सत्यापन अस्वीकार करें",
+      "body": "कृपया बताएं कि {{name}} को स्वीकृत क्यों नहीं किया जा सका। यह प्रतिक्रिया संगठन को ईमेल की जाएगी ताकि वे सुधार कर सकें।",
+      "noteLabel": "अस्वीकृति कारण नोट * (न्यूनतम 10 अक्षर)",
+      "placeholder": "उदा. अपलोड किया गया पंजीकरण प्रमाणपत्र अस्पष्ट है। कृपया अपने 80G प्रमाणपत्र की स्पष्ट स्कैन कॉपी अपलोड करें...",
+      "charCount": "{{count}} अक्षर (न्यूनतम 10)",
+      "cancel": "रद्द करें",
+      "confirm": "अस्वीकृति की पुष्टि करें"
+    },
+    "toasts": {
+      "loadError": "संगठन लोड करने में विफल।",
+      "detailError": "संगठन विवरण लोड करने में विफल।",
+      "docError": "दस्तावेज़ फ़ाइल खोलने में असमर्थ।",
+      "verifySuccess": "{{name}} सफलतापूर्वक सत्यापित हो गया!",
+      "verifyError": "सत्यापन कार्रवाई विफल रही।",
+      "rejectMinLength": "कम से कम 10 अक्षरों का अस्वीकृति कारण नोट आवश्यक है।",
+      "rejectSuccess": "{{name}} का सत्यापन अस्वीकृत किया गया।",
+      "rejectError": "अस्वीकृति कार्रवाई विफल रही।"
+    }
+  },
+  "pharmacists": {
+    "pageTitle": "फार्मासिस्ट स्वीकृतियां",
+    "title": "फार्मासिस्ट प्रमाणपत्र सत्यापन",
+    "subtitle": "राज्य फ़ार्मेसी परिषद पंजीकरण संख्या की समीक्षा करें और निरीक्षण अधिकार प्रदान करें।",
+    "tabs": {
+      "pending": "समीक्षा लंबित",
+      "approved": "स्वीकृत",
+      "rejected": "अस्वीकृत",
+      "all": "सभी फार्मासिस्ट"
+    },
+    "searchPlaceholder": "फार्मासिस्ट नाम, लाइसेंस नंबर या फ़ार्मेसी से खोजें...",
+    "loading": "फार्मासिस्ट लोड हो रहे हैं...",
+    "emptyTitle": "कोई फार्मासिस्ट नहीं मिला",
+    "emptyDescription": "\"{{status}}\" स्थिति से मेल खाने वाला कोई फार्मासिस्ट खाता नहीं मिला।",
+    "table": {
+      "pharmacist": "फार्मासिस्ट",
+      "licenseNumber": "लाइसेंस नंबर",
+      "pharmacy": "फ़ार्मेसी / संस्थान",
+      "registrationState": "पंजीकरण राज्य",
+      "experience": "अनुभव",
+      "status": "स्थिति",
+      "actions": "कार्रवाई",
+      "independent": "स्वतंत्र",
+      "notAvailable": "उपलब्ध नहीं",
+      "yearsCount": "{{count}} वर्ष",
+      "reject": "अस्वीकार करें",
+      "approve": "स्वीकृत करें",
+      "verified": "सत्यापित",
+      "rejected": "अस्वीकृत",
+      "mobileLicense": "लाइसेंस: {{license}}",
+      "mobilePharmacy": "फ़ार्मेसी: {{pharmacy}}",
+      "mobileState": "राज्य: {{state}}"
+    },
+    "pagination": {
+      "summary": "पृष्ठ {{page}} / {{totalPages}} ({{total}} फार्मासिस्ट)",
+      "prev": "पिछला",
+      "next": "अगला"
+    },
+    "modal": {
+      "approveTitle": "फार्मासिस्ट लाइसेंस स्वीकृत करें",
+      "rejectTitle": "फार्मासिस्ट आवेदन अस्वीकार करें",
+      "approveBody": "{{name}} (लाइसेंस: {{license}}) के लिए सत्यापन की पुष्टि करें। इससे उन्हें दान कतारों में पूर्ण सत्यापन अधिकार मिल जाते हैं।",
+      "rejectBody": "बताएं कि {{name}} का आवेदन क्यों अस्वीकार किया जा रहा है। यह प्रतिक्रिया ईमेल द्वारा भेजी जाएगी।",
+      "defaultApproveNote": "राज्य फ़ार्मेसी परिषद रिकॉर्ड से लाइसेंस सत्यापित किया गया।",
+      "noteLabel": "समीक्षा नोट",
+      "noteRequiredSuffix": "* (न्यूनतम 10 अक्षर)",
+      "placeholder": "समीक्षा नोट या कारण दर्ज करें...",
+      "charCount": "{{count}} अक्षर (न्यूनतम 10)",
+      "cancel": "रद्द करें",
+      "confirmApproval": "स्वीकृति की पुष्टि करें",
+      "confirmRejection": "अस्वीकृति की पुष्टि करें"
+    },
+    "toasts": {
+      "loadError": "फार्मासिस्ट लोड करने में विफल।",
+      "rejectMinLength": "कम से कम 10 अक्षरों का अस्वीकृति कारण नोट आवश्यक है।",
+      "reviewSuccess": "फार्मासिस्ट {{name}} को {{outcome}} किया गया।",
+      "outcomeApproved": "स्वीकृत",
+      "outcomeRejected": "अस्वीकृत",
+      "reviewError": "समीक्षा कार्रवाई विफल रही।"
+    }
+  },
+  "donations": {
+    "pageTitle": "प्लेटफ़ॉर्म दान",
+    "title": "प्लेटफ़ॉर्म दान",
+    "subtitle": "दान की स्थिति, दवा आइटम और कस्टडी टाइमलाइन की रीड-ओनली निगरानी। दाता का संपर्क और सटीक पता गोपनीय रखा जाता है।",
+    "stats": {
+      "all": "सभी दान",
+      "under_verification": "सत्यापन अधीन",
+      "more_info_required": "अधिक जानकारी आवश्यक",
+      "approved": "स्वीकृत",
+      "completed": "पूर्ण"
+    },
+    "statusOptions": {
+      "all": "सभी स्थितियां",
+      "under_verification": "सत्यापन अधीन",
+      "more_info_required": "अधिक जानकारी आवश्यक",
+      "approved": "स्वीकृत",
+      "matched": "मिलान हो गया",
+      "handed_over": "हस्तांतरित",
+      "completed": "पूर्ण",
+      "screening_rejected": "स्क्रीनिंग अस्वीकृत",
+      "rejected": "अस्वीकृत",
+      "cancelled": "रद्द",
+      "draft": "ड्राफ़्ट"
+    },
+    "filters": {
+      "searchLabel": "दान कोड या दाता का पहला नाम खोजें",
+      "searchPlaceholder": "उदा. MB-2026 या सोहेल",
+      "statusLabel": "स्थिति",
+      "fromDateLabel": "प्रारंभ तिथि",
+      "toDateLabel": "अंतिम तिथि",
+      "hideDates": "तिथियां छिपाएं",
+      "dates": "तिथियां",
+      "datesActive": "तिथियां (सक्रिय)",
+      "reset": "रीसेट"
+    },
+    "loading": "दान लोड हो रहे हैं",
+    "errorTitle": "प्लेटफ़ॉर्म दान लोड करने में असमर्थ",
+    "retry": "पुनः प्रयास करें",
+    "emptyTitle": "इन फ़िल्टर से कोई दान मेल नहीं खाता",
+    "emptyDescription": "अन्य दान देखने के लिए स्थिति, खोज या तिथि फ़िल्टर बदलें।",
+    "table": {
+      "regionAria": "दान कोड रिकॉर्ड",
+      "donationCode": "दान कोड",
+      "donor": "दाता",
+      "itemCount": "आइटम संख्या",
+      "status": "स्थिति",
+      "submitted": "सबमिट किया गया",
+      "waiting": "प्रतीक्षा",
+      "details": "विवरण",
+      "draftBadge": "ड्राफ़्ट",
+      "defaultCountry": "भारत",
+      "itemCount_one": "{{count}} आइटम",
+      "itemCount_other": "{{count}} आइटम",
+      "notSubmitted": "सबमिट नहीं किया गया",
+      "hoursShort": "{{hours}}घं",
+      "inspect": "जांचें"
+    },
+    "pagination": {
+      "summary": "पृष्ठ {{page}} / {{totalPages}} (कुल {{total}})",
+      "previous": "पिछला",
+      "next": "अगला"
+    },
+    "drawer": {
+      "defaultTitle": "दान विवरण",
+      "defaultSubtitle": "गोपनीयता-संरक्षित दान अवलोकन",
+      "loading": "दान विवरण लोड हो रहा है",
+      "currentStatus": "वर्तमान स्थिति",
+      "waitingTime": "प्रतीक्षा समय",
+      "medicinesHeading": "दवाइयां ({{count}})",
+      "itemMeta": "बैच {{batch}} · मात्रा {{qty}} {{unit}}",
+      "statusHistoryHeading": "स्थिति इतिहास ({{count}})",
+      "custodyTimelineHeading": "कस्टडी टाइमलाइन ({{count}})",
+      "noCustodyEvents": "अभी तक कोई कस्टडी श्रृंखला घटना दर्ज नहीं हुई है।",
+      "custodyActorLine": "{{code}} · {{actor}} ({{role}})"
+    },
+    "errors": {
+      "loadFailed": "दान सूची लोड करने में विफल।",
+      "detailFailed": "दान विवरण लोड करने में असमर्थ।"
+    }
+  },
+  "verification": {
+    "pageTitle": "सत्यापन निगरानी",
+    "title": "सत्यापन निगरानी और अनुपालन",
+    "subtitle": "क्लिनिकल निर्णयों, सक्रिय समीक्षक दावों और नियामक ऑडिट रिकॉर्ड की निगरानी करें।",
+    "refreshAuditData": "ऑडिट डेटा रीफ़्रेश करें",
+    "dismiss": "बंद करें",
+    "forceReleaseToast": "दान {{code}} के लिए दावा बलपूर्वक रिलीज़ किया गया।",
+    "forceReleaseError": "दावा बलपूर्वक रिलीज़ नहीं किया जा सका।",
+    "kpis": {
+      "queueTitle": "सत्यापन कतार में",
+      "queueDesc": "निरीक्षण अधीन दान",
+      "waitingTitle": "अधिकतम प्रतीक्षा समय",
+      "waitingValue": "{{hours}}घं",
+      "waitingDesc": "सबसे लंबा असत्यापित दान",
+      "todayTitle": "आज के निर्णय",
+      "todayDesc": "आज पूर्ण हुई क्लिनिकल समीक्षाएं",
+      "approvalRateTitle": "30-दिन की स्वीकृति दर",
+      "approvalRateDesc": "स्वीकृत बनाम अस्वीकृत दवाइयां"
+    },
+    "activeClaims": {
+      "title": "प्रगति में सक्रिय फार्मासिस्ट दावे ({{count}})",
+      "lockTtl": "लॉक अवधि: 60 मिनट",
+      "empty": "अभी कोई सक्रिय दावा लॉक नहीं है। फार्मासिस्ट कतार से दान क्लेम कर सकते हैं।",
+      "minLeft": "{{minutes}} मिनट शेष",
+      "claimedBy": "दावाकर्ता:",
+      "forceRelease": "लॉक रिलीज़ करें"
+    },
+    "filters": {
+      "searchPlaceholder": "दवा का नाम, बैच या दान कोड से खोजें...",
+      "decisionAria": "निर्णय के अनुसार सत्यापन फ़िल्टर करें",
+      "allDecisions": "सभी निर्णय",
+      "approved": "स्वीकृत",
+      "rejected": "अस्वीकृत",
+      "clarifications": "स्पष्टीकरण",
+      "fromDateAria": "प्रारंभ तिथि",
+      "toDateAria": "अंतिम तिथि",
+      "toSeparator": "से"
+    },
+    "emptyTitle": "कोई सत्यापन रिकॉर्ड नहीं मिला",
+    "emptyDescription": "आपकी खोज से कोई क्लिनिकल निर्णय मेल नहीं खाता।",
+    "table": {
+      "regionAria": "सत्यापन लॉग तालिका",
+      "medicineItem": "दवा आइटम",
+      "donation": "दान",
+      "pharmacistReviewer": "फार्मासिस्ट समीक्षक",
+      "decision": "निर्णय",
+      "findingNote": "निष्कर्ष / नोट",
+      "actions": "कार्रवाई",
+      "batchPrefix": "बैच: {{batch}}",
+      "inspect": "जांचें"
+    },
+    "pagination": {
+      "summary": "पृष्ठ {{page}} / {{totalPages}} दिखाया जा रहा है ({{total}} रिकॉर्ड)",
+      "previous": "पिछला",
+      "next": "अगला"
+    },
+    "drawer": {
+      "title": "सत्यापन रिकॉर्ड: {{name}}",
+      "medicineFallback": "दवा",
+      "metaLine": "बैच: {{batch}} • दान: {{code}} • राउंड {{round}}",
+      "verifiedOn": "{{date}} को सत्यापित",
+      "reviewingPharmacist": "समीक्षक फार्मासिस्ट",
+      "licenseLine": "{{pharmacy}} • लाइसेंस #{{license}}",
+      "activeFallback": "सक्रिय",
+      "checklistHeading": "चेकलिस्ट स्नैपशॉट",
+      "passed": "उत्तीर्ण ✓",
+      "notVerified": "सत्यापित नहीं",
+      "noChecklist": "कोई चेकलिस्ट दर्ज नहीं।",
+      "rejectionNoteHeading": "अस्वीकृति नोट"
+    },
+    "forceReleaseModal": {
+      "title": "दावा लॉक बलपूर्वक रिलीज़ करें",
+      "description": "क्या आप वाकई दान {{code}} पर सक्रिय समीक्षा दावा रिलीज़ करना चाहते हैं? इसे किसी भी फार्मासिस्ट के लिए सामान्य कतार में वापस कर दिया जाएगा।",
+      "confirmText": "बलपूर्वक रिलीज़ करें"
+    }
+  },
+  "expiry": {
+    "pageTitle": "राष्ट्रीय समाप्ति निगरानी",
+    "title": "राष्ट्रीय समाप्ति निगरानी",
+    "subtitle": "सभी दाताओं की शेल्फ़-लाइफ़ निगरानी, स्वचालित सिस्टम जॉब और पुनर्वितरण प्राथमिकता।",
+    "runCheckButton": "समाप्ति जांच चलाएं",
+    "cron": {
+      "title": "शेड्यूल किए गए समाप्ति जॉब का स्वास्थ्य",
+      "staleBadge": "अंतिम रन > 26 घंटे पहले",
+      "subtitle": "बहु-स्तरीय अलर्ट स्टैंपिंग के साथ दैनिक स्वचालित पृष्ठभूमि जांच।",
+      "active": "आंतरिक क्रॉन सक्रिय",
+      "disabled": "आंतरिक क्रॉन निष्क्रिय",
+      "lastExecution": "अंतिम निष्पादन",
+      "never": "कभी नहीं",
+      "triggerLine": "ट्रिगर: {{trigger}} ({{duration}}ms)",
+      "nextScheduledRun": "अगला निर्धारित रन",
+      "scheduleLine": "शेड्यूल: {{schedule}} (Asia/Kolkata)",
+      "lastScannedExpired": "अंतिम स्कैन / समाप्त",
+      "scannedCount": "{{count}} स्कैन किए गए",
+      "newlyExpiredCount": "{{count}} नए समाप्त",
+      "priorityAlerts": "प्राथमिकता अपडेट / अलर्ट",
+      "updatedCount": "{{count}} अपडेट किए गए",
+      "notificationsCount": "{{count}} सूचनाएं",
+      "notAvailable": "उपलब्ध नहीं"
+    },
+    "cards": {
+      "criticalLabel": "गंभीर प्राथमिकता",
+      "criticalSub": "≤ 30 दिन शेष",
+      "highLabel": "उच्च प्राथमिकता",
+      "highSub": "31 - 90 दिन",
+      "mediumLabel": "मध्यम प्राथमिकता",
+      "mediumSub": "91 - 180 दिन",
+      "normalLabel": "सामान्य प्राथमिकता",
+      "normalSub": "> 180 दिन",
+      "expiredLabel": "समाप्त",
+      "expiredSub": "शेल्फ़-लाइफ़ समाप्त"
+    },
+    "timeline": {
+      "title": "राष्ट्रीय 12-माह समाप्ति टाइमलाइन",
+      "subtitle": "देशभर के सभी सक्रिय दानों में मासिक समाप्ति अनुमान।",
+      "legendCritical": "गंभीर",
+      "legendHigh": "उच्च",
+      "legendMedium": "मध्यम",
+      "legendNormal": "सामान्य",
+      "seriesCritical": "गंभीर (≤30 दिन)",
+      "seriesHigh": "उच्च (31-90 दिन)",
+      "seriesMedium": "मध्यम (91-180 दिन)",
+      "seriesNormal": "सामान्य (>180 दिन)",
+      "empty": "अभी तक कोई सक्रिय दवा शेल्फ़-लाइफ़ रिकॉर्ड उपलब्ध नहीं है।"
+    },
+    "filters": {
+      "refresh": "रीफ़्रेश करें",
+      "searchPlaceholder": "दवा नाम, जेनेरिक नाम, बैच या कोड से खोजें...",
+      "statusAria": "स्थिति के अनुसार दवाइयां फ़िल्टर करें",
+      "allStatuses": "सभी स्थितियां",
+      "pending": "लंबित",
+      "approved": "स्वीकृत",
+      "reserved": "आरक्षित",
+      "expired": "समाप्त",
+      "sortTitle": "क्रम दिशा बदलें",
+      "soonestExpiry": "सबसे पहले समाप्त होने वाली",
+      "latestExpiry": "बाद में समाप्त होने वाली"
+    },
+    "emptyTitle": "कोई दवा नहीं मिली",
+    "emptyDescription": "चयनित फ़िल्टर से कोई इन्वेंटरी रिकॉर्ड मेल नहीं खाया।",
+    "table": {
+      "regionAria": "राष्ट्रीय दवा समाप्ति तालिका",
+      "medicineInfo": "दवा जानकारी",
+      "donorName": "दाता नाम",
+      "batchNumber": "बैच संख्या",
+      "quantity": "मात्रा",
+      "expiryDate": "समाप्ति तिथि",
+      "shelfLife": "शेल्फ़-लाइफ़",
+      "priority": "प्राथमिकता",
+      "status": "स्थिति",
+      "donation": "दान",
+      "anonymousDonor": "अनाम दाता",
+      "reservedForNgo": "एनजीओ के लिए आरक्षित"
+    },
+    "pagination": {
+      "summary": "पृष्ठ {{page}} / {{pages}} ({{total}} दवाइयां)",
+      "previous": "पिछला",
+      "next": "अगला"
+    },
+    "history": {
+      "title": "हाल के जॉब निष्पादन इतिहास",
+      "subtitle": "अंतिम 10 निष्पादन",
+      "regionAria": "हाल के समाप्ति जॉब इतिहास तालिका",
+      "runDate": "रन तिथि (IST)",
+      "triggerSource": "ट्रिगर स्रोत",
+      "type": "प्रकार",
+      "status": "स्थिति",
+      "duration": "अवधि",
+      "itemsScanned": "स्कैन किए गए आइटम",
+      "priorityChanged": "बदली प्राथमिकता",
+      "newlyExpired": "नए समाप्त",
+      "dryRun": "ड्राई रन",
+      "liveWrite": "लाइव अपडेट",
+      "durationMs": "{{ms}}ms"
+    },
+    "modal": {
+      "title": "मैन्युअल समाप्ति जॉब निष्पादन",
+      "subtitle": "बदलाव सहेजने से पहले सिम्युलेटेड ड्राई रन मूल्यांकन।",
+      "closeAria": "मॉडल बंद करें",
+      "calculating": "इन्वेंटरी पर सिम्युलेटेड ड्राई रन की गणना हो रही है...",
+      "impactTitle": "ड्राई रन प्रभाव मूल्यांकन:",
+      "scanned": "स्कैन किए गए",
+      "priorityShift": "प्राथमिकता बदलाव",
+      "newlyExpired": "नए समाप्त",
+      "donationsAffected": "प्रभावित दान",
+      "sampleHeading": "नमूना परिवर्तन ({{count}} आइटम):",
+      "sampleMeta": "ID: {{id}} ({{days}} दिन शेष)",
+      "noChanges": "सभी दवाइयां पहले से सही प्राथमिकता और स्थिति में हैं। कोई बदलाव आवश्यक नहीं है।",
+      "cancel": "रद्द करें",
+      "executing": "लाइव चल रहा है...",
+      "execute": "अभी वास्तविक जांच चलाएं"
+    },
+    "toasts": {
+      "dryRunFailed": "ड्राई रन निष्पादित करने में विफल",
+      "completed": "समाप्ति जांच पूर्ण! नए समाप्त: {{newlyExpired}}, प्राथमिकता अपडेट: {{priorityChanged}}",
+      "execFailed": "समाप्ति निष्पादन विफल"
+    }
+  },
+  "matching": {
+    "pageTitle": "भू-मिलान और दावा नियंत्रण",
+    "title": "भू-मिलान और दावा नियंत्रण",
+    "subtitle": "मिलान मांग की निगरानी करें, सक्रिय दावों की जांच करें, विवादित लेनदेन रद्द करें और सत्यापित कवरेज देखें।",
+    "tabs": {
+      "claims": "दावा रजिस्ट्री",
+      "requirements": "क्लिनिक आवश्यकताएं",
+      "map": "संगठन मानचित्र"
+    },
+    "stats": {
+      "totalClaims": "कुल दावे",
+      "pendingClaims": "लंबित दावे",
+      "acceptedMatches": "स्वीकृत मिलान",
+      "awaitingMatch": "मिलान प्रतीक्षारत",
+      "openDemands": "खुली मांगें",
+      "avgDistance": "औसत दूरी",
+      "avgDistanceValue": "{{km}} किमी"
+    },
+    "claimsTab": {
+      "filterAria": "स्थिति के अनुसार दावे फ़िल्टर करें",
+      "allStatuses": "सभी स्थितियां",
+      "pending": "लंबित",
+      "accepted": "स्वीकृत",
+      "declined": "अस्वीकृत",
+      "withdrawn": "वापस लिए गए",
+      "cancelled": "रद्द",
+      "expired": "समाप्त",
+      "superseded": "प्रतिस्थापित",
+      "searchPlaceholder": "दावा कोड खोजें (उदा. CLM-2026)...",
+      "emptyTitle": "कोई दावा नहीं मिला",
+      "emptyDescription": "सक्रिय फ़िल्टर से मेल खाने वाला कोई दावा रजिस्ट्री में नहीं मिला।",
+      "regionAria": "दावा रिकॉर्ड",
+      "colClaimCode": "दावा कोड",
+      "colOrganization": "संगठन (एनजीओ)",
+      "colDonor": "दाता",
+      "colDistance": "दूरी",
+      "colStatus": "स्थिति",
+      "colCreatedDate": "निर्माण तिथि",
+      "colAdminActions": "एडमिन कार्रवाई",
+      "donorFallback": "दाता",
+      "notAvailable": "उपलब्ध नहीं",
+      "forceCancel": "बलपूर्वक रद्द करें"
+    },
+    "requirementsTab": {
+      "searchPlaceholder": "दवा का नाम खोजें...",
+      "emptyTitle": "कोई आवश्यकता पंजीकृत नहीं",
+      "emptyDescription": "कोई क्लिनिक आवश्यकता नहीं मिली।",
+      "neededLabel": "आवश्यक:",
+      "statusLabel": "स्थिति: {{status}}"
+    },
+    "mapTab": {
+      "coverageLabel": "भारत भर में सत्यापित स्वास्थ्य संगठन ({{count}})",
+      "legendHint": "टील मार्कर सत्यापित चैरिटेबल क्लिनिक और एनजीओ दिखाते हैं",
+      "ariaLabel": "देशव्यापी सत्यापित स्वास्थ्य संगठनों का मानचित्र",
+      "ngoFallback": "एनजीओ",
+      "orgFallback": "संगठन",
+      "openRequirements": "खुली आवश्यकताएं: {{count}}",
+      "servicesPrefix": "सेवाएं: {{services}}"
+    },
+    "cancelModal": {
+      "title": "एडमिन द्वारा दावा बलपूर्वक रद्द करें",
+      "warning": "प्रशासनिक रद्दीकरण स्थायी ऑडिट ट्रेल में दर्ज होता है। कोई भी आरक्षित दवा तुरंत मुक्त कर दी जाएगी।",
+      "reasonLabel": "बलपूर्वक रद्द करने का कारण *",
+      "placeholder": "उदा. विवादित हैंडओवर या नीति अनुपालन उल्लंघन...",
+      "charCount": "{{count}}/300 अक्षर (न्यूनतम 10)",
+      "back": "वापस",
+      "cancelling": "रद्द हो रहा है...",
+      "confirm": "दावा रद्द करें"
+    },
+    "toasts": {
+      "summaryError": "मिलान सारांश लोड करने में विफल।",
+      "claimsError": "दावे लोड करने में विफल।",
+      "reqsError": "आवश्यकताएं लोड करने में विफल।",
+      "mapError": "संगठन मानचित्र लोड करने में विफल।",
+      "reasonMinLength": "रद्दीकरण का कारण कम से कम 10 अक्षरों का होना चाहिए।",
+      "cancelSuccess": "प्रशासक द्वारा दावा बलपूर्वक रद्द किया गया।",
+      "cancelError": "दावा रद्द करने में विफल।"
+    }
+  },
+  "handovers": {
+    "pageTitle": "हैंडओवर और कस्टडी ऑडिट",
+    "title": "हैंडओवर और कस्टडी ऑडिट",
+    "subtitle": "भौतिक दवा हैंडओवर की निगरानी करें, मेनिफ़ेस्ट जांचें और क्रिप्टोग्राफ़िक हैश श्रृंखला का ऑडिट करें।",
+    "tabs": {
+      "transfers": "स्थानांतरण",
+      "audit": "कस्टडी ऑडिट"
+    },
+    "stats": {
+      "totalTransfers": "कुल स्थानांतरण",
+      "scheduled": "निर्धारित",
+      "completed": "पूर्ण",
+      "medsTransferred": "स्थानांतरित दवाइयां"
+    },
+    "filters": {
+      "all": "सभी",
+      "scheduled": "निर्धारित",
+      "partially_completed": "आंशिक पूर्ण",
+      "completed": "पूर्ण",
+      "cancelled": "रद्द",
+      "searchPlaceholder": "कोड, एनजीओ, दाता खोजें..."
+    },
+    "transfersTable": {
+      "loading": "स्थानांतरण लोड हो रहे हैं...",
+      "emptyTitle": "कोई स्थानांतरण नहीं मिला",
+      "emptyDescription": "वर्तमान फ़िल्टर से कोई स्थानांतरण मेल नहीं खाया।",
+      "regionAria": "स्थानांतरण रिकॉर्ड",
+      "transferCode": "स्थानांतरण कोड",
+      "receivingNgo": "प्राप्तकर्ता एनजीओ",
+      "donor": "दाता",
+      "items": "आइटम",
+      "status": "स्थिति",
+      "created": "बनाया गया",
+      "actions": "कार्रवाई",
+      "ngoFallback": "एनजीओ",
+      "donorFallback": "दाता",
+      "manifest": "मेनिफ़ेस्ट"
+    },
+    "auditTab": {
+      "title": "क्रिप्टोग्राफ़िक हैश श्रृंखला सत्यापन सूट",
+      "subtitle": "डेटाबेस में सभी दवा कस्टडी रिकॉर्ड में 1-आधारित अनुक्रमण, जेनेसिस हैश और पुनर्गणना किए गए SHA-256 लिंक को सत्यापित करता है।",
+      "verifying": "क्रिप्टोग्राफ़िक लेजर सत्यापित हो रहा है...",
+      "runAudit": "पूर्ण लेजर अखंडता ऑडिट चलाएं",
+      "allIntact": "सभी श्रृंखलाएं अखंड सत्यापित हुईं",
+      "compromised": "क्षतिग्रस्त श्रृंखलाएं मिलीं ({{count}})",
+      "summary": "{{total}} दवा कस्टडी श्रृंखलाओं की जांच की गई। {{valid}} वैध, {{broken}} टूटी हुई।",
+      "lookupTitle": "विशिष्ट दवा श्रृंखला की जांच करें",
+      "lookupPlaceholder": "दवा ID दर्ज करें (उदा. MED-2026-000001)...",
+      "inspectTrace": "ट्रेस जांचें"
+    },
+    "manifestDrawer": {
+      "title": "स्थानांतरण मेनिफ़ेस्ट - {{code}}",
+      "donorLine": "दाता: {{name}} ({{email}})",
+      "itemsHeading": "आइटम ({{count}})",
+      "itemMeta": "{{code}} • बैच: {{batch}}",
+      "quantities": "प्रस्तावित: {{offered}} {{unit}} | प्राप्त: {{received}}",
+      "trace": "ट्रेस"
+    },
+    "traceDrawer": {
+      "title": "दवा कस्टडी ट्रेस",
+      "loading": "अपरिवर्तनीय ट्रेस लोड हो रहा है..."
+    }
+  },
+  "audit": {
+    "pageTitle": "ऑडिट लॉग",
+    "title": "अपरिवर्तनीय ऑडिट ट्रेल",
+    "subtitle": "क्रिप्टोग्राफ़िक टाइमस्टैम्प के साथ कार्रवाइयां, भूमिका ओवरराइड और मास्क्ड मूल IP",
+    "exportCsv": "CSV निर्यात करें",
+    "searchPlaceholder": "कार्रवाई या कर्ता खोजें...",
+    "filterAria": "कार्रवाई के अनुसार ऑडिट लॉग फ़िल्टर करें",
+    "allActions": "सभी ऑडिट कार्रवाइयां",
+    "table": {
+      "regionAria": "ऑडिट ट्रेल रिकॉर्ड तालिका",
+      "action": "कार्रवाई",
+      "actor": "कर्ता",
+      "maskedIp": "मास्क्ड IP",
+      "timestampIst": "समय (IST)",
+      "payload": "पेलोड",
+      "systemFallback": "सिस्टम",
+      "notAvailable": "उपलब्ध नहीं",
+      "empty": "मानदंड से मेल खाने वाला कोई ऑडिट रिकॉर्ड नहीं मिला।",
+      "viewMetadataTitle": "ऑडिट मेटाडेटा देखें"
+    },
+    "pagination": {
+      "summary": "पृष्ठ {{page}} / {{totalPages}} दिखाया जा रहा है ({{total}} प्रविष्टियां)",
+      "previous": "पिछला",
+      "next": "अगला"
+    },
+    "drawer": {
+      "title": "ऑडिट लॉग प्रविष्टि विवरण",
+      "actionLabel": "कार्रवाई",
+      "actorTypeLabel": "कर्ता प्रकार",
+      "originIpLabel": "मूल IP (मास्क्ड)",
+      "recordedTimestampLabel": "दर्ज समय",
+      "metadataPayloadLabel": "मेटाडेटा पेलोड"
+    },
+    "actionOptions": {
+      "USER_SUSPENDED": "उपयोगकर्ता निलंबित (USER_SUSPENDED)",
+      "USER_REACTIVATED": "उपयोगकर्ता पुनः सक्रिय (USER_REACTIVATED)",
+      "USER_BLOCKED": "उपयोगकर्ता अवरुद्ध (USER_BLOCKED)",
+      "REPORT_GENERATED": "रिपोर्ट तैयार (REPORT_GENERATED)",
+      "STORAGE_MIGRATED": "स्टोरेज माइग्रेट (STORAGE_MIGRATED)",
+      "ORIGIN_CHECK_FAILED": "ओरिजिन जाँच विफल (ORIGIN_CHECK_FAILED)",
+      "LOGIN_FAILED": "लॉगिन विफल (LOGIN_FAILED)",
+      "EXPIRY_JOB_RUN": "समाप्ति कार्य चला (EXPIRY_JOB_RUN)"
+    }
+  },
+  "reports": {
+    "pageTitle": "अनुपालन रिपोर्ट",
+    "title": "अनुपालन और ऑडिट रिपोर्ट",
+    "subtitle": "नियामक रिपोर्टिंग के लिए औपचारिक PDF सारांश और स्ट्रीम्ड CSV डेटासेट डाउनलोड करें",
+    "dateRange": {
+      "fromAria": "रिपोर्ट प्रारंभ तिथि",
+      "toAria": "रिपोर्ट अंतिम तिथि",
+      "toSeparator": "से"
+    },
+    "downloadStatus": {
+      "success": "रिपोर्ट \"{{filename}}\" सफलतापूर्वक डाउनलोड हो गई।",
+      "failed": "रिपोर्ट बनाने में विफल। कृपया पुनः प्रयास करें।"
+    },
+    "pdfReport": "PDF रिपोर्ट",
+    "csvExport": "CSV निर्यात",
+    "badges": {
+      "Executive": "कार्यकारी",
+      "Operational": "परिचालन",
+      "Clinical": "क्लिनिकल",
+      "Custody": "कस्टडी",
+      "Inventory": "इन्वेंटरी",
+      "Compliance": "अनुपालन"
+    },
+    "limitsTitle": "रिपोर्ट निर्माण सीमाएं और गोपनीयता:",
+    "limitsBullet1": "• PDF रिपोर्ट अधिकतम 500 रिकॉर्ड दिखाती हैं। विस्तृत निर्यात के लिए स्ट्रीमिंग CSV विकल्प का उपयोग करें।",
+    "limitsBullet2": "• CSV निर्यात UTF-8 BOM एन्कोडिंग और इंजेक्शन सुरक्षा के साथ सीधे 5,000 रिकॉर्ड तक स्ट्रीम होते हैं।",
+    "limitsBullet3": "• गोपनीयता नियमों के तहत, निर्यात डेटासेट से फ़ोन नंबर, ईमेल और सटीक सड़क निर्देशांक स्थायी रूप से हटाए जाते हैं।",
+    "cards": {
+      "platform-summary": {
+        "title": "कार्यकारी प्लेटफ़ॉर्म सारांश",
+        "description": "KPI तालिकाओं, फ़नल आंकड़ों, क्लिनिकल अस्वीकृतियों और सत्यापित भागीदार तालिकाओं वाली उच्च-स्तरीय रिपोर्ट।"
+      },
+      "donations": {
+        "title": "दान ऑडिट रिपोर्ट",
+        "description": "विभिन्न शहरों में सबमिट किए गए सभी दवा दानों, घोषित आइटमों और सत्यापन स्थितियों का विस्तृत लॉग।"
+      },
+      "verifications": {
+        "title": "फार्मासिस्ट क्लिनिकल सत्यापन",
+        "description": "लाइसेंस प्राप्त फार्मासिस्ट निर्णयों (स्वीकृत, अस्वीकृत, अधिक जानकारी अनुरोधित) और चेकलिस्ट परिणामों का पूर्ण रिकॉर्ड।"
+      },
+      "handovers": {
+        "title": "भौतिक हैंडओवर और कस्टडी",
+        "description": "निर्धारित और पूर्ण स्थानांतरण, QR टोकन प्रस्तुति, भौतिक रसीद जांच और प्राप्तकर्ता संगठनों का लॉग।"
+      },
+      "expiry": {
+        "title": "दवा समाप्ति जोखिम रिपोर्ट",
+        "description": "शेष शेल्फ़-लाइफ़, सीमा के करीब आइटमों और स्वचालित समाप्त स्थिति परिवर्तनों का इन्वेंटरी विश्लेषण।"
+      },
+      "audit": {
+        "title": "सुरक्षा और प्रशासनिक ऑडिट लॉग",
+        "description": "संवेदनशील प्रशासनिक कार्रवाइयों, उपयोगकर्ता स्थिति परिवर्तनों, लॉगिन घटनाओं और मास्क्ड IP का अपरिवर्तनीय लॉग।"
+      }
+    }
+  },
+  "analytics": {
+    "pageTitle": "एडमिन विश्लेषण",
+    "title": "प्लेटफ़ॉर्म विश्लेषण और प्रभाव",
+    "subtitle": "IST में दानों, क्लिनिकल सत्यापन और स्थानांतरण का रीयल-टाइम समेकित डेटा",
+    "dateRangeLabel": "तिथि सीमा",
+    "presets": {
+      "7d": "7 दिन",
+      "30d": "30 दिन",
+      "90d": "90 दिन",
+      "year": "यह वर्ष",
+      "customDates": "कस्टम तिथियां",
+      "custom": "कस्टम"
+    },
+    "hideControls": "नियंत्रण छिपाएं",
+    "moreControls": "अधिक नियंत्रण",
+    "intervalAria": "वैश्विक रुझान अंतराल",
+    "intervals": {
+      "day": "दिन",
+      "week": "सप्ताह",
+      "month": "माह"
+    },
+    "exportButton": "निर्यात",
+    "exportMenu": {
+      "summaryPdf": "कार्यकारी सारांश (PDF)",
+      "donationsCsv": "दान डेटासेट (CSV)",
+      "verificationsCsv": "सत्यापन लॉग (CSV)",
+      "handoversCsv": "हैंडओवर लेजर (CSV)"
+    },
+    "toSeparator": "से",
+    "refreshTitle": "विश्लेषण रीफ़्रेश करें",
+    "toasts": {
+      "downloaded": "{{type}} ({{format}}) डाउनलोड हो गया",
+      "exportFailed": "रिपोर्ट निर्यात करने में विफल। कृपया पुनः प्रयास करें।",
+      "loadFailed": "प्लेटफ़ॉर्म विश्लेषण लोड करने में विफल।"
+    },
+    "kpis": {
+      "donations": "दान",
+      "vsPrev": "पिछले से",
+      "approvalRate": "स्वीकृति दर",
+      "diff": "अंतर",
+      "handovers": "हैंडओवर",
+      "wastagePrevented": "रोका गया अपव्यय (घोषित इकाइयां)",
+      "units": "इकाइयां",
+      "wastageSub": "सत्यापित क्लिनिकों और एनजीओ द्वारा पुष्ट भौतिक प्राप्ति",
+      "moreMetrics": "अधिक प्लेटफ़ॉर्म मीट्रिक",
+      "medicines": "दवाइयां",
+      "screeningPass": "स्क्रीनिंग उत्तीर्ण",
+      "matched": "मिलान हुए",
+      "avgVerification": "औसत सत्यापन",
+      "submitToDecision": "सबमिट से निर्णय तक",
+      "hoursValue": "{{hours}}घं",
+      "activeDonors": "सक्रिय दाता",
+      "inPeriod": "अवधि में",
+      "verifiedNgos": "सत्यापित एनजीओ",
+      "totalActive": "कुल सक्रिय"
+    },
+    "trends": {
+      "title": "प्लेटफ़ॉर्म गतिविधि रुझान",
+      "subtitle": "Asia/Kolkata समयक्षेत्र में समूहीकृत टाइमलाइन",
+      "metrics": {
+        "donations": "दान",
+        "medicines": "दवाइयां",
+        "verifications": "सत्यापन",
+        "matches": "मिलान",
+        "handovers": "हैंडओवर",
+        "users": "उपयोगकर्ता"
+      },
+      "legendApproved": "स्वीकृत",
+      "legendMoreInfo": "अधिक जानकारी",
+      "legendRejected": "अस्वीकृत"
+    },
+    "funnel": {
+      "title": "दवा जीवनचक्र फ़नल",
+      "subtitle": "दान से भौतिक हैंडओवर तक रूपांतरण",
+      "itemsLine": "{{count}} आइटम ({{pct}}%)",
+      "stepConversion": "पिछले चरण से {{pct}}%",
+      "note": "ड्रॉप-ऑफ़ गैर-अनुपालक आइटमों को क्लिनिक तक पहुंचने से रोकते हैं।"
+    },
+    "rejections": {
+      "title": "सुरक्षा और अस्वीकृति विश्लेषण",
+      "subtitle": "क्लिनिकल और भौतिक सत्यापन चरण के अनुसार वर्गीकृत कारण",
+      "tabs": {
+        "pharmacist": "फार्मासिस्ट",
+        "autoScreening": "ऑटो-स्क्रीन",
+        "receipt": "प्राप्ति"
+      },
+      "emptyTitle": "कोई अस्वीकृति दर्ज नहीं",
+      "emptyDescription": "इस सत्यापन चरण के लिए कोई अस्वीकृति नहीं मिली।"
+    },
+    "expiry": {
+      "title": "सक्रिय दवा शेल्फ़-लाइफ़ स्वास्थ्य",
+      "subtitle": "तात्कालिकता सीमा और 12-माह समाप्ति पूर्वानुमान के अनुसार वितरण",
+      "expiringItemsSeries": "समाप्त होने वाले आइटम"
+    },
+    "topMedicines": {
+      "title": "सर्वाधिक दान की गई बनाम सर्वाधिक मांगी गई",
+      "subtitle": "सूचियों में शीर्ष दवा मांग और आपूर्ति पैटर्न",
+      "topDonated": "शीर्ष दान की गईं",
+      "topNgoReqs": "शीर्ष एनजीओ आवश्यकताएं",
+      "unitsCount": "{{count}} इकाइयां",
+      "reqCount": "{{count}} अनुरोध"
+    },
+    "orgs": {
+      "title": "सत्यापित संगठन गतिविधि",
+      "subtitle": "दावा समय, स्वीकृति दर और प्राप्त आइटम",
+      "regionAria": "सत्यापित संगठन तालिका",
+      "colOrg": "संगठन",
+      "colCity": "शहर",
+      "colClaims": "दावे",
+      "colAcceptance": "स्वीकृति",
+      "colAvgResponse": "औसत प्रतिक्रिया",
+      "colReceived": "प्राप्त",
+      "empty": "इस अवधि में कोई सत्यापित संगठन नहीं"
+    },
+    "pharmacists": {
+      "title": "फार्मासिस्ट सत्यापन गतिविधि",
+      "subtitle": "केवल पहला नाम और फ़ार्मेसी (कोई व्यक्तिगत संपर्क PII नहीं)",
+      "regionAria": "फार्मासिस्ट सत्यापन गतिविधि तालिका",
+      "colPharmacist": "फार्मासिस्ट",
+      "colPharmacy": "फ़ार्मेसी",
+      "colDecisions": "निर्णय",
+      "colApproved": "स्वीकृत",
+      "colMoreInfo": "अधिक जानकारी",
+      "colApprovalRate": "स्वीकृति दर",
+      "empty": "इस अवधि में कोई फार्मासिस्ट सत्यापन नहीं"
+    },
+    "geo": {
+      "title": "भौगोलिक कवरेज",
+      "subtitle": "गोपनीयता-समेकित क्लस्टर (2 दशमलव स्थान)",
+      "mapAria": "गोपनीयता-सुरक्षित क्षेत्रीय दान घनत्व मानचित्र",
+      "emptyTitle": "अभी कोई दान नहीं",
+      "emptyDescription": "दान सूचीबद्ध होने पर शहर की गतिविधि दिखाई देगी।",
+      "donationsCount": "{{count}} दान"
+    },
+    "system": {
+      "title": "प्लेटफ़ॉर्म इन्फ्रास्ट्रक्चर और सुरक्षा स्वास्थ्य",
+      "subtitle": "लाइव संग्रह मात्रा, क्रॉन जॉब और प्रमाणीकरण सुरक्षा",
+      "totalUsers": "कुल उपयोगकर्ता",
+      "transfersTracked": "ट्रैक किए गए स्थानांतरण",
+      "custodyHashes": "कस्टडी हैश",
+      "unreadNotifications": "अपठित सूचनाएं",
+      "lastExpiryJob": "अंतिम स्वचालित समाप्ति जॉब",
+      "statusLabel": "स्थिति:",
+      "startedLabel": "प्रारंभ: {{date}}",
+      "durationLabel": "अवधि: {{ms}}ms",
+      "newlyExpiredLabel": "नए समाप्त: {{count}} आइटम",
+      "noJobRuns": "अभी तक कोई जॉब रन दर्ज नहीं हुआ",
+      "securityDefense": "सुरक्षा रक्षा (24घं)",
+      "auditLogsLogged": "दर्ज ऑडिट लॉग: {{count}}",
+      "failedLogins": "विफल लॉगिन (24घं): {{count}}",
+      "suspendedAccounts": "निलंबित खाते: {{count}}",
+      "blockedAccounts": "ब्लॉक किए गए खाते: {{count}}"
+    }
+  },
+  "forecast": {
+    "pageTitle": "मांग पूर्वानुमान",
+    "title": "मांग पूर्वानुमान",
+    "subtitle": "प्लेटफ़ॉर्म-व्यापी सांख्यिकीय मांग, स्वीकृत आपूर्ति अंतर और गोपनीयता-सुरक्षित क्षेत्रीय अवलोकन।",
+    "monthly": "मासिक",
+    "weekly": "साप्ताहिक",
+    "exportCsv": "CSV निर्यात करें",
+    "refresh": "रीफ़्रेश करें",
+    "errorTitle": "मांग पूर्वानुमान लोड करने में असमर्थ",
+    "loadError": "प्लेटफ़ॉर्म मांग पूर्वानुमान लोड करने में असमर्थ।",
+    "kpis": {
+      "req6mTitle": "आवश्यकताएं (6 माह)",
+      "req6mDesc": "प्लेटफ़ॉर्म अनुरोध",
+      "units6mTitle": "अनुरोधित इकाइयां (6 माह)",
+      "units6mDesc": "कुल घोषित मांग",
+      "supply6mTitle": "स्वीकृत आपूर्ति (6 माह)",
+      "supply6mDesc": "फार्मासिस्ट स्वीकृत इकाइयां",
+      "sufficientTitle": "पर्याप्त डेटा वाली दवाइयां",
+      "sufficientDesc": "{{count}} सक्रिय संगठन (6 माह)"
+    },
+    "movers": {
+      "topRising": "शीर्ष बढ़ती मांग",
+      "topFalling": "शीर्ष घटती मांग",
+      "noRising": "अभी तक मध्यम/अच्छी विश्वसनीयता वाली किसी दवा में बढ़ता रुझान नहीं दिख रहा।",
+      "noFalling": "अभी तक मध्यम/अच्छी विश्वसनीयता वाली किसी दवा में घटता रुझान नहीं दिख रहा।"
+    },
+    "table": {
+      "title": "दवाइयां और मांग/आपूर्ति अंतर",
+      "searchPlaceholder": "सामान्यीकृत दवा फ़िल्टर करें...",
+      "searchAria": "दवाइयां फ़िल्टर करें",
+      "partialNote": "ऐतिहासिक मांग नीचे सूचीबद्ध है; न्यूनतम इतिहास एकत्र होने पर सांख्यिकीय अनुमान और अंतर वर्गीकरण अनलॉक होंगे।",
+      "medicine": "दवा",
+      "reliability": "विश्वसनीयता",
+      "trend": "रुझान",
+      "nextEstimate": "अगला अनुमान",
+      "gapOutlook": "अंतर दृष्टिकोण",
+      "chart": "चार्ट",
+      "unitsEstimate": "{{count}} इकाइयां",
+      "insufficientData": "अपर्याप्त डेटा",
+      "inspect": "जांचें"
+    },
+    "gapStatus": {
+      "likely shortage": "संभावित कमी",
+      "likely surplus": "संभावित अधिशेष",
+      "balanced": "संतुलित",
+      "insufficient data": "अपर्याप्त डेटा"
+    },
+    "detail": {
+      "title": "{{name}} — मांग बनाम स्वीकृत आपूर्ति और पूर्ति",
+      "orgShareTitle": "संगठन मांग हिस्सेदारी (%)",
+      "namesOmitted": "नाम छिपाए गए (न्यूनतम योगदानकर्ता सीमा से कम)",
+      "sharePercent": "{{pct}}%"
+    },
+    "cityTable": {
+      "title": "शहर-स्तरीय मांग योग (पिछले 6 महीने)",
+      "minContributors": "प्रति शहर न्यूनतम {{count}} योगदानकर्ता संगठन",
+      "colCity": "शहर",
+      "colState": "राज्य",
+      "colContributors": "योगदानकर्ता संगठन",
+      "colUnitsRequested": "अनुरोधित इकाइयां (6 माह)",
+      "emptyTitle": "सुरक्षित रूप से दिखाने के लिए पर्याप्त शहर-स्तरीय योगदानकर्ता नहीं हैं",
+      "emptyDescription": "शहर तभी दिखाई देते हैं जब उस शहर में कम से कम {{count}} सत्यापित संगठन आवश्यकताएं सबमिट करते हैं।"
+    }
+  },
+  "risk": {
+    "pageTitle": "जोखिम मॉनिटर",
+    "title": "जोखिम मॉनिटर",
+    "subtitle": "चिह्नित दानों के लिए स्पष्ट, नियम-आधारित धोखाधड़ी संकेत। जोखिम स्कोर कभी भी किसी उपयोगकर्ता या दान को स्वचालित रूप से ब्लॉक नहीं करते।",
+    "refresh": "रीफ़्रेश करें",
+    "dismiss": "बंद करें",
+    "reviewSaved": "जोखिम समीक्षा निर्णय सहेजा गया।",
+    "reviewSaveFailed": "समीक्षा निर्णय सहेजने में विफल।",
+    "recomputedBanner": "नवीनतम प्लेटफ़ॉर्म संकेतों से जोखिम स्कोर पुनर्गणना किया गया।",
+    "recomputeFailed": "स्कोर पुनर्गणना करने में विफल।",
+    "listErrorTitle": "चिह्नित दान लोड करने में असमर्थ",
+    "listErrorFallback": "जोखिम मॉनिटर लोड करने में असमर्थ।",
+    "detailErrorTitle": "दान जोखिम विवरण लोड करने में असमर्थ",
+    "detailErrorFallback": "जोखिम मूल्यांकन विवरण लोड करने में असमर्थ।",
+    "kpis": {
+      "flaggedTitle": "चिह्नित (30 दिन)",
+      "flaggedDesc": "मध्यम या उच्च संकेत",
+      "highRiskTitle": "उच्च जोखिम",
+      "highRiskDesc": "स्कोर ≥ 60",
+      "awaitingTitle": "समीक्षा प्रतीक्षारत",
+      "awaitingDesc": "असमीक्षित ध्वज",
+      "clearedTitle": "स्पष्ट",
+      "clearedDesc": "सामान्य पुष्ट"
+    },
+    "chart": {
+      "title": "सबसे अधिक ट्रिगर हुए जोखिम संकेत (30 दिन)",
+      "subtitle": "चिह्नित सबमिशन में गणना; केवल अनुमानित संकेतक।"
+    },
+    "detail": {
+      "backToList": "चिह्नित सूची पर वापस जाएं",
+      "donorAccount": "दाता खाता",
+      "donorFallback": "दाता",
+      "accountStatus": "खाता स्थिति",
+      "submissionHistory": "दाता सबमिशन इतिहास",
+      "submissionHistoryLine": "{{donations}} दान · {{flagged}} चिह्नित (30 दिन)",
+      "screeningHistory": "आइटम स्क्रीनिंग इतिहास",
+      "screeningHistoryLine": "{{auto}} ऑटो-अस्वीकृत · {{pharmacist}} फार्मासिस्ट अस्वीकृत",
+      "signalsTitle": "ट्रिगर किए गए जोखिम संकेत और स्कोर विवरण",
+      "declaredItems": "घोषित आइटम ({{count}})",
+      "colMedicine": "दवा",
+      "colBatch": "बैच",
+      "colExpiry": "समाप्ति",
+      "colQty": "मात्रा",
+      "colPhotos": "फ़ोटो",
+      "colStatus": "स्थिति"
+    },
+    "filters": {
+      "heading": "चिह्नित सबमिशन फ़िल्टर करें",
+      "searchPlaceholder": "दान कोड या दाता का पहला नाम खोजें...",
+      "searchAria": "चिह्नित दान खोजें",
+      "levelAria": "जोखिम स्तर के अनुसार फ़िल्टर करें",
+      "reviewAria": "समीक्षा स्थिति के अनुसार फ़िल्टर करें",
+      "signalAria": "संकेत प्रकार के अनुसार फ़िल्टर करें",
+      "fromDateAria": "प्रारंभ तिथि",
+      "toDateAria": "अंतिम तिथि",
+      "levels": {
+        "flagged": "चिह्नित (मध्यम और उच्च)",
+        "high": "केवल उच्च जोखिम",
+        "medium": "केवल मध्यम जोखिम",
+        "all": "सभी मूल्यांकित"
+      },
+      "reviewStates": {
+        "all": "सभी समीक्षा स्थितियां",
+        "pending": "एडमिन समीक्षा लंबित",
+        "reviewed": "समीक्षित (कोई भी)",
+        "cleared": "स्पष्ट",
+        "concern_confirmed": "चिंता पुष्ट",
+        "escalated": "एस्केलेट किया गया"
+      },
+      "signals": {
+        "all": "सभी संकेत",
+        "HIGH_SUBMISSION_VELOCITY": "उच्च गति",
+        "REPEATED_SCREENING_REJECTIONS": "स्क्रीनिंग अस्वीकृतियां",
+        "RESTRICTED_ITEM_ATTEMPTS": "प्रतिबंधित आइटम",
+        "NEW_ACCOUNT_LARGE_DONATION": "नया खाता मात्रा",
+        "DUPLICATE_PHOTO_CROSS_ACCOUNT": "क्रॉस-खाता फ़ोटो मिलान",
+        "DUPLICATE_PHOTO_SAME_DONOR": "समान-दाता फ़ोटो पुनरुपयोग",
+        "SHARED_BATCH_PATTERN": "साझा बैच पैटर्न",
+        "PHARMACIST_COUNTERFEIT_HISTORY": "फार्मासिस्ट इतिहास",
+        "UNUSUAL_QUANTITY": "असामान्य मात्रा"
+      },
+      "signalShort": {
+        "HIGH_SUBMISSION_VELOCITY": "गति",
+        "REPEATED_SCREENING_REJECTIONS": "ऑटो अस्वीकृति",
+        "RESTRICTED_ITEM_ATTEMPTS": "प्रतिबंधित",
+        "NEW_ACCOUNT_LARGE_DONATION": "नया खाता",
+        "DUPLICATE_PHOTO_CROSS_ACCOUNT": "क्रॉस फ़ोटो",
+        "DUPLICATE_PHOTO_SAME_DONOR": "पुनरुपयोग फ़ोटो",
+        "SHARED_BATCH_PATTERN": "साझा बैच",
+        "PHARMACIST_COUNTERFEIT_HISTORY": "नकली इतिहास",
+        "UNUSUAL_QUANTITY": "अधिक मात्रा"
+      }
+    },
+    "emptyTitle": "इन फ़िल्टर से कोई दान मेल नहीं खाता",
+    "emptyDescription": "ऊपर दिए गए जोखिम स्तर, समीक्षा स्थिति या तिथि सीमा फ़िल्टर बदलें।",
+    "table": {
+      "donation": "दान",
+      "donor": "दाता",
+      "submitted": "सबमिट",
+      "riskHint": "जोखिम संकेत",
+      "topSignals": "शीर्ष संकेत",
+      "review": "समीक्षा",
+      "action": "कार्रवाई",
+      "awaitingReview": "समीक्षा प्रतीक्षारत",
+      "inspect": "जांचें"
+    },
+    "pagination": {
+      "summary": "पृष्ठ {{page}} / {{totalPages}} (कुल {{total}})",
+      "previous": "पिछला",
+      "next": "अगला"
+    }
+  },
+  "users": {
+    "pageTitle": "उपयोगकर्ता प्रबंधन",
+    "title": "प्लेटफ़ॉर्म उपयोगकर्ता निर्देशिका",
+    "subtitle": "खाते प्रबंधित करें, अनुपालन स्थिति जांचें और सुरक्षा निलंबन संभालें",
+    "searchPlaceholder": "नाम, ईमेल से खोजें...",
+    "tabs": {
+      "all": "सभी उपयोगकर्ता ({{count}})",
+      "donor": "दाता ({{count}})",
+      "pharmacist": "फार्मासिस्ट ({{count}})",
+      "ngo": "एनजीओ ({{count}})",
+      "suspended_blocked": "निलंबित / ब्लॉक ({{count}})"
+    },
+    "table": {
+      "regionAria": "उपयोगकर्ता रिकॉर्ड",
+      "user": "उपयोगकर्ता",
+      "role": "भूमिका",
+      "status": "स्थिति",
+      "activity": "गतिविधि",
+      "joinedLastLogin": "शामिल / अंतिम लॉगिन",
+      "actions": "कार्रवाई",
+      "empty": "मानदंड से मेल खाने वाला कोई उपयोगकर्ता नहीं मिला।",
+      "inspect": "जांचें",
+      "viewDetailsTitle": "प्रोफ़ाइल विवरण देखें",
+      "donationsCount": "{{count}} दान",
+      "decisionsCount": "{{count}} निर्णय",
+      "affiliatedClinic": "संबद्ध क्लिनिक",
+      "systemAdmin": "सिस्टम एडमिन",
+      "loginPrefix": "लॉगिन: {{date}}",
+      "never": "कभी नहीं",
+      "suspend": "निलंबित करें",
+      "reactivate": "पुनः सक्रिय करें",
+      "blockTitle": "स्थायी रूप से ब्लॉक करें"
+    },
+    "pagination": {
+      "summary": "पृष्ठ {{page}} / {{totalPages}}",
+      "previous": "पिछला",
+      "next": "अगला"
+    },
+    "drawer": {
+      "title": "उपयोगकर्ता खाता विवरण",
+      "fullName": "पूर्ण नाम",
+      "emailAddress": "ईमेल पता",
+      "role": "भूमिका",
+      "accountStatus": "खाता स्थिति",
+      "statusReason": "स्थिति कारण:",
+      "joined": "शामिल: {{date}}",
+      "lastActive": "अंतिम सक्रिय: {{date}}",
+      "userId": "उपयोगकर्ता ID:",
+      "auditTitle": "हालिया ऑडिट गतिविधि",
+      "noAudit": "कोई हालिया ऑडिट प्रविष्टि दर्ज नहीं है।"
+    },
+    "statusModal": {
+      "titleSuspend": "खाता एक्सेस निलंबित करें",
+      "titleReactivate": "खाता एक्सेस पुनः सक्रिय करें",
+      "titleBlock": "खाता एक्सेस ब्लॉक करें",
+      "confirmLeadPrefix": "क्या आप वाकई",
+      "confirmLeadSuffix": "खाता एक्सेस करना चाहते हैं:",
+      "suspendNote": "यह तुरंत उनका सक्रिय सत्र समाप्त कर देगा और पुनः सक्रिय होने तक लॉगिन रोक देगा।",
+      "blockNote": "यह सभी सत्र रद्द कर देगा और किसी भी सक्रिय सत्यापन दावे को स्वचालित रूप से रिलीज़ कर देगा।",
+      "reasonLabel": "कार्रवाई का कारण (आवश्यक, न्यूनतम 10 अक्षर):",
+      "placeholder": "अनुपालन लॉगिंग के लिए यह कार्रवाई क्यों की जा रही है, बताएं...",
+      "reasonMinLength": "कृपया विस्तृत कारण बताएं (कम से कम 10 अक्षर)।",
+      "updateFailed": "उपयोगकर्ता स्थिति अपडेट करने में विफल।",
+      "cancel": "रद्द करें",
+      "updating": "अपडेट हो रहा है...",
+      "confirmAction": "{{action}} की पुष्टि करें"
+    },
+    "actionsLabels": {
+      "suspend": "निलंबित",
+      "reactivate": "पुनः सक्रिय",
+      "block": "ब्लॉक"
+    }
+  }
+}

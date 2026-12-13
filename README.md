@@ -35,6 +35,7 @@ MediBridge connects donors, pharmacists, and NGOs on a trusted platform to ensur
 | Layer       | Technology                                      |
 | ----------- | ----------------------------------------------- |
 | **Frontend** | React 18 + Vite, Tailwind CSS v4, Framer Motion |
+| **i18n & Fonts** | `i18next`, `react-i18next`, `i18next-browser-languagedetector`, self-hosted `@fontsource/noto-sans-devanagari` (`en`, `hi`, `mr`, + `en-XA` QA pseudo-locale) |
 | **Backend**  | Node.js, Express.js, MongoDB (Mongoose)          |
 | **Auth**     | JWT + bcrypt (cookie-based)                      |
 | **Validation** | Zod (server & client)                         |
@@ -303,7 +304,17 @@ MediBridge issues signed JWTs stored in the `httpOnly` `mb_token` cookie (with `
 | `npm run dev`  | Start Vite dev server           |
 | `npm run build` | Build for production           |
 | `npm run preview` | Preview production build     |
+| `npm run lint` | Run ESLint + `local-i18n/no-hardcoded-jsx-text` rule |
+| `npm run i18n:check` | Verify `hi`, `mr`, `en-XA` key/placeholder parity & all 46 backend `ERROR_CODES` |
+| `npm run i18n:pseudo` | Regenerate `src/locales/en-XA/*.json` pseudo-locale bundles |
 | `npm run ocr:assets` | Copy self-hosted Tesseract worker, WASM core & `eng.traineddata.gz` into `frontend/public/ocr/` |
+
+### Multi-Language Support (`en`, `hi`, `mr`)
+
+- **Supported Locales:** English (`en`), Hindi (`hi` — हिन्दी), and Marathi (`mr` — मराठी), plus a synthetic QA pseudo-locale (`en-XA`) for layout expansion checks.
+- **Lazy Namespaces & Fonts:** 10 namespaces (`common`, `auth`, `donor`, `pharmacist`, `ngo`, `admin`, `public`, `errors`, `notifications`, `emails-preview`) load on demand per route. Self-hosted `@fontsource/noto-sans-devanagari` (400/500/600/700) provides crisp Devanagari glyphs with increased line-height (`>= 1.42`).
+- **Persistence & Detection Order:** `user.preferredLanguage` > `localStorage` (`mb_lang`) > browser language > `en`. Signed-in switches sync via `PATCH /api/users/me` (`preferredLanguage`).
+- **Compliance & Exports:** Official verification PDF receipts and compliance CSV exports remain in English (complex-script Devanagari shaping in lightweight PDF libraries such as PDFKit is unreliable); non-English UI views show a clear notice on export/receipt actions, and legal pages (`Terms`, `Privacy`) state that the English version prevails. See [`docs/i18n/GLOSSARY.md`](docs/i18n/GLOSSARY.md) and [`docs/i18n/REVIEW_NEEDED.md`](docs/i18n/REVIEW_NEEDED.md).
 
 ---
 

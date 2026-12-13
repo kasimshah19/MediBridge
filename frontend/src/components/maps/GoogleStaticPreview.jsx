@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Map, AdvancedMarker, Pin, ColorScheme } from '@vis.gl/react-google-maps';
 import { ExternalLink, MapPin } from 'lucide-react';
 import { useGoogleMapState } from './GoogleMapContext';
@@ -11,10 +12,12 @@ import { isValidCoord, buildGoogleMapsSearchUrl } from './indiaGeo';
 export default function GoogleStaticPreview({
   value,
   height = 'h-52',
-  title = 'Pickup location preview',
+  title,
   zoom = 15,
   showCoordinates = true,
 }) {
+  const { t } = useTranslation('common');
+  const resolvedTitle = title || t('maps.defaultPreviewTitle');
   const mapState = useGoogleMapState();
   const mapId = mapState?.mapId || (import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || '').trim();
 
@@ -49,7 +52,7 @@ export default function GoogleStaticPreview({
     <div ref={containerRef} className="space-y-2">
       <div
         role="region"
-        aria-label={title}
+        aria-label={resolvedTitle}
         className={`rounded-2xl overflow-hidden border border-teal-900/15 shadow-[0_8px_24px_-6px_rgba(15,118,110,0.12)] bg-[#F7F6F2] ${height}`}
       >
         {inView ? (
@@ -70,7 +73,7 @@ export default function GoogleStaticPreview({
             className="w-full h-full"
             style={{ width: '100%', height: '100%' }}
           >
-            <AdvancedMarker position={coords} title={title}>
+            <AdvancedMarker position={coords} title={resolvedTitle}>
               <Pin
                 background="#0F766E"
                 borderColor="#115E59"
@@ -81,7 +84,7 @@ export default function GoogleStaticPreview({
         ) : (
           <div className="w-full h-full flex items-center justify-center text-xs text-[#525252] gap-2">
             <MapPin size={15} className="text-[#0F766E]" />
-            <span>Loading map preview...</span>
+            <span>{t('maps.loadingPreview')}</span>
           </div>
         )}
       </div>
@@ -100,7 +103,7 @@ export default function GoogleStaticPreview({
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 font-medium text-[#0F766E] hover:text-[#115E59] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded"
         >
-          <span>Open in Google Maps</span>
+          <span>{t('maps.openInGoogleMaps')}</span>
           <ExternalLink size={13} aria-hidden="true" />
         </a>
       </div>

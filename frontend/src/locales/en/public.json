@@ -1,0 +1,406 @@
+{
+  "app": {
+    "skipToContent": "Skip to main content",
+    "rateLimitFallback": "Rate limit exceeded. Please wait before retrying.",
+    "sessionExpiredFallback": "Your session has expired. Please sign in again.",
+    "sessionEndedTitle": "Session ended",
+    "dismiss": "Dismiss",
+    "signInAgain": "Sign in again"
+  },
+  "hero": {
+    "title": "Give sealed medicines a path to people who need them",
+    "subtitle": "MediBridge connects medicine donors, pharmacists, and NGOs. Submit unused, sealed medicines, follow their review, and coordinate an approved handover.",
+    "startDonation": "Start a donation",
+    "registerNgo": "Register your NGO",
+    "journeyTitle": "From sealed package to recorded handover"
+  },
+  "artwork": {
+    "journey": [
+      {
+        "title": "Submit sealed medicines",
+        "detail": "Add medicine details, expiry dates, and package photos"
+      },
+      {
+        "title": "Pharmacist verification",
+        "detail": "A pharmacist reviews each item before it becomes available"
+      },
+      {
+        "title": "Match and hand over",
+        "detail": "Coordinate with an NGO and record the handover"
+      }
+    ]
+  },
+  "home": {
+    "metaTitle": "Turn unused medicines into clinic supply",
+    "metaDescription": "MediBridge connects verified medicine donors, licensed pharmacists, and non-profit clinics through pharmacist screening, geo-matched clinics, and QR chain of custody.",
+    "metricsHeading": "Live network metrics",
+    "metricsSub": "Counts synced directly from verified database records",
+    "verifyMedicineLink": "Verify a medicine ID",
+    "metricsError": "Unable to load live metrics",
+    "openRegTitle": "Network registrations are open",
+    "openRegDesc": "Join as a donor, licensed pharmacist, or verified non-profit clinic.",
+    "registerAccount": "Register account",
+    "statOrganizations": "Verified organizations",
+    "statDonors": "Registered donors",
+    "statPharmacists": "Licensed pharmacists",
+    "statCities": "Cities covered",
+    "howHeading": "How MediBridge works",
+    "howSub": "Four gated steps ensure no unverified or compromised strip reaches a patient",
+    "steps": [
+      {
+        "num": "01",
+        "title": "Submit sealed medicines",
+        "body": "Donors log batch numbers, expiry dates, and clear photos of unopened blister strips or bottles."
+      },
+      {
+        "num": "02",
+        "title": "Pharmacist inspection",
+        "body": "Licensed pharmacists verify packaging seals, expiry margins, and manufacturer markings before approval."
+      },
+      {
+        "num": "03",
+        "title": "Geo-radius matching",
+        "body": "Approved stock is matched with verified charitable clinics nearby based on active clinic requirements."
+      },
+      {
+        "num": "04",
+        "title": "QR custody handover",
+        "body": "Donor and clinic representative confirm physical transfer via dual QR scan, sealing the audit record."
+      }
+    ],
+    "intakeHeading": "Received by a clinic, recorded for both sides",
+    "intakeDesc": "Pharmacist review is only part of the journey. The donor and receiving clinic confirm the physical handover, keeping a custody record with the donation.",
+    "intakeLink": "How handovers are recorded",
+    "rolesHeading": "Built for three verified roles",
+    "rolesSub": "Donors, licensed pharmacists, and charitable dispensaries operate in separated permission scopes",
+    "forDonors": {
+      "title": "For donors",
+      "desc": "Donate sealed, unexpired surplus medicines instead of discarding them.",
+      "b1": "Guided batch and photo upload",
+      "b2": "Live status through clinic receipt",
+      "b3": "Approximate radius privacy",
+      "cta": "Join as donor"
+    },
+    "forPharmacists": {
+      "title": "For pharmacists",
+      "desc": "Screen submitted stock against batch, expiry, and packaging rules.",
+      "b1": "Dedicated inspection queue",
+      "b2": "Clarification requests for unclear labels",
+      "b3": "Signed audit history per decision",
+      "cta": "Volunteer as pharmacist"
+    },
+    "forNgos": {
+      "title": "For NGOs and clinics",
+      "desc": "Request needed formulations and claim verified donations nearby.",
+      "b1": "Document-verified onboarding",
+      "b2": "Geo-radius discovery and matching",
+      "b3": "QR handover confirmation",
+      "cta": "NGO onboarding guide"
+    },
+    "safetyHeading": "Safety & regulatory rules",
+    "safetySub": "No batch is cleared for matching without licensed pharmacist approval",
+    "acceptedTitle": "Accepted for screening",
+    "accepted": [
+      { "bold": "Intact sealed packaging:", "rest": "Unopened blister strips, foil packs, and factory-sealed bottles." },
+      { "bold": "Minimum shelf life:", "rest": "At least 60 days remaining from submission date." },
+      { "bold": "Legible manufacturer markings:", "rest": "Clear batch number, manufacture date, and expiry date." },
+      { "bold": "Standard formulations:", "rest": "Tablets, capsules, sealed syrups, and unopened topical tubes." }
+    ],
+    "prohibitedTitle": "Strictly prohibited",
+    "prohibited": [
+      { "bold": "Opened or cut strips:", "rest": "Cut foil strips or broken protective seals." },
+      { "bold": "Loose tablets or capsules:", "rest": "Unlabelled containers or repacked bags." },
+      { "bold": "Injections and cold-chain:", "rest": "Vaccines, insulin, vials, and refrigerated biologicals." },
+      { "bold": "Controlled substances:", "rest": "Schedule X and H1 psychotropic or narcotic drugs." }
+    ],
+    "partnersHeading": "Verified partner organizations",
+    "partnersSub": "Charitable clinics and non-profits approved after compliance review",
+    "partnersEmptyTitle": "Verified partner organizations will appear here",
+    "partnersEmptyDesc": "Organizations undergoing compliance review are listed once approved.",
+    "partnersEmptyCta": "Register your organization",
+    "faqHeading": "Frequently asked questions",
+    "faqSub": "Eligibility, pharmacist review, and custody rules",
+    "faqs": [
+      {
+        "question": "What medicines are eligible for donation?",
+        "answer": "We only accept unused, sealed, and undamaged medicines with clear expiry dates printed on the original blister strip or bottle. Medicines must have at least 60 days of remaining shelf life. Opened strips, loose tablets, injections, narcotics, and refrigerated cold-chain medicines are prohibited."
+      },
+      {
+        "question": "How are donated medicines verified for safety?",
+        "answer": "Every medicine batch is inspected by registered, licensed pharmacists before redistribution. Pharmacists verify batch integrity, packaging seals, expiration dates, and physical condition."
+      },
+      {
+        "question": "How are NGOs and charitable clinics verified?",
+        "answer": "Non-profit organizations and clinics submit official registration certificates, 12A/80G tax records, signatory ID proofs, and clinic licenses. Each profile is audited and approved by compliance administrators."
+      },
+      {
+        "question": "Is MediBridge completely free to use?",
+        "answer": "Yes. MediBridge is non-commercial and free for both individual donors and receiving charitable clinics."
+      },
+      {
+        "question": "How is user and location data protected?",
+        "answer": "All data is encrypted in transit and at rest. Exact donor home addresses are never shown publicly; only neighborhood radius coordinates are used to match nearby clinics."
+      },
+      {
+        "question": "How is the chain of custody tracked?",
+        "answer": "Each approved medicine batch receives a signed QR passport. Both donor handover and NGO receipt are logged with cryptographic hash chaining."
+      }
+    ],
+    "finalCtaTitle": "Start donating or onboarding your clinic",
+    "finalCtaDesc": "Submit sealed medicines for pharmacist review or apply as a verified receiving dispensary.",
+    "finalCtaGetStarted": "Get started",
+    "finalCtaNgo": "NGO onboarding"
+  },
+  "about": {
+    "metaTitle": "About MediBridge",
+    "metaDescription": "Learn how MediBridge prevents medicine wastage while safeguarding patient safety through pharmacist verification.",
+    "heroTitle": "Bridging unused medicines to verified clinics",
+    "heroSubtitle": "Sealed, unexpired medicines are often discarded while community clinics face shortages. MediBridge replaces informal handoffs with licensed pharmacist screening and documented QR custody.",
+    "pillar1Title": "Pharmacist verification",
+    "pillar1Desc": "No medicine batch is listed or matched without review by a registered, licensed pharmacist.",
+    "pillar2Title": "Tamper-evident audits",
+    "pillar2Desc": "Submission, verification, matching, and physical receipt are recorded in a SHA-256 hash-chained log.",
+    "pillar3Title": "Non-commercial access",
+    "pillar3Desc": "MediBridge charges no fees to donors or verified charitable clinics.",
+    "custodyTitle": "How our chain of custody works",
+    "custodyIntro": "Traditional medicine donation suffers from unverified packaging and opaque handling. MediBridge enforces four controlled stages:",
+    "custodyStages": [
+      { "bold": "1. Donor screening:", "rest": "Donors submit packaging photos, batch numbers, and expiry dates. Open strips and loose tablets are blocked." },
+      { "bold": "2. Pharmacist certification:", "rest": "Licensed pharmacists verify seal integrity and remaining shelf life." },
+      { "bold": "3. Geo-radius matching:", "rest": "Approved stock is matched to verified clinics within their service radius." },
+      { "bold": "4. Dual-party QR handover:", "rest": "Transfer completes when donor and receiving clinic verify matching QR tokens." }
+    ],
+    "disclaimerBold": "Academic and regulatory note:",
+    "disclaimerBody": "MediBridge is an academic healthcare exchange architecture demonstrating verifiable medicine redistribution workflows. Controlled substances, unsealed units, and cold-chain items are prohibited."
+  },
+  "forNgos": {
+    "metaTitle": "For NGOs & Clinics",
+    "metaDescription": "Partner with MediBridge to receive pharmacist-verified surplus medicines for your community clinics.",
+    "heroTitle": "Verified surplus medicines for charitable clinics and NGOs",
+    "heroSubtitle": "Receive pharmacist-inspected, factory-sealed medicines matched within your local service radius at zero cost.",
+    "registerCta": "Register your organization",
+    "artworkCaption": "Your facility, documents, and local medicine network",
+    "whyHeading": "Why clinics use MediBridge",
+    "whyCards": [
+      {
+        "title": "Verified stocks at zero cost",
+        "desc": "Every batch is inspected by licensed pharmacists before allocation. No platform fees are charged."
+      },
+      {
+        "title": "Proximity-based matching",
+        "desc": "Geo-radius routing prioritizes donors near your dispensary to keep handovers practical."
+      },
+      {
+        "title": "Audit-ready custody",
+        "desc": "QR handovers record timestamps, batch serials, and verification hashes for clinic compliance."
+      }
+    ],
+    "onboardingTitle": "Onboarding process",
+    "onboardingSub": "From account registration to verified clinic status",
+    "steps": [
+      { "number": "01", "title": "Register account", "description": "Create an NGO account with your organization name and authorized representative." },
+      { "number": "02", "title": "Complete profile and map pin", "description": "Enter clinic address, services offered, and set your pickup location on the map." },
+      { "number": "03", "title": "Upload official documents", "description": "Submit registration certificates, signatory ID proof, and clinic licenses." },
+      { "number": "04", "title": "Verification and matching", "description": "Compliance review completes within 24 to 48 hours, unlocking medicine discovery." }
+    ],
+    "docsHeading": "Required documents",
+    "docsSub": "Prepare files in PDF, JPG, or PNG format (max 5 MB each)",
+    "requiredDocs": [
+      { "title": "Registration certificate", "appliesTo": "All organizations", "description": "Trust deed, Society registration, or Section 8 incorporation certificate." },
+      { "title": "Authorized signatory ID proof", "appliesTo": "All organizations", "description": "Government photo identification (Aadhaar, Voter ID, or Passport) of the designated contact." },
+      { "title": "Clinic or facility license", "appliesTo": "Charitable clinics", "description": "Clinical Establishments registration certificate or municipal healthcare license." },
+      { "title": "12A & 80G tax exemption (optional)", "appliesTo": "NGOs", "description": "Tax exemption certificates issued by the Income Tax Department." }
+    ],
+    "bottomTitle": "Ready to receive verified medicines?",
+    "bottomDesc": "Register your organization and submit verification documents online.",
+    "bottomCta": "Register organization"
+  },
+  "terms": {
+    "pageTitle": "Terms of Service",
+    "title": "Terms of service",
+    "updated": "Updated November 2026 · Academic demonstration",
+    "noticeBold": "Notice:",
+    "noticeBody": "MediBridge is a university software demonstration project and does not operate as a licensed medical wholesaler or distributor.",
+    "s1Title": "1. Eligibility and accounts",
+    "s1Body": "Users must provide accurate information when registering as donors, licensed pharmacists, or charitable organizations. Fraudulent licenses, certificates, or contaminated medicines result in immediate account termination.",
+    "s2Title": "2. Prohibited medicine categories",
+    "s2Intro": "The platform blocks:",
+    "s2Items": [
+      "Opened foil strips, cut blisters, or loose tablets.",
+      "Expired medicines or medicines with fewer than 60 days of shelf life.",
+      "Cold-chain items (insulin, biologicals, vaccines) and liquid injectables.",
+      "Controlled substances, narcotics, and Schedule X/H1 psychotropics."
+    ],
+    "s3Title": "3. Pharmacist verification responsibility",
+    "s3Body": "Pharmacists participate voluntarily to inspect visual indicators of packaging integrity and batch information. Approval verifies sealed packaging condition, not chemical assay.",
+    "s4Title": "4. Limitation of liability",
+    "s4Body": "As an educational prototype, MediBridge assumes no liability for medical outcomes, delivery logistics, or third-party compliance."
+  },
+  "privacy": {
+    "pageTitle": "Privacy Policy",
+    "title": "Privacy policy",
+    "updated": "Updated November 2026 · Academic demonstration",
+    "noticeBold": "Notice:",
+    "noticeBody": "This policy outlines data handling practices for the MediBridge academic platform prototype.",
+    "s1Title": "1. Information we collect",
+    "s1Body": "MediBridge collects basic account details (name, email address, phone number, role) and professional verification data (pharmacy license number, NGO registration certificates).",
+    "s2Title": "2. Location data usage",
+    "s2Body": "Location coordinates are collected solely to calculate proximity between medicine donors and verified charitable clinics. Exact residential addresses are never shown to verifying pharmacists or public users, and NGO discovery views display ~1 km rounded approximate markers until a match is mutually accepted. Across interactive map views (donation pickup, NGO onboarding, nearby matching, handover details, and admin regional analytics), place-search text and coordinates are sent to the OpenStreetMap Nominatim service via our backend proxy under strict rate limiting (1 request/second, User-Agent header, and short-lived caching), and to Google Maps Platform only if an optional Google key is configured. MediBridge stores only the coordinates and the address you confirm.",
+    "s3Title": "3. Document storage and security",
+    "s3Body": "Verification documents uploaded by NGOs are stored in access-controlled directories and served exclusively to verified organization owners and compliance administrators.",
+    "s4Title": "4. Cookies and session storage",
+    "s4Before": "We use httpOnly cookies (",
+    "s4After": ") to manage authenticated sessions. No third-party ad tracking is used.",
+    "s5Title": "5. Camera & AI vision screening (OCR)",
+    "s5Body1": "When you use \"Scan from photo\" during a donation, optical character recognition runs entirely on your own device in your browser; your photo is never uploaded for reading.",
+    "s5Body2": "The photo is uploaded to MediBridge only if you choose to keep it as the medicine photo for your donation. An optional cloud extraction engine is prepared as a disabled placeholder for a future update and is currently off.",
+    "s6Title": "6. Automated safety & fraud screening hints",
+    "s6Body1": "To protect medicine recipients and prevent reuse of previously rejected or stock packaging images, MediBridge computes a compact numeric perceptual image fingerprint (a 64-bit visual hash) from uploaded medicine packaging photos and evaluates transparent, activity-based heuristics (such as submission frequency, prior screening results, and quantity patterns).",
+    "s6Body2": "Risk signals never evaluate protected personal attributes and never suspend, block, or reject any account or donation automatically. Any flagged item receives normal human review by licensed pharmacists and platform administrators."
+  },
+  "verify": {
+    "metaTitle": "Verify medicine authenticity",
+    "metaDescription": "Scan or enter a MediBridge Medicine ID to verify pharmacist approval and chain of custody.",
+    "heading": "Verify medicine authenticity",
+    "subtitle": "Scan a MediBridge QR code or enter the Medicine ID printed on the label to inspect pharmacist approval and custody history.",
+    "label": "Medicine ID",
+    "hint": "Enter the MED identifier printed on the package label",
+    "placeholder": "MED-2026-000001",
+    "verifyBtn": "Verify medicine",
+    "hideCamera": "Hide camera",
+    "scanQr": "Scan QR",
+    "scannerHeading": "Scan medicine package QR code",
+    "loading": "Querying custody ledger",
+    "notFoundTitle": "Record not found",
+    "notFoundDefault": "Medicine ID was not found in the verified MediBridge registry.",
+    "notFoundHint": "Check that the full Medicine ID is entered or scan the package QR label.",
+    "authenticTitle": "Authentic verified medicine",
+    "registryTitle": "MediBridge registry record",
+    "authenticDesc": "Cryptographic HMAC security token confirmed genuine.",
+    "registryDesc": "Public registry details matched (no dynamic QR token provided).",
+    "productProfile": "Product profile",
+    "manufacturer": "Manufacturer:",
+    "custodyStatus": "Custody status:",
+    "heldBy": "Held by",
+    "batchNumber": "Batch number",
+    "expiryDate": "Expiry date",
+    "verifiedQuantity": "Verified quantity",
+    "qrIssued": "QR passport issued",
+    "na": "N/A",
+    "yes": "Yes",
+    "custodyHeading": "Chain of custody",
+    "custodySub": "Logged from donor submission through pharmacist inspection and handover"
+  },
+  "notFound": {
+    "pageTitle": "Page Not Found",
+    "code": "404",
+    "title": "Page not found",
+    "desc": "The requested page does not exist or has moved.",
+    "returnHome": "Return to home"
+  },
+  "unauthorized": {
+    "pageTitle": "Unauthorized",
+    "code": "403 Forbidden",
+    "title": "Unauthorized access",
+    "desc": "Your current role ({{role}}) does not have permission to open this view.",
+    "guest": "Guest",
+    "goDashboard": "Go to dashboard",
+    "home": "Home"
+  },
+  "legacyLanding": {
+    "ctaBadge": "Certified Community Medicine Exchange",
+    "ctaTitle": "Ready to Bridge the Healthcare Gap in Your City?",
+    "ctaDesc": "Whether you have unexpired medicines at home or manage a charitable dispensary serving patients, your participation saves lives today.",
+    "ctaDonate": "Donate Medicines Now",
+    "ctaRegisterNgo": "Register Your NGO / Clinic",
+    "faqBadge": "Got Questions?",
+    "faqTitle": "Frequently Asked Questions",
+    "faqDesc": "Everything you need to know about safety, compliance, verification, and donation rules.",
+    "howBadge": "End-to-End Workflow",
+    "howTitle": "How MediBridge Works",
+    "howDesc": "A four-step closed-loop platform guaranteeing safety, regulatory compliance, and verified delivery.",
+    "stepPrefix": "Step {{step}}",
+    "impactEyebrow": "Real Community Impact",
+    "impactTitle": "Live Platform Telemetry",
+    "impactDesc": "Transparent, real-time statistics verified across our distributed network.",
+    "impactError": "Unable to load live statistics.",
+    "impactRetry": "Retry Connection",
+    "impactEmptyTitle": "We are just getting started!",
+    "impactEmptyDesc": "Be among the pioneer donors, certified pharmacists, and charitable healthcare clinics shaping medicine equity in India.",
+    "impactEmptyCta": "Join as First Contributor",
+    "impactStatOrgs": "Clinics & NGOs",
+    "impactStatDonors": "Active Donors",
+    "impactStatPharmacists": "Pharmacists",
+    "impactStatCities": "Cities Covered",
+    "impactStatHandovers": "Handovers",
+    "impactStatUnits": "Units Transferred",
+    "safetyBadge": "Strict Safety Guidelines",
+    "safetyTitle": "Safety & Clinical Compliance",
+    "safetyDesc": "Patient safety is non-negotiable. MediBridge enforces strict intake criteria before any item enters redistribution.",
+    "acceptTitle": "What We Proudly Accept",
+    "acceptSub": "Eligible for pharmacist screening and redistribution",
+    "rejectTitle": "What We Never Accept",
+    "rejectSub": "Strictly rejected for public safety & regulatory compliance",
+    "goldenRuleTitle": "Core Clinical Golden Rule",
+    "goldenRuleDesc": "Nothing is approved without pharmacist verification. Every strip is physically inspected before matching.",
+    "goldenRuleTag": "Regulated Exchange",
+    "partnersBadge": "Verified Health Partners",
+    "partnersTitle": "Our Community Healthcare Network",
+    "partnersDesc": "Transparent roster of verified non-profit dispensaries and charitable clinics operating across the country.",
+    "partnersCta": "NGO Requirements & Docs",
+    "partnersNoneTitle": "Our first partner organizations will appear here after verification",
+    "partnersNoneDesc": "Be the first charitable clinic or non-profit foundation to onboard and receive verified medicine donations.",
+    "partnersClinic": "Charitable Clinic",
+    "partnersNgo": "Non-Profit NGO",
+    "partnersDispenser": "Verified Dispenser",
+    "partnersActive": "Active Member",
+    "whoBadge": "Ecosystem Partners",
+    "whoTitle": "Who is MediBridge For?",
+    "whoDesc": "A collaborative three-way exchange designed for donors, licensed pharmacists, and verified non-profit healthcare providers.",
+    "whoCapabilities": "Key Capabilities:",
+    "howBadges": {
+      "s1": "100% Sealed & Intact",
+      "s2": "Mandatory Compliance",
+      "s3": "OpenStreetMap Geo-Routing",
+      "s4": "Tamper-Evident Transfer"
+    },
+    "whoPersonas": [
+      {
+        "title": "For Donors",
+        "badge": "Individuals & Families",
+        "desc": "Turn unneeded, sealed medicines from your home into lifesaving care for patients in need.",
+        "benefits": [
+          "Stop medicines from expiring in medicine cabinets",
+          "Track every donation step with real-time updates",
+          "Strict safety checks prevent misuse or black marketing",
+          "Support local charitable clinics in your community"
+        ],
+        "cta": "Start Donating"
+      },
+      {
+        "title": "For Pharmacists",
+        "badge": "Licensed Healthcare Heroes",
+        "desc": "Lend your clinical expertise to authenticate donated medicines and safeguard patient safety.",
+        "benefits": [
+          "Digital inspection platform with batch & expiry checklists",
+          "Official verification credentials & volunteer recognition",
+          "Zero liability: platform enforces compliance checklists",
+          "Prevent expired or opened counterfeit medicines entering care"
+        ],
+        "cta": "Join as Pharmacist"
+      },
+      {
+        "title": "For NGOs & Clinics",
+        "badge": "Non-Profits & Charitable Clinics",
+        "desc": "Receive verified, high-quality essential medicines for free to treat vulnerable community members.",
+        "benefits": [
+          "Free verified inventory of essential prescription items",
+          "Geo-radius matching connects you to nearby donors",
+          "Complete QR chain of custody for statutory audits",
+          "Simple online onboarding with document verification"
+        ],
+        "cta": "Onboard Your Organization"
+      }
+    ]
+  }
+}

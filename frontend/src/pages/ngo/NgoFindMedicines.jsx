@@ -1,12 +1,14 @@
 import RequestError from '../../components/ui/RequestError';
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
 import {
   Search,
   MapPin,
   Package,
   Map as MapIcon,
   List as ListIcon,
-  AlertCircle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
@@ -26,6 +28,8 @@ import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
 
 export default function NgoFindMedicines() {
+  const { t } = useTranslation('ngo');
+  usePageMeta({ title: t('find.pageTitle') });
   const { user } = useAuth();
   const { config } = usePublicConfig();
   const configuredRadii = Array.isArray(config?.geoRadiiKm) ? config.geoRadiiKm : [];
@@ -84,7 +88,7 @@ export default function NgoFindMedicines() {
       setTotal(res.data?.total || 0);
     } catch (err) {
       if (request !== requestSequence.current) return;
-      setError(err.response?.data?.message || 'The request failed. Please try again.');
+      setError(getApiErrorMessage(err, t('find.fetchError')));
     } finally {
       if (request === requestSequence.current) setLoading(false);
     }
@@ -114,7 +118,7 @@ export default function NgoFindMedicines() {
     e.preventDefault();
     if (!targetDonation) return;
     if (selectedMedicineIds.length === 0) {
-      toast.error('Please select at least 1 medicine to request.');
+      toast.error(t('find.selectOneErr'));
       return;
     }
 
@@ -126,11 +130,11 @@ export default function NgoFindMedicines() {
         requirementId: linkedReqId || undefined,
         message: requestMessage.trim(),
       });
-      toast.success('Medicine claim submitted! Donor will be notified.');
+      toast.success(t('find.submittedToast'));
       setRequestModalOpen(false);
       fetchAvailable();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to submit claim.');
+      toast.error(getApiErrorMessage(err, t('find.submitError')));
     } finally {
       setSubmittingClaim(false);
     }
@@ -154,8 +158,8 @@ export default function NgoFindMedicines() {
     id: d._id,
     lat: d.location?.lat,
     lng: d.location?.lng,
-    label: `Donation ${d.donationCode}`,
-    sublabel: `${d.city || 'Nearby area'} (${d.items?.length || 0} medicines)`,
+    label: t('find.donationCodeLabel', { code: d.donationCode }),
+    sublabel: `${d.city || t('find.nearbyArea')} (${t('find.medicinesCount', { count: d.items?.length || 0 })})`,
     type: 'donation-approximate',
     data: d,
   }));
@@ -170,10 +174,10 @@ export default function NgoFindMedicines() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
-            Find Available Medicines
+            {t('find.title')}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Discover verified, sealed medicines approved for donation within your healthcare delivery radius.
+            {t('find.subtitle')}
           </p>
         </div>
 
@@ -186,7 +190,7 @@ export default function NgoFindMedicines() {
           <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search by medicine name, generic name, or therapeutic class..."
+            placeholder={t('find.searchPlaceholder')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full min-h-[38px] pl-9 pr-3 py-1.5 text-sm bg-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20"
@@ -194,7 +198,7 @@ export default function NgoFindMedicines() {
         </div>
         <div className="flex items-center gap-2 text-xs text-slate-500 w-full sm:w-auto justify-end px-2">
           <MapPin className="w-3.5 h-3.5 text-primary-700" />
-          <span>Radius: <strong>{radiusKm} km</strong></span>
+          <span>{t('find.radiusPrefix')} <strong>{t('find.radiusKm', { km: radiusKm })}</strong></span>
         </div>
       </div>
 
@@ -208,7 +212,7 @@ export default function NgoFindMedicines() {
           }`}
         >
           <ListIcon size={14} />
-          <span>List ({loading || error ? '—' : total})</span>
+          <span>{t('find.listTab', { count: loading || error ? '—' : total })}</span>
         </button>
         <button
           type="button"
@@ -218,7 +222,7 @@ export default function NgoFindMedicines() {
           }`}
         >
           <MapIcon size={14} />
-          <span>Map</span>
+          <span>{t('find.mapTab')}</span>
         </button>
       </div>
 
@@ -232,25 +236,25 @@ export default function NgoFindMedicines() {
         >
           <MapViewSwitch
             origin={defaultCenter}
-            originLabel="Your Organization"
+            originLabel={t('find.originLabel')}
             radiusKm={radiusKm}
             markers={mapMarkers}
             selectedId={selectedDonationId}
             onSelectMarker={handleSelectDonation}
             height="h-[420px] sm:h-[460px]"
-            ariaLabel="Approximate available donations map"
+            ariaLabel={t('find.mapAria')}
             renderPopupContent={(marker) => {
               const d = marker.data;
               return (
                 <div className="space-y-2 text-xs">
                   <div>
-                    <p className="font-mono font-semibold text-slate-900">Donation {d.donationCode}</p>
+                    <p className="font-mono font-semibold text-slate-900">{t('find.donationCodeLabel', { code: d.donationCode })}</p>
                     <p className="text-[11px] text-slate-600">
-                      {d.city || 'Nearby area'} • {d.items?.length || 0} medicines
+                      {d.city || t('find.nearbyArea')} • {t('find.medicinesCount', { count: d.items?.length || 0 })}
                     </p>
                     {d.distanceKm !== undefined && (
                       <p className="text-[11px] font-medium text-[#0F766E] mt-0.5">
-                        ~{d.distanceKm.toFixed(1)} km away
+                        {t('find.approxAway', { km: d.distanceKm.toFixed(1) })}
                       </p>
                     )}
                   </div>
@@ -259,14 +263,14 @@ export default function NgoFindMedicines() {
                     onClick={() => openRequestModal(d)}
                     className="w-full py-1.5 px-2.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white font-semibold text-[11px] transition-colors"
                   >
-                    Request Items
+                    {t('find.requestItemsBtn')}
                   </button>
                 </div>
               );
             }}
           />
           <p className="text-xs text-slate-500 mt-2 px-1 text-center">
-            Approximate location (~1 km grid). Exact pickup address is disclosed upon match acceptance.
+            {t('find.approxPrivacyNote')}
           </p>
         </div>
 
@@ -277,35 +281,35 @@ export default function NgoFindMedicines() {
           }`}
         >
           <div className="flex items-center justify-between text-xs text-slate-500 px-1 font-semibold ">
-            <span>Available Donations ({loading || error ? '—' : total})</span>
-            <span>Ranked by Matching Score</span>
+            <span>{t('find.availableDonationsCount', { count: loading || error ? '—' : total })}</span>
+            <span>{t('find.rankedByScore')}</span>
           </div>
 
           {loading ? (
             <div className="py-24 flex flex-col items-center justify-center gap-2 text-text-muted">
               <Spinner size="lg" />
-              <span className="text-xs">Scanning verified inventory within {radiusKm} km...</span>
+              <span className="text-xs">{t('find.scanningRadius', { km: radiusKm })}</span>
             </div>
           ) : error ? (
-            <RequestError title="Unable to load available medicines" message={error} onRetry={fetchAvailable} />
+            <RequestError title={t('find.errTitle')} message={error} onRetry={fetchAvailable} />
           ) : results.length === 0 ? (
             (() => {
               const nextRadius = configuredRadii.find((r) => Number(r) > Number(radiusKm));
               return (
                 <EmptyState
                   icon={Package}
-                  title={`No Medicines Available within ${radiusKm} km`}
-                  description={`No approved donations found within ${radiusKm} km. Try expanding your search radius up to ${maxRadius} km.`}
+                  title={t('find.emptyTitle', { km: radiusKm })}
+                  description={t('find.emptyDesc', { km: radiusKm, max: maxRadius })}
                   action={
                     Number(radiusKm) < Number(maxRadius) ? (
                       <div className="flex flex-wrap items-center justify-center gap-2">
                         {nextRadius && Number(nextRadius) < Number(maxRadius) && (
                           <Button size="sm" variant="primary" onClick={() => setRadiusKm(nextRadius)}>
-                            Search {nextRadius} km
+                            {t('find.searchNextKm', { km: nextRadius })}
                           </Button>
                         )}
                         <Button size="sm" variant="outline" onClick={() => setRadiusKm(maxRadius)}>
-                          Expand to {maxRadius} km
+                          {t('find.expandToMaxKm', { max: maxRadius })}
                         </Button>
                       </div>
                     ) : null
@@ -346,7 +350,7 @@ export default function NgoFindMedicines() {
                         )}
                       </div>
                       <p className="text-xs text-slate-500 mt-1">
-                        Approximate Area: <strong className="text-slate-700">{d.city}</strong>
+                        {t('find.approxAreaLabel')} <strong className="text-slate-700">{d.city}</strong>
                       </p>
                     </div>
 
@@ -356,14 +360,14 @@ export default function NgoFindMedicines() {
                       className="bg-primary-700 hover:bg-primary-800 font-semibold"
                       onClick={() => openRequestModal(d)}
                     >
-                      Request Items
+                      {t('find.requestItemsBtn')}
                     </Button>
                   </div>
 
                   {/* Medicines List in this donation */}
                   <div className="divide-y divide-slate-100 bg-slate-50/60 rounded-xl p-3 border border-slate-100 space-y-2">
                     <span className="text-xs font-semibold text-slate-500  block">
-                      Approved Viable Medicines ({d.items?.length || 0})
+                      {t('find.approvedViableCount', { count: d.items?.length || 0 })}
                     </span>
 
                     {d.items?.map((item) => (
@@ -383,14 +387,14 @@ export default function NgoFindMedicines() {
                             />
                             {item.matchScore > 0 && (
                               <span className="text-xs font-semibold text-teal-700 bg-teal-50 px-1.5 py-0.2 rounded">
-                                {item.matchScore}% Match
+                                {t('find.matchPct', { pct: item.matchScore })}
                               </span>
                             )}
                           </div>
                         </div>
 
                         <span className="font-semibold text-slate-800 bg-white border border-slate-200 px-2.5 py-1 rounded-md text-xs shrink-0">
-                          {item.quantity} {item.unit || 'units'}
+                          {item.quantity} {item.unit || t('find.defaultUnit')}
                         </span>
                       </div>
                     ))}
@@ -407,11 +411,11 @@ export default function NgoFindMedicines() {
       <Modal
         isOpen={requestModalOpen}
         onClose={() => setRequestModalOpen(false)}
-        title={targetDonation ? `Request Medicines (${targetDonation.donationCode})` : 'Request Medicines'}
+        title={targetDonation ? t('find.modalTitleWithCode', { code: targetDonation.donationCode }) : t('find.modalTitleDefault')}
       >
         <form onSubmit={handleSubmitClaim} className="space-y-4">
           <p className="text-xs text-slate-600">
-            Select the medicine items you require. The donor will receive your request and can accept to unlock mutual collection coordinates.
+            {t('find.modalDesc')}
           </p>
 
           {activeAvailableItems.length > 0 ? (
@@ -422,7 +426,7 @@ export default function NgoFindMedicines() {
             />
           ) : (
             <p className="text-xs text-slate-500 italic p-3 bg-slate-50 rounded">
-              No unreserved items available in this donation.
+              {t('find.noUnreservedItems')}
             </p>
           )}
 
@@ -430,41 +434,47 @@ export default function NgoFindMedicines() {
           {openReqs.length > 0 && (
             <div>
               <label className="block text-xs font-semibold text-slate-700  mb-1.5">
-                Link to Clinic Requirement (Optional)
+                {t('find.linkReqLabel')}
               </label>
               <select
-                aria-label="Link to NGO requirement"
+                aria-label={t('find.linkReqAria')}
                 value={linkedReqId}
                 onChange={(e) => setLinkedReqId(e.target.value)}
                 className="w-full text-xs border border-slate-300 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
               >
-                <option value="">-- No specific requirement (General Stock) --</option>
+                <option value="">{t('find.linkReqNone')}</option>
                 {openReqs.map((req) => (
                   <option key={req._id} value={req._id}>
-                    {req.medicineName} ({req.fulfilledQuantity || 0}/{req.quantityNeeded} {req.unit}) - {req.urgency}
+                    {t('find.linkReqOption', {
+                      name: req.medicineName,
+                      fulfilled: req.fulfilledQuantity || 0,
+                      needed: req.quantityNeeded,
+                      unit: req.unit,
+                      urgency: req.urgency,
+                    })}
                   </option>
                 ))}
               </select>
               <span className="text-xs text-text-muted block mt-1">
-                If selected, accepting this claim will automatically credit fulfilled quantities toward this requirement.
+                {t('find.linkReqHint')}
               </span>
             </div>
           )}
 
           <div>
             <label className="block text-xs font-semibold text-slate-700  mb-1.5">
-              Message / Pickup Availability
+              {t('find.msgLabel')}
             </label>
             <textarea
               rows={2}
               maxLength={300}
-              placeholder="e.g. We can send a clinic representative to collect these items on Wednesday afternoon..."
+              placeholder={t('find.msgPlaceholder')}
               value={requestMessage}
               onChange={(e) => setRequestMessage(e.target.value)}
               className="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             />
             <span className="text-xs text-text-muted block text-right">
-              {requestMessage.length}/300 characters
+              {t('find.charCount', { count: requestMessage.length })}
             </span>
           </div>
 
@@ -476,7 +486,7 @@ export default function NgoFindMedicines() {
               onClick={() => setRequestModalOpen(false)}
               disabled={submittingClaim}
             >
-              Cancel
+              {t('find.cancel')}
             </Button>
             <Button
               type="submit"
@@ -485,7 +495,7 @@ export default function NgoFindMedicines() {
               className="bg-primary-700 hover:bg-primary-800"
               disabled={submittingClaim || selectedMedicineIds.length === 0}
             >
-              {submittingClaim ? 'Submitting Request...' : 'Submit Claim Request'}
+              {submittingClaim ? t('find.submittingRequest') : t('find.submitRequestBtn')}
             </Button>
           </div>
         </form>

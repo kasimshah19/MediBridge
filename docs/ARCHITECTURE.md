@@ -236,3 +236,12 @@ On donation submission and clarification responses, `assessAndSaveDonationRisk()
 
 - **Feature Flags (`config/env.js` -> `/api/public/config` -> `requireFeature()`):** All modular expansion capabilities (`FEATURE_PUSH`, `FEATURE_EMAIL_DIGEST`, `FEATURE_PICKUPS`, `FEATURE_INVENTORY`, `FEATURE_RATINGS`, `FEATURE_ABUSE_REPORTS`, `FEATURE_DISPOSAL`, `FEATURE_IMPACT_PUBLIC`, defaulting to `true`) are validated in Zod, published cleanly via `GET /api/public/config` under `features`, enforced with HTTP `404` via `requireFeature()`, and consumed on the React client via `useFeatureEnabled()`.
 - **Centralized Notifications (`notification.service.js` & `Notification.i18n`):** All notification writes flow through `notify(userId, { type, i18nKey, params, title, message, link, push, session })` (and `notifyMany()` for bulk admin alerts). `Notification` documents persist an additive `i18n: { key, params }` subdocument with sanitized non-PII parameters alongside the English `title`/`message` fallback, providing a single integration point for localized rendering and optional push dispatch.
+
+---
+
+## 10. Multi-Language & Script Rendering Architecture (Part 1)
+
+- **Lazy Namespaced Bundles (`frontend/src/i18n/index.js`):** 10 JSON namespaces (`common`, `auth`, `donor`, `pharmacist`, `ngo`, `admin`, `public`, `errors`, `notifications`, `emails-preview`) across `en`, `hi`, `mr`, and QA pseudo-locale `en-XA` load via `import.meta.glob('../locales/*/*.json')` so landing and unvisited role chunks stay small.
+- **Detection & Account Sync:** Precedence follows `user.preferredLanguage` > `localStorage` (`mb_lang`) > browser `navigator` > `en`. Switching via `LanguageSwitcher` updates `i18next`, `<html lang>`, `localStorage`, and `PATCH /api/users/me` (`preferredLanguage`) without reloading.
+- **Typography & Intl Formatting:** Self-hosted `@fontsource/noto-sans-devanagari` (weights 400–700) is layered into CSS font stacks with `line-height: 1.45`–`1.72` rules on `html:lang(hi)` / `html:lang(mr)` so Devanagari matras are never clipped. Numbers and dates format via `Intl` with Latin numerals (`en-IN`, `hi-IN-u-nu-latn`, `mr-IN-u-nu-latn`).
+- **Backend Localization:** Structured error responses include machine-readable `code` from `backend/src/config/errorCodes.js` (46 codes), transactional emails honor `user.preferredLanguage`, and PDF receipts / audit CSV exports remain canonical English (because complex-script Devanagari conjunct/matra shaping in PDF libraries such as PDFKit is unreliable) with UI notices when the active UI language is non-English.

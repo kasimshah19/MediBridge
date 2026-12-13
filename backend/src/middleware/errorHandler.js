@@ -1,5 +1,6 @@
 import ApiError from '../utils/ApiError.js';
 import env from '../config/env.js';
+import { resolveErrorCode } from '../config/errorCodes.js';
 
 /**
  * Handler for requests that don't match any route.
@@ -48,18 +49,37 @@ export const errorHandler = (err, req, res, _next) => {
     message = 'Token has expired';
   }
 
+  const errorCode = resolveErrorCode({
+    err,
+    statusCode,
+    message,
+    reason: err.reason || null,
+  });
+
   const isProd = env.NODE_ENV === 'production';
   const safeMessage =
     isProd && statusCode >= 500
       ? `An unexpected server error occurred.${req.id ? ` Request ID: ${req.id}` : ''}`
       : message;
 
+  const resolvedErrors =
+    Array.isArray(err.errors) && err.errors.length > 0
+      ? err.errors.map((e) =>
+          e && typeof e === 'object' ? { ...e, code: e.code || errorCode } : { code: errorCode, message: String(e) }
+        )
+      : err.errors || [];
+
   res.status(statusCode).json({
     success: false,
+    code: errorCode,
+    error: {
+      code: errorCode,
+      message: safeMessage,
+    },
     message: safeMessage,
     ...(err.reason ? { reason: err.reason } : {}),
     requestId: req.id || undefined,
-    errors: err.errors || [],
+    errors: resolvedErrors,
     ...(env.NODE_ENV === 'development' && { stack: err.stack }),
   });
 };

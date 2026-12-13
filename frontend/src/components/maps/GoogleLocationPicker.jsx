@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Map,
   AdvancedMarker,
@@ -50,6 +51,7 @@ export default function GoogleLocationPicker({
   error = null,
   bounds = INDIA_BOUNDS,
 }) {
+  const { t } = useTranslation('common');
   const mapState = useGoogleMapState();
   const mapId = mapState?.mapId || (import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || '').trim();
   const markFallback = mapState?.markFallback;
@@ -205,7 +207,7 @@ export default function GoogleLocationPicker({
             return;
           }
           setSuggestions([]);
-          setSearchNotice('Place suggestions could not be loaded. Click on the map or try again.');
+          setSearchNotice(t('maps.googleLoadSearchErr'));
         }
       } finally {
         if (!cancelled) {
@@ -223,9 +225,7 @@ export default function GoogleLocationPicker({
   const commitValidCoordinate = useCallback(
     (lat, lng, { shouldReverseGeocode = true, zoomTo = null } = {}) => {
       if (!isWithinIndiaBounds(lat, lng)) {
-        setLocalError(
-          'Pickup location must be inside India service bounds (6°–38°N, 68°–98°E). Pin was not moved outside India.'
-        );
+        setLocalError(t('maps.outsideIndiaError'));
         // Reset visual marker to last valid parent value
         setMarkerPos(isValidCoord(value) ? { lat: Number(value.lat), lng: Number(value.lng) } : null);
         return false;
@@ -249,7 +249,7 @@ export default function GoogleLocationPicker({
       }
       return true;
     },
-    [map, onChange, scheduleReverseGeocode, value]
+    [map, onChange, scheduleReverseGeocode, t, value]
   );
 
   const handleSelectSuggestion = async (suggestion) => {
@@ -268,7 +268,7 @@ export default function GoogleLocationPicker({
 
       const coords = extractLatLng(place.location);
       if (!coords) {
-        setLocalError('Selected place has no map coordinates. Please try another address.');
+        setLocalError(t('maps.googleSelectErr'));
         return;
       }
 
@@ -289,7 +289,7 @@ export default function GoogleLocationPicker({
         setActiveIndex(-1);
       }
     } catch {
-      setLocalError('Unable to fetch details for this place. Please try another suggestion or click the map.');
+      setLocalError(t('maps.googleSelectErr'));
     } finally {
       setSearching(false);
     }
@@ -345,7 +345,7 @@ export default function GoogleLocationPicker({
         setLocating(false);
         const ok = commitValidCoordinate(lat, lng, { shouldReverseGeocode: true, zoomTo: 16 });
         if (ok) {
-          toast.success('Current location pinpointed.');
+          toast.success(t('maps.currentLocationSuccess'));
         }
       },
       onError: (msg) => {
@@ -370,7 +370,7 @@ export default function GoogleLocationPicker({
             htmlFor={inputId}
             className="block text-xs font-medium text-[#171717] mb-1.5"
           >
-            Search pickup address or landmark
+            {t('maps.googlePickerLabel')}
           </label>
           <div className="relative">
             <Search
@@ -386,7 +386,7 @@ export default function GoogleLocationPicker({
               aria-controls={listboxId}
               aria-activedescendant={activeOptionId}
               aria-autocomplete="list"
-              placeholder="Search street, area, city, or PIN in India..."
+              placeholder={t('maps.googlePickerPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={handleSearchKeyDown}
@@ -397,7 +397,7 @@ export default function GoogleLocationPicker({
               {searching && (
                 <Loader2
                   size={14}
-                  aria-label="Searching places"
+                  aria-label={t('maps.searchingPlacesAria')}
                   className="animate-spin text-[#0F766E] mr-1"
                 />
               )}
@@ -405,7 +405,7 @@ export default function GoogleLocationPicker({
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  aria-label="Clear address search"
+                  aria-label={t('maps.clearSearchAria')}
                   className="min-h-[36px] min-w-[36px] px-2 rounded-lg text-[#525252] hover:text-[#171717] hover:bg-neutral-100 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 >
                   <X size={14} />
@@ -418,7 +418,7 @@ export default function GoogleLocationPicker({
             <ul
               id={listboxId}
               role="listbox"
-              aria-label="Address suggestions"
+              aria-label={t('maps.suggestionsAria')}
               className="absolute left-0 right-0 top-full mt-1.5 bg-white rounded-xl shadow-lg border border-teal-900/10 z-50 overflow-hidden divide-y divide-neutral-100 max-h-60 overflow-y-auto"
             >
               {suggestions.map((suggestion, idx) => {
@@ -426,7 +426,7 @@ export default function GoogleLocationPicker({
                 const labelText =
                   pred?.text?.text ||
                   [pred?.mainText?.text, pred?.secondaryText?.text].filter(Boolean).join(', ') ||
-                  'Suggested location';
+                  t('maps.suggestedLocationFallback');
                 const isSelected = idx === activeIndex;
                 return (
                   <li
@@ -465,7 +465,7 @@ export default function GoogleLocationPicker({
           ) : (
             <Navigation size={14} className="text-[#0F766E]" />
           )}
-          <span>{locating ? 'Locating...' : 'Use my current location'}</span>
+          <span>{locating ? t('maps.locatingShort') : t('maps.useCurrentLocation')}</span>
         </Button>
       </div>
 
@@ -479,7 +479,7 @@ export default function GoogleLocationPicker({
       {/* Map Viewport */}
       <div
         role="region"
-        aria-label="Interactive pickup location map"
+        aria-label={t('maps.interactivePickerAria')}
         className={`relative rounded-2xl overflow-hidden border border-teal-900/15 shadow-[0_8px_24px_-6px_rgba(15,118,110,0.14)] bg-[#F7F6F2] ${height}`}
       >
         <Map
@@ -504,7 +504,7 @@ export default function GoogleLocationPicker({
               position={markerPos}
               draggable={!disabled}
               onDragEnd={handleMarkerDragEnd}
-              title="Selected location"
+              title={t('maps.selectedLocationTitle')}
             >
               <Pin
                 background="#0F766E"
@@ -521,7 +521,7 @@ export default function GoogleLocationPicker({
             className="absolute top-3 left-3 z-10 bg-white/95 px-2.5 py-1.5 rounded-lg border border-teal-900/10 text-[11px] text-[#171717] shadow-sm flex items-center gap-1.5 pointer-events-none"
           >
             <Loader2 size={12} className="animate-spin text-[#0F766E]" />
-            <span>Looking up address...</span>
+            <span>{t('maps.lookingUpAddress')}</span>
           </div>
         )}
       </div>

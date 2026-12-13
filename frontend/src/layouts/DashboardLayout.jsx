@@ -1,17 +1,22 @@
 import { useState } from 'react';
 import { Outlet, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Menu, User, LogOut, ChevronDown } from 'lucide-react';
 import Sidebar from '../components/layout/Sidebar';
 import NotificationsBell from '../components/common/NotificationsBell';
+import LanguageSwitcher from '../components/common/LanguageSwitcher';
 import { useAuth } from '../context/AuthContext';
 import Badge from '../components/ui/Badge';
 import usePageMeta from '../hooks/usePageMeta';
 
 export default function DashboardLayout() {
   usePageMeta({ noIndex: true });
+  const { t } = useTranslation('common');
   const { user, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+
+  const roleLabel = user?.role ? t(`roles.${user.role}`, { defaultValue: user.role }) : t('roles.donor');
 
   return (
     <div className="min-h-screen flex bg-[#FAFAFA] text-[#171717]">
@@ -21,31 +26,32 @@ export default function DashboardLayout() {
       />
 
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 h-14 bg-white border-b border-neutral-900/8 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 h-14 bg-white border-b border-neutral-900/8 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-[#525252] hover:bg-[#F4F4F5] hover:text-[#171717] transition-colors"
-              aria-label="Open menu"
+              className="lg:hidden p-2 rounded-lg text-[#525252] hover:bg-[#F4F4F5] hover:text-[#171717] transition-colors shrink-0"
+              aria-label={t('actions.openMenu')}
             >
               <Menu size={18} strokeWidth={1.5} />
             </button>
-            <div className="flex items-center gap-2">
-              <span className="text-[13px] font-medium text-[#525252]">
-                MediBridge
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="hidden sm:inline text-[13px] font-medium text-[#525252] whitespace-nowrap">
+                {t('brand')}
               </span>
-              <Badge color="neutral" dot className="capitalize">
-                {user?.role || 'User'}
+              <Badge color="neutral" dot className="capitalize truncate max-w-[110px] sm:max-w-none">
+                {roleLabel}
               </Badge>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <LanguageSwitcher variant="compact" />
             <NotificationsBell />
 
             <div className="relative">
               <button
-                aria-label="Account menu"
+                aria-label={t('nav.accountMenuAria')}
                 aria-expanded={userDropdownOpen}
                 onKeyDown={(event) => { if (event.key === 'Escape') setUserDropdownOpen(false); }}
                 onClick={() => setUserDropdownOpen(!userDropdownOpen)}
@@ -56,7 +62,7 @@ export default function DashboardLayout() {
                     {user?.name}
                   </p>
                   <p className="text-xs text-text-muted capitalize leading-tight">
-                    {user?.role}
+                    {roleLabel}
                   </p>
                 </div>
                 <div className="w-7 h-7 rounded-lg bg-[#171717] text-white text-xs font-medium flex items-center justify-center shrink-0">
@@ -84,7 +90,7 @@ export default function DashboardLayout() {
                       className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-[#525252] hover:bg-[#F4F4F5] hover:text-[#171717] transition-colors"
                     >
                       <User size={16} strokeWidth={1.5} className="text-text-muted" />
-                      <span>My profile</span>
+                      <span>{t('nav.myProfile')}</span>
                     </Link>
                     <button
                       onClick={() => {
@@ -94,7 +100,7 @@ export default function DashboardLayout() {
                       className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-[#DC2626] hover:bg-[#FEF2F2] transition-colors"
                     >
                       <LogOut size={16} strokeWidth={1.5} />
-                      <span>Sign out</span>
+                      <span>{t('actions.signOut')}</span>
                     </button>
                   </div>
                 </>

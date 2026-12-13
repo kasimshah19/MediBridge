@@ -1,4 +1,7 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
 import { Link } from 'react-router-dom';
 import {
   FilePlus,
@@ -20,11 +23,14 @@ import PageHeader from '../../components/layout/PageHeader';
 import ClaimStatusBadge from '../../components/matching/ClaimStatusBadge';
 
 export default function NgoDashboard() {
+  const { t } = useTranslation('ngo');
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState(null);
   const [forecastSummary, setForecastSummary] = useState(null);
   const [error, setError] = useState(null);
+
+  usePageMeta({ title: t('dashboard.pageTitle') });
 
   useEffect(() => {
     fetchSummary();
@@ -41,32 +47,35 @@ export default function NgoDashboard() {
       setSummary(res.data);
       setForecastSummary(fRes?.data || null);
     } catch (err) {
-      setError(err.response?.data?.message || 'Clinic summary could not be loaded.');
+      setError(getApiErrorMessage(err, t('dashboard.loadError')));
     } finally {
       setLoading(false);
     }
   };
 
   const orgName =
-    user?.organizationId?.name || user?.ngoContact?.organizationName || 'Healthcare Organization';
+    user?.organizationId?.name || user?.ngoContact?.organizationName || t('dashboard.orgFallback');
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={orgName}
-        subtitle={`Signed in as ${user?.name || 'Representative'} (${user?.ngoContact?.designation || 'Representative'}). Discover verified stock within your delivery radius.`}
+        subtitle={t('dashboard.subtitle', {
+          name: user?.name || t('dashboard.repFallback'),
+          designation: user?.ngoContact?.designation || t('dashboard.repFallback'),
+        })}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <Link to="/ngo/requirements">
               <Button variant="outline" size="md">
                 <FilePlus size={15} strokeWidth={1.5} />
-                <span>Post requirement</span>
+                <span>{t('dashboard.postReqBtn')}</span>
               </Button>
             </Link>
             <Link to="/ngo/find">
               <Button variant="primary" size="md">
                 <Search size={15} strokeWidth={1.5} />
-                <span>Find medicines</span>
+                <span>{t('dashboard.findMedBtn')}</span>
               </Button>
             </Link>
           </div>
@@ -78,28 +87,28 @@ export default function NgoDashboard() {
           <Spinner size="lg" />
         </div>
       ) : error ? (
-        <RequestError title="Unable to load clinic summary" message={error} onRetry={fetchSummary} />
+        <RequestError title={t('dashboard.errTitle')} message={error} onRetry={fetchSummary} />
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
-            title="Open demands"
+            title={t('dashboard.statOpenTitle')}
             value={summary?.openRequirements || 0}
-            description="Active clinic requests"
+            description={t('dashboard.statOpenDesc')}
           />
           <StatCard
-            title="Fulfilled demands"
+            title={t('dashboard.statFulfilledTitle')}
             value={summary?.fulfilledRequirements || 0}
-            description="Completed requests"
+            description={t('dashboard.statFulfilledDesc')}
           />
           <StatCard
-            title="Pending claims"
+            title={t('dashboard.statPendingTitle')}
             value={summary?.pendingClaims || 0}
-            description="Awaiting donor response"
+            description={t('dashboard.statPendingDesc')}
           />
           <StatCard
-            title="Confirmed matches"
+            title={t('dashboard.statAcceptedTitle')}
             value={summary?.acceptedMatches || 0}
-            description="Ready for handover"
+            description={t('dashboard.statAcceptedDesc')}
           />
         </div>
       )}
@@ -111,32 +120,32 @@ export default function NgoDashboard() {
             <div className="space-y-3">
               <div className="flex items-center justify-between pb-3 border-b border-neutral-900/8">
                 <h3 className="text-base font-medium text-[#171717]">
-                  Available medicines nearby
+                  {t('dashboard.nearbyTitle')}
                 </h3>
                 <span className="custody-stamp text-xs px-2 py-0.5 bg-[#F0FDFA] text-[#0F766E] border border-[#0F766E]/20 rounded-md">
-                  10 km radius
+                  {t('dashboard.nearbyBadge')}
                 </span>
               </div>
 
               <p className="text-sm text-[#525252] leading-relaxed">
                 <strong className="font-medium text-[#171717] tabular-nums">
-                  {summary?.availableNearbyCount || 0} approved donations
+                  {t('dashboard.nearbyCountBold', { count: summary?.availableNearbyCount || 0 })}
                 </strong>{' '}
-                with verified, unexpired items are currently within your clinic delivery radius.
+                {t('dashboard.nearbyDescSuffix')}
               </p>
 
               <div className="bg-[#FAFAFA] rounded-xl p-4 border border-neutral-900/8 space-y-2">
                 <div className="flex items-center gap-2 text-xs text-[#525252]">
                   <CheckCircle2 size={15} strokeWidth={1.5} className="text-success shrink-0" />
-                  <span>Verified by licensed volunteer pharmacists</span>
+                  <span>{t('dashboard.verifiedBullet1')}</span>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-[#525252]">
                   <CheckCircle2 size={15} strokeWidth={1.5} className="text-success shrink-0" />
-                  <span>Automated screening and compliance checks passed</span>
+                  <span>{t('dashboard.verifiedBullet2')}</span>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-[#525252]">
                   <CheckCircle2 size={15} strokeWidth={1.5} className="text-success shrink-0" />
-                  <span>Batch and expiry verification logged</span>
+                  <span>{t('dashboard.verifiedBullet3')}</span>
                 </div>
               </div>
             </div>
@@ -144,7 +153,7 @@ export default function NgoDashboard() {
             <div className="pt-4 border-t border-neutral-900/8">
               <Link to="/ngo/find" className="block">
                 <Button variant="primary" size="md" className="w-full">
-                  <span>Explore available inventory</span>
+                  <span>{t('dashboard.exploreBtn')}</span>
                   <ArrowRight size={15} strokeWidth={1.5} />
                 </Button>
               </Link>
@@ -156,10 +165,10 @@ export default function NgoDashboard() {
           <Card className="p-6 h-full">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-900/8 mb-3">
               <h3 className="text-base font-medium text-[#171717]">
-                Recent claims and requests
+                {t('dashboard.recentTitle')}
               </h3>
               <Link to="/ngo/matches" className="text-xs font-medium text-[#0F766E] hover:underline">
-                View all ({summary?.pendingClaims || 0})
+                {t('dashboard.viewAll', { count: summary?.pendingClaims || 0 })}
               </Link>
             </div>
 
@@ -175,13 +184,13 @@ export default function NgoDashboard() {
                         <ClaimStatusBadge status={claim.status} size="xs" />
                       </div>
                       <p className="text-xs text-text-muted mt-0.5">
-                        Donation {claim.donationId?.donationCode || ''} · {claim.donorId?.city || 'Local area'}
+                        {t('dashboard.donationCode', { code: claim.donationId?.donationCode || '' })} · {claim.donorId?.city || t('dashboard.localArea')}
                       </p>
                     </div>
 
                     <Link to="/ngo/matches">
                       <Button size="sm" variant="outline">
-                        Details
+                        {t('dashboard.detailsBtn')}
                       </Button>
                     </Link>
                   </div>
@@ -190,7 +199,7 @@ export default function NgoDashboard() {
             ) : (
               <div className="py-12 text-center text-xs text-text-muted">
                 <HeartHandshake size={24} strokeWidth={1.5} className="text-text-muted mx-auto mb-2" />
-                <span>No active claims or requests yet</span>
+                <span>{t('dashboard.noClaimsYet')}</span>
               </div>
             )}
           </Card>
@@ -203,28 +212,38 @@ export default function NgoDashboard() {
                 <BarChart3 size={18} strokeWidth={1.5} />
               </div>
               <div className="space-y-0.5">
-                <h3 className="text-sm font-medium text-[#171717]">Demand outlook</h3>
+                <h3 className="text-sm font-medium text-[#171717]">{t('dashboard.demandOutlookTitle')}</h3>
                 {forecastSummary ? (
                   forecastSummary.status === 'ready' && forecastSummary.topRequestedMedicines?.[0] ? (
                     <p className="text-xs text-[#525252]">
-                      Top requested: <strong className="text-[#171717]">{forecastSummary.topRequestedMedicines[0].displayName}</strong>{' '}
-                      ({forecastSummary.topRequestedMedicines[0].totalRequested} units across {forecastSummary.dataHealth?.monthsWithData} months). Statistical estimate only.
+                      {t('dashboard.demandReadyText', {
+                        name: forecastSummary.topRequestedMedicines[0].displayName,
+                        units: forecastSummary.topRequestedMedicines[0].totalRequested,
+                        months: forecastSummary.dataHealth?.monthsWithData,
+                      })}
                     </p>
                   ) : (
                     <p className="text-xs text-[#525252]">
-                      Insufficient data ({forecastSummary.progress?.have ?? 0} of {forecastSummary.progress?.need ?? 6} {forecastSummary.progress?.unit || 'months'} collected). Forecast unlocks once minimum history is recorded.
+                      {t('dashboard.demandInsufficient', {
+                        have: forecastSummary.progress?.have ?? 0,
+                        need: forecastSummary.progress?.need ?? 6,
+                        unit:
+                          forecastSummary.progress?.unit === 'weeks'
+                            ? t('dashboard.weeksUnit')
+                            : t('dashboard.monthsUnit'),
+                      })}
                     </p>
                   )
                 ) : (
                   <p className="text-xs text-[#525252]">
-                    View statistical demand estimates based on your organization&apos;s historical requirements.
+                    {t('dashboard.demandFallback')}
                   </p>
                 )}
               </div>
             </div>
             <Link to="/ngo/forecast" className="shrink-0">
               <Button variant="outline" size="sm" className="min-h-[44px]">
-                <span>Open Demand Forecast</span>
+                <span>{t('dashboard.openForecastBtn')}</span>
                 <ArrowRight size={14} />
               </Button>
             </Link>

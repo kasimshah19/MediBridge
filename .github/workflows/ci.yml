@@ -69,6 +69,9 @@ jobs:
       - name: Run Frontend Unit & Component Tests
         run: npm --prefix frontend test
 
+      - name: Run Frontend i18n Check
+        run: npm --prefix frontend run i18n:check
+
       - name: Run Frontend ESLint
         run: npm --prefix frontend run lint
 

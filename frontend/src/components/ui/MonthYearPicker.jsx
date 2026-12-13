@@ -1,31 +1,31 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Calendar } from 'lucide-react';
-
-const MONTHS = [
-  { value: '01', label: '01 - Jan' },
-  { value: '02', label: '02 - Feb' },
-  { value: '03', label: '03 - Mar' },
-  { value: '04', label: '04 - Apr' },
-  { value: '05', label: '05 - May' },
-  { value: '06', label: '06 - Jun' },
-  { value: '07', label: '07 - Jul' },
-  { value: '08', label: '08 - Aug' },
-  { value: '09', label: '09 - Sep' },
-  { value: '10', label: '10 - Oct' },
-  { value: '11', label: '11 - Nov' },
-  { value: '12', label: '12 - Dec' },
-];
+import { getIntlLocale } from '../../i18n';
 
 export default function MonthYearPicker({
   value,
   onChange,
   disabled = false,
   error = null,
-  label = 'Expiry date (MM/YYYY)',
+  label,
   required = false,
   minYear,
   maxYear,
 }) {
+  const { t, i18n } = useTranslation('common');
+  const resolvedLabel = label === undefined ? t('monthYear.label') : label;
+
+  const months = useMemo(() => {
+    const intlLocale = getIntlLocale(i18n.language);
+    const formatter = new Intl.DateTimeFormat(intlLocale, { month: 'short' });
+    return Array.from({ length: 12 }, (_, idx) => {
+      const m = String(idx + 1).padStart(2, '0');
+      const monthName = formatter.format(new Date(2024, idx, 15));
+      return { value: m, label: `${m} - ${monthName}` };
+    });
+  }, [i18n.language]);
+
   const currentYear = new Date().getFullYear();
   const startYear = Number.isInteger(minYear) ? minYear : currentYear;
   const endYear = Number.isInteger(maxYear) ? maxYear : currentYear + 10;
@@ -107,24 +107,24 @@ export default function MonthYearPicker({
 
   return (
     <div className="w-full">
-      {label && (
+      {resolvedLabel && (
         <label className="flex items-center gap-1.5 text-[13px] font-medium text-[#171717] mb-1.5">
           <Calendar size={16} strokeWidth={1.5} className="text-text-muted" />
-          <span>{label}</span>
+          <span>{resolvedLabel}</span>
           {required && <span className="text-[#DC2626]">*</span>}
         </label>
       )}
 
       <div className="grid grid-cols-2 gap-2">
         <select
-          aria-label={label ? `${label} Month` : 'Expiration Month'}
+          aria-label={resolvedLabel ? t('monthYear.fieldMonthAria', { label: resolvedLabel }) : t('monthYear.monthAria')}
           value={month}
           onChange={handleMonthChange}
           disabled={disabled}
           className={selectClass}
         >
-          <option value="">Month</option>
-          {MONTHS.map((m) => (
+          <option value="">{t('monthYear.month')}</option>
+          {months.map((m) => (
             <option key={m.value} value={m.value}>
               {m.label}
             </option>
@@ -132,13 +132,13 @@ export default function MonthYearPicker({
         </select>
 
         <select
-          aria-label={label ? `${label} Year` : 'Expiration Year'}
+          aria-label={resolvedLabel ? t('monthYear.fieldYearAria', { label: resolvedLabel }) : t('monthYear.yearAria')}
           value={year}
           onChange={handleYearChange}
           disabled={disabled}
           className={selectClass}
         >
-          <option value="">Year</option>
+          <option value="">{t('monthYear.year')}</option>
           {years.map((y) => (
             <option key={y} value={String(y)}>
               {y}

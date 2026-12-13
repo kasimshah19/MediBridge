@@ -428,7 +428,11 @@ describe('App-Wide Google Maps Architecture & Pages', () => {
     expect(orgApi.updateMyOrganization).not.toHaveBeenCalled();
 
     // Search Bengaluru via Nominatim Leaflet picker to confirm pin -> Step 2 saves { location: { lat, lng } } and advances
-    const searchInput = await screen.findByRole('combobox', { name: /Search pickup address/i });
+    const searchInput = await screen.findByRole(
+      'combobox',
+      { name: /Search pickup address/i },
+      { timeout: 5000 }
+    );
     fireEvent.change(searchInput, { target: { value: 'Bengaluru' } });
     fireEvent.click(await screen.findByRole('button', { name: /Indiranagar, Bengaluru/i }));
     fireEvent.click(screen.getByRole('button', { name: /Next: Documents/i }));

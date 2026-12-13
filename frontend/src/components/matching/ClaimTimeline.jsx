@@ -1,7 +1,11 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { getIntlLocale } from '../../i18n';
 import ClaimStatusBadge from './ClaimStatusBadge';
 
 export default function ClaimTimeline({ statusHistory = [], className = '' }) {
+  const { i18n } = useTranslation('common');
+  const intlLocale = getIntlLocale(i18n.language);
   if (!statusHistory || statusHistory.length === 0) return null;
 
   return (
@@ -9,7 +13,7 @@ export default function ClaimTimeline({ statusHistory = [], className = '' }) {
       {statusHistory.map((item, idx) => {
         const isLatest = idx === statusHistory.length - 1;
         const formattedDate = item.at
-          ? new Date(item.at).toLocaleString('en-IN', {
+          ? new Date(item.at).toLocaleString(intlLocale, {
               timeZone: 'Asia/Kolkata',
               dateStyle: 'medium',
               timeStyle: 'short',

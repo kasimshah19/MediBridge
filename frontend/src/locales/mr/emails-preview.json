@@ -1,0 +1,36 @@
+{
+  "previewBadge": "स्थानिक ईमेल पूर्वावलोकन",
+  "footerNote": "तुमच्या MediBridge खात्याशी संबंधित स्वयंचलित व्यवहार ईमेल.",
+  "templates": {
+    "passwordReset": {
+      "subject": "MediBridge - पासवर्ड रीसेट विनंती",
+      "heading": "पासवर्ड रीसेट विनंती",
+      "action": "माझा पासवर्ड रीसेट करा"
+    },
+    "orgVerified": {
+      "subject": "MediBridge - संस्था पडताळली गेली",
+      "heading": "अभिनंदन!",
+      "action": "एनजीओ डॅशबोर्ड उघडा"
+    },
+    "orgRejected": {
+      "subject": "MediBridge - कारवाई आवश्यक: संस्था पडताळणी",
+      "heading": "संस्था पडताळणी अपडेट",
+      "action": "दुरुस्त करून पुन्हा सबमिट करा"
+    },
+    "userApproved": {
+      "subject": "MediBridge - खाते मंजूर",
+      "heading": "MediBridge मध्ये आपले स्वागत आहे",
+      "action": "कार्यक्षेत्र उघडा"
+    },
+    "expiryAlert": {
+      "subject": "MediBridge सूचना - औषधांची मुदत लवकरच संपत आहे",
+      "heading": "औषध शिल्लक वापर कालावधी अपडेट",
+      "action": "मुदत समाप्ती ट्रॅकर पहा"
+    },
+    "verificationDecision": {
+      "subject": "MediBridge - पडताळणी निकाल तयार आहेत",
+      "heading": "फार्मासिस्ट तपासणी पूर्ण",
+      "action": "देणगी स्थिती पहा"
+    }
+  }
+}

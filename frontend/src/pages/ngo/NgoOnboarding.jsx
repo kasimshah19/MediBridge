@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getIntlLocale } from '../../i18n';
+import { getApiErrorMessage } from '../../utils/apiError';
 import { useNavigate } from 'react-router-dom';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useDropzone } from 'react-dropzone';
 import toast from 'react-hot-toast';
 import {
-  Building2,
   MapPin,
   FileText,
-  CheckCircle2,
   XCircle,
   AlertCircle,
   Eye,
@@ -15,8 +17,6 @@ import {
   UploadCloud,
   ArrowRight,
   ArrowLeft,
-  ExternalLink,
-  Sparkles,
   AlertTriangle,
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
@@ -48,24 +48,27 @@ import {
   submitOrganization,
 } from '../../api/organization.api';
 
-const SERVICES_OPTIONS = [
-  { id: 'general_medicine', label: 'General Medicine' },
-  { id: 'pediatrics', label: 'Pediatrics' },
-  { id: 'chronic_care', label: 'Chronic Disease Care' },
-  { id: 'elderly_care', label: 'Elderly & Geriatric Care' },
-  { id: 'maternal_health', label: 'Maternal Health' },
-  { id: 'other', label: 'Other Specialized Care' },
+const SERVICE_IDS = [
+  'general_medicine',
+  'pediatrics',
+  'chronic_care',
+  'elderly_care',
+  'maternal_health',
+  'other',
 ];
 
-const DOC_TYPES = [
-  { id: 'registration_certificate', label: 'Registration Certificate (Mandatory)' },
-  { id: 'id_proof', label: 'Authorized Signatory ID Proof (Mandatory)' },
-  { id: 'clinic_license', label: 'Clinic / Facility License (Clinics Only)' },
-  { id: 'tax_exemption_12a_80g', label: '12A & 80G Exemption Certificate (Optional)' },
-  { id: 'other', label: 'Other Official Document' },
+const DOC_TYPE_IDS = [
+  'registration_certificate',
+  'id_proof',
+  'clinic_license',
+  'tax_exemption_12a_80g',
+  'other',
 ];
 
 export default function NgoOnboarding() {
+  const { t, i18n } = useTranslation('ngo');
+  const intlLocale = getIntlLocale(i18n.language);
+  usePageMeta({ title: t('onboarding.pageTitle') });
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -248,7 +251,7 @@ export default function NgoOnboarding() {
       setValue('pincode', parts.pincode, { shouldValidate: true });
     }
     if (parts.city && !manualAddressDirty) {
-      toast.success(`Location updated: ${parts.city}`);
+      toast.success(t('onboarding.toasts.locationUpdated', { city: parts.city }));
     }
   };
 
@@ -283,12 +286,12 @@ export default function NgoOnboarding() {
     if (!org) {
       const res = await createOrganization(payload);
       setOrg(res.data.organization);
-      toast.success('Organization draft created.');
+      toast.success(t('onboarding.toasts.draftCreated'));
       return res.data.organization;
     } else {
       const res = await updateMyOrganization(payload);
       setOrg(res.data.organization);
-      toast.success('Draft saved successfully.');
+      toast.success(t('onboarding.toasts.draftSaved'));
       return res.data.organization;
     }
   };
@@ -300,13 +303,13 @@ export default function NgoOnboarding() {
           await saveDraft(data);
           setStep(2);
         } catch (err) {
-          toast.error(err.response?.data?.message || 'Failed to save organization details.');
+          toast.error(getApiErrorMessage(err, t('onboarding.toasts.saveDetailsErr')));
         }
       })();
     } else if (step === 2) {
       // Validate explicit pin confirmation & India bounding box
       if (!pinConfirmed || !isWithinIndiaBounds(coords.lat, coords.lng)) {
-        toast.error('Please click on the map, search your address, or use your current location to pin your facility within India.');
+        toast.error(t('onboarding.toasts.pinRequired'));
         return;
       }
       handleSubmit(async (data) => {
@@ -314,7 +317,7 @@ export default function NgoOnboarding() {
           await saveDraft(data);
           setStep(3);
         } catch (err) {
-          toast.error(err.response?.data?.message || 'Failed to save location details.');
+          toast.error(getApiErrorMessage(err, t('onboarding.toasts.saveLocErr')));
         }
       })();
     } else if (step === 3) {
@@ -324,12 +327,12 @@ export default function NgoOnboarding() {
       const hasId = docTypes.includes('id_proof');
 
       if (!hasReg || !hasId) {
-        toast.error('Please upload both Registration Certificate and ID Proof to continue.');
+        toast.error(t('onboarding.toasts.docsRequired'));
         return;
       }
 
       if (selectedType === 'charitable_clinic' && !docTypes.includes('clinic_license')) {
-        toast.error('Charitable Clinics must upload a valid Clinic / Facility License.');
+        toast.error(t('onboarding.toasts.clinicLicenseRequired'));
         return;
       }
 
@@ -343,7 +346,7 @@ export default function NgoOnboarding() {
     const file = acceptedFiles[0];
 
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('File exceeds maximum allowed size of 5MB.');
+      toast.error(t('onboarding.toasts.fileTooLarge'));
       return;
     }
 
@@ -354,13 +357,13 @@ export default function NgoOnboarding() {
     setUploadingDoc(true);
     setUploadProgress(10);
     try {
-      const res = await uploadDocument(formData, (percent) => setUploadProgress(percent));
-      toast.success('Document uploaded successfully.');
+      await uploadDocument(formData, (percent) => setUploadProgress(percent));
+      toast.success(t('onboarding.toasts.docUploaded'));
       // Refresh organization documents list
       const updatedOrg = await getMyOrganization();
       setOrg(updatedOrg.data.organization);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Document upload failed.');
+      toast.error(getApiErrorMessage(err, t('onboarding.toasts.docUploadFail')));
     } finally {
       setUploadingDoc(false);
       setUploadProgress(0);
@@ -381,11 +384,11 @@ export default function NgoOnboarding() {
   const handleDeleteDoc = async (docId) => {
     try {
       await deleteDocument(docId);
-      toast.success('Document removed.');
+      toast.success(t('onboarding.toasts.docRemoved'));
       const updatedOrg = await getMyOrganization();
       setOrg(updatedOrg.data.organization);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to delete document.');
+      toast.error(getApiErrorMessage(err, t('onboarding.toasts.docDeleteFail')));
     }
   };
 
@@ -395,7 +398,7 @@ export default function NgoOnboarding() {
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Unable to open document.');
+      toast.error(getApiErrorMessage(err, t('onboarding.toasts.docOpenFail')));
     }
   };
 
@@ -404,12 +407,12 @@ export default function NgoOnboarding() {
     setSubmitting(true);
     try {
       const res = await submitOrganization();
-      toast.success('Organization submitted for review!');
+      toast.success(t('onboarding.toasts.submitted'));
       setConfirmSubmitModal(false);
       setOrg(res.data.organization);
       setForceEdit(false);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Submission failed.');
+      toast.error(getApiErrorMessage(err, t('onboarding.toasts.submitFail')));
     } finally {
       setSubmitting(false);
     }
@@ -419,7 +422,7 @@ export default function NgoOnboarding() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
         <Spinner size="lg" />
-        <p className="text-xs text-text-muted">Loading organization profile...</p>
+        <p className="text-xs text-text-muted">{t('onboarding.loadingProfile')}</p>
       </div>
     );
   }
@@ -446,15 +449,15 @@ export default function NgoOnboarding() {
 
           <div>
             <Badge color={isPending ? 'warning' : 'danger'} className="mb-2">
-              {isPending ? 'Verification Under Review' : 'Action Required / Rejected'}
+              {isPending ? t('onboarding.statusPending') : t('onboarding.statusRejected')}
             </Badge>
             <h1 className="text-2xl font-semibold text-text-heading">{org.name}</h1>
-            <p className="text-xs text-text-muted mt-1">Registration No: {org.registrationNumber}</p>
+            <p className="text-xs text-text-muted mt-1">{t('onboarding.regNoPrefix', { num: org.registrationNumber })}</p>
           </div>
 
           {isPending && (
             <p className="text-xs sm:text-sm text-text-body max-w-md mx-auto leading-relaxed">
-              Your documentation is currently under review by our compliance team. Reviews are typically completed within <strong>24 to 48 hours</strong>. You will receive an automated email notification once verified.
+              {t('onboarding.pendingDesc')}
             </p>
           )}
 
@@ -463,9 +466,9 @@ export default function NgoOnboarding() {
               <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-left text-xs text-rose-900 leading-relaxed">
                 <p className="font-semibold flex items-center gap-1.5 mb-1 text-rose-800">
                   <AlertCircle size={15} />
-                  Administrator Feedback:
+                  {t('onboarding.adminFeedback')}
                 </p>
-                <p>{org.verificationNote || 'Please update your uploaded documents and resubmit.'}</p>
+                <p>{org.verificationNote || t('onboarding.defaultFeedback')}</p>
               </div>
               <Button
                 variant="primary"
@@ -474,7 +477,7 @@ export default function NgoOnboarding() {
                   setStep(1);
                 }}
               >
-                Edit Details & Resubmit Application
+                {t('onboarding.editResubmitBtn')}
               </Button>
             </div>
           )}
@@ -482,28 +485,28 @@ export default function NgoOnboarding() {
           {/* Facility Map Preview */}
           {org.location?.coordinates && org.location.coordinates[0] !== 0 && (
             <div className="text-left space-y-2 pt-2">
-              <h4 className="text-xs font-medium text-text-muted">Registered facility location</h4>
+              <h4 className="text-xs font-medium text-text-muted">{t('onboarding.registeredFacilityLoc')}</h4>
               <PreviewSwitch
                 value={{
                   lat: org.location.coordinates[1],
                   lng: org.location.coordinates[0],
                 }}
                 height="h-44"
-                title={`${org.name} location preview`}
+                title={t('onboarding.locationPreviewTitle', { name: org.name })}
               />
             </div>
           )}
 
           {/* Timeline */}
           <div className="border-t border-neutral-900/8 pt-6 text-left space-y-4">
-            <h4 className="text-xs font-medium text-text-muted">Application timeline</h4>
+            <h4 className="text-xs font-medium text-text-muted">{t('onboarding.appTimeline')}</h4>
             <div className="space-y-3">
               <div className="flex items-start gap-3">
                 <div className="w-2 h-2 rounded-full bg-[#0F766E] mt-1.5" />
                 <div className="text-xs">
-                  <p className="font-medium text-[#171717]">Application submitted</p>
+                  <p className="font-medium text-[#171717]">{t('onboarding.appSubmitted')}</p>
                   <p className="text-text-muted custody-stamp">
-                    {org.submittedAt ? new Date(org.submittedAt).toLocaleString() : 'Recently'}
+                    {org.submittedAt ? new Date(org.submittedAt).toLocaleString(intlLocale) : t('onboarding.recently')}
                   </p>
                 </div>
               </div>
@@ -515,12 +518,12 @@ export default function NgoOnboarding() {
                 />
                 <div className="text-xs">
                   <p className="font-medium text-[#171717]">
-                    {isPending ? 'Under compliance review' : 'Review completed'}
+                    {isPending ? t('onboarding.underReview') : t('onboarding.reviewCompleted')}
                   </p>
                   <p className="text-text-muted custody-stamp">
                     {org.reviewHistory && org.reviewHistory.length > 0
-                      ? new Date(org.reviewHistory[org.reviewHistory.length - 1].at).toLocaleString()
-                      : 'Pending admin review'}
+                      ? new Date(org.reviewHistory[org.reviewHistory.length - 1].at).toLocaleString(intlLocale)
+                      : t('onboarding.pendingAdminReview')}
                   </p>
                 </div>
               </div>
@@ -535,10 +538,10 @@ export default function NgoOnboarding() {
   // 4-STEP WIZARD (DRAFT OR REJECTED IN EDIT MODE)
   // ─────────────────────────────────────────────────────────────
   const wizardSteps = [
-    { id: 1, title: 'Org details' },
-    { id: 2, title: 'Map location' },
-    { id: 3, title: 'Documents' },
-    { id: 4, title: 'Review & submit' },
+    { id: 1, title: t('onboarding.steps.details') },
+    { id: 2, title: t('onboarding.steps.location') },
+    { id: 3, title: t('onboarding.steps.documents') },
+    { id: 4, title: t('onboarding.steps.review') },
   ];
 
   return (
@@ -546,10 +549,10 @@ export default function NgoOnboarding() {
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-1.5">
           <h1 className="text-[28px] font-medium text-[#171717] leading-[1.15]">
-            Register healthcare organization
+            {t('onboarding.wizardTitle')}
           </h1>
           <p className="text-sm text-[#525252]">
-            Provide your organization details and verification documents
+            {t('onboarding.wizardSubtitle')}
           </p>
         </div>
         {step === 1 && <div className="hidden sm:block w-32 h-24 shrink-0 onboarding-header-art"><ClinicSetupArtwork /></div>}
@@ -561,14 +564,14 @@ export default function NgoOnboarding() {
       {step === 1 && (
         <Card className="p-6 sm:p-8 space-y-6">
           <div>
-            <h3 className="text-lg font-medium text-[#171717]">Organization details</h3>
-            <p className="text-xs text-text-muted mt-0.5">Select organization type and primary contact.</p>
+            <h3 className="text-lg font-medium text-[#171717]">{t('onboarding.step1Heading')}</h3>
+            <p className="text-xs text-text-muted mt-0.5">{t('onboarding.step1Subheading')}</p>
           </div>
 
           <form className="space-y-5">
             <div>
               <label className="block text-[13px] font-medium text-[#171717] mb-2">
-                Organization category *
+                {t('onboarding.orgCategoryLabel')}
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <button
@@ -580,9 +583,9 @@ export default function NgoOnboarding() {
                       : 'border-neutral-900/12 hover:border-neutral-900/25'
                   }`}
                 >
-                  <p className="text-sm font-medium text-[#171717]">Registered NGO</p>
+                  <p className="text-sm font-medium text-[#171717]">{t('onboarding.catNgoTitle')}</p>
                   <p className="text-xs text-[#525252] mt-1">
-                    Charitable trust or society distributing medicines to community patients.
+                    {t('onboarding.catNgoDesc')}
                   </p>
                 </button>
 
@@ -595,9 +598,9 @@ export default function NgoOnboarding() {
                       : 'border-neutral-900/12 hover:border-neutral-900/25'
                   }`}
                 >
-                  <p className="text-sm font-medium text-[#171717]">Charitable clinic or dispensary</p>
+                  <p className="text-sm font-medium text-[#171717]">{t('onboarding.catClinicTitle')}</p>
                   <p className="text-xs text-[#525252] mt-1">
-                    Registered non-profit medical clinic with licensed practitioner supervision.
+                    {t('onboarding.catClinicDesc')}
                   </p>
                 </button>
               </div>
@@ -605,37 +608,37 @@ export default function NgoOnboarding() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
-                label="Organization Legal Name *"
-                placeholder="e.g. Hope Community Health Trust"
-                {...register('name', { required: 'Organization name is required' })}
+                label={t('onboarding.orgNameLabel')}
+                placeholder={t('onboarding.orgNamePlaceholder')}
+                {...register('name', { required: t('onboarding.orgNameReq') })}
                 error={errors.name?.message}
               />
               <Input
-                label="Registration / Trust Deed No. *"
-                placeholder="e.g. TRUST-MH-2023-99182"
-                {...register('registrationNumber', { required: 'Registration number is required' })}
+                label={t('onboarding.regNumberLabel')}
+                placeholder={t('onboarding.regNumberPlaceholder')}
+                {...register('registrationNumber', { required: t('onboarding.regNumberReq') })}
                 error={errors.registrationNumber?.message}
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Input
-                label="Authorized Contact Person *"
-                placeholder="Full Name"
-                {...register('contactPerson', { required: 'Contact person is required' })}
+                label={t('onboarding.contactPersonLabel')}
+                placeholder={t('onboarding.contactPersonPlaceholder')}
+                {...register('contactPerson', { required: t('onboarding.contactPersonReq') })}
                 error={errors.contactPerson?.message}
               />
               <Input
-                label="Official Email *"
+                label={t('onboarding.emailLabel')}
                 type="email"
-                placeholder="contact@org.org"
-                {...register('email', { required: 'Official email is required' })}
+                placeholder={t('onboarding.emailPlaceholder')}
+                {...register('email', { required: t('onboarding.emailReq') })}
                 error={errors.email?.message}
               />
               <Input
-                label="Official Phone *"
-                placeholder="10-digit number"
-                {...register('phone', { required: 'Phone number is required' })}
+                label={t('onboarding.phoneLabel')}
+                placeholder={t('onboarding.phonePlaceholder')}
+                {...register('phone', { required: t('onboarding.phoneReq') })}
                 error={errors.phone?.message}
               />
             </div>
@@ -643,38 +646,38 @@ export default function NgoOnboarding() {
             <div>
               <div className="flex justify-between items-center mb-1.5">
                 <label className="block text-[13px] font-medium text-[#171717]">
-                  About organization and mission
+                  {t('onboarding.aboutLabel')}
                 </label>
-                <span className="text-xs text-text-muted custody-stamp">{descriptionValue.length} / 500</span>
+                <span className="text-xs text-text-muted custody-stamp">{t('onboarding.aboutCount', { count: descriptionValue.length })}</span>
               </div>
               <textarea
                 rows={3}
                 maxLength={500}
                 {...register('description')}
-                placeholder="Briefly describe your patient community and healthcare programs"
+                placeholder={t('onboarding.aboutPlaceholder')}
                 className="w-full px-3 py-2 rounded-lg border border-neutral-900/12 bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
               />
             </div>
 
             <div>
               <label className="block text-[13px] font-medium text-[#171717] mb-2">
-                Services offered
+                {t('onboarding.servicesLabel')}
               </label>
               <div className="flex flex-wrap gap-2">
-                {SERVICES_OPTIONS.map((srv) => {
-                  const selected = selectedServices.includes(srv.id);
+                {SERVICE_IDS.map((srvId) => {
+                  const selected = selectedServices.includes(srvId);
                   return (
                     <button
-                      key={srv.id}
+                      key={srvId}
                       type="button"
-                      onClick={() => toggleService(srv.id)}
+                      onClick={() => toggleService(srvId)}
                       className={`h-8 px-3 rounded-lg text-xs font-medium transition-colors ${
                         selected
                           ? 'bg-[#0F766E] text-white'
                           : 'bg-[#F4F4F5] text-[#525252] hover:text-[#171717]'
                       }`}
                     >
-                      {srv.label}
+                      {t(`onboarding.services.${srvId}`)}
                     </button>
                   );
                 })}
@@ -683,21 +686,21 @@ export default function NgoOnboarding() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
-                label="Estimated Monthly Beneficiaries"
+                label={t('onboarding.beneficiariesLabel')}
                 type="number"
-                placeholder="e.g. 250"
+                placeholder={t('onboarding.beneficiariesPlaceholder')}
                 {...register('beneficiariesPerMonth')}
               />
               <Input
-                label="Website URL (Optional)"
-                placeholder="https://yourorganization.org"
+                label={t('onboarding.websiteLabel')}
+                placeholder={t('onboarding.websitePlaceholder')}
                 {...register('website')}
               />
             </div>
 
             <div className="flex justify-end pt-4">
               <Button variant="primary" onClick={handleNextStep}>
-                Next: Map Location
+                {t('onboarding.nextLocationBtn')}
                 <ArrowRight size={16} className="ml-1.5" />
               </Button>
             </div>
@@ -709,9 +712,9 @@ export default function NgoOnboarding() {
       {step === 2 && (
         <Card className="p-6 sm:p-8 space-y-6">
           <div>
-            <h3 className="text-lg font-semibold text-text-heading">Step 2: Location & Service Center Pin</h3>
+            <h3 className="text-lg font-semibold text-text-heading">{t('onboarding.step2Heading')}</h3>
             <p className="text-xs text-text-muted mt-0.5">
-              Search your address, detect your current location, or drag the pin on the map for accurate proximity matching.
+              {t('onboarding.step2Subheading')}
             </p>
           </div>
 
@@ -724,7 +727,7 @@ export default function NgoOnboarding() {
 
           <p className="text-xs text-text-muted flex items-center gap-1.5">
             <MapPin size={13} className="text-primary-700" />
-            <span>Drag the marker or click on the map to position your facility accurately.</span>
+            <span>{t('onboarding.mapDragHint')}</span>
           </p>
 
           {hasPinAddressMismatch(watchedAddressFields, lastResolvedAddress) && lastResolvedAddress && (
@@ -735,7 +738,7 @@ export default function NgoOnboarding() {
             >
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <AlertTriangle size={14} className="text-amber-600 shrink-0" aria-hidden="true" />
-                <span>Address does not match the pin</span>
+                <span>{t('onboarding.mismatchChip')}</span>
               </span>
               <Button
                 type="button"
@@ -755,7 +758,7 @@ export default function NgoOnboarding() {
                 }}
                 className="bg-white border-amber-300 text-amber-900 hover:bg-amber-100/60"
               >
-                Update address from pin
+                {t('onboarding.updateFromPinBtn')}
               </Button>
             </div>
           )}
@@ -763,7 +766,7 @@ export default function NgoOnboarding() {
           {lastResolvedAddress && (
             <div className="flex items-center justify-between gap-3 rounded-xl bg-teal-50/70 border border-teal-900/10 px-3.5 py-2">
               <p className="text-xs text-[#171717]">
-                Refresh address fields from the selected map pin at any time.
+                {t('onboarding.refreshHint')}
               </p>
               <Button
                 type="button"
@@ -782,7 +785,7 @@ export default function NgoOnboarding() {
                   });
                 }}
               >
-                Update address from pin
+                {t('onboarding.updateFromPinBtn')}
               </Button>
             </div>
           )}
@@ -790,10 +793,10 @@ export default function NgoOnboarding() {
           {/* Address Fields */}
           <div className="space-y-4 pt-2">
             <Input
-              label="Address Line / Building or Landmark *"
-              placeholder="Building, street, landmark"
+              label={t('onboarding.addrLineLabel')}
+              placeholder={t('onboarding.addrLinePlaceholder')}
               {...register('address', {
-                required: 'Street address is required',
+                required: t('onboarding.addrLineReq'),
                 onChange: () => {
                   setManualAddressDirty(true);
                   setManualFields((prev) => ({ ...prev, address: true }));
@@ -804,8 +807,8 @@ export default function NgoOnboarding() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
-                label="Area / Village / Locality"
-                placeholder="e.g. Dondaicha, Andheri West"
+                label={t('onboarding.areaLabel')}
+                placeholder={t('onboarding.areaPlaceholder')}
                 maxLength={80}
                 {...register('area', {
                   onChange: () => {
@@ -817,11 +820,11 @@ export default function NgoOnboarding() {
 
               <div>
                 <Input
-                  label="City / Town *"
-                  placeholder="e.g. Dondaicha, Solapur, Mumbai"
+                  label={t('onboarding.cityLabel')}
+                  placeholder={t('onboarding.cityPlaceholder')}
                   list="ngo-city-suggestions"
                   {...register('city', {
-                    required: 'City is required',
+                    required: t('onboarding.cityReq'),
                     onChange: () => {
                       setManualAddressDirty(true);
                       setManualFields((prev) => ({ ...prev, city: true }));
@@ -837,8 +840,8 @@ export default function NgoOnboarding() {
               </div>
 
               <Input
-                label="District"
-                placeholder="e.g. Dhule, Solapur"
+                label={t('onboarding.districtLabel')}
+                placeholder={t('onboarding.districtPlaceholder')}
                 maxLength={80}
                 {...register('district', {
                   onChange: () => {
@@ -853,13 +856,13 @@ export default function NgoOnboarding() {
                   htmlFor="ngo-state-select"
                   className="block text-xs font-semibold text-text-heading mb-1.5"
                 >
-                  State / Union Territory <span className="text-rose-500">*</span>
+                  {t('onboarding.stateLabel')} <span className="text-rose-500">*</span>
                 </label>
                 <select
                   id="ngo-state-select"
-                  aria-label="State"
+                  aria-label={t('onboarding.stateAria')}
                   {...register('state', {
-                    required: 'State is required',
+                    required: t('onboarding.stateReq'),
                     onChange: () => {
                       setManualAddressDirty(true);
                       setManualFields((prev) => ({ ...prev, state: true }));
@@ -867,7 +870,7 @@ export default function NgoOnboarding() {
                   })}
                   className="w-full min-h-[42px] px-3 py-2 text-xs rounded-xl bg-white border border-slate-200 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20"
                 >
-                  <option value="">Select state or UT...</option>
+                  <option value="">{t('onboarding.statePlaceholder')}</option>
                   {INDIAN_STATES.map((st) => (
                     <option key={st} value={st}>
                       {st}
@@ -880,15 +883,15 @@ export default function NgoOnboarding() {
               </div>
 
               <Input
-                label="Pincode (6 digits) *"
+                label={t('onboarding.pincodeLabel')}
                 placeholder="425408"
                 maxLength={6}
                 inputMode="numeric"
                 {...register('pincode', {
-                  required: 'Pincode is required',
+                  required: t('onboarding.pincodeReq'),
                   pattern: {
                     value: /^[1-9]\d{5}$/,
-                    message: 'Enter a valid 6-digit Indian PIN code (first digit 1-9)',
+                    message: t('onboarding.pincodePattern'),
                   },
                   onChange: () => {
                     setManualAddressDirty(true);
@@ -903,10 +906,10 @@ export default function NgoOnboarding() {
           <div className="flex justify-between pt-4 border-t border-slate-100">
             <Button variant="ghost" onClick={() => setStep(1)}>
               <ArrowLeft size={16} className="mr-1.5" />
-              Back
+              {t('onboarding.backBtn')}
             </Button>
             <Button variant="primary" onClick={handleNextStep}>
-              Next: Documents
+              {t('onboarding.nextDocsBtn')}
               <ArrowRight size={16} className="ml-1.5" />
             </Button>
           </div>
@@ -917,28 +920,28 @@ export default function NgoOnboarding() {
       {step === 3 && (
         <Card className="p-6 sm:p-8 space-y-6">
           <div>
-            <h3 className="text-lg font-semibold text-text-heading">Step 3: Verification Documents</h3>
+            <h3 className="text-lg font-semibold text-text-heading">{t('onboarding.step3Heading')}</h3>
             <p className="text-xs text-text-muted mt-0.5">
-              Upload scanned documents in PDF, JPG, or PNG (Max 5MB each, up to 6 documents).
+              {t('onboarding.step3Subheading')}
             </p>
           </div>
 
           <div className="space-y-3">
             <div>
               <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
-                Document type
+                {t('onboarding.docTypeLabel')}
               </label>
               <select
-                aria-label="Select document type"
+                aria-label={t('onboarding.docTypeAria')}
                 value={selectedDocType}
                 onChange={(e) => setSelectedDocType(e.target.value)}
                 className="w-full h-10 px-3 rounded-lg border border-neutral-900/12 text-sm bg-white text-[#171717] focus:outline-none focus:border-[#0F766E]"
               >
-                {DOC_TYPES.filter(
-                  (d) => d.id !== 'clinic_license' || selectedType === 'charitable_clinic'
-                ).map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.label}
+                {DOC_TYPE_IDS.filter(
+                  (dId) => dId !== 'clinic_license' || selectedType === 'charitable_clinic'
+                ).map((dId) => (
+                  <option key={dId} value={dId}>
+                    {t(`onboarding.docTypes.${dId}`)}
                   </option>
                 ))}
               </select>
@@ -955,15 +958,15 @@ export default function NgoOnboarding() {
               <input {...getInputProps()} />
               <UploadCloud className="w-8 h-8 text-[#0F766E] mx-auto mb-2" strokeWidth={1.5} />
               <p className="text-sm font-medium text-[#171717]">
-                {isDragActive ? 'Drop file here' : 'Click to select or drag and drop document'}
+                {isDragActive ? t('onboarding.dropActive') : t('onboarding.dropIdle')}
               </p>
-              <p className="text-xs text-text-muted mt-1">PDF, JPG, or PNG (max 5 MB)</p>
+              <p className="text-xs text-text-muted mt-1">{t('onboarding.dropHint')}</p>
             </div>
 
             {uploadingDoc && (
               <div className="space-y-1">
                 <div className="flex justify-between text-xs text-text-muted">
-                  <span>Uploading document</span>
+                  <span>{t('onboarding.uploadingDoc')}</span>
                   <span className="custody-stamp">{uploadProgress}%</span>
                 </div>
                 <div className="h-1 bg-[#F4F4F5] rounded-full overflow-hidden">
@@ -978,12 +981,12 @@ export default function NgoOnboarding() {
 
           <div className="space-y-3 pt-2">
             <h4 className="text-[13px] font-medium text-[#171717]">
-              Uploaded documents ({org?.documents?.length || 0} / 6)
+              {t('onboarding.uploadedDocsCount', { count: org?.documents?.length || 0 })}
             </h4>
 
             {(!org?.documents || org.documents.length === 0) ? (
               <p className="text-xs text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-200">
-                No documents uploaded yet. You must upload at least a <strong>Registration Certificate</strong> and an <strong>ID Proof</strong>.
+                {t('onboarding.noDocsAlert')}
               </p>
             ) : (
               <div className="space-y-2">
@@ -999,7 +1002,14 @@ export default function NgoOnboarding() {
                       <div>
                         <p className="text-xs font-semibold text-text-heading">{doc.originalName}</p>
                         <p className="text-xs text-text-muted capitalize">
-                          {doc.type.replace(/_/g, ' ')} • {(doc.size / 1024).toFixed(1)} KB
+                          {t(`onboarding.docTypes.${doc.type}`, {
+                            defaultValue: doc.type.replace(/_/g, ' '),
+                          })}
+                          {' • '}
+                          {t('onboarding.fileSizeKb', {
+                            size: (doc.size / 1024).toFixed(1),
+                            defaultValue: `${(doc.size / 1024).toFixed(1)} KB`,
+                          })}
                         </p>
                       </div>
                     </div>
@@ -1011,7 +1021,7 @@ export default function NgoOnboarding() {
                         className="text-teal-700 hover:text-teal-900"
                       >
                         <Eye size={14} className="mr-1" />
-                        View
+                        {t('onboarding.viewDocBtn')}
                       </Button>
                       <Button
                         variant="ghost"
@@ -1031,10 +1041,10 @@ export default function NgoOnboarding() {
           <div className="flex justify-between pt-4 border-t border-slate-100">
             <Button variant="ghost" onClick={() => setStep(2)}>
               <ArrowLeft size={16} className="mr-1.5" />
-              Back
+              {t('onboarding.backBtn')}
             </Button>
             <Button variant="primary" onClick={handleNextStep}>
-              Next: Review & Submit
+              {t('onboarding.nextReviewBtn')}
               <ArrowRight size={16} className="ml-1.5" />
             </Button>
           </div>
@@ -1045,9 +1055,9 @@ export default function NgoOnboarding() {
       {step === 4 && (
         <Card className="p-6 sm:p-8 space-y-6">
           <div>
-            <h3 className="text-lg font-semibold text-text-heading">Step 4: Review Application Summary</h3>
+            <h3 className="text-lg font-semibold text-text-heading">{t('onboarding.step4Heading')}</h3>
             <p className="text-xs text-text-muted mt-0.5">
-              Verify all details before submitting for official compliance review.
+              {t('onboarding.step4Subheading')}
             </p>
           </div>
 
@@ -1056,46 +1066,46 @@ export default function NgoOnboarding() {
             <div className="p-4 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-[13px] font-medium text-[#171717]">
-                  1. Organization profile
+                  {t('onboarding.reviewSec1')}
                 </span>
                 <button
                   type="button"
                   onClick={() => setStep(1)}
                   className="text-xs text-[#0F766E] font-medium hover:underline"
                 >
-                  Edit
+                  {t('onboarding.editBtn')}
                 </button>
               </div>
               <div className="text-xs text-[#525252] space-y-1">
-                <p><strong className="font-medium text-[#171717]">Name:</strong> {org?.name}</p>
-                <p><strong className="font-medium text-[#171717]">Category:</strong> {org?.type?.replace('_', ' ')}</p>
-                <p><strong className="font-medium text-[#171717]">Reg no:</strong> <span className="custody-stamp">{org?.registrationNumber}</span></p>
-                <p><strong className="font-medium text-[#171717]">Contact:</strong> {org?.contactPerson} ({org?.email}, {org?.phone})</p>
-                <p><strong className="font-medium text-[#171717]">Services:</strong> {org?.servicesOffered?.join(', ')}</p>
+                <p><strong className="font-medium text-[#171717]">{t('onboarding.namePrefix')}</strong> {org?.name}</p>
+                <p><strong className="font-medium text-[#171717]">{t('onboarding.catPrefix')}</strong> {org?.type?.replace('_', ' ')}</p>
+                <p><strong className="font-medium text-[#171717]">{t('onboarding.regPrefix')}</strong> <span className="custody-stamp">{org?.registrationNumber}</span></p>
+                <p><strong className="font-medium text-[#171717]">{t('onboarding.contactPrefix')}</strong> {org?.contactPerson} ({org?.email}, {org?.phone})</p>
+                <p><strong className="font-medium text-[#171717]">{t('onboarding.servicesPrefix')}</strong> {org?.servicesOffered?.join(', ')}</p>
               </div>
             </div>
 
             <div className="p-4 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-[13px] font-medium text-[#171717]">
-                  2. Facility location
+                  {t('onboarding.reviewSec2')}
                 </span>
                 <button
                   type="button"
                   onClick={() => setStep(2)}
                   className="text-xs text-[#0F766E] font-medium hover:underline"
                 >
-                  Edit
+                  {t('onboarding.editBtn')}
                 </button>
               </div>
               <div className="text-xs text-[#525252] space-y-3">
                 <p>
-                  <strong className="font-medium text-[#171717]">Address:</strong>{' '}
+                  <strong className="font-medium text-[#171717]">{t('onboarding.addressPrefix')}</strong>{' '}
                   {[
                     org?.address,
                     org?.area,
                     org?.city,
-                    org?.district ? `${org.district} District` : '',
+                    org?.district ? t('onboarding.districtSuffix', { district: org.district }) : '',
                     org?.state,
                   ]
                     .filter(Boolean)
@@ -1105,7 +1115,7 @@ export default function NgoOnboarding() {
                 <PreviewSwitch
                   value={coords}
                   height="h-44"
-                  title="Registered facility location preview"
+                  title={t('onboarding.facilityPreviewTitle')}
                 />
               </div>
             </div>
@@ -1113,14 +1123,14 @@ export default function NgoOnboarding() {
             <div className="p-4 rounded-xl bg-[#FAFAFA] border border-neutral-900/8 space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-[13px] font-medium text-[#171717]">
-                  3. Uploaded documents ({org?.documents?.length || 0})
+                  {t('onboarding.reviewSec3', { count: org?.documents?.length || 0 })}
                 </span>
                 <button
                   type="button"
                   onClick={() => setStep(3)}
                   className="text-xs text-[#0F766E] font-medium hover:underline"
                 >
-                  Edit
+                  {t('onboarding.editBtn')}
                 </button>
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
@@ -1143,21 +1153,21 @@ export default function NgoOnboarding() {
               className="mt-0.5 rounded text-primary-700 focus:ring-teal-500 w-4 h-4 cursor-pointer"
             />
             <label htmlFor="consent" className="text-xs text-teal-900 leading-relaxed cursor-pointer">
-              I solemnly confirm that all submitted organization details and uploaded documents are genuine, authentic, and represent an active non-profit medical entity.
+              {t('onboarding.consentLabel')}
             </label>
           </div>
 
           <div className="flex justify-between pt-4 border-t border-slate-100">
             <Button variant="ghost" onClick={() => setStep(3)}>
               <ArrowLeft size={16} className="mr-1.5" />
-              Back
+              {t('onboarding.backBtn')}
             </Button>
             <Button
               variant="primary"
               disabled={!consentGiven}
               onClick={() => setConfirmSubmitModal(true)}
             >
-              Submit Application For Review
+              {t('onboarding.submitAppBtn')}
             </Button>
           </div>
         </Card>
@@ -1167,18 +1177,18 @@ export default function NgoOnboarding() {
       <Modal
         isOpen={confirmSubmitModal}
         onClose={() => setConfirmSubmitModal(false)}
-        title="Submit Verification Application"
+        title={t('onboarding.confirmModalTitle')}
       >
         <div className="space-y-4">
           <p className="text-xs sm:text-sm text-text-body leading-relaxed">
-            Are you sure you want to submit <strong>{org?.name}</strong> for administrative review? Once submitted, your organization profile will remain locked until the review is completed.
+            {t('onboarding.confirmModalBody', { name: org?.name })}
           </p>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="ghost" onClick={() => setConfirmSubmitModal(false)}>
-              Cancel
+              {t('onboarding.cancelBtn')}
             </Button>
             <Button variant="primary" loading={submitting} onClick={handleFinalSubmit}>
-              Confirm & Submit
+              {t('onboarding.confirmSubmitBtn')}
             </Button>
           </div>
         </div>

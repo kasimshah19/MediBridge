@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MapContainer, TileLayer, CircleMarker, Marker, Popup, Tooltip } from 'react-leaflet';
 import { MapPin } from 'lucide-react';
 import './leafletSetup';
@@ -19,8 +20,10 @@ export default function LeafletDensityLayer({
   organizations = [],
   showOrganizations = false,
   height = 'h-[260px] sm:h-[320px]',
-  ariaLabel = 'Regional Donation Density Map',
+  ariaLabel,
 }) {
+  const { t } = useTranslation('common');
+  const resolvedAria = ariaLabel || t('maps.defaultDensityAria');
   const containerRef = useRef(null);
   const [inView, setInView] = useState(typeof IntersectionObserver === 'undefined');
 
@@ -48,7 +51,7 @@ export default function LeafletDensityLayer({
           const coords = toLatLng(pt);
           return coords
             ? {
-                city: pt.city || 'Region',
+                city: pt.city || t('maps.regionFallback'),
                 count: Number(pt.count) || 0,
                 lat: coords.lat,
                 lng: coords.lng,
@@ -56,7 +59,7 @@ export default function LeafletDensityLayer({
             : null;
         })
         .filter(Boolean),
-    [points]
+    [points, t]
   );
 
   const validOrgs = useMemo(() => {
@@ -67,7 +70,7 @@ export default function LeafletDensityLayer({
         return coords
           ? {
               id: org._id || org.id || `${coords.lat},${coords.lng}`,
-              name: org.name || 'Organization',
+              name: org.name || t('maps.orgFallback'),
               city: org.city || '',
               lat: coords.lat,
               lng: coords.lng,
@@ -75,7 +78,7 @@ export default function LeafletDensityLayer({
           : null;
       })
       .filter(Boolean);
-  }, [organizations, showOrganizations]);
+  }, [organizations, showOrganizations, t]);
 
   const orgIcon = useMemo(
     () => createTealTeardropIcon({ variant: 'organization', selected: false }),
@@ -86,7 +89,7 @@ export default function LeafletDensityLayer({
     <div
       ref={containerRef}
       role="region"
-      aria-label={ariaLabel}
+      aria-label={resolvedAria}
       data-testid="leaflet-density-layer"
       className={`rounded-2xl overflow-hidden border border-teal-900/15 shadow-[0_8px_24px_-6px_rgba(15,118,110,0.14)] bg-[#F7F6F2] ${height}`}
     >
@@ -115,12 +118,12 @@ export default function LeafletDensityLayer({
             >
               <Tooltip>
                 <span className="font-medium text-xs">
-                  {pt.city}: {pt.count} donation{pt.count === 1 ? '' : 's'}
+                  {t('maps.densityDonations', { city: pt.city, count: pt.count })}
                 </span>
               </Tooltip>
               <Popup>
                 <div className="text-xs font-medium text-neutral-900">
-                  {pt.city}: {pt.count} donation{pt.count === 1 ? '' : 's'}
+                  {t('maps.densityDonations', { city: pt.city, count: pt.count })}
                 </div>
               </Popup>
             </CircleMarker>
@@ -140,7 +143,7 @@ export default function LeafletDensityLayer({
       ) : (
         <div className="w-full h-full flex items-center justify-center text-xs text-[#525252] gap-2">
           <MapPin size={15} className="text-[#0F766E]" aria-hidden="true" />
-          <span>Loading regional density map...</span>
+          <span>{t('maps.loadingRegionalDensity')}</span>
         </div>
       )}
     </div>

@@ -1,23 +1,26 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Menu, X, User, LayoutDashboard, LogOut, ChevronDown } from 'lucide-react';
 import Logo from '../common/Logo';
+import LanguageSwitcher from '../common/LanguageSwitcher';
 import Button from '../ui/Button';
 import { useAuth, getDashboardPathForUser } from '../../context/AuthContext';
 import { cn } from '../../utils/cn';
 
 export default function Navbar() {
+  const { t } = useTranslation('common');
   const { user, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const location = useLocation();
 
   const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'How it works', path: '/#how-it-works' },
-    { name: 'For NGOs', path: '/for-ngos' },
-    { name: 'Verify QR', path: '/verify' },
-    { name: 'About', path: '/about' },
+    { name: t('nav.home'), path: '/' },
+    { name: t('nav.howItWorks'), path: '/#how-it-works' },
+    { name: t('nav.forNgos'), path: '/for-ngos' },
+    { name: t('nav.verifyQr'), path: '/verify' },
+    { name: t('nav.about'), path: '/about' },
   ];
 
   const dashboardPath = getDashboardPathForUser(user);
@@ -35,11 +38,11 @@ export default function Navbar() {
             <Logo size="md" />
           </div>
 
-          <nav className="hidden md:flex items-center gap-6" aria-label="Main navigation">
+          <nav className="hidden md:flex items-center gap-6" aria-label={t('nav.mainNavAria')}>
             {navLinks.map((item) =>
               item.path.startsWith('/#') ? (
                 <a
-                  key={item.name}
+                  key={item.path}
                   href={item.path}
                   className="text-sm font-normal text-[#525252] hover:text-[#171717] transition-colors"
                 >
@@ -47,7 +50,7 @@ export default function Navbar() {
                 </a>
               ) : (
                 <Link
-                  key={item.name}
+                  key={item.path}
                   to={item.path}
                   className={cn(
                     'text-sm transition-colors',
@@ -62,18 +65,19 @@ export default function Navbar() {
             )}
           </nav>
 
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-3">
+            <LanguageSwitcher variant="compact" />
             {!user ? (
               <>
                 <Link
                   to="/login"
                   className="text-sm font-medium text-[#525252] hover:text-[#171717] transition-colors"
                 >
-                  Sign in
+                  {t('actions.signIn')}
                 </Link>
                 <Link to="/register">
                   <Button variant="primary" size="sm">
-                    Donate medicines
+                    {t('nav.donateAction')}
                   </Button>
                 </Link>
               </>
@@ -85,7 +89,9 @@ export default function Navbar() {
                 >
                   <div className="text-right">
                     <p className="text-xs font-medium text-[#171717] leading-tight">{user.name}</p>
-                    <p className="text-xs text-text-muted capitalize leading-tight">{user.role}</p>
+                    <p className="text-xs text-text-muted capitalize leading-tight">
+                      {t(`roles.${user.role}`, { defaultValue: user.role })}
+                    </p>
                   </div>
                   <div className="w-7 h-7 rounded-md bg-[#171717] text-white text-xs font-medium flex items-center justify-center">
                     {user.name?.charAt(0).toUpperCase()}
@@ -110,7 +116,7 @@ export default function Navbar() {
                         className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-[#525252] hover:bg-[#F4F4F5] hover:text-[#171717] transition-colors"
                       >
                         <LayoutDashboard size={16} strokeWidth={1.5} className="text-text-muted" />
-                        <span>Dashboard</span>
+                        <span>{t('nav.dashboard')}</span>
                       </Link>
                       <Link
                         to="/profile"
@@ -118,7 +124,7 @@ export default function Navbar() {
                         className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-[#525252] hover:bg-[#F4F4F5] hover:text-[#171717] transition-colors"
                       >
                         <User size={16} strokeWidth={1.5} className="text-text-muted" />
-                        <span>Profile & security</span>
+                        <span>{t('nav.profileAndSecurity')}</span>
                       </Link>
                       <button
                         onClick={() => {
@@ -128,7 +134,7 @@ export default function Navbar() {
                         className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-[#DC2626] hover:bg-[#FEF2F2] transition-colors"
                       >
                         <LogOut size={16} strokeWidth={1.5} />
-                        <span>Sign out</span>
+                        <span>{t('actions.signOut')}</span>
                       </button>
                     </div>
                   </>
@@ -137,12 +143,13 @@ export default function Navbar() {
             )}
           </div>
 
-          <div className="flex md:hidden">
+          <div className="flex md:hidden items-center gap-2">
+            <LanguageSwitcher variant="compact" />
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-lg text-[#525252] hover:bg-black/5 transition-colors"
-              aria-label="Toggle menu"
+              aria-label={t('nav.toggleMenuAria')}
             >
               {mobileMenuOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
             </button>
@@ -151,27 +158,38 @@ export default function Navbar() {
 
         {mobileMenuOpen && (
           <div className="md:hidden py-4 border-t border-neutral-900/8 bg-white rounded-b-xl px-4 space-y-1 shadow-soft">
-            {navLinks.map((item) => (
-              <a
-                key={item.name}
-                href={item.path}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block py-2 text-sm text-[#525252] hover:text-[#171717]"
-              >
-                {item.name}
-              </a>
-            ))}
+            {navLinks.map((item) =>
+              item.path.startsWith('/#') ? (
+                <a
+                  key={item.path}
+                  href={item.path}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block py-2 text-sm text-[#525252] hover:text-[#171717]"
+                >
+                  {item.name}
+                </a>
+              ) : (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block py-2 text-sm text-[#525252] hover:text-[#171717]"
+                >
+                  {item.name}
+                </Link>
+              )
+            )}
             <div className="pt-3 mt-2 border-t border-neutral-900/8 flex flex-col gap-2">
               {!user ? (
                 <>
                   <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
                     <Button variant="outline" size="sm" className="w-full">
-                      Sign in
+                      {t('actions.signIn')}
                     </Button>
                   </Link>
                   <Link to="/register" onClick={() => setMobileMenuOpen(false)}>
                     <Button variant="primary" size="sm" className="w-full">
-                      Donate medicines
+                      {t('nav.donateAction')}
                     </Button>
                   </Link>
                 </>
@@ -179,12 +197,12 @@ export default function Navbar() {
                 <>
                   <Link to={dashboardPath} onClick={() => setMobileMenuOpen(false)}>
                     <Button variant="primary" size="sm" className="w-full">
-                      Dashboard
+                      {t('nav.dashboard')}
                     </Button>
                   </Link>
                   <Link to="/profile" onClick={() => setMobileMenuOpen(false)}>
                     <Button variant="outline" size="sm" className="w-full">
-                      Profile
+                      {t('nav.profile')}
                     </Button>
                   </Link>
                   <Button
@@ -196,7 +214,7 @@ export default function Navbar() {
                     }}
                     className="w-full text-[#DC2626] hover:bg-[#FEF2F2]"
                   >
-                    Sign out
+                    {t('actions.signOut')}
                   </Button>
                 </>
               )}

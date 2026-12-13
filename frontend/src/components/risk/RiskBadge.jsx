@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
@@ -5,20 +6,14 @@ const LEVEL_STYLES = {
   high: {
     classes: 'bg-rose-50 text-rose-800 border-rose-200',
     icon: ShieldAlert,
-    label: 'Extra attention needed — High risk',
-    compactLabel: 'Extra attention needed',
   },
   medium: {
     classes: 'bg-amber-50 text-amber-800 border-amber-200',
     icon: AlertTriangle,
-    label: 'Extra attention needed',
-    compactLabel: 'Extra attention needed',
   },
   low: {
     classes: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     icon: ShieldCheck,
-    label: 'Low risk',
-    compactLabel: 'Low risk',
   },
 };
 
@@ -33,13 +28,17 @@ export default function RiskBadge({
   compact = false,
   className = '',
 }) {
+  const { t } = useTranslation('common');
   if (!level || (level === 'low' && !showLow)) {
     return null;
   }
 
-  const meta = LEVEL_STYLES[level] || LEVEL_STYLES.low;
+  const normalizedLevel = LEVEL_STYLES[level] ? level : 'low';
+  const meta = LEVEL_STYLES[normalizedLevel];
   const Icon = meta.icon;
-  const text = compact ? meta.compactLabel : meta.label;
+  const text = compact
+    ? t(`risk.badge.${normalizedLevel}Compact`)
+    : t(`risk.badge.${normalizedLevel}`);
 
   return (
     <span

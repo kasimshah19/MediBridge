@@ -1,0 +1,181 @@
+{
+  "title": "सूचनाएँ",
+  "unreadBadge_one": "{{count}} नया",
+  "unreadBadge_other": "{{count}} नए",
+  "bellAria": "सूचनाएँ देखें",
+  "details": "विवरण",
+  "justNow": "अभी",
+  "minutesAgo": "{{count}} मि पहले",
+  "hoursAgo": "{{count}} घं पहले",
+  "daysAgo": "{{count}} दि पहले",
+  "emptyBellTitle": "कोई सूचना नहीं",
+  "emptyBellDesc": "समीक्षा और हैंडओवर के अपडेट यहाँ दिखाई देंगे",
+  "pageSubtitle": "सत्यापन, मिलान अनुरोध, समाप्ति चेतावनी और हैंडओवर से जुड़े अपडेट",
+  "clearRead": "पढ़ी हुई हटाएँ",
+  "allCount": "सभी ({{count}})",
+  "unreadLabel": "अपठित",
+  "filterCategoryAria": "प्रकार के अनुसार सूचनाएँ फ़िल्टर करें",
+  "categories": {
+    "all": "सभी श्रेणियाँ",
+    "verification": "सत्यापन",
+    "expiry_warning": "समाप्ति चेतावनी",
+    "expiry_critical": "अत्यावश्यक समाप्ति",
+    "expiry_expired": "समाप्त दवाइयाँ",
+    "claim_received": "अनुरोध और मिलान",
+    "handover_reminder": "हैंडओवर",
+    "system": "सिस्टम और सुरक्षा"
+  },
+  "loadErrorTitle": "सूचनाएँ लोड नहीं हो सकीं",
+  "loadErrorFallback": "अनुरोध विफल रहा। कृपया पुनः प्रयास करें।",
+  "emptyUnreadTitle": "कोई अपठित सूचना नहीं",
+  "emptyPageTitle": "कोई सूचना नहीं",
+  "emptyPageDesc": "जैसे-जैसे दान और अनुरोध आगे बढ़ेंगे, अपडेट यहाँ दिखाई देंगे।",
+  "deleteAria": "सूचना हटाएँ",
+  "markAllRead": "सभी को पढ़ा हुआ चिह्नित करें",
+  "markRead": "पढ़ा हुआ चिह्नित करें",
+  "viewAll": "सभी सूचनाएँ देखें",
+  "emptyTitle": "आप पूरी तरह अपडेट हैं",
+  "emptyMessage": "अभी कोई सूचना नहीं है। आपके दान, मिलान और हैंडओवर से जुड़े अपडेट यहाँ दिखाई देंगे।",
+  "filterAll": "सभी",
+  "filterUnread": "अपठित",
+  "loading": "सूचनाएँ लोड हो रही हैं...",
+  "fallbackTitle": "सूचना",
+  "fallbackMessage": "MediBridge पर आपके लिए एक नया अपडेट है।",
+  "orgVerified": {
+    "title": "संस्था सत्यापित हो गई",
+    "message": "आपकी संस्था \"{{orgName}}\" सत्यापित हो गई है। MediBridge में आपका स्वागत है!"
+  },
+  "orgSubmitted": {
+    "title": "नया संस्था सत्यापन अनुरोध",
+    "message": "{{orgName}} ({{city}}) ने समीक्षा के लिए सत्यापन दस्तावेज़ जमा किए हैं।"
+  },
+  "orgRejected": {
+    "title": "संस्था सत्यापन अपडेट",
+    "message": "आपकी संस्था \"{{orgName}}\" स्वीकृत नहीं की गई।"
+  },
+  "pharmacistApproved": {
+    "title": "फार्मासिस्ट खाता स्वीकृत",
+    "message": "आपका फार्मासिस्ट पंजीकरण सत्यापित और स्वीकृत हो गया है।"
+  },
+  "pharmacistRejected": {
+    "title": "फार्मासिस्ट सत्यापन अपडेट",
+    "message": "आपका फार्मासिस्ट सत्यापन स्वीकृत नहीं किया गया।"
+  },
+  "accountStatusChanged": {
+    "title": "खाता स्थिति अपडेट हुई",
+    "message": "प्रशासक द्वारा आपके खाते की स्थिति अपडेट ({{action}}) की गई है।"
+  },
+  "donationScreeningRejected": {
+    "title": "दान जांच सूचना",
+    "message": "दान {{donationCode}} स्वीकार नहीं किया जा सका क्योंकि कोई भी दवा नियामक मानकों पर खरी नहीं उतरी। विवरण देखने के लिए क्लिक करें।"
+  },
+  "donationSubmitted": {
+    "title": "सत्यापन के लिए दान सबमिट हुआ",
+    "message": "दान {{donationCode}} ({{passedCount}} दवाइयाँ) स्वचालित जांच में सफल रहा और अब लाइसेंस प्राप्त फार्मासिस्ट के सत्यापन की प्रतीक्षा में है।"
+  },
+  "matchRequestReceived": {
+    "title": "नया दवा अनुरोध प्राप्त हुआ",
+    "message": "{{orgName}} ने आपके दान {{donationCode}} से दवाइयों का अनुरोध किया है।"
+  },
+  "matchOfferReceived": {
+    "title": "नया दवा प्रस्ताव प्राप्त हुआ",
+    "message": "एक दाता ने आपकी संस्था के लिए दवाइयाँ प्रदान करने का प्रस्ताव दिया है (दान {{donationCode}})।"
+  },
+  "requirementFulfilled": {
+    "title": "आवश्यकता पूरी हुई!",
+    "message": "{{medicineName}} के लिए आपकी आवश्यकता स्वीकृत अनुरोध {{claimCode}} द्वारा पूरी हो गई है।"
+  },
+  "claimSuperseded": {
+    "title": "अनुरोध प्रतिस्थापित हुआ",
+    "message": "आपका अनुरोध {{claimCode}} प्रतिस्थापित हो गया है क्योंकि मांगी गई एक या अधिक दवाइयाँ किसी अन्य मिलान में स्वीकार कर ली गईं।"
+  },
+  "matchAccepted": {
+    "title": "मिलान स्वीकृत!",
+    "message": "अनुरोध {{claimCode}} स्वीकार कर लिया गया है। अब हैंडओवर विवरण और संपर्क जानकारी उपलब्ध है।"
+  },
+  "matchDeclined": {
+    "title": "अनुरोध अस्वीकृत",
+    "message": "अनुरोध {{claimCode}} अस्वीकार कर दिया गया था।"
+  },
+  "matchCancelled": {
+    "title": "अनुरोध रद्द",
+    "message": "अनुरोध {{claimCode}} रद्द कर दिया गया था।"
+  },
+  "expiryExpired": {
+    "title": "दवाइयों की अवधि समाप्त",
+    "message_one": "आपकी {{count}} दवा की समाप्ति तिथि निकल चुकी है और उसे निष्क्रिय कर दिया गया है।",
+    "message_other": "आपकी {{count}} दवाइयों की समाप्ति तिथि निकल चुकी है और उन्हें निष्क्रिय कर दिया गया है।"
+  },
+  "expiry7Days": {
+    "title": "अत्यावश्यक समाप्ति चेतावनी",
+    "message_one": "आपकी {{count}} दवा 7 दिनों के भीतर समाप्त होने वाली है।",
+    "message_other": "आपकी {{count}} दवाइयाँ 7 दिनों के भीतर समाप्त होने वाली हैं।"
+  },
+  "expiry30Days": {
+    "title": "शीघ्र समाप्त होने वाली दवाइयाँ",
+    "message_one": "आपकी {{count}} दवा 30 दिनों के भीतर समाप्त होने वाली है।",
+    "message_other": "आपकी {{count}} दवाइयाँ 30 दिनों के भीतर समाप्त होने वाली हैं।"
+  },
+  "expiry90Days": {
+    "title": "शेष उपयोग अवधि अपडेट",
+    "message_one": "आपकी {{count}} दवा 90 दिनों के भीतर समाप्त होने वाली है।",
+    "message_other": "आपकी {{count}} दवाइयाँ 90 दिनों के भीतर समाप्त होने वाली हैं।"
+  },
+  "adminExpiryCompleted": {
+    "title": "समाप्ति तिथि जांच पूर्ण",
+    "message_one": "स्वचालित जांच में {{count}} नई अवधि-समाप्त दवा पाई गई।",
+    "message_other": "स्वचालित जांच में {{count}} नई अवधि-समाप्त दवाइयाँ पाई गईं।"
+  },
+  "claimAutoCancelledExpiry": {
+    "title": "अनुरोध स्वतः रद्द हुआ",
+    "message": "अनुरोध {{claimCode}} स्वतः रद्द हो गया क्योंकि मांगी गई एक या अधिक दवाइयाँ समाप्त हो गईं।"
+  },
+  "claimExpired": {
+    "title": "अनुरोध समाप्त हुआ",
+    "message": "प्रतिक्रिया समय सीमा समाप्त होने के कारण अनुरोध {{claimCode}} समाप्त हो गया है।"
+  },
+  "handoverReminder": {
+    "title": "हैंडओवर अनुस्मारक",
+    "message": "ट्रांसफ़र {{transferCode}} हैंडओवर की प्रतीक्षा में है। कृपया एनजीओ से समन्वय करें या अपना हैंडओवर पास दिखाएँ।"
+  },
+  "handoverAutoCancelled": {
+    "title": "हैंडओवर स्वतः रद्द हुआ",
+    "message": "14-दिन की हैंडओवर समय सीमा बीत जाने के कारण ट्रांसफ़र {{transferCode}} स्वतः रद्द हो गया।"
+  },
+  "riskHigh": {
+    "title": "उच्च-जोखिम दान समीक्षा के लिए चिह्नित",
+    "message": "दान {{donationCode}} को स्वचालित जोखिम अंक {{score}}/100 मिला है। सुविधा अनुसार समीक्षा करें; कोई स्वचालित कार्रवाई नहीं की गई है।"
+  },
+  "handoverScheduledDonor": {
+    "title": "हैंडओवर निर्धारित",
+    "message": "अनुरोध {{claimCode}} के लिए ट्रांसफ़र {{transferCode}} निर्धारित किया गया है। अपना हैंडओवर पास देखें।"
+  },
+  "handoverScheduledNgo": {
+    "title": "हैंडओवर निर्धारित",
+    "message": "ट्रांसफ़र {{transferCode}} भौतिक प्राप्ति के लिए तैयार है।"
+  },
+  "handoverQrScanned": {
+    "title": "हैंडओवर QR स्कैन हुआ",
+    "message": "आपका QR कोड {{orgName}} द्वारा स्कैन किया गया। सत्यापन प्रक्रिया जारी है।"
+  },
+  "handoverQrCancelled": {
+    "title": "हैंडओवर स्कैन रद्द",
+    "message": "{{orgName}} ने ट्रांसफ़र {{transferCode}} का सत्यापन स्कैन रद्द कर दिया। आप नया हैंडओवर QR पास बना सकते हैं।"
+  },
+  "handoverCompleted": {
+    "title": "हैंडओवर पूर्ण हुआ",
+    "message": "ट्रांसफ़र {{transferCode}} को {{orgName}} द्वारा पूर्ण कर लिया गया है। आपकी रसीद तैयार है।"
+  },
+  "verificationMoreInfo": {
+    "title": "स्पष्टीकरण आवश्यक",
+    "message": "फार्मासिस्ट ने {{medicineName}} के लिए अतिरिक्त जानकारी मांगी है।"
+  },
+  "verificationComplete": {
+    "title": "दान समीक्षा पूर्ण",
+    "message": "दान {{donationCode}}: {{approvedCount}} स्वीकृत, {{rejectedCount}} अस्वीकृत।"
+  },
+  "verificationClarificationReceived": {
+    "title": "स्पष्टीकरण प्राप्त हुआ",
+    "message": "दाता ने {{medicineName}} ({{donationCode}}) के लिए उत्तर दिया है।"
+  }
+}

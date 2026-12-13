@@ -1,14 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import DensitySwitch from '../../components/maps/DensitySwitch';
 import {
   AreaChart,
   Area,
   BarChart,
   Bar,
-  PieChart,
-  Pie,
-  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -32,9 +30,7 @@ import {
   Building2,
   AlertTriangle,
   Server,
-  Lock,
   MapPin,
-  FileSpreadsheet,
   Download,
   ChevronDown,
 } from 'lucide-react';
@@ -42,18 +38,18 @@ import analyticsApi from '../../api/analytics.api';
 import reportApi from '../../api/report.api';
 import usePageMeta from '../../hooks/usePageMeta';
 import toast from 'react-hot-toast';
-import { formatNumberIndian, formatPercent, formatDateIST } from '../../utils/format';
+import { formatNumberIndian, formatDateIST } from '../../utils/format';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 const PRESETS = [
-  { id: '7d', label: '7 Days', days: 7 },
-  { id: '30d', label: '30 Days', days: 30 },
-  { id: '90d', label: '90 Days', days: 90 },
-  { id: 'year', label: 'This Year', days: 'ytd' },
+  { id: '7d', days: 7 },
+  { id: '30d', days: 30 },
+  { id: '90d', days: 90 },
+  { id: 'year', days: 'ytd' },
 ];
 
-const COLORS = ['#0F766E', '#525252', '#D97706', '#DC2626', '#737373', '#16A34A'];
 const PRIORITY_COLORS = {
   critical: '#DC2626',
   high: '#D97706',
@@ -62,7 +58,8 @@ const PRIORITY_COLORS = {
 };
 
 export default function AdminAnalyticsPage() {
-  usePageMeta({ title: 'Admin Analytics', noIndex: true });
+  const { t, i18n } = useTranslation(['admin', 'common']);
+  usePageMeta({ title: t('admin:analytics.pageTitle'), noIndex: true });
 
   const [controlsOpen, setControlsOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -139,9 +136,9 @@ export default function AdminAnalyticsPage() {
         from: queryParams.from,
         to: queryParams.to,
       });
-      toast.success(`Downloaded ${type} (${format.toUpperCase()})`);
+      toast.success(t('admin:analytics.toasts.downloaded', { type, format: format.toUpperCase() }));
     } catch {
-      toast.error('Failed to export report. Please try again.');
+      toast.error(t('admin:analytics.toasts.exportFailed'));
     }
   };
 
@@ -187,7 +184,7 @@ export default function AdminAnalyticsPage() {
       setSystemHealth(systemRes.data);
     } catch (err) {
       console.error('Failed to load analytics:', err);
-      setError(err.response?.data?.message || 'Failed to load platform analytics.');
+      setError(getApiErrorMessage(err, t('admin:analytics.toasts.loadFailed')));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -230,25 +227,30 @@ export default function AdminAnalyticsPage() {
       <div className="space-y-2">
         <div>
           <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 flex items-center gap-2">
-            <span>Platform Analytics & Impact</span>
+            <span>{t('admin:analytics.title')}</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Real-time aggregate data across donations, clinical verifications, and transfers in IST
+            {t('admin:analytics.subtitle')}
           </p>
         </div>
 
       </div>
+      {i18n.language !== 'en' && (
+        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+          {t('common:banners.receiptEnglishNote')}
+        </div>
+      )}
       <div className="bg-white rounded-xl border border-slate-200 p-3 md:p-4 md:sticky md:top-16 z-30">
         <div className="flex items-center gap-2 md:hidden">
-          <label htmlFor="analytics-range" className="sr-only">Date range</label>
+          <label htmlFor="analytics-range" className="sr-only">{t('admin:analytics.dateRangeLabel')}</label>
           <select id="analytics-range" className="h-9 min-w-0 flex-1 rounded-lg border border-slate-300 px-2 text-sm" value={isCustom ? 'custom' : selectedPreset} onChange={event => {
             if (event.target.value === 'custom') { setIsCustom(true); setControlsOpen(true); }
             else { setIsCustom(false); setSelectedPreset(event.target.value === 'ytd' ? 'ytd' : Number(event.target.value)); }
           }}>
-            {PRESETS.map(p => <option key={p.id} value={p.days}>{p.label}</option>)}
-            <option value="custom">Custom dates</option>
+            {PRESETS.map(p => <option key={p.id} value={p.days}>{t(`admin:analytics.presets.${p.id}`)}</option>)}
+            <option value="custom">{t('admin:analytics.presets.customDates')}</option>
           </select>
-          <button type="button" className="h-9 rounded-lg border border-slate-300 px-3 text-xs focus-ring" aria-expanded={controlsOpen} aria-controls="analytics-controls" onClick={() => setControlsOpen(open => !open)}>{controlsOpen ? 'Hide controls' : 'More controls'}</button>
+          <button type="button" className="h-9 rounded-lg border border-slate-300 px-3 text-xs focus-ring" aria-expanded={controlsOpen} aria-controls="analytics-controls" onClick={() => setControlsOpen(open => !open)}>{controlsOpen ? t('admin:analytics.hideControls') : t('admin:analytics.moreControls')}</button>
         </div>
         {/* Range Controls */}
         <div id="analytics-controls" className={`${controlsOpen ? 'flex mt-3' : 'hidden'} md:flex md:mt-0 flex-wrap items-center gap-2 w-full`}>
@@ -266,7 +268,7 @@ export default function AdminAnalyticsPage() {
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {p.label}
+                {t(`admin:analytics.presets.${p.id}`)}
               </button>
             ))}
             <button
@@ -275,19 +277,19 @@ export default function AdminAnalyticsPage() {
                 isCustom ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Custom
+              {t('admin:analytics.presets.custom')}
             </button>
           </div>
 
           <select
-            aria-label="Global trend interval"
+            aria-label={t('admin:analytics.intervalAria')}
             value={tsInterval}
             onChange={(e) => handleMetricOrIntervalChange(tsMetric, e.target.value)}
             className="px-2.5 py-1.5 border border-slate-200 rounded-xl bg-white text-xs font-medium text-slate-700 outline-none focus:border-teal-500"
           >
-            <option value="day">Day</option>
-            <option value="week">Week</option>
-            <option value="month">Month</option>
+            <option value="day">{t('admin:analytics.intervals.day')}</option>
+            <option value="week">{t('admin:analytics.intervals.week')}</option>
+            <option value="month">{t('admin:analytics.intervals.month')}</option>
           </select>
 
           <div className="relative">
@@ -297,7 +299,7 @@ export default function AdminAnalyticsPage() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition"
             >
               <Download className="w-3.5 h-3.5 text-primary-700" />
-              <span>Export</span>
+              <span>{t('admin:analytics.exportButton')}</span>
               <ChevronDown className="w-3.5 h-3.5 text-text-muted" />
             </button>
             {exportOpen && (
@@ -306,25 +308,25 @@ export default function AdminAnalyticsPage() {
                   onClick={() => handleQuickExport('platform-summary', 'pdf')}
                   className="w-full text-left px-3.5 py-2 hover:bg-teal-50 text-slate-700 font-medium"
                 >
-                  Executive Summary (PDF)
+                  {t('admin:analytics.exportMenu.summaryPdf')}
                 </button>
                 <button
                   onClick={() => handleQuickExport('donations', 'csv')}
                   className="w-full text-left px-3.5 py-2 hover:bg-teal-50 text-slate-700 font-medium"
                 >
-                  Donations Dataset (CSV)
+                  {t('admin:analytics.exportMenu.donationsCsv')}
                 </button>
                 <button
                   onClick={() => handleQuickExport('verifications', 'csv')}
                   className="w-full text-left px-3.5 py-2 hover:bg-teal-50 text-slate-700 font-medium"
                 >
-                  Verifications Log (CSV)
+                  {t('admin:analytics.exportMenu.verificationsCsv')}
                 </button>
                 <button
                   onClick={() => handleQuickExport('handovers', 'csv')}
                   className="w-full text-left px-3.5 py-2 hover:bg-teal-50 text-slate-700 font-medium"
                 >
-                  Handovers Ledger (CSV)
+                  {t('admin:analytics.exportMenu.handoversCsv')}
                 </button>
               </div>
             )}
@@ -335,13 +337,15 @@ export default function AdminAnalyticsPage() {
               <Calendar className="w-3.5 h-3.5 text-text-muted" />
               <input
                 type="date"
+                aria-label={t('admin:reports.dateRange.fromAria')}
                 value={customRange.from}
                 onChange={(e) => setCustomRange((r) => ({ ...r, from: e.target.value }))}
                 className="bg-transparent text-slate-700 outline-none"
               />
-              <span className="text-text-muted">to</span>
+              <span className="text-text-muted">{t('admin:analytics.toSeparator')}</span>
               <input
                 type="date"
+                aria-label={t('admin:reports.dateRange.toAria')}
                 value={customRange.to}
                 onChange={(e) => setCustomRange((r) => ({ ...r, to: e.target.value }))}
                 className="bg-transparent text-slate-700 outline-none"
@@ -353,7 +357,8 @@ export default function AdminAnalyticsPage() {
             onClick={() => loadAllAnalytics(true)}
             disabled={refreshing}
             className="p-2 border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-600 transition disabled:opacity-50"
-            title="Refresh Analytics"
+            title={t('admin:analytics.refreshTitle')}
+            aria-label={t('admin:analytics.refreshTitle')}
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
           </button>
@@ -371,7 +376,7 @@ export default function AdminAnalyticsPage() {
         {/* Donations */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Donations</span>
+            <span className="text-xs font-medium">{t('admin:analytics.kpis.donations')}</span>
             <Package className="w-4 h-4 text-sky-600" />
           </div>
           <div className="text-xl font-semibold text-slate-900">
@@ -387,14 +392,14 @@ export default function AdminAnalyticsPage() {
                 <TrendingDown className="w-3 h-3 mr-0.5" /> {chg.donationsSubmitted}%
               </span>
             )}
-            <span className="text-text-muted text-xs">vs prev</span>
+            <span className="text-text-muted text-xs">{t('admin:analytics.kpis.vsPrev')}</span>
           </div>
         </div>
 
         {/* Pharmacist Approval */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Approval Rate</span>
+            <span className="text-xs font-medium">{t('admin:analytics.kpis.approvalRate')}</span>
             <CheckCircle2 className="w-4 h-4 text-indigo-600" />
           </div>
           <div className="text-xl font-semibold text-slate-900">{curr.pharmacistApprovalRate}%</div>
@@ -402,14 +407,14 @@ export default function AdminAnalyticsPage() {
             <span className={chg.pharmacistApprovalRate >= 0 ? 'text-emerald-700' : 'text-rose-600'}>
               {chg.pharmacistApprovalRate >= 0 ? `+${chg.pharmacistApprovalRate}%` : `${chg.pharmacistApprovalRate}%`}
             </span>
-            <span className="text-text-muted text-xs">diff</span>
+            <span className="text-text-muted text-xs">{t('admin:analytics.kpis.diff')}</span>
           </div>
         </div>
 
         {/* Completed Handovers */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Handovers</span>
+            <span className="text-xs font-medium">{t('admin:analytics.kpis.handovers')}</span>
             <Truck className="w-4 h-4 text-amber-600" />
           </div>
           <div className="text-xl font-semibold text-slate-900">
@@ -419,22 +424,22 @@ export default function AdminAnalyticsPage() {
             <span className={chg.handoversCompleted >= 0 ? 'text-emerald-700' : 'text-rose-600'}>
               {chg.handoversCompleted >= 0 ? `+${chg.handoversCompleted}%` : `${chg.handoversCompleted}%`}
             </span>
-            <span className="text-text-muted text-xs">vs prev</span>
+            <span className="text-text-muted text-xs">{t('admin:analytics.kpis.vsPrev')}</span>
           </div>
         </div>
 
         {/* Wastage Prevented Units */}
         <div className="bg-white p-4 rounded-xl border border-neutral-900/8 shadow-soft ">
           <div className="flex items-center justify-between text-[#525252] mb-2">
-            <span className="text-xs font-medium">Wastage prevented (units declared)</span>
+            <span className="text-xs font-medium">{t('admin:analytics.kpis.wastagePrevented')}</span>
             <CheckCircle2 className="w-4 h-4 text-[#0F766E]" strokeWidth={1.5} />
           </div>
           <div className="text-2xl font-medium text-[#0F766E] tabular-nums">
             {formatNumberIndian(curr.wastagePreventedUnits)}{' '}
-            <span className="text-xs font-normal text-[#525252]">units</span>
+            <span className="text-xs font-normal text-[#525252]">{t('admin:analytics.kpis.units')}</span>
           </div>
           <p className="text-xs text-text-muted mt-1">
-            Confirmed physical receipt by verified clinics and NGOs
+            {t('admin:analytics.kpis.wastageSub')}
           </p>
         </div>
       </div>
@@ -443,28 +448,21 @@ export default function AdminAnalyticsPage() {
       <div className="bg-white p-5 rounded-xl border border-neutral-900/8 shadow-soft">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
           <div>
-            <h2 className="text-base font-medium text-[#171717]">Platform activity trends</h2>
-            <p className="text-xs text-text-muted">Timeline grouped in Asia/Kolkata timezone</p>
+            <h2 className="text-base font-medium text-[#171717]">{t('admin:analytics.trends.title')}</h2>
+            <p className="text-xs text-text-muted">{t('admin:analytics.trends.subtitle')}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="grid grid-cols-3 sm:flex w-full sm:w-auto bg-[#F4F4F5] p-1 rounded-lg text-xs font-medium">
-              {[
-                { id: 'donations', label: 'Donations' },
-                { id: 'medicines', label: 'Medicines' },
-                { id: 'verifications', label: 'Verifications' },
-                { id: 'matches', label: 'Matches' },
-                { id: 'handovers', label: 'Handovers' },
-                { id: 'users', label: 'Users' },
-              ].map((m) => (
+              {['donations', 'medicines', 'verifications', 'matches', 'handovers', 'users'].map((metricId) => (
                 <button
-                  key={m.id}
-                  onClick={() => handleMetricOrIntervalChange(m.id, tsInterval)}
+                  key={metricId}
+                  onClick={() => handleMetricOrIntervalChange(metricId, tsInterval)}
                   className={`px-2.5 py-1 rounded-md transition-colors ${
-                    tsMetric === m.id ? 'bg-white text-[#171717] shadow-soft' : 'text-[#525252] hover:text-[#171717]'
+                    tsMetric === metricId ? 'bg-white text-[#171717] shadow-soft' : 'text-[#525252] hover:text-[#171717]'
                   }`}
                 >
-                  {m.label}
+                  {t(`admin:analytics.trends.metrics.${metricId}`)}
                 </button>
               ))}
             </div>
@@ -478,7 +476,7 @@ export default function AdminAnalyticsPage() {
                     tsInterval === inv ? 'bg-white text-[#171717] shadow-soft' : 'text-[#525252] hover:text-[#171717]'
                   }`}
                 >
-                  {inv}
+                  {t(`admin:analytics.intervals.${inv}`)}
                 </button>
               ))}
             </div>
@@ -496,9 +494,9 @@ export default function AdminAnalyticsPage() {
                   contentStyle={{ backgroundColor: '#ffffff', borderRadius: 10, border: '1px solid rgba(23,23,23,0.1)', fontSize: 12 }}
                 />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="approved" name="Approved" fill="#16A34A" stackId="a" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="more_info_required" name="More info" fill="#D97706" stackId="a" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="rejected" name="Rejected" fill="#DC2626" stackId="a" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="approved" name={t('admin:analytics.trends.legendApproved')} fill="#16A34A" stackId="a" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="more_info_required" name={t('admin:analytics.trends.legendMoreInfo')} fill="#D97706" stackId="a" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="rejected" name={t('admin:analytics.trends.legendRejected')} fill="#DC2626" stackId="a" radius={[4, 4, 0, 0]} />
               </BarChart>
             ) : (
               <AreaChart data={timeSeries} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -522,12 +520,12 @@ export default function AdminAnalyticsPage() {
       </div>
 
       <details className="rounded-xl border border-slate-200 bg-white p-4">
-        <summary className="cursor-pointer text-sm font-medium text-slate-900 focus-ring">More platform metrics</summary>
+        <summary className="cursor-pointer text-sm font-medium text-slate-900 focus-ring">{t('admin:analytics.kpis.moreMetrics')}</summary>
         <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-3">
         {/* Medicines */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Medicines</span>
+            <span className="text-xs font-medium">{t('admin:analytics.kpis.medicines')}</span>
             <Pill className="w-4 h-4 text-primary-700" />
           </div>
           <div className="text-xl font-semibold text-slate-900">
@@ -543,14 +541,14 @@ export default function AdminAnalyticsPage() {
                 <TrendingDown className="w-3 h-3 mr-0.5" /> {chg.medicinesSubmitted}%
               </span>
             )}
-            <span className="text-text-muted text-xs">vs prev</span>
+            <span className="text-text-muted text-xs">{t('admin:analytics.kpis.vsPrev')}</span>
           </div>
         </div>
 
         {/* Screening Pass Rate */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Screening Pass</span>
+            <span className="text-xs font-medium">{t('admin:analytics.kpis.screeningPass')}</span>
             <ShieldCheck className="w-4 h-4 text-emerald-700" />
           </div>
           <div className="text-xl font-semibold text-slate-900">{curr.screeningPassRate}%</div>
@@ -558,14 +556,14 @@ export default function AdminAnalyticsPage() {
             <span className={chg.screeningPassRate >= 0 ? 'text-emerald-700' : 'text-rose-600'}>
               {chg.screeningPassRate >= 0 ? `+${chg.screeningPassRate}%` : `${chg.screeningPassRate}%`}
             </span>
-            <span className="text-text-muted text-xs">diff</span>
+            <span className="text-text-muted text-xs">{t('admin:analytics.kpis.diff')}</span>
           </div>
         </div>
 
         {/* Matched */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Matched</span>
+            <span className="text-xs font-medium">{t('admin:analytics.kpis.matched')}</span>
             <HeartHandshake className="w-4 h-4 text-violet-600" />
           </div>
           <div className="text-xl font-semibold text-slate-900">
@@ -575,42 +573,42 @@ export default function AdminAnalyticsPage() {
             <span className={chg.medicinesMatched >= 0 ? 'text-emerald-700' : 'text-rose-600'}>
               {chg.medicinesMatched >= 0 ? `+${chg.medicinesMatched}%` : `${chg.medicinesMatched}%`}
             </span>
-            <span className="text-text-muted text-xs">vs prev</span>
+            <span className="text-text-muted text-xs">{t('admin:analytics.kpis.vsPrev')}</span>
           </div>
         </div>
 
         {/* Verification Hours */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Avg Verification</span>
+            <span className="text-xs font-medium">{t('admin:analytics.kpis.avgVerification')}</span>
             <Clock className="w-4 h-4 text-sky-600" />
           </div>
-          <div className="text-xl font-semibold text-slate-900">{curr.avgVerificationHours}h</div>
-          <div className="text-xs text-text-muted mt-1">submit to decision</div>
+          <div className="text-xl font-semibold text-slate-900">{t('admin:analytics.kpis.hoursValue', { hours: curr.avgVerificationHours })}</div>
+          <div className="text-xs text-text-muted mt-1">{t('admin:analytics.kpis.submitToDecision')}</div>
         </div>
 
         {/* Active Donors */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Active Donors</span>
+            <span className="text-xs font-medium">{t('admin:analytics.kpis.activeDonors')}</span>
             <Users className="w-4 h-4 text-primary-700" />
           </div>
           <div className="text-xl font-semibold text-slate-900">
             {formatNumberIndian(curr.activeDonors)}
           </div>
-          <div className="text-xs text-text-muted mt-1">in period</div>
+          <div className="text-xs text-text-muted mt-1">{t('admin:analytics.kpis.inPeriod')}</div>
         </div>
 
         {/* Verified NGOs */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Verified NGOs</span>
+            <span className="text-xs font-medium">{t('admin:analytics.kpis.verifiedNgos')}</span>
             <Building2 className="w-4 h-4 text-emerald-700" />
           </div>
           <div className="text-xl font-semibold text-slate-900">
             {formatNumberIndian(curr.verifiedOrganizations)}
           </div>
-          <div className="text-xs text-text-muted mt-1">total active</div>
+          <div className="text-xs text-text-muted mt-1">{t('admin:analytics.kpis.totalActive')}</div>
         </div>
 
         </div>
@@ -621,8 +619,8 @@ export default function AdminAnalyticsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white p-5 rounded-xl border border-neutral-900/8 shadow-soft flex flex-col justify-between">
           <div>
-            <h2 className="text-base font-medium text-[#171717]">Medicine lifecycle funnel</h2>
-            <p className="text-xs text-text-muted mb-5">Conversion from donation to physical handover</p>
+            <h2 className="text-base font-medium text-[#171717]">{t('admin:analytics.funnel.title')}</h2>
+            <p className="text-xs text-text-muted mb-5">{t('admin:analytics.funnel.subtitle')}</p>
 
             <div className="space-y-3">
               {funnel.map((step, idx) => (
@@ -630,7 +628,10 @@ export default function AdminAnalyticsPage() {
                   <div className="flex justify-between text-xs font-medium text-[#525252]">
                     <span>{step.label}</span>
                     <span className="text-[#171717] tabular-nums">
-                      {formatNumberIndian(step.count)} items ({step.overallConversion}%)
+                      {t('admin:analytics.funnel.itemsLine', {
+                        count: formatNumberIndian(step.count),
+                        pct: step.overallConversion,
+                      })}
                     </span>
                   </div>
                   <div className="h-2 w-full bg-[#F4F4F5] rounded-full overflow-hidden flex">
@@ -641,7 +642,7 @@ export default function AdminAnalyticsPage() {
                   </div>
                   {idx > 0 && (
                     <div className="text-xs text-text-muted text-right tabular-nums">
-                      {step.stepConversion}% from previous stage
+                      {t('admin:analytics.funnel.stepConversion', { pct: step.stepConversion })}
                     </div>
                   )}
                 </div>
@@ -650,7 +651,7 @@ export default function AdminAnalyticsPage() {
           </div>
 
           <div className="mt-4 pt-3 border-t border-neutral-900/8 text-xs text-text-muted">
-            Drop-offs block non-compliant items from reaching clinics.
+            {t('admin:analytics.funnel.note')}
           </div>
         </div>
 
@@ -658,26 +659,22 @@ export default function AdminAnalyticsPage() {
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">Safety & Rejection Analysis</h2>
-              <p className="text-xs text-slate-500">Reasons categorized by clinical & physical verification gate</p>
+              <h2 className="text-base font-semibold text-slate-900">{t('admin:analytics.rejections.title')}</h2>
+              <p className="text-xs text-slate-500">{t('admin:analytics.rejections.subtitle')}</p>
             </div>
 
             <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-medium">
-              {[
-                { id: 'pharmacist', label: 'Pharmacist' },
-                { id: 'autoScreening', label: 'Auto-Screen' },
-                { id: 'receipt', label: 'Receipt' },
-              ].map((t) => (
+              {['pharmacist', 'autoScreening', 'receipt'].map((tabId) => (
                 <button
-                  key={t.id}
-                  onClick={() => setRejectionTab(t.id)}
+                  key={tabId}
+                  onClick={() => setRejectionTab(tabId)}
                   className={`px-2.5 py-1 rounded-lg transition ${
-                    rejectionTab === t.id
+                    rejectionTab === tabId
                       ? 'bg-white text-slate-900 shadow-sm'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  {t.label}
+                  {t(`admin:analytics.rejections.tabs.${tabId}`)}
                 </button>
               ))}
             </div>
@@ -685,7 +682,7 @@ export default function AdminAnalyticsPage() {
 
           <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
             {(rejections[rejectionTab] || []).length === 0 ? (
-              <EmptyState title="No rejections recorded" description="Zero rejections detected for this verification gate." />
+              <EmptyState title={t('admin:analytics.rejections.emptyTitle')} description={t('admin:analytics.rejections.emptyDescription')} />
             ) : (
               (rejections[rejectionTab] || []).map((r, i) => (
                 <div key={r.code || i} className="p-3 bg-slate-50 rounded-xl flex items-center justify-between text-xs">
@@ -707,11 +704,11 @@ export default function AdminAnalyticsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Expiry Risk Distribution */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900 mb-1">Active Medicine Shelf-Life Health</h2>
-          <p className="text-xs text-slate-500 mb-4">Distribution by urgency threshold and 12-month expiry forecast</p>
+          <h2 className="text-base font-semibold text-slate-900 mb-1">{t('admin:analytics.expiry.title')}</h2>
+          <p className="text-xs text-slate-500 mb-4">{t('admin:analytics.expiry.subtitle')}</p>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
-            {expiryData &&
+            {expiryData?.distribution &&
               Object.entries(expiryData.distribution).map(([pKey, count]) => (
                 <div
                   key={pKey}
@@ -721,7 +718,7 @@ export default function AdminAnalyticsPage() {
                     className="w-2.5 h-2.5 rounded-full mb-1"
                     style={{ backgroundColor: PRIORITY_COLORS[pKey] || '#94a3b8' }}
                   />
-                  <span className="text-xs font-medium text-slate-600 capitalize">{pKey}</span>
+                  <span className="text-xs font-medium text-slate-600 capitalize">{t(`common:priorities.${pKey}`, { defaultValue: pKey })}</span>
                   <span className="text-base font-semibold text-slate-900">{formatNumberIndian(count)}</span>
                 </div>
               ))}
@@ -734,7 +731,7 @@ export default function AdminAnalyticsPage() {
                 <XAxis dataKey="label" stroke="#94a3b8" fontSize={10} />
                 <YAxis stroke="#94a3b8" fontSize={10} />
                 <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderRadius: 10, fontSize: 11 }} />
-                <Bar dataKey="count" name="Expiring Items" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="count" name={t('admin:analytics.expiry.expiringItemsSeries')} fill="#f59e0b" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -742,29 +739,33 @@ export default function AdminAnalyticsPage() {
 
         {/* Top Donated vs Requested Medicines */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900 mb-1">Most Donated vs Most Requested</h2>
-          <p className="text-xs text-slate-500 mb-4">Top medicine demands and supply patterns across listings</p>
+          <h2 className="text-base font-semibold text-slate-900 mb-1">{t('admin:analytics.topMedicines.title')}</h2>
+          <p className="text-xs text-slate-500 mb-4">{t('admin:analytics.topMedicines.subtitle')}</p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <h3 className="text-xs font-semibold text-teal-700  mb-2">Top Donated</h3>
+              <h3 className="text-xs font-semibold text-teal-700  mb-2">{t('admin:analytics.topMedicines.topDonated')}</h3>
               <div className="space-y-2">
-                {topMedicines.mostDonated.slice(0, 5).map((m, i) => (
+                {(topMedicines?.mostDonated || []).slice(0, 5).map((m, i) => (
                   <div key={i} className="flex justify-between items-center text-xs p-2 bg-slate-50 rounded-lg">
                     <span className="font-medium text-slate-800 truncate pr-2">{m.name}</span>
-                    <span className="font-semibold text-slate-600 shrink-0">{formatNumberIndian(m.donationsCount)} units</span>
+                    <span className="font-semibold text-slate-600 shrink-0">
+                      {t('admin:analytics.topMedicines.unitsCount', { count: formatNumberIndian(m.donationsCount) })}
+                    </span>
                   </div>
                 ))}
               </div>
             </div>
 
             <div>
-              <h3 className="text-xs font-semibold text-sky-700  mb-2">Top NGO Requirements</h3>
+              <h3 className="text-xs font-semibold text-sky-700  mb-2">{t('admin:analytics.topMedicines.topNgoReqs')}</h3>
               <div className="space-y-2">
-                {topMedicines.mostRequested.slice(0, 5).map((r, i) => (
+                {(topMedicines?.mostRequested || []).slice(0, 5).map((r, i) => (
                   <div key={i} className="flex justify-between items-center text-xs p-2 bg-slate-50 rounded-lg">
                     <span className="font-medium text-slate-800 truncate pr-2">{r.name}</span>
-                    <span className="font-semibold text-slate-600 shrink-0">{formatNumberIndian(r.totalNeeded)} req</span>
+                    <span className="font-semibold text-slate-600 shrink-0">
+                      {t('admin:analytics.topMedicines.reqCount', { count: formatNumberIndian(r.totalNeeded) })}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -777,26 +778,26 @@ export default function AdminAnalyticsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Verified NGO Performance */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900 mb-1">Verified Organizations Activity</h2>
-          <p className="text-xs text-slate-500 mb-4">Claim turnaround, acceptance rate, and items received</p>
+          <h2 className="text-base font-semibold text-slate-900 mb-1">{t('admin:analytics.orgs.title')}</h2>
+          <p className="text-xs text-slate-500 mb-4">{t('admin:analytics.orgs.subtitle')}</p>
 
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('admin:analytics.orgs.regionAria')}>
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
-                  <th className="py-2.5 px-3">Organization</th>
-                  <th className="py-2.5 px-3">City</th>
-                  <th className="py-2.5 px-3">Claims</th>
-                  <th className="py-2.5 px-3">Acceptance</th>
-                  <th className="py-2.5 px-3">Avg Response</th>
-                  <th className="py-2.5 px-3">Received</th>
+                  <th className="py-2.5 px-3">{t('admin:analytics.orgs.colOrg')}</th>
+                  <th className="py-2.5 px-3">{t('admin:analytics.orgs.colCity')}</th>
+                  <th className="py-2.5 px-3">{t('admin:analytics.orgs.colClaims')}</th>
+                  <th className="py-2.5 px-3">{t('admin:analytics.orgs.colAcceptance')}</th>
+                  <th className="py-2.5 px-3">{t('admin:analytics.orgs.colAvgResponse')}</th>
+                  <th className="py-2.5 px-3">{t('admin:analytics.orgs.colReceived')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {organizations.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="text-center py-4 text-text-muted">
-                      No verified organizations in this period
+                      {t('admin:analytics.orgs.empty')}
                     </td>
                   </tr>
                 ) : (
@@ -806,7 +807,7 @@ export default function AdminAnalyticsPage() {
                       <td className="py-2.5 px-3 text-slate-500">{org.city}</td>
                       <td className="py-2.5 px-3 text-slate-700">{org.claimsReceived}</td>
                       <td className="py-2.5 px-3 font-medium text-emerald-700">{org.acceptanceRate}%</td>
-                      <td className="py-2.5 px-3 text-slate-500">{org.avgResponseHours}h</td>
+                      <td className="py-2.5 px-3 text-slate-500">{t('admin:analytics.kpis.hoursValue', { hours: org.avgResponseHours })}</td>
                       <td className="py-2.5 px-3 font-semibold text-slate-900">{formatNumberIndian(org.itemsReceived)}</td>
                     </tr>
                   ))
@@ -818,26 +819,26 @@ export default function AdminAnalyticsPage() {
 
         {/* Pharmacist Verification Performance (Privacy Compliant) */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900 mb-1">Pharmacist Verification Activity</h2>
-          <p className="text-xs text-slate-500 mb-4">First name and pharmacy only (Zero personal contact PII)</p>
+          <h2 className="text-base font-semibold text-slate-900 mb-1">{t('admin:analytics.pharmacists.title')}</h2>
+          <p className="text-xs text-slate-500 mb-4">{t('admin:analytics.pharmacists.subtitle')}</p>
 
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('admin:analytics.pharmacists.regionAria')}>
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                 <tr>
-                  <th className="py-2.5 px-3">Pharmacist</th>
-                  <th className="py-2.5 px-3">Pharmacy</th>
-                  <th className="py-2.5 px-3">Decisions</th>
-                  <th className="py-2.5 px-3">Approved</th>
-                  <th className="py-2.5 px-3">More Info</th>
-                  <th className="py-2.5 px-3">Approval Rate</th>
+                  <th className="py-2.5 px-3">{t('admin:analytics.pharmacists.colPharmacist')}</th>
+                  <th className="py-2.5 px-3">{t('admin:analytics.pharmacists.colPharmacy')}</th>
+                  <th className="py-2.5 px-3">{t('admin:analytics.pharmacists.colDecisions')}</th>
+                  <th className="py-2.5 px-3">{t('admin:analytics.pharmacists.colApproved')}</th>
+                  <th className="py-2.5 px-3">{t('admin:analytics.pharmacists.colMoreInfo')}</th>
+                  <th className="py-2.5 px-3">{t('admin:analytics.pharmacists.colApprovalRate')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {pharmacists.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="text-center py-4 text-text-muted">
-                      No pharmacist verifications in this period
+                      {t('admin:analytics.pharmacists.empty')}
                     </td>
                   </tr>
                 ) : (
@@ -865,25 +866,27 @@ export default function AdminAnalyticsPage() {
           <div>
             <h2 className="text-base font-semibold text-slate-900 mb-1 flex items-center gap-2">
               <MapPin className="w-4 h-4 text-sky-600" />
-              <span>Geographic Coverage</span>
+              <span>{t('admin:analytics.geo.title')}</span>
             </h2>
-            <p className="text-xs text-slate-500">Privacy-rounded clusters (2 decimal places)</p>
+            <p className="text-xs text-slate-500">{t('admin:analytics.geo.subtitle')}</p>
           </div>
 
           <DensitySwitch
             points={geoData.mapPoints || []}
             height="h-52"
-            ariaLabel="Privacy-rounded regional donation density map"
+            ariaLabel={t('admin:analytics.geo.mapAria')}
           />
 
           <div className="space-y-2">
             {(geoData.donationCities || []).length === 0 ? (
-              <EmptyState title="No donations yet" description="City activity will appear as donations are listed." />
+              <EmptyState title={t('admin:analytics.geo.emptyTitle')} description={t('admin:analytics.geo.emptyDescription')} />
             ) : (
               (geoData.donationCities || []).slice(0, 5).map((c, idx) => (
                 <div key={idx} className="flex justify-between items-center text-xs p-2 bg-slate-50 rounded-lg">
                   <span className="font-semibold text-slate-800">{c.city}</span>
-                  <span className="font-semibold text-sky-700">{formatNumberIndian(c.count)} donations</span>
+                  <span className="font-semibold text-sky-700">
+                    {t('admin:analytics.geo.donationsCount', { count: formatNumberIndian(c.count) })}
+                  </span>
                 </div>
               ))
             )}
@@ -894,31 +897,31 @@ export default function AdminAnalyticsPage() {
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm lg:col-span-2">
           <h2 className="text-base font-semibold text-slate-900 mb-1 flex items-center gap-2">
             <Server className="w-4 h-4 text-emerald-700" />
-            <span>Platform Infrastructure & Security Health</span>
+            <span>{t('admin:analytics.system.title')}</span>
           </h2>
-          <p className="text-xs text-slate-500 mb-4">Live collection volumes, cron jobs, and authentication defense</p>
+          <p className="text-xs text-slate-500 mb-4">{t('admin:analytics.system.subtitle')}</p>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
             <div className="p-3 bg-slate-50 rounded-xl">
-              <span className="text-xs text-slate-500">Total Users</span>
+              <span className="text-xs text-slate-500">{t('admin:analytics.system.totalUsers')}</span>
               <div className="text-lg font-semibold text-slate-900">
                 {formatNumberIndian(systemHealth?.collections?.users || 0)}
               </div>
             </div>
             <div className="p-3 bg-slate-50 rounded-xl">
-              <span className="text-xs text-slate-500">Transfers Tracked</span>
+              <span className="text-xs text-slate-500">{t('admin:analytics.system.transfersTracked')}</span>
               <div className="text-lg font-semibold text-slate-900">
                 {formatNumberIndian(systemHealth?.collections?.transfers || 0)}
               </div>
             </div>
             <div className="p-3 bg-slate-50 rounded-xl">
-              <span className="text-xs text-slate-500">Custody Hashes</span>
+              <span className="text-xs text-slate-500">{t('admin:analytics.system.custodyHashes')}</span>
               <div className="text-lg font-semibold text-slate-900">
                 {formatNumberIndian(systemHealth?.collections?.custodyEvents || 0)}
               </div>
             </div>
             <div className="p-3 bg-slate-50 rounded-xl">
-              <span className="text-xs text-slate-500">Unread Notifications</span>
+              <span className="text-xs text-slate-500">{t('admin:analytics.system.unreadNotifications')}</span>
               <div className="text-lg font-semibold text-amber-600">
                 {formatNumberIndian(systemHealth?.unreadNotificationsTotal || 0)}
               </div>
@@ -927,33 +930,33 @@ export default function AdminAnalyticsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="p-3 border border-slate-100 rounded-xl">
-              <span className="font-semibold text-slate-700 block mb-1">Last Automated Expiry Job</span>
+              <span className="font-semibold text-slate-700 block mb-1">{t('admin:analytics.system.lastExpiryJob')}</span>
               {systemHealth?.lastExpiryJob ? (
                 <div className="space-y-0.5 text-slate-600">
                   <div>
-                    Status:{' '}
+                    {t('admin:analytics.system.statusLabel')}{' '}
                     <span className="font-semibold text-emerald-700 uppercase">
-                      {systemHealth.lastExpiryJob.status}
+                      {t(`common:statuses.${systemHealth.lastExpiryJob.status}`, { defaultValue: systemHealth.lastExpiryJob.status })}
                     </span>
                   </div>
-                  <div>Started: {formatDateIST(systemHealth.lastExpiryJob.startedAt)}</div>
-                  <div>Duration: {systemHealth.lastExpiryJob.durationMs}ms</div>
+                  <div>{t('admin:analytics.system.startedLabel', { date: formatDateIST(systemHealth.lastExpiryJob.startedAt) })}</div>
+                  <div>{t('admin:analytics.system.durationLabel', { ms: systemHealth.lastExpiryJob.durationMs })}</div>
                   <div>
-                    Newly Expired: {systemHealth.lastExpiryJob.stats?.newlyExpired || 0} items
+                    {t('admin:analytics.system.newlyExpiredLabel', { count: systemHealth.lastExpiryJob.stats?.newlyExpired || 0 })}
                   </div>
                 </div>
               ) : (
-                <span className="text-text-muted">No job runs recorded yet</span>
+                <span className="text-text-muted">{t('admin:analytics.system.noJobRuns')}</span>
               )}
             </div>
 
             <div className="p-3 border border-slate-100 rounded-xl">
-              <span className="font-semibold text-slate-700 block mb-1">Security Defense (24h)</span>
+              <span className="font-semibold text-slate-700 block mb-1">{t('admin:analytics.system.securityDefense')}</span>
               <div className="space-y-0.5 text-slate-600">
-                <div>Audit Logs Logged: {formatNumberIndian(systemHealth?.security?.auditEntriesLast24h || 0)}</div>
-                <div>Failed Logins (24h): {formatNumberIndian(systemHealth?.security?.failedLoginsLast24h || 0)}</div>
-                <div>Suspended Accounts: {formatNumberIndian(systemHealth?.security?.suspendedUsers || 0)}</div>
-                <div>Blocked Accounts: {formatNumberIndian(systemHealth?.security?.blockedUsers || 0)}</div>
+                <div>{t('admin:analytics.system.auditLogsLogged', { count: formatNumberIndian(systemHealth?.security?.auditEntriesLast24h || 0) })}</div>
+                <div>{t('admin:analytics.system.failedLogins', { count: formatNumberIndian(systemHealth?.security?.failedLoginsLast24h || 0) })}</div>
+                <div>{t('admin:analytics.system.suspendedAccounts', { count: formatNumberIndian(systemHealth?.security?.suspendedUsers || 0) })}</div>
+                <div>{t('admin:analytics.system.blockedAccounts', { count: formatNumberIndian(systemHealth?.security?.blockedUsers || 0) })}</div>
               </div>
             </div>
           </div>

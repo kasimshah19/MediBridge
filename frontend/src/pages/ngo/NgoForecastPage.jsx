@@ -1,4 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
 import { useNavigate } from 'react-router-dom';
 import { BarChart3, PlusCircle, RefreshCw } from 'lucide-react';
 import PageHeader from '../../components/layout/PageHeader';
@@ -22,7 +25,10 @@ import {
 } from '../../api/forecast.api';
 
 export default function NgoForecastPage() {
+  const { t } = useTranslation('ngo');
   const navigate = useNavigate();
+
+  usePageMeta({ title: t('forecast.pageTitle') });
 
   const [granularity, setGranularity] = useState('month');
   const [publicForecastCfg, setPublicForecastCfg] = useState(null);
@@ -52,7 +58,7 @@ export default function NgoForecastPage() {
       const firstReady = list.find((m) => m.status === 'ready') || list[0] || null;
       setSelectedKey(firstReady ? firstReady.nameKey : null);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to load organization demand forecast.');
+      setError(getApiErrorMessage(err, t('forecast.loadError')));
     } finally {
       setLoading(false);
     }
@@ -99,8 +105,8 @@ export default function NgoForecastPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Demand Forecast"
-        subtitle="Statistical demand outlook computed solely from your organization's historical MediBridge requirements."
+        title={t('forecast.title')}
+        subtitle={t('forecast.subtitle')}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
@@ -113,7 +119,7 @@ export default function NgoForecastPage() {
                     : 'text-slate-700 hover:bg-slate-50'
                 }`}
               >
-                Monthly
+                {t('forecast.monthly')}
               </button>
               <button
                 type="button"
@@ -124,7 +130,7 @@ export default function NgoForecastPage() {
                     : 'text-slate-700 hover:bg-slate-50'
                 }`}
               >
-                Weekly
+                {t('forecast.weekly')}
               </button>
             </div>
             <Button
@@ -135,7 +141,7 @@ export default function NgoForecastPage() {
               className="min-h-[44px]"
             >
               <RefreshCw size={14} />
-              Refresh
+              {t('forecast.refresh')}
             </Button>
           </div>
         }
@@ -149,7 +155,7 @@ export default function NgoForecastPage() {
           <Skeleton className="h-64 w-full rounded-2xl" />
         </div>
       ) : error ? (
-        <RequestError title="Unable to load Demand Forecast" message={error} onRetry={loadForecast} />
+        <RequestError title={t('forecast.errTitle')} message={error} onRetry={loadForecast} />
       ) : (
         <>
           <DataHealthCard
@@ -160,19 +166,19 @@ export default function NgoForecastPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <StatCard
-              title="Requirements (6m)"
+              title={t('forecast.statReqTitle')}
               value={summary?.totalsLast6Months?.requirementsCreated ?? 0}
-              description="Requests submitted"
+              description={t('forecast.statReqDesc')}
             />
             <StatCard
-              title="Units requested (6m)"
+              title={t('forecast.statUnitsReqTitle')}
               value={summary?.totalsLast6Months?.unitsRequested ?? 0}
-              description="Declared demand volume"
+              description={t('forecast.statUnitsReqDesc')}
             />
             <StatCard
-              title="Units received (6m)"
+              title={t('forecast.statUnitsRecTitle')}
               value={summary?.totalsLast6Months?.unitsReceived ?? 0}
-              description="Confirmed handover receipts"
+              description={t('forecast.statUnitsRecDesc')}
             />
           </div>
 
@@ -183,7 +189,7 @@ export default function NgoForecastPage() {
                 <Card className="p-5 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold text-slate-900">
-                      Recorded history: {firstHistoryMed.displayName}
+                      {t('forecast.recordedHistory', { name: firstHistoryMed.displayName })}
                     </h3>
                     <ReliabilityBadge reliability="insufficient" />
                   </div>
@@ -202,7 +208,7 @@ export default function NgoForecastPage() {
                 <Card className="overflow-hidden">
                   <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2">
                     <BarChart3 size={16} className="text-teal-700" aria-hidden="true" />
-                    <h3 className="text-sm font-semibold text-slate-900">Organization medicines</h3>
+                    <h3 className="text-sm font-semibold text-slate-900">{t('forecast.orgMedicinesTitle')}</h3>
                   </div>
                   <div className="divide-y divide-slate-100">
                     {medicines.map((med) => {
@@ -222,10 +228,10 @@ export default function NgoForecastPage() {
                             </span>
                             {med.status === 'ready' && med.nextPeriod ? (
                               <span className="font-mono text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">
-                                Est: {med.nextPeriod.estimate} units
+                                {t('forecast.estUnitsBadge', { estimate: med.nextPeriod.estimate })}
                               </span>
                             ) : (
-                              <span className="text-xs text-slate-500">Collecting data</span>
+                              <span className="text-xs text-slate-500">{t('forecast.collectingData')}</span>
                             )}
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
@@ -270,7 +276,7 @@ export default function NgoForecastPage() {
                           className="min-h-[44px]"
                         >
                           <PlusCircle size={15} />
-                          Create requirement from estimate
+                          {t('forecast.createReqBtn')}
                         </Button>
                       )}
                     </div>
@@ -301,8 +307,8 @@ export default function NgoForecastPage() {
 
                         <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
                           {detail.seasonal?.status === 'ready'
-                            ? 'Seasonal index applied using 24+ monthly buckets.'
-                            : 'Seasonal pattern needs 24 months of data.'}
+                            ? t('forecast.seasonalReady')
+                            : t('forecast.seasonalInsufficient')}
                         </div>
                       </>
                     )}

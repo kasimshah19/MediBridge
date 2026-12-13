@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   CheckCircle2,
   XCircle,
@@ -14,24 +15,25 @@ import ChecklistToggle, { CHECKLIST_ITEMS } from './ChecklistToggle';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import Button from '../ui/Button';
 import { submitMedicineDecision } from '../../api/verification.api';
+import { getApiErrorMessage } from '../../utils/apiError';
 
-const REJECTION_REASONS = [
-  { value: 'PACKAGING_COMPROMISED', label: 'Packaging compromised, torn, or opened' },
-  { value: 'BATCH_UNVERIFIABLE', label: 'Batch number unverifiable, illegible, or mismatched' },
-  { value: 'EXPIRY_INVALID_OR_UNREADABLE', label: 'Expiry date invalid, unreadable, or missing' },
-  { value: 'STORAGE_UNRELIABLE', label: 'Storage history unreliable or exposed to extreme heat/moisture' },
-  { value: 'SUSPECTED_COUNTERFEIT_OR_TAMPERED', label: 'Suspected counterfeit, altered, or tampered product' },
-  { value: 'POLICY_INELIGIBLE', label: 'Ineligible under medicine donation policy (Schedule X/cold-chain)' },
-  { value: 'OTHER', label: 'Other clinical, quality, or regulatory concern' },
+const REJECTION_REASON_CODES = [
+  'PACKAGING_COMPROMISED',
+  'BATCH_UNVERIFIABLE',
+  'EXPIRY_INVALID_OR_UNREADABLE',
+  'STORAGE_UNRELIABLE',
+  'SUSPECTED_COUNTERFEIT_OR_TAMPERED',
+  'POLICY_INELIGIBLE',
+  'OTHER',
 ];
 
-const MORE_INFO_TYPES = [
-  { value: 'clearer_batch_photo', label: 'Clearer batch photo' },
-  { value: 'clearer_expiry_photo', label: 'Clearer expiry photo' },
-  { value: 'packaging_photos', label: 'Full packaging photos' },
-  { value: 'storage_details', label: 'Storage details' },
-  { value: 'source_details', label: 'Source / pharmacy bill' },
-  { value: 'other', label: 'Other clarification' },
+const MORE_INFO_TYPE_VALUES = [
+  'clearer_batch_photo',
+  'clearer_expiry_photo',
+  'packaging_photos',
+  'storage_details',
+  'source_details',
+  'other',
 ];
 
 export default function VerificationPanel({
@@ -40,6 +42,7 @@ export default function VerificationPanel({
   onDecisionSuccess,
   className = '',
 }) {
+  const { t } = useTranslation('pharmacist');
   const [decision, setDecision] = useState(null); // 'approved' | 'rejected' | 'more_info_requested'
   const [checklist, setChecklist] = useState({
     packagingIntact: false,
@@ -81,9 +84,9 @@ export default function VerificationPanel({
     return (
       <div className="p-8 rounded-2xl border border-slate-200 bg-white text-center text-slate-500 space-y-2">
         <ShieldCheck size={32} className="mx-auto text-slate-300" />
-        <p className="font-semibold text-slate-700">No Item Selected</p>
+        <p className="font-semibold text-slate-700">{t('verification.panel.noItemSelected')}</p>
         <p className="text-xs text-text-muted">
-          Select a pending medicine from the left list to record verification decisions.
+          {t('verification.panel.noItemSelectedDesc')}
         </p>
       </div>
     );
@@ -133,7 +136,7 @@ export default function VerificationPanel({
       }
     } catch (err) {
       console.error('Decision submission error:', err);
-      const msg = err.response?.data?.message || err.message || 'Failed to submit decision.';
+      const msg = getApiErrorMessage(err, t('verification.panel.submitErrorFallback'));
       setServerError(msg);
       setShowConfirmModal(false);
     } finally {
@@ -148,13 +151,14 @@ export default function VerificationPanel({
       {/* Header */}
       <div className="border-b border-slate-100 pb-4">
         <span className="text-xs font-semibold  text-primary-700 block mb-0.5">
-          Active Clinical Review
+          {t('verification.panel.activeHeader')}
         </span>
         <h3 className="text-base sm:text-lg font-semibold text-slate-900 leading-snug">
           {item.name}
         </h3>
         <p className="text-xs text-slate-500 font-mono mt-0.5">
-          Batch: {item.batchNumber || '—'} • Qty: {item.quantity} {item.unit}
+          {t('verification.itemCard.batchLabel', { batch: item.batchNumber || '—' })} •{' '}
+          {t('verification.itemCard.qtyLabel')} {item.quantity} {item.unit}
         </p>
       </div>
 
@@ -175,7 +179,7 @@ export default function VerificationPanel({
       {/* Decision Selection: 3 Cards */}
       <div className="space-y-2 pt-2 border-t border-slate-100">
         <label className="block text-xs font-semibold text-slate-700">
-          Verification Decision
+          {t('verification.panel.decisionLabel')}
         </label>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -192,14 +196,14 @@ export default function VerificationPanel({
           >
             <div className="flex items-center gap-1.5 text-emerald-700 font-semibold text-xs">
               <CheckCircle2 size={16} />
-              <span>Approve</span>
+              <span>{t('verification.panel.approve')}</span>
             </div>
             <p className="text-xs text-slate-500 mt-1 leading-tight">
-              Eligible for distribution
+              {t('verification.panel.approveDesc')}
             </p>
             {!allChecksPassed && decision === 'approved' && (
               <span className="text-xs text-amber-700 font-medium block mt-1.5">
-                Requires all 6 checks
+                {t('verification.panel.requires6Checks')}
               </span>
             )}
           </button>
@@ -217,10 +221,10 @@ export default function VerificationPanel({
           >
             <div className="flex items-center gap-1.5 text-rose-700 font-semibold text-xs">
               <XCircle size={16} />
-              <span>Reject</span>
+              <span>{t('verification.panel.reject')}</span>
             </div>
             <p className="text-xs text-slate-500 mt-1 leading-tight">
-              Clinical safety violation
+              {t('verification.panel.rejectDesc')}
             </p>
           </button>
 
@@ -237,10 +241,10 @@ export default function VerificationPanel({
           >
             <div className="flex items-center gap-1.5 text-amber-700 font-semibold text-xs">
               <HelpCircle size={16} />
-              <span>Clarification</span>
+              <span>{t('verification.panel.clarification')}</span>
             </div>
             <p className="text-xs text-slate-500 mt-1 leading-tight">
-              Ask donor for details
+              {t('verification.panel.clarificationDesc')}
             </p>
           </button>
         </div>
@@ -251,18 +255,18 @@ export default function VerificationPanel({
         <div className="p-4 rounded-2xl bg-rose-50/50 border border-rose-100 space-y-3 animate-fade-in text-xs">
           <div>
             <label className="block font-semibold text-rose-950 mb-1">
-              Rejection Reason Code <span className="text-rose-600">*</span>
+              {t('verification.panel.rejectionCodeLabel')} <span className="text-rose-600">*</span>
             </label>
             <select
-              aria-label="Rejection Reason Code"
+              aria-label={t('verification.panel.rejectionCodeAria')}
               value={reasonCode}
               onChange={(e) => setReasonCode(e.target.value)}
               className="w-full px-3 py-2 text-xs rounded-xl border border-rose-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
             >
-              <option value="">Select reason code...</option>
-              {REJECTION_REASONS.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
+              <option value="">{t('verification.panel.selectReasonPlaceholder')}</option>
+              {REJECTION_REASON_CODES.map((code) => (
+                <option key={code} value={code}>
+                  {t(`verification.panel.rejectionReasons.${code}`)}
                 </option>
               ))}
             </select>
@@ -271,17 +275,17 @@ export default function VerificationPanel({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="font-semibold text-rose-950">
-                Clinical Note <span className="text-rose-600">*</span>
+                {t('verification.panel.clinicalNoteLabel')} <span className="text-rose-600">*</span>
               </label>
               <span className="text-xs text-text-muted">
-                {reason.length} / 500 (min 10)
+                {t('verification.panel.charMin', { count: reason.length })}
               </span>
             </div>
             <textarea
               rows={3}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Provide a clear, respectful clinical explanation of why this item cannot be accepted..."
+              placeholder={t('verification.panel.clinicalNotePlaceholder')}
               className="w-full p-2.5 text-xs rounded-xl border border-rose-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500/30 resize-none"
             />
           </div>
@@ -292,23 +296,23 @@ export default function VerificationPanel({
         <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-100 space-y-3 animate-fade-in text-xs">
           <div>
             <label className="block font-semibold text-amber-950 mb-1.5">
-              Requested Information Types <span className="text-amber-600">*</span>
+              {t('verification.panel.requestedTypesLabel')} <span className="text-amber-600">*</span>
             </label>
             <div className="flex flex-wrap gap-1.5">
-              {MORE_INFO_TYPES.map((t) => {
-                const isSelectedType = requestedTypes.includes(t.value);
+              {MORE_INFO_TYPE_VALUES.map((val) => {
+                const isSelectedType = requestedTypes.includes(val);
                 return (
                   <button
-                    key={t.value}
+                    key={val}
                     type="button"
-                    onClick={() => handleToggleRequestType(t.value)}
+                    onClick={() => handleToggleRequestType(val)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
                       isSelectedType
                         ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
                         : 'bg-white text-slate-700 border-amber-200 hover:border-amber-300'
                     }`}
                   >
-                    {t.label}
+                    {t(`verification.panel.moreInfoTypes.${val}`)}
                   </button>
                 );
               })}
@@ -318,17 +322,17 @@ export default function VerificationPanel({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="font-semibold text-amber-950">
-                Specific Question for Donor <span className="text-amber-600">*</span>
+                {t('verification.panel.questionLabel')} <span className="text-amber-600">*</span>
               </label>
               <span className="text-xs text-text-muted">
-                {question.length} / 500 (min 10)
+                {t('verification.panel.charMin', { count: question.length })}
               </span>
             </div>
             <textarea
               rows={3}
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="e.g. Please provide a close-up photo showing the printed batch number and expiry date clearly..."
+              placeholder={t('verification.panel.questionPlaceholder')}
               className="w-full p-2.5 text-xs rounded-xl border border-amber-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/30 resize-none"
             />
           </div>
@@ -351,15 +355,15 @@ export default function VerificationPanel({
               : 'bg-slate-400'
           }`}
         >
-          {decision === 'approved' && 'Confirm Clinical Approval'}
-          {decision === 'rejected' && 'Submit Rejection'}
-          {decision === 'more_info_requested' && 'Send Clarification Request'}
-          {!decision && 'Select Decision Above'}
+          {decision === 'approved' && t('verification.panel.submitApprove')}
+          {decision === 'rejected' && t('verification.panel.submitReject')}
+          {decision === 'more_info_requested' && t('verification.panel.submitMoreInfo')}
+          {!decision && t('verification.panel.selectDecisionPlaceholder')}
         </Button>
 
         {!isClaimedByMe && (
           <p className="text-xs text-text-muted text-center mt-2">
-            You must hold an active claim on this donation to record decisions.
+            {t('verification.panel.mustHoldClaim')}
           </p>
         )}
       </div>
@@ -379,26 +383,28 @@ export default function VerificationPanel({
         }
         title={
           decision === 'approved'
-            ? `Approve ${item.name}?`
+            ? t('verification.panel.confirmApproveTitle', { name: item.name })
             : decision === 'rejected'
-            ? `Reject ${item.name}?`
-            : `Request Clarification for ${item.name}?`
+            ? t('verification.panel.confirmRejectTitle', { name: item.name })
+            : t('verification.panel.confirmMoreInfoTitle', { name: item.name })
         }
         description={
           decision === 'approved'
-            ? `Are you sure you want to approve batch ${item.batchNumber}? It will be added to viable inventory for NGO allocation.`
+            ? t('verification.panel.confirmApproveDesc', { batch: item.batchNumber })
             : decision === 'rejected'
-            ? `Are you sure you want to reject this item? The donor will be notified with reason "${
-                REJECTION_REASONS.find((r) => r.value === reasonCode)?.label || reasonCode
-              }".`
-            : `Send clarification inquiry to the donor? The item will be placed on hold until the donor provides the requested details.`
+            ? t('verification.panel.confirmRejectDesc', {
+                reason: reasonCode
+                  ? t(`verification.panel.rejectionReasons.${reasonCode}`, { defaultValue: reasonCode })
+                  : '',
+              })
+            : t('verification.panel.confirmMoreInfoDesc')
         }
         confirmText={
           decision === 'approved'
-            ? 'Approve Item'
+            ? t('verification.panel.confirmApproveBtn')
             : decision === 'rejected'
-            ? 'Confirm Rejection'
-            : 'Send Inquiry'
+            ? t('verification.panel.confirmRejectBtn')
+            : t('verification.panel.confirmMoreInfoBtn')
         }
       />
     </div>

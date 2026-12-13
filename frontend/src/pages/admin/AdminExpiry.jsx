@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Calendar,
   Search,
-  Filter,
   ArrowUpDown,
-  ExternalLink,
   Play,
   Clock,
   ShieldCheck,
@@ -34,8 +33,14 @@ import ExpiryCountdown from '../../components/common/ExpiryCountdown.jsx';
 import PriorityFilterChips from '../../components/common/PriorityFilterChips.jsx';
 import PriorityLegendPopover from '../../components/common/PriorityLegendPopover.jsx';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
+import usePageMeta from '../../hooks/usePageMeta.js';
+import { getApiErrorMessage } from '../../utils/apiError.js';
+import { getIntlLocale } from '../../i18n/index.js';
 
 export default function AdminExpiry() {
+  const { t, i18n } = useTranslation(['admin', 'common']);
+  usePageMeta({ title: t('admin:expiry.pageTitle'), noIndex: true });
+  const intlLocale = getIntlLocale(i18n.language);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const priorityParam = searchParams.get('priority') || 'all';
@@ -180,7 +185,7 @@ export default function AdminExpiry() {
       const res = await runAdminExpiryCheck({ dryRun: true });
       setDryRunResult(res.data);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Dry run failed to execute');
+      toast.error(getApiErrorMessage(err, t('admin:expiry.toasts.dryRunFailed')));
     } finally {
       setDryRunLoading(false);
     }
@@ -192,14 +197,17 @@ export default function AdminExpiry() {
     try {
       const res = await runAdminExpiryCheck({ dryRun: false });
       toast.success(
-        `Expiry check completed! Newly expired: ${res.data.stats?.newlyExpired || 0}, Priority updated: ${res.data.stats?.priorityChanged || 0}`
+        t('admin:expiry.toasts.completed', {
+          newlyExpired: res.data.stats?.newlyExpired || 0,
+          priorityChanged: res.data.stats?.priorityChanged || 0,
+        })
       );
       setIsModalOpen(false);
       loadOverview();
       loadItems();
       loadJobHealth();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Expiry execution failed');
+      toast.error(getApiErrorMessage(err, t('admin:expiry.toasts.execFailed')));
     } finally {
       setRealRunLoading(false);
     }
@@ -214,12 +222,12 @@ export default function AdminExpiry() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-medium text-slate-900 tracking-tight">
-              National Expiry Oversight
+              {t('admin:expiry.title')}
             </h1>
             <PriorityLegendPopover />
           </div>
           <p className="text-sm text-text-muted mt-0.5">
-            Cross-donor shelf-life monitoring, automated system jobs, and redistribution prioritization.
+            {t('admin:expiry.subtitle')}
           </p>
         </div>
 
@@ -229,7 +237,7 @@ export default function AdminExpiry() {
           className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white font-medium text-sm transition-colors self-start sm:self-auto cursor-pointer"
         >
           <Play size={16} className="fill-current" />
-          <span>Run Expiry Check</span>
+          <span>{t('admin:expiry.runCheckButton')}</span>
         </button>
       </div>
 
@@ -243,15 +251,15 @@ export default function AdminExpiry() {
               </span>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-semibold text-slate-900">Scheduled Expiry Job Health</h3>
+                  <h3 className="text-base font-semibold text-slate-900">{t('admin:expiry.cron.title')}</h3>
                   {jobHealth.isStale && (
                     <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
-                      Last run &gt; 26h ago
+                      {t('admin:expiry.cron.staleBadge')}
                     </span>
                   )}
                 </div>
                 <p className="text-xs text-text-muted">
-                  Daily automated background daemon with idempotent bulk evaluation and multi-level alert stamping.
+                  {t('admin:expiry.cron.subtitle')}
                 </p>
               </div>
             </div>
@@ -269,61 +277,64 @@ export default function AdminExpiry() {
                     jobHealth.cronEnabled ? 'bg-emerald-500 ' : 'bg-slate-400'
                   }`}
                 />
-                {jobHealth.cronEnabled ? 'Internal Cron Active' : 'Internal Cron Disabled'}
+                {jobHealth.cronEnabled ? t('admin:expiry.cron.active') : t('admin:expiry.cron.disabled')}
               </span>
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-text-muted text-xs block">Last Execution</span>
+              <span className="text-text-muted text-xs block">{t('admin:expiry.cron.lastExecution')}</span>
               <span className="font-semibold text-slate-900 mt-0.5 block">
                 {jobHealth.lastRun?.startedAt
-                  ? new Date(jobHealth.lastRun.startedAt).toLocaleString('en-IN', {
+                  ? new Date(jobHealth.lastRun.startedAt).toLocaleString(intlLocale, {
                       timeZone: 'Asia/Kolkata',
                       dateStyle: 'short',
                       timeStyle: 'short',
                     })
-                  : 'Never'}
+                  : t('admin:expiry.cron.never')}
               </span>
               <span className="text-xs text-slate-500 mt-0.5 block">
-                Trigger: {jobHealth.lastRun?.trigger || 'N/A'} ({jobHealth.lastRun?.durationMs || 0}ms)
+                {t('admin:expiry.cron.triggerLine', {
+                  trigger: jobHealth.lastRun?.trigger || t('admin:expiry.cron.notAvailable'),
+                  duration: jobHealth.lastRun?.durationMs || 0,
+                })}
               </span>
             </div>
 
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-text-muted text-xs block">Next Scheduled Run</span>
+              <span className="text-text-muted text-xs block">{t('admin:expiry.cron.nextScheduledRun')}</span>
               <span className="font-semibold text-slate-900 mt-0.5 block">
                 {jobHealth.nextScheduledRun
-                  ? new Date(jobHealth.nextScheduledRun).toLocaleString('en-IN', {
+                  ? new Date(jobHealth.nextScheduledRun).toLocaleString(intlLocale, {
                       timeZone: 'Asia/Kolkata',
                       dateStyle: 'short',
                       timeStyle: 'short',
                     })
-                  : 'N/A'}
+                  : t('admin:expiry.cron.notAvailable')}
               </span>
               <span className="text-xs text-slate-500 mt-0.5 block">
-                Schedule: {jobHealth.cronSchedule} (Asia/Kolkata)
+                {t('admin:expiry.cron.scheduleLine', { schedule: jobHealth.cronSchedule })}
               </span>
             </div>
 
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-text-muted text-xs block">Last Scanned / Expired</span>
+              <span className="text-text-muted text-xs block">{t('admin:expiry.cron.lastScannedExpired')}</span>
               <span className="font-semibold text-slate-900 mt-0.5 block">
-                {jobHealth.lastRun?.stats?.scanned || 0} scanned
+                {t('admin:expiry.cron.scannedCount', { count: jobHealth.lastRun?.stats?.scanned || 0 })}
               </span>
               <span className="text-xs text-rose-600 font-semibold mt-0.5 block">
-                {jobHealth.lastRun?.stats?.newlyExpired || 0} newly expired
+                {t('admin:expiry.cron.newlyExpiredCount', { count: jobHealth.lastRun?.stats?.newlyExpired || 0 })}
               </span>
             </div>
 
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-text-muted text-xs block">Priority Updated / Alerts</span>
+              <span className="text-text-muted text-xs block">{t('admin:expiry.cron.priorityAlerts')}</span>
               <span className="font-semibold text-slate-900 mt-0.5 block">
-                {jobHealth.lastRun?.stats?.priorityChanged || 0} updated
+                {t('admin:expiry.cron.updatedCount', { count: jobHealth.lastRun?.stats?.priorityChanged || 0 })}
               </span>
               <span className="text-xs text-sky-600 font-semibold mt-0.5 block">
-                {jobHealth.lastRun?.stats?.notificationsCreated || 0} notifications
+                {t('admin:expiry.cron.notificationsCount', { count: jobHealth.lastRun?.stats?.notificationsCreated || 0 })}
               </span>
             </div>
           </div>
@@ -335,9 +346,9 @@ export default function AdminExpiry() {
         {[
           {
             key: 'critical',
-            label: 'Critical Priority',
+            label: t('admin:expiry.cards.criticalLabel'),
             count: summary?.critical ?? 0,
-            sub: '≤ 30 days left',
+            sub: t('admin:expiry.cards.criticalSub'),
             icon: AlertTriangle,
             activeColor: 'ring-2 ring-rose-500 bg-rose-50/60',
             iconBg: 'bg-rose-100 text-rose-600',
@@ -345,9 +356,9 @@ export default function AdminExpiry() {
           },
           {
             key: 'high',
-            label: 'High Priority',
+            label: t('admin:expiry.cards.highLabel'),
             count: summary?.high ?? 0,
-            sub: '31 - 90 days',
+            sub: t('admin:expiry.cards.highSub'),
             icon: Clock,
             activeColor: 'ring-2 ring-amber-500 bg-amber-50/60',
             iconBg: 'bg-amber-100 text-amber-600',
@@ -355,9 +366,9 @@ export default function AdminExpiry() {
           },
           {
             key: 'medium',
-            label: 'Medium Priority',
+            label: t('admin:expiry.cards.mediumLabel'),
             count: summary?.medium ?? 0,
-            sub: '91 - 180 days',
+            sub: t('admin:expiry.cards.mediumSub'),
             icon: Clock,
             activeColor: 'ring-2 ring-sky-500 bg-sky-50/60',
             iconBg: 'bg-sky-100 text-sky-600',
@@ -365,9 +376,9 @@ export default function AdminExpiry() {
           },
           {
             key: 'normal',
-            label: 'Normal Priority',
+            label: t('admin:expiry.cards.normalLabel'),
             count: summary?.normal ?? 0,
-            sub: '> 180 days',
+            sub: t('admin:expiry.cards.normalSub'),
             icon: ShieldCheck,
             activeColor: 'ring-2 ring-emerald-500 bg-emerald-50/60',
             iconBg: 'bg-emerald-100 text-emerald-700',
@@ -375,9 +386,9 @@ export default function AdminExpiry() {
           },
           {
             key: 'expired',
-            label: 'Expired',
+            label: t('admin:expiry.cards.expiredLabel'),
             count: summary?.expiredTotal ?? 0,
-            sub: 'Past shelf life',
+            sub: t('admin:expiry.cards.expiredSub'),
             icon: XCircle,
             activeColor: 'ring-2 ring-slate-500 bg-slate-100/70',
             iconBg: 'bg-slate-200 text-slate-700',
@@ -425,18 +436,18 @@ export default function AdminExpiry() {
               <BarChart2 size={18} />
             </span>
             <div>
-              <h3 className="text-base font-semibold text-slate-900">National 12-Month Expiry Timeline</h3>
+              <h3 className="text-base font-semibold text-slate-900">{t('admin:expiry.timeline.title')}</h3>
               <p className="text-xs text-text-muted">
-                Aggregated monthly expiry projections across all active donations nationwide.
+                {t('admin:expiry.timeline.subtitle')}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 self-end sm:self-auto text-xs text-text-muted">
-            <span className="inline-block w-2.5 h-2.5 rounded-xs bg-rose-500" /> Critical
-            <span className="inline-block w-2.5 h-2.5 rounded-xs bg-amber-500 ml-1.5" /> High
-            <span className="inline-block w-2.5 h-2.5 rounded-xs bg-sky-500 ml-1.5" /> Medium
-            <span className="inline-block w-2.5 h-2.5 rounded-xs bg-emerald-500 ml-1.5" /> Normal
+            <span className="inline-block w-2.5 h-2.5 rounded-xs bg-rose-500" /> {t('admin:expiry.timeline.legendCritical')}
+            <span className="inline-block w-2.5 h-2.5 rounded-xs bg-amber-500 ml-1.5" /> {t('admin:expiry.timeline.legendHigh')}
+            <span className="inline-block w-2.5 h-2.5 rounded-xs bg-sky-500 ml-1.5" /> {t('admin:expiry.timeline.legendMedium')}
+            <span className="inline-block w-2.5 h-2.5 rounded-xs bg-emerald-500 ml-1.5" /> {t('admin:expiry.timeline.legendNormal')}
           </div>
         </div>
 
@@ -455,17 +466,17 @@ export default function AdminExpiry() {
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="critical" name="Critical (≤30d)" stackId="a" fill="#E11D48" />
-                <Bar dataKey="high" name="High (31-90d)" stackId="a" fill="#D97706" />
-                <Bar dataKey="medium" name="Medium (91-180d)" stackId="a" fill="#0EA5E9" />
-                <Bar dataKey="normal" name="Normal (>180d)" stackId="a" fill="#0D9488" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="critical" name={t('admin:expiry.timeline.seriesCritical')} stackId="a" fill="#E11D48" />
+                <Bar dataKey="high" name={t('admin:expiry.timeline.seriesHigh')} stackId="a" fill="#D97706" />
+                <Bar dataKey="medium" name={t('admin:expiry.timeline.seriesMedium')} stackId="a" fill="#0EA5E9" />
+                <Bar dataKey="normal" name={t('admin:expiry.timeline.seriesNormal')} stackId="a" fill="#0D9488" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         ) : (
           <div className="py-12 text-center text-text-muted text-xs">
             <Calendar size={32} className="mx-auto mb-2 opacity-50 text-slate-300" />
-            No active medicine shelf-life records available yet.
+            {t('admin:expiry.timeline.empty')}
           </div>
         )}
       </div>
@@ -496,7 +507,7 @@ export default function AdminExpiry() {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 self-end lg:self-center cursor-pointer transition-colors"
           >
             <RefreshCw size={13} className={itemsLoading ? 'animate-spin' : ''} />
-            <span>Refresh</span>
+            <span>{t('admin:expiry.filters.refresh')}</span>
           </button>
         </div>
 
@@ -510,33 +521,33 @@ export default function AdminExpiry() {
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search across all donations by medicine name, generic name, batch, or code..."
+              placeholder={t('admin:expiry.filters.searchPlaceholder')}
               className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary-400/40"
             />
           </div>
 
           <div className="flex items-center gap-2">
             <select
-              aria-label="Filter medicines by status"
+              aria-label={t('admin:expiry.filters.statusAria')}
               value={statusParam}
               onChange={handleStatusChange}
               className="py-2 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-400/40"
             >
-              <option value="all">All Statuses</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="reserved">Reserved</option>
-              <option value="expired">Expired</option>
+              <option value="all">{t('admin:expiry.filters.allStatuses')}</option>
+              <option value="pending">{t('admin:expiry.filters.pending')}</option>
+              <option value="approved">{t('admin:expiry.filters.approved')}</option>
+              <option value="reserved">{t('admin:expiry.filters.reserved')}</option>
+              <option value="expired">{t('admin:expiry.filters.expired')}</option>
             </select>
 
             <button
               type="button"
               onClick={toggleSortOrder}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shrink-0"
-              title="Toggle sort direction"
+              title={t('admin:expiry.filters.sortTitle')}
             >
               <ArrowUpDown size={14} />
-              <span>{orderParam === 'asc' ? 'Soonest Expiry' : 'Latest Expiry'}</span>
+              <span>{orderParam === 'asc' ? t('admin:expiry.filters.soonestExpiry') : t('admin:expiry.filters.latestExpiry')}</span>
             </button>
           </div>
         </div>
@@ -558,34 +569,35 @@ export default function AdminExpiry() {
         ) : items.length === 0 ? (
           <div className="py-16 px-4 text-center">
             <Calendar size={32} className="mx-auto mb-2 text-slate-300" />
-            <h3 className="text-base font-semibold text-slate-900">No Medicines Found</h3>
+            <h3 className="text-base font-semibold text-slate-900">{t('admin:expiry.emptyTitle')}</h3>
             <p className="text-xs text-text-muted mt-1">
-              No inventory records matched your selected filters.
+              {t('admin:expiry.emptyDescription')}
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('admin:expiry.table.regionAria')}>
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50/75 border-b border-slate-100 text-slate-500 font-semibold  text-xs">
                 <tr>
-                  <th className="py-3 px-4">Medicine Info</th>
-                  <th className="py-3 px-4">Donor Name</th>
-                  <th className="py-3 px-4">Batch Number</th>
-                  <th className="py-3 px-4">Quantity</th>
-                  <th className="py-3 px-4">Expiry Date</th>
-                  <th className="py-3 px-4">Shelf-Life</th>
-                  <th className="py-3 px-4">Priority</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Donation</th>
+                  <th className="py-3 px-4">{t('admin:expiry.table.medicineInfo')}</th>
+                  <th className="py-3 px-4">{t('admin:expiry.table.donorName')}</th>
+                  <th className="py-3 px-4">{t('admin:expiry.table.batchNumber')}</th>
+                  <th className="py-3 px-4">{t('admin:expiry.table.quantity')}</th>
+                  <th className="py-3 px-4">{t('admin:expiry.table.expiryDate')}</th>
+                  <th className="py-3 px-4">{t('admin:expiry.table.shelfLife')}</th>
+                  <th className="py-3 px-4">{t('admin:expiry.table.priority')}</th>
+                  <th className="py-3 px-4">{t('admin:expiry.table.status')}</th>
+                  <th className="py-3 px-4 text-right">{t('admin:expiry.table.donation')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {items.map((item) => {
                   const isMuted = item.isExpired || item.status === 'expired';
                   const expDateFormatted = item.expiryDate
-                    ? new Date(item.expiryDate).toLocaleDateString('en-IN', {
+                    ? new Date(item.expiryDate).toLocaleDateString(intlLocale, {
                         month: 'short',
                         year: 'numeric',
+                        timeZone: 'Asia/Kolkata',
                       })
                     : '-';
 
@@ -606,7 +618,7 @@ export default function AdminExpiry() {
                       </td>
 
                       <td className="py-3.5 px-4 font-medium text-slate-800">
-                        {item.donorName || 'Anonymous Donor'}
+                        {item.donorName || t('admin:expiry.table.anonymousDonor')}
                       </td>
 
                       <td className="py-3.5 px-4 font-mono font-medium text-slate-700">
@@ -614,7 +626,7 @@ export default function AdminExpiry() {
                       </td>
 
                       <td className="py-3.5 px-4 font-semibold text-slate-900">
-                        {item.quantity} {item.unit}
+                        {item.quantity} {t(`common:units.${item.unit}`, { defaultValue: item.unit })}
                       </td>
 
                       <td className="py-3.5 px-4 font-medium text-slate-800">
@@ -642,7 +654,7 @@ export default function AdminExpiry() {
                         <StatusBadge status={item.status} size="sm" />
                         {item.status === 'reserved' && (
                           <span className="block mt-1 text-xs font-semibold text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200/80 w-max">
-                            Reserved for NGO
+                            {t('admin:expiry.table.reservedForNgo')}
                           </span>
                         )}
                       </td>
@@ -668,7 +680,11 @@ export default function AdminExpiry() {
         {pagination.pages > 1 && (
           <div className="p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
             <div>
-              Page {pagination.page} of {pagination.pages} ({pagination.total} medicines)
+              {t('admin:expiry.pagination.summary', {
+                page: pagination.page,
+                pages: pagination.pages,
+                total: pagination.total,
+              })}
             </div>
             <div className="flex items-center gap-1.5">
               <button
@@ -677,7 +693,7 @@ export default function AdminExpiry() {
                 disabled={pagination.page <= 1}
                 className="px-3 py-1.5 rounded-lg border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 font-medium"
               >
-                Previous
+                {t('admin:expiry.pagination.previous')}
               </button>
               <button
                 type="button"
@@ -685,7 +701,7 @@ export default function AdminExpiry() {
                 disabled={pagination.page >= pagination.pages}
                 className="px-3 py-1.5 rounded-lg border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 font-medium"
               >
-                Next
+                {t('admin:expiry.pagination.next')}
               </button>
             </div>
           </div>
@@ -696,29 +712,29 @@ export default function AdminExpiry() {
       {jobHealth?.runs && jobHealth.runs.length > 0 && (
         <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-semibold text-slate-900">Recent Job Execution History</h3>
-            <span className="text-xs text-text-muted">Last 10 executions</span>
+            <h3 className="text-base font-semibold text-slate-900">{t('admin:expiry.history.title')}</h3>
+            <span className="text-xs text-text-muted">{t('admin:expiry.history.subtitle')}</span>
           </div>
 
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('admin:expiry.history.regionAria')}>
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold  text-xs">
                 <tr>
-                  <th className="py-2.5 px-3">Run Date (IST)</th>
-                  <th className="py-2.5 px-3">Trigger Source</th>
-                  <th className="py-2.5 px-3">Type</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-3">Duration</th>
-                  <th className="py-2.5 px-3">Items Scanned</th>
-                  <th className="py-2.5 px-3">Priority Changed</th>
-                  <th className="py-2.5 px-3">Newly Expired</th>
+                  <th className="py-2.5 px-3">{t('admin:expiry.history.runDate')}</th>
+                  <th className="py-2.5 px-3">{t('admin:expiry.history.triggerSource')}</th>
+                  <th className="py-2.5 px-3">{t('admin:expiry.history.type')}</th>
+                  <th className="py-2.5 px-3">{t('admin:expiry.history.status')}</th>
+                  <th className="py-2.5 px-3">{t('admin:expiry.history.duration')}</th>
+                  <th className="py-2.5 px-3">{t('admin:expiry.history.itemsScanned')}</th>
+                  <th className="py-2.5 px-3">{t('admin:expiry.history.priorityChanged')}</th>
+                  <th className="py-2.5 px-3">{t('admin:expiry.history.newlyExpired')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {jobHealth.runs.map((run) => (
                   <tr key={run._id} className="hover:bg-slate-50/60">
                     <td className="py-2.5 px-3 font-medium text-slate-900">
-                      {new Date(run.startedAt).toLocaleString('en-IN', {
+                      {new Date(run.startedAt).toLocaleString(intlLocale, {
                         timeZone: 'Asia/Kolkata',
                         dateStyle: 'short',
                         timeStyle: 'medium',
@@ -730,11 +746,11 @@ export default function AdminExpiry() {
                     <td className="py-2.5 px-3">
                       {run.dryRun ? (
                         <span className="px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                          Dry Run
+                          {t('admin:expiry.history.dryRun')}
                         </span>
                       ) : (
                         <span className="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          Live Write
+                          {t('admin:expiry.history.liveWrite')}
                         </span>
                       )}
                     </td>
@@ -751,11 +767,11 @@ export default function AdminExpiry() {
                         ) : (
                           <AlertCircle size={11} />
                         )}
-                        <span>{run.status}</span>
+                        <span>{t(`common:statuses.${run.status}`, { defaultValue: run.status })}</span>
                       </span>
                     </td>
                     <td className="py-2.5 px-3 text-slate-600">
-                      {run.durationMs ? `${run.durationMs}ms` : '-'}
+                      {run.durationMs ? t('admin:expiry.history.durationMs', { ms: run.durationMs }) : '-'}
                     </td>
                     <td className="py-2.5 px-3 font-medium text-slate-800">
                       {run.stats?.scanned ?? 0}
@@ -785,15 +801,16 @@ export default function AdminExpiry() {
                 </span>
                 <div>
                   <h3 className="text-base font-semibold text-slate-900">
-                    Manual Expiry Job Execution
+                    {t('admin:expiry.modal.title')}
                   </h3>
                   <p className="text-xs text-text-muted">
-                    Simulated dry run evaluation before persisting changes.
+                    {t('admin:expiry.modal.subtitle')}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
+                aria-label={t('admin:expiry.modal.closeAria')}
                 onClick={() => setIsModalOpen(false)}
                 className="text-text-muted hover:text-slate-600 p-1 rounded-lg"
               >
@@ -805,39 +822,39 @@ export default function AdminExpiry() {
               <div className="py-12 text-center space-y-3">
                 <RefreshCw size={28} className="animate-spin text-primary-700 mx-auto" />
                 <p className="text-xs text-slate-600 font-medium">
-                  Calculating simulated dry run across inventory...
+                  {t('admin:expiry.modal.calculating')}
                 </p>
               </div>
             ) : dryRunResult ? (
               <div className="space-y-4">
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
                   <div className="font-semibold text-slate-900 flex items-center justify-between">
-                    <span>Dry Run Impact Assessment:</span>
+                    <span>{t('admin:expiry.modal.impactTitle')}</span>
                     <span className="text-xs font-mono font-semibold text-slate-500">
-                      {dryRunResult.durationMs}ms
+                      {t('admin:expiry.history.durationMs', { ms: dryRunResult.durationMs })}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-center">
                     <div className="p-2 rounded-xl bg-white border border-slate-100">
-                      <span className="text-text-muted block text-xs">Scanned</span>
+                      <span className="text-text-muted block text-xs">{t('admin:expiry.modal.scanned')}</span>
                       <strong className="text-slate-900 text-sm">
                         {dryRunResult.stats?.scanned || 0}
                       </strong>
                     </div>
                     <div className="p-2 rounded-xl bg-white border border-slate-100">
-                      <span className="text-text-muted block text-xs">Priority Shift</span>
+                      <span className="text-text-muted block text-xs">{t('admin:expiry.modal.priorityShift')}</span>
                       <strong className="text-sky-600 text-sm">
                         {dryRunResult.stats?.priorityChanged || 0}
                       </strong>
                     </div>
                     <div className="p-2 rounded-xl bg-white border border-slate-100">
-                      <span className="text-text-muted block text-xs">Newly Expired</span>
+                      <span className="text-text-muted block text-xs">{t('admin:expiry.modal.newlyExpired')}</span>
                       <strong className="text-rose-600 text-sm">
                         {dryRunResult.stats?.newlyExpired || 0}
                       </strong>
                     </div>
                     <div className="p-2 rounded-xl bg-white border border-slate-100">
-                      <span className="text-text-muted block text-xs">Donations Affected</span>
+                      <span className="text-text-muted block text-xs">{t('admin:expiry.modal.donationsAffected')}</span>
                       <strong className="text-amber-600 text-sm">
                         {dryRunResult.stats?.donationsAffected || 0}
                       </strong>
@@ -848,7 +865,7 @@ export default function AdminExpiry() {
                 {dryRunResult.sampleChanges && dryRunResult.sampleChanges.length > 0 ? (
                   <div className="space-y-1.5">
                     <h5 className="text-xs font-semibold text-slate-800">
-                      Sample Modifications ({dryRunResult.sampleChanges.length} items):
+                      {t('admin:expiry.modal.sampleHeading', { count: dryRunResult.sampleChanges.length })}
                     </h5>
                     <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
                       {dryRunResult.sampleChanges.map((sample, idx) => (
@@ -859,7 +876,7 @@ export default function AdminExpiry() {
                           <div>
                             <div className="font-semibold text-slate-900">{sample.name}</div>
                             <div className="text-xs text-text-muted font-mono">
-                              ID: {sample.medicineId} ({sample.daysLeft} days left)
+                              {t('admin:expiry.modal.sampleMeta', { id: sample.medicineId, days: sample.daysLeft })}
                             </div>
                           </div>
                           <div className="text-right text-xs font-semibold shrink-0">
@@ -880,7 +897,7 @@ export default function AdminExpiry() {
                 ) : (
                   <div className="py-4 text-center text-xs text-slate-500 bg-slate-50 rounded-2xl">
                     <CheckCircle2 size={18} className="mx-auto mb-1 text-emerald-500" />
-                    All medicines are already in their correct priority and status. No changes needed.
+                    {t('admin:expiry.modal.noChanges')}
                   </div>
                 )}
               </div>
@@ -892,7 +909,7 @@ export default function AdminExpiry() {
                 onClick={() => setIsModalOpen(false)}
                 className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
               >
-                Cancel
+                {t('admin:expiry.modal.cancel')}
               </button>
               <button
                 type="button"
@@ -903,12 +920,12 @@ export default function AdminExpiry() {
                 {realRunLoading ? (
                   <>
                     <RefreshCw size={13} className="animate-spin" />
-                    <span>Executing Live...</span>
+                    <span>{t('admin:expiry.modal.executing')}</span>
                   </>
                 ) : (
                   <>
                     <Zap size={14} />
-                    <span>Execute Real Check Now</span>
+                    <span>{t('admin:expiry.modal.execute')}</span>
                   </>
                 )}
               </button>

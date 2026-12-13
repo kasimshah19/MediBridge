@@ -1,5 +1,6 @@
 import React from 'react';
-import { Package, CheckSquare, Square } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { CheckSquare, Square } from 'lucide-react';
 import ExpiryCountdown from '../common/ExpiryCountdown';
 
 export default function ItemSelectList({
@@ -9,6 +10,7 @@ export default function ItemSelectList({
   disabled = false,
   className = '',
 }) {
+  const { t } = useTranslation('common');
   const allSelected = items.length > 0 && items.every((i) => selectedIds.includes(i._id));
 
   const toggleItem = (id) => {
@@ -33,7 +35,7 @@ export default function ItemSelectList({
     <div className={`space-y-3 ${className}`}>
       <div className="flex items-center justify-between px-1">
         <span className="text-xs font-semibold text-slate-700 ">
-          Available Items ({selectedIds.length}/{items.length} selected)
+          {t('matching.itemSelect.availableItems', { selected: selectedIds.length, total: items.length })}
         </span>
         {items.length > 1 && !disabled && (
           <button
@@ -41,7 +43,7 @@ export default function ItemSelectList({
             onClick={toggleAll}
             className="text-xs font-medium text-primary-700 hover:text-teal-700 transition"
           >
-            {allSelected ? 'Deselect all' : 'Select all'}
+            {allSelected ? t('matching.itemSelect.deselectAll') : t('matching.itemSelect.selectAll')}
           </button>
         )}
       </div>
@@ -68,7 +70,7 @@ export default function ItemSelectList({
                 <div className="flex items-baseline justify-between gap-2">
                   <h4 className="text-sm font-semibold text-slate-900 truncate">{item.name}</h4>
                   <span className="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
-                    {item.quantity} {item.unit || 'units'}
+                    {item.quantity} {item.unit || t('matching.itemSelect.defaultUnit')}
                   </span>
                 </div>
 
@@ -77,7 +79,7 @@ export default function ItemSelectList({
                 )}
 
                 <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-500">
-                  <span>Batch: <code className="font-mono text-slate-700">{item.batchNumber}</code></span>
+                  <span>{t('matching.itemSelect.batchPrefix')} <code className="font-mono text-slate-700">{item.batchNumber}</code></span>
                   <span>•</span>
                   <ExpiryCountdown
                     daysLeft={item.daysLeft}

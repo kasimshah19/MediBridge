@@ -9,6 +9,7 @@ import {
 } from '../api/auth.api';
 import { clearAxiosAuth } from '../api/axios';
 import { updateMe as apiUpdateMe } from '../api/user.api';
+import i18n, { syncUserPreferredLanguage, normalizeLanguageCode, LANGUAGE_STORAGE_KEY } from '../i18n';
 import toast from 'react-hot-toast';
 
 const AuthContext = createContext(null);
@@ -73,6 +74,7 @@ export function AuthProvider({ children }) {
         setUser(data.user);
         setRememberMe(Boolean(data.rememberMe));
         setSessionExpiresAt(data.sessionExpiresAt || null);
+        syncUserPreferredLanguage(data.user.preferredLanguage);
         return data.user;
       }
       clearAuthState();
@@ -89,6 +91,7 @@ export function AuthProvider({ children }) {
             setUser(fbData.user);
             setRememberMe(Boolean(fbData.rememberMe));
             setSessionExpiresAt(fbData.sessionExpiresAt || null);
+            syncUserPreferredLanguage(fbData.user.preferredLanguage);
             return fbData.user;
           }
           clearAuthState();
@@ -124,7 +127,7 @@ export function AuthProvider({ children }) {
     const handleExternalLogout = () => {
       if (isLoggingOutRef.current) return;
       clearAuthState();
-      toast.success('Signed out', { id: 'signed-out-toast' });
+      toast.success(i18n.t('common:signedOut', { defaultValue: 'Signed out' }), { id: 'signed-out-toast' });
       navigate('/login', { replace: true });
     };
 
@@ -182,6 +185,7 @@ export function AuthProvider({ children }) {
       setUser(res.data.user);
       setRememberMe(Boolean(res.data.rememberMe ?? payload.rememberMe));
       setSessionExpiresAt(res.data.sessionExpiresAt || null);
+      syncUserPreferredLanguage(res.data.user.preferredLanguage);
       return res.data.user;
     }
     throw new Error(res?.message || 'Login failed');
@@ -200,6 +204,7 @@ export function AuthProvider({ children }) {
       setUser(res.data.user);
       setRememberMe(false);
       setSessionExpiresAt(null);
+      syncUserPreferredLanguage(res.data.user.preferredLanguage);
       return res.data.user;
     }
     throw new Error(res?.message || 'Registration failed');
@@ -242,7 +247,7 @@ export function AuthProvider({ children }) {
         }
       }
 
-      toast.success('Signed out', { id: 'signed-out-toast' });
+      toast.success(i18n.t('common:signedOut', { defaultValue: 'Signed out' }), { id: 'signed-out-toast' });
       navigate('/login', { replace: true });
       isLoggingOutRef.current = false;
       if (typeof window !== 'undefined') {
@@ -255,9 +260,35 @@ export function AuthProvider({ children }) {
     const res = await apiUpdateMe(data);
     if (res?.data?.user) {
       setUser(res.data.user);
+      if (res.data.user.preferredLanguage) {
+        syncUserPreferredLanguage(res.data.user.preferredLanguage);
+      }
       return res.data.user;
     }
     return null;
+  };
+
+  const updateLanguage = async (nextLang) => {
+    const normalized = normalizeLanguageCode(nextLang);
+    await i18n.changeLanguage(normalized);
+    if (typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, normalized);
+      } catch {
+        // ignore storage quota errors
+      }
+    }
+    if (user?._id && normalized !== 'en-XA') {
+      try {
+        const res = await apiUpdateMe({ preferredLanguage: normalized });
+        if (res?.data?.user) {
+          setUser(res.data.user);
+        }
+      } catch {
+        // Keep instant local UI switch even if network save fails transiently
+      }
+    }
+    return normalized;
   };
 
   return (
@@ -272,6 +303,7 @@ export function AuthProvider({ children }) {
         logout,
         refreshUser,
         updateProfile,
+        updateLanguage,
       }}
     >
       {children}

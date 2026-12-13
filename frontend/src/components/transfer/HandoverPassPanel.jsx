@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { QRCodeSVG } from 'qrcode.react';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
@@ -19,6 +20,8 @@ import {
 } from 'lucide-react';
 import { generateHandoverToken, getTransferById } from '../../api/transfer.api';
 import { usePublicConfig } from '../../hooks/usePublicConfig';
+import { getApiErrorMessage } from '../../utils/apiError';
+import { getIntlLocale } from '../../i18n';
 
 const ACTIVE_STATES = new Set(['active', 'scanned']);
 const TERMINAL_STATES = new Set(['used', 'expired', 'cancelled']);
@@ -95,6 +98,8 @@ export const HandoverPassPanel = ({
   onTransferUpdated,
   pollIntervalMs = 2000,
 }) => {
+  const { t, i18n } = useTranslation('donor');
+  const intlLocale = getIntlLocale(i18n.language);
   const { config } = usePublicConfig();
   const holdConfigMinutes = config?.handoverScanHoldMinutes || 10;
   const ttlConfigMinutes = config?.handoverTokenTtlMinutes || 15;
@@ -277,13 +282,11 @@ export const HandoverPassPanel = ({
       }
     } catch (err) {
       console.error('Failed to generate handover pass token:', err);
-      setError(
-        err.response?.data?.message || 'Could not generate handover pass. Please try again.'
-      );
+      setError(getApiErrorMessage(err, t('handoverPass.generateError')));
     } finally {
       setLoading(false);
     }
-  }, [liveTransfer, loading, onTokenRefreshed, onTransferUpdated]);
+  }, [liveTransfer, loading, onTokenRefreshed, onTransferUpdated, t]);
 
   // Active token countdown ticker — stops automatically once state leaves 'active'
   useEffect(() => {
@@ -409,7 +412,7 @@ export const HandoverPassPanel = ({
         <div className="flex items-center gap-2 min-w-0">
           <QrCode className="w-5 h-5 text-teal-200 shrink-0" />
           <h3 className="text-white font-semibold text-sm sm:text-base tracking-wide truncate">
-            DIGITAL HANDOVER PASS
+            {t('handoverPass.headerTitle')}
           </h3>
         </div>
         <span className="text-xs bg-teal-800/80 px-2.5 py-1 rounded-full font-mono text-teal-100 border border-teal-500/30 shrink-0">
@@ -425,7 +428,7 @@ export const HandoverPassPanel = ({
           className="mt-4 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-center gap-2"
         >
           <WifiOff className="w-3.5 h-3.5 shrink-0" />
-          <span>Reconnecting... keeping your latest handover status.</span>
+          <span>{t('handoverPass.reconnecting')}</span>
         </div>
       )}
 
@@ -434,7 +437,7 @@ export const HandoverPassPanel = ({
           <div className="py-14 flex flex-col items-center">
             <Spinner size="lg" className="text-primary-700 mb-3" />
             <p className="text-sm font-medium text-slate-600">
-              Generating secure handover pass...
+              {t('handoverPass.generating')}
             </p>
           </div>
         ) : error ? (
@@ -443,7 +446,7 @@ export const HandoverPassPanel = ({
             <p className="text-sm text-rose-600 mb-4">{error}</p>
             <Button onClick={handleRefreshToken} className="min-h-[44px] px-4">
               <RefreshCw className="w-4 h-4 mr-2" />
-              Try Again
+              {t('handoverPass.tryAgain')}
             </Button>
           </div>
         ) : panelState === 'scanned' ? (
@@ -464,25 +467,30 @@ export const HandoverPassPanel = ({
 
             <div className="space-y-1.5">
               <h4 className="text-base sm:text-lg font-semibold text-slate-900">
-                QR scanned by{' '}
-                {liveTransfer?.handoverStatus?.scannedByOrganizationName ||
-                  liveTransfer?.organizationId?.name ||
-                  'Receiving Organization'}
+                {t('handoverPass.qrScannedBy', {
+                  org:
+                    liveTransfer?.handoverStatus?.scannedByOrganizationName ||
+                    liveTransfer?.organizationId?.name ||
+                    t('handoverPass.defaultOrg'),
+                })}
               </h4>
               <p className="text-sm font-medium text-teal-800">
-                Verifying your medicines, please wait...
+                {t('handoverPass.verifyingWait')}
               </p>
             </div>
 
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-teal-200 text-xs font-medium text-slate-700">
               <Clock className="w-3.5 h-3.5 text-primary-700 shrink-0" />
-              <span>Keep this screen open</span>
+              <span>{t('handoverPass.keepOpen')}</span>
             </div>
 
             <p className="text-xs text-slate-500 tabular-nums">
               {holdSecondsLeft > 0
-                ? `Verification must finish within ${formatDurationMMSS(holdSecondsLeft)} (${holdConfigMinutes} min hold)`
-                : `Verification must finish within ${holdConfigMinutes} minutes`}
+                ? t('handoverPass.mustFinishCountdown', {
+                    time: formatDurationMMSS(holdSecondsLeft),
+                    mins: holdConfigMinutes,
+                  })
+                : t('handoverPass.mustFinishFixed', { mins: holdConfigMinutes })}
             </p>
           </div>
         ) : panelState === 'used' ? (
@@ -500,17 +508,20 @@ export const HandoverPassPanel = ({
             <div className="space-y-1">
               <h4 className="text-lg font-semibold text-slate-900">
                 {hasRemainingItems
-                  ? 'Handover partially verified'
-                  : 'Handover verified successfully'}
+                  ? t('handoverPass.partialVerifiedTitle')
+                  : t('handoverPass.verifiedTitle')}
               </h4>
               <p className="text-xs text-slate-600">
-                Transfer <span className="font-mono font-semibold">{liveTransfer?.transferCode}</span>
+                {t('handoverPass.transferPrefix')}{' '}
+                <span className="font-mono font-semibold">{liveTransfer?.transferCode}</span>
                 {verifiedTimestamp
-                  ? ` • ${new Date(verifiedTimestamp).toLocaleString('en-IN', {
-                      timeZone: 'Asia/Kolkata',
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                    })} IST`
+                  ? t('handoverPass.verifiedTime', {
+                      date: new Date(verifiedTimestamp).toLocaleString(intlLocale, {
+                        timeZone: 'Asia/Kolkata',
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      }),
+                    })
                   : ''}
               </p>
             </div>
@@ -531,10 +542,21 @@ export const HandoverPassPanel = ({
                       </p>
                       <p className="text-slate-500">
                         {isReceived
-                          ? `Received ${item.receivedQuantity ?? item.snapshot?.quantity} ${item.snapshot?.unit || ''}`
+                          ? t('handoverPass.receivedLine', {
+                              qty: item.receivedQuantity ?? item.snapshot?.quantity,
+                              unit: item.snapshot?.unit || '',
+                            })
                           : isRejected
-                          ? `Rejected${item.reasonCode ? ` (${item.reasonCode.replace(/_/g, ' ').toLowerCase()})` : ''}${item.note ? ` — ${item.note}` : ''}`
-                          : `Not presented (${item.snapshot?.quantity} ${item.snapshot?.unit || ''} remaining)`}
+                          ? t('handoverPass.rejectedLine', {
+                              reason: item.reasonCode
+                                ? ` (${item.reasonCode.replace(/_/g, ' ').toLowerCase()})`
+                                : '',
+                              note: item.note ? ` — ${item.note}` : '',
+                            })
+                          : t('handoverPass.notPresentedLine', {
+                              qty: item.snapshot?.quantity,
+                              unit: item.snapshot?.unit || '',
+                            })}
                       </p>
                     </div>
                     <span
@@ -549,7 +571,13 @@ export const HandoverPassPanel = ({
                       {isReceived && <CheckCircle2 className="w-3.5 h-3.5" />}
                       {isRejected && <XCircle className="w-3.5 h-3.5" />}
                       {!isReceived && !isRejected && <Clock className="w-3.5 h-3.5" />}
-                      <span>{isReceived ? 'Received' : isRejected ? 'Rejected' : 'Not presented'}</span>
+                      <span>
+                        {isReceived
+                          ? t('handoverPass.statusReceived')
+                          : isRejected
+                          ? t('handoverPass.statusRejected')
+                          : t('handoverPass.statusNotPresented')}
+                      </span>
                     </span>
                   </div>
                 );
@@ -564,7 +592,7 @@ export const HandoverPassPanel = ({
                   className="min-h-[44px] w-full sm:w-auto"
                 >
                   <RefreshCw className="w-4 h-4 mr-2" />
-                  Generate new QR for remaining items
+                  {t('handoverPass.generateNewRemaining')}
                 </Button>
               )}
 
@@ -572,14 +600,14 @@ export const HandoverPassPanel = ({
                 transferId={liveTransfer._id}
                 transferCode={liveTransfer.transferCode}
                 variant={hasRemainingItems ? 'outline' : 'primary'}
-                label="Download receipt (PDF)"
+                label={t('handoverPass.downloadReceipt')}
                 className="min-h-[44px] w-full sm:w-auto"
               />
 
               <Link to="/donor/handovers" className="w-full sm:w-auto">
                 <Button variant="outline" className="min-h-[44px] w-full">
                   <ArrowLeft className="w-4 h-4 mr-2" />
-                  Back to handovers
+                  {t('handoverPass.backToHandovers')}
                 </Button>
               </Link>
             </div>
@@ -608,14 +636,14 @@ export const HandoverPassPanel = ({
 
             <h4 className="text-base font-semibold text-slate-900">
               {panelState === 'expired'
-                ? 'The QR expired'
-                : 'The organization cancelled the scan'}
+                ? t('handoverPass.expiredTitle')
+                : t('handoverPass.cancelledTitle')}
             </h4>
 
             <p className="text-xs text-slate-600 max-w-xs">
               {panelState === 'expired'
-                ? 'Generate a fresh handover QR code so the organization can scan and verify your medicines.'
-                : 'The verification scan was released. Generate a new handover QR code when ready to continue.'}
+                ? t('handoverPass.expiredDesc')
+                : t('handoverPass.cancelledDesc')}
             </p>
 
             {['scheduled', 'partially_completed'].includes(transferStatus) && (
@@ -626,7 +654,7 @@ export const HandoverPassPanel = ({
                 className="mt-2 min-h-[44px] w-full sm:w-auto px-5"
               >
                 <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-                Generate new QR
+                {t('handoverPass.generateNewQr')}
               </Button>
             )}
           </div>
@@ -640,10 +668,10 @@ export const HandoverPassPanel = ({
               <QrCode className="w-7 h-7" />
             </div>
             <h4 className="text-base font-semibold text-slate-900">
-              Generate a single-use handover QR
+              {t('handoverPass.readyTitle')}
             </h4>
             <p className="text-xs text-slate-600 max-w-xs">
-              Tap below when you are ready to hand over the medicines. Creating a new pass generates a fresh QR and code valid for {ttlConfigMinutes} minutes.
+              {t('handoverPass.readyDesc', { mins: ttlConfigMinutes })}
             </p>
             {['scheduled', 'partially_completed'].includes(transferStatus) && (
               <Button
@@ -653,7 +681,7 @@ export const HandoverPassPanel = ({
                 className="mt-2 min-h-[44px] w-full sm:w-auto px-5"
               >
                 <QrCode className="w-4 h-4 mr-2" />
-                Generate handover QR
+                {t('handoverPass.generateQr')}
               </Button>
             )}
           </div>
@@ -667,14 +695,14 @@ export const HandoverPassPanel = ({
               <QrCode className="w-7 h-7" />
             </div>
             <h4 className="text-base font-semibold text-slate-900">
-              Your QR is active. If you cannot see it, press Generate new QR
+              {t('handoverPass.activeElsewhereTitle')}
             </h4>
             <p className="text-xs text-slate-600 max-w-xs">
-              An active pass was already generated for this transfer (for example in another tab). Generating a new one will replace and invalidate the previous QR.
+              {t('handoverPass.activeElsewhereDesc')}
             </p>
             {secondsLeft > 0 && (
               <p className="text-xs font-mono text-teal-800 tabular-nums">
-                Current pass expires in {formatDurationMMSS(secondsLeft)}
+                {t('handoverPass.expiresIn', { time: formatDurationMMSS(secondsLeft) })}
               </p>
             )}
             {['scheduled', 'partially_completed'].includes(transferStatus) && (
@@ -685,7 +713,7 @@ export const HandoverPassPanel = ({
                 className="mt-2 min-h-[44px] w-full sm:w-auto px-5"
               >
                 <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-                Generate new QR
+                {t('handoverPass.generateNewQr')}
               </Button>
             )}
           </div>
@@ -699,7 +727,7 @@ export const HandoverPassPanel = ({
               {token ? (
                 <QRCodeSVG
                   key={`${token}:${expiresAt ? expiresAt.toISOString() : ''}`}
-                  title={`Handover pass for ${transfer.transferCode}`}
+                  title={t('handoverPass.qrTitleAttr', { code: transfer.transferCode })}
                   value={qrPayload}
                   size={200}
                   level="H"
@@ -707,7 +735,7 @@ export const HandoverPassPanel = ({
                 />
               ) : (
                 <div className="w-[200px] h-[200px] flex items-center justify-center text-text-muted text-xs">
-                  No active token
+                  {t('handoverPass.noActiveToken')}
                 </div>
               )}
             </div>
@@ -717,7 +745,7 @@ export const HandoverPassPanel = ({
                 className="text-xs font-medium text-teal-700 mt-2.5"
                 data-testid="handover-generated-time"
               >
-                New code generated at {generatedTimeHHMM} IST
+                {t('handoverPass.generatedAt', { time: generatedTimeHHMM })}
               </p>
             )}
 
@@ -725,7 +753,7 @@ export const HandoverPassPanel = ({
             <div className="mt-4 w-full flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3 px-4">
               <div className="text-left min-w-0">
                 <span className="text-xs font-semibold text-slate-500 block">
-                  Verification Code
+                  {t('handoverPass.verificationCode')}
                 </span>
                 <span className="font-mono text-xl sm:text-2xl font-medium text-slate-900 tracking-widest break-all">
                   {token || '-----'}
@@ -742,7 +770,7 @@ export const HandoverPassPanel = ({
             </div>
 
             <p className="text-xs text-slate-500 mt-3 max-w-sm">
-              Present this pass or give the 10-character code to the verified NGO representative during physical handover. Single-use and valid for {ttlConfigMinutes} minutes.
+              {t('handoverPass.presentPassHelp', { mins: ttlConfigMinutes })}
             </p>
 
             {/* Regenerate Button */}
@@ -753,7 +781,7 @@ export const HandoverPassPanel = ({
               className="mt-4 min-h-[44px] w-full sm:w-auto px-5"
             >
               <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-              Generate new QR
+              {t('handoverPass.generateNewQr')}
             </Button>
           </>
         )}

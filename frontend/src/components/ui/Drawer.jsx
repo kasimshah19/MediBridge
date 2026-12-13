@@ -1,4 +1,5 @@
 import { useRef, useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import useDialogFocus from '../../hooks/useDialogFocus';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
@@ -17,6 +18,7 @@ export default function Drawer({
   children,
   width = 'max-w-2xl',
 }) {
+  const { t } = useTranslation('common');
   const panelRef = useRef(null);
   const titleId = useId();
   const subtitleId = useId();
@@ -61,7 +63,7 @@ export default function Drawer({
                 type="button"
                 onClick={onClose}
                 className="p-1.5 rounded-lg text-text-muted hover:text-[#171717] hover:bg-[#F4F4F5] transition-colors focus-ring"
-                aria-label="Close drawer"
+                aria-label={t('dialogs.closeDrawerAria')}
               >
                 <X size={16} strokeWidth={1.5} />
               </button>

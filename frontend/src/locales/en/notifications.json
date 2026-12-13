@@ -1,0 +1,181 @@
+{
+  "title": "Notifications",
+  "unreadBadge_one": "{{count}} new",
+  "unreadBadge_other": "{{count}} new",
+  "bellAria": "View notifications",
+  "details": "Details",
+  "justNow": "Just now",
+  "minutesAgo": "{{count}}m ago",
+  "hoursAgo": "{{count}}h ago",
+  "daysAgo": "{{count}}d ago",
+  "emptyBellTitle": "No notifications",
+  "emptyBellDesc": "Updates from reviews and handovers appear here",
+  "pageSubtitle": "Updates on verifications, match requests, expiry alerts, and handovers",
+  "clearRead": "Clear read",
+  "allCount": "All ({{count}})",
+  "unreadLabel": "Unread",
+  "filterCategoryAria": "Filter notifications by type",
+  "categories": {
+    "all": "All categories",
+    "verification": "Verification",
+    "expiry_warning": "Expiry warnings",
+    "expiry_critical": "Critical expiry",
+    "expiry_expired": "Expired items",
+    "claim_received": "Claims & matches",
+    "handover_reminder": "Handovers",
+    "system": "System & security"
+  },
+  "loadErrorTitle": "Unable to load notifications",
+  "loadErrorFallback": "The request failed. Please try again.",
+  "emptyUnreadTitle": "No unread notifications",
+  "emptyPageTitle": "No notifications",
+  "emptyPageDesc": "Updates will appear here as donations and requests progress.",
+  "deleteAria": "Delete notification",
+  "markAllRead": "Mark all read",
+  "markRead": "Mark as read",
+  "viewAll": "View all notifications",
+  "emptyTitle": "You're all caught up",
+  "emptyMessage": "No notifications yet. Updates about your donations, matches, and handovers will appear here.",
+  "filterAll": "All",
+  "filterUnread": "Unread",
+  "loading": "Loading notifications...",
+  "fallbackTitle": "Notification",
+  "fallbackMessage": "You have a new update on MediBridge.",
+  "orgVerified": {
+    "title": "Organization Verified",
+    "message": "Your organization \"{{orgName}}\" has been verified. Welcome to MediBridge!"
+  },
+  "orgSubmitted": {
+    "title": "New Organization Verification Request",
+    "message": "{{orgName}} ({{city}}) has submitted verification documents for review."
+  },
+  "orgRejected": {
+    "title": "Organization Verification Update",
+    "message": "Your organization \"{{orgName}}\" was not approved."
+  },
+  "pharmacistApproved": {
+    "title": "Pharmacist Account Approved",
+    "message": "Your pharmacist registration has been verified and approved."
+  },
+  "pharmacistRejected": {
+    "title": "Pharmacist Verification Update",
+    "message": "Your pharmacist verification was not approved."
+  },
+  "accountStatusChanged": {
+    "title": "Account Status Updated",
+    "message": "Your account status has been updated ({{action}}) by an administrator."
+  },
+  "donationScreeningRejected": {
+    "title": "Donation Screening Notice",
+    "message": "Donation {{donationCode}} could not be accepted because none of the items met regulatory acceptance policies. Click to review item details."
+  },
+  "donationSubmitted": {
+    "title": "Donation Submitted for Verification",
+    "message": "Donation {{donationCode}} ({{passedCount}} items) passed automated screening and is now awaiting licensed pharmacist inspection."
+  },
+  "matchRequestReceived": {
+    "title": "New Medicine Request Received",
+    "message": "{{orgName}} has requested medicines from your donation {{donationCode}}."
+  },
+  "matchOfferReceived": {
+    "title": "New Medicine Offer Received",
+    "message": "A donor has offered medicines for your organization (Donation {{donationCode}})."
+  },
+  "requirementFulfilled": {
+    "title": "Requirement Fulfilled!",
+    "message": "Your requirement for {{medicineName}} has been fulfilled by accepted claim {{claimCode}}."
+  },
+  "claimSuperseded": {
+    "title": "Claim Superseded",
+    "message": "Your claim {{claimCode}} has been superseded because one or more requested items were accepted by another match."
+  },
+  "matchAccepted": {
+    "title": "Match Accepted!",
+    "message": "Claim {{claimCode}} has been accepted. Handover details and contact coordinates are now unlocked."
+  },
+  "matchDeclined": {
+    "title": "Claim Declined",
+    "message": "Claim {{claimCode}} was declined."
+  },
+  "matchCancelled": {
+    "title": "Claim Cancelled",
+    "message": "Claim {{claimCode}} was cancelled."
+  },
+  "expiryExpired": {
+    "title": "Medicines Expired",
+    "message_one": "{{count}} of your medicine has expired and been marked inactive.",
+    "message_other": "{{count}} of your medicines have expired and been marked inactive."
+  },
+  "expiry7Days": {
+    "title": "Urgent Expiry Alert",
+    "message_one": "{{count}} of your medicine expires within 7 days.",
+    "message_other": "{{count}} of your medicines expire within 7 days."
+  },
+  "expiry30Days": {
+    "title": "Medicines Expiring Soon",
+    "message_one": "{{count}} of your medicine expires within 30 days.",
+    "message_other": "{{count}} of your medicines expire within 30 days."
+  },
+  "expiry90Days": {
+    "title": "Shelf-Life Update",
+    "message_one": "{{count}} of your medicine expires within 90 days.",
+    "message_other": "{{count}} of your medicines expire within 90 days."
+  },
+  "adminExpiryCompleted": {
+    "title": "Expiry Check Completed",
+    "message_one": "Automated expiry check identified {{count}} newly expired medicine.",
+    "message_other": "Automated expiry check identified {{count}} newly expired medicines."
+  },
+  "claimAutoCancelledExpiry": {
+    "title": "Claim Auto-Cancelled",
+    "message": "Claim {{claimCode}} was auto-cancelled because one or more requested medicines expired."
+  },
+  "claimExpired": {
+    "title": "Claim Expired",
+    "message": "Claim {{claimCode}} has expired as the response window closed."
+  },
+  "handoverReminder": {
+    "title": "Handover Reminder",
+    "message": "Transfer {{transferCode}} is awaiting handover. Please coordinate with the NGO or present your handover pass."
+  },
+  "handoverAutoCancelled": {
+    "title": "Handover Auto-Cancelled",
+    "message": "Transfer {{transferCode}} was auto-cancelled because the 14-day handover window elapsed."
+  },
+  "riskHigh": {
+    "title": "High-risk donation flagged for review",
+    "message": "Donation {{donationCode}} received automated risk score {{score}}/100. Review when convenient; no automatic action was taken."
+  },
+  "handoverScheduledDonor": {
+    "title": "Handover Scheduled",
+    "message": "Transfer {{transferCode}} has been scheduled for claim {{claimCode}}. View your handover pass."
+  },
+  "handoverScheduledNgo": {
+    "title": "Handover Scheduled",
+    "message": "Transfer {{transferCode}} ready for physical receipt."
+  },
+  "handoverQrScanned": {
+    "title": "Handover QR Scanned",
+    "message": "Your QR was scanned by {{orgName}}. Verification in progress."
+  },
+  "handoverQrCancelled": {
+    "title": "Handover Scan Cancelled",
+    "message": "{{orgName}} cancelled the verification scan for transfer {{transferCode}}. You can generate a new handover QR pass."
+  },
+  "handoverCompleted": {
+    "title": "Handover Completed",
+    "message": "Transfer {{transferCode}} has been finalized by {{orgName}}. Your receipt is ready."
+  },
+  "verificationMoreInfo": {
+    "title": "Clarification Needed",
+    "message": "Pharmacist requested more information for {{medicineName}}."
+  },
+  "verificationComplete": {
+    "title": "Donation Review Complete",
+    "message": "Donation {{donationCode}}: {{approvedCount}} approved, {{rejectedCount}} rejected."
+  },
+  "verificationClarificationReceived": {
+    "title": "Clarification Received",
+    "message": "Donor responded for {{medicineName}} ({{donationCode}})."
+  }
+}

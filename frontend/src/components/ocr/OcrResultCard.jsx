@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Check,
   RotateCcw,
@@ -17,31 +18,21 @@ import {
   getConfidenceBand,
 } from '../../utils/ocr/parseMedicineText';
 
-const MEDICINE_TYPE_OPTIONS = [
-  { value: 'tablet', label: 'Tablet' },
-  { value: 'capsule', label: 'Capsule' },
-  { value: 'syrup', label: 'Syrup / Liquid' },
-  { value: 'ointment', label: 'Ointment / Gel' },
-  { value: 'drops', label: 'Drops (Eye/Ear)' },
-  { value: 'inhaler', label: 'Inhaler / Resp.' },
-  { value: 'powder', label: 'Powder' },
-  { value: 'injection', label: 'Injection (Non-accepted)' },
-  { value: 'other', label: 'Other Form' },
+const MEDICINE_TYPE_IDS = [
+  'tablet',
+  'capsule',
+  'syrup',
+  'ointment',
+  'drops',
+  'inhaler',
+  'powder',
+  'injection',
+  'other',
 ];
 
-const PACKAGING_UNIT_OPTIONS = [
-  { value: 'strip', label: 'Strip(s)' },
-  { value: 'box', label: 'Box(es)' },
-  { value: 'bottle', label: 'Bottle(s)' },
-  { value: 'tube', label: 'Tube(s)' },
-  { value: 'pack', label: 'Pack(s)' },
-  { value: 'vial', label: 'Vial(s)' },
-];
+const PACKAGING_UNIT_IDS = ['strip', 'box', 'bottle', 'tube', 'pack', 'vial'];
 
-const STORAGE_OPTIONS = [
-  { value: 'room_temperature', label: 'Room Temperature (Clean & Dry, <25°C)' },
-  { value: 'refrigerated', label: 'Refrigerated (2°C - 8°C, Cold Chain)' },
-];
+const STORAGE_IDS = ['room_temperature', 'refrigerated'];
 
 const DEFAULT_EXISTING_DEFAULTS = {
   medicineType: 'tablet',
@@ -88,13 +79,15 @@ function normalizeFieldsFromResult(result) {
   };
 }
 
-function getRowDisplayValue(fieldKey, val) {
+function getRowDisplayValue(fieldKey, val, t) {
   if (val === null || val === undefined || val === '') return '';
   if (fieldKey === 'expiry' || fieldKey === 'manufacturing') {
     return formatMonthYearDisplay(val) || String(val);
   }
   if (fieldKey === 'prescriptionOnly') {
-    return val ? 'Yes (Rx required)' : 'No';
+    return val
+      ? t ? t('ocr.resultCard.yesRxShort') : 'Yes (Rx required)'
+      : t ? t('ocr.resultCard.no') : 'No';
   }
   if (fieldKey === 'unitsPerPack') {
     return typeof val === 'object' ? String(val.value ?? '') : String(val);
@@ -102,20 +95,90 @@ function getRowDisplayValue(fieldKey, val) {
   return String(val);
 }
 
-const REVIEW_FIELD_DEFS = [
-  { key: 'name', label: 'Medicine Name', kind: 'text', placeholder: 'e.g. Dolo' },
-  { key: 'strength', label: 'Strength', kind: 'text', placeholder: 'e.g. 650 mg' },
-  { key: 'genericName', label: 'Generic / Salt Composition', kind: 'text', placeholder: 'e.g. Paracetamol' },
-  { key: 'manufacturer', label: 'Manufacturer', kind: 'text', placeholder: 'e.g. Micro Labs Ltd' },
-  { key: 'medicineType', label: 'Dosage Form', kind: 'select', options: MEDICINE_TYPE_OPTIONS },
-  { key: 'unitsPerPack', label: 'Units per Pack', kind: 'number', placeholder: 'e.g. 15' },
-  { key: 'suggestedUnit', label: 'Packaging Unit', kind: 'select', options: PACKAGING_UNIT_OPTIONS },
-  { key: 'storageCondition', label: 'Storage Condition', kind: 'select', options: STORAGE_OPTIONS },
-  { key: 'prescriptionOnly', label: 'Prescription (Rx)', kind: 'boolean' },
-  { key: 'batch', label: 'Batch / Lot Number', kind: 'batch', placeholder: 'e.g. XY1234' },
-  { key: 'expiry', label: 'Expiry Date (YYYY-MM)', kind: 'date', placeholder: '2027-07' },
-  { key: 'manufacturing', label: 'Mfg Date (YYYY-MM)', kind: 'date', placeholder: '2025-08' },
-];
+function getReviewFieldDefs(t) {
+  const medicineTypeOptions = MEDICINE_TYPE_IDS.map((id) => ({
+    value: id,
+    label: t(`wizard.types.${id}`),
+  }));
+  const unitOptions = PACKAGING_UNIT_IDS.map((id) => ({
+    value: id,
+    label: t(`wizard.units.${id}`),
+  }));
+  const storageOptions = STORAGE_IDS.map((id) => ({
+    value: id,
+    label: t(`wizard.storage.${id}`),
+  }));
+
+  return [
+    {
+      key: 'name',
+      label: t('ocr.resultCard.fields.name'),
+      kind: 'text',
+      placeholder: t('ocr.resultCard.fields.namePlaceholder'),
+    },
+    {
+      key: 'strength',
+      label: t('ocr.resultCard.fields.strength'),
+      kind: 'text',
+      placeholder: t('ocr.resultCard.fields.strengthPlaceholder'),
+    },
+    {
+      key: 'genericName',
+      label: t('ocr.resultCard.fields.genericName'),
+      kind: 'text',
+      placeholder: t('ocr.resultCard.fields.genericNamePlaceholder'),
+    },
+    {
+      key: 'manufacturer',
+      label: t('ocr.resultCard.fields.manufacturer'),
+      kind: 'text',
+      placeholder: t('ocr.resultCard.fields.manufacturerPlaceholder'),
+    },
+    {
+      key: 'medicineType',
+      label: t('ocr.resultCard.fields.medicineType'),
+      kind: 'select',
+      options: medicineTypeOptions,
+    },
+    {
+      key: 'unitsPerPack',
+      label: t('ocr.resultCard.fields.unitsPerPack'),
+      kind: 'number',
+      placeholder: t('ocr.resultCard.fields.unitsPerPackPlaceholder'),
+    },
+    {
+      key: 'suggestedUnit',
+      label: t('ocr.resultCard.fields.suggestedUnit'),
+      kind: 'select',
+      options: unitOptions,
+    },
+    {
+      key: 'storageCondition',
+      label: t('ocr.resultCard.fields.storageCondition'),
+      kind: 'select',
+      options: storageOptions,
+    },
+    { key: 'prescriptionOnly', label: t('ocr.resultCard.fields.prescriptionOnly'), kind: 'boolean' },
+    {
+      key: 'batch',
+      label: t('ocr.resultCard.fields.batch'),
+      kind: 'batch',
+      placeholder: t('ocr.resultCard.fields.batchPlaceholder'),
+    },
+    {
+      key: 'expiry',
+      label: t('ocr.resultCard.fields.expiry'),
+      kind: 'date',
+      placeholder: t('ocr.resultCard.fields.expiryPlaceholder'),
+    },
+    {
+      key: 'manufacturing',
+      label: t('ocr.resultCard.fields.manufacturing'),
+      kind: 'date',
+      placeholder: t('ocr.resultCard.fields.manufacturingPlaceholder'),
+    },
+  ];
+}
 
 /**
  * Combines extracted brand name and strength cleanly when form has a single combined name field.
@@ -150,7 +213,9 @@ export default function OcrResultCard({
   canAddAnotherSide = false,
   onEnterManually,
 }) {
+  const { t } = useTranslation('donor');
   const fieldsMap = useMemo(() => normalizeFieldsFromResult(result), [result]);
+  const reviewFieldDefs = useMemo(() => getReviewFieldDefs(t), [t]);
 
   const [rowValues, setRowValues] = useState({});
   const [applyFlags, setApplyFlags] = useState({});
@@ -162,7 +227,7 @@ export default function OcrResultCard({
     if (!result) return;
     const initValues = {};
     const initFlags = {};
-    for (const def of REVIEW_FIELD_DEFS) {
+    for (const def of reviewFieldDefs) {
       const f = fieldsMap[def.key];
       const best = f?.best;
       if (best && best.value !== null && best.value !== undefined && best.value !== '') {
@@ -185,11 +250,11 @@ export default function OcrResultCard({
     setApplyFlags(initFlags);
     setConfirmOverwriteOpen(false);
     setConflictChoices({});
-  }, [result, fieldsMap]);
+  }, [result, fieldsMap, reviewFieldDefs]);
 
   if (!result) return null;
 
-  const detectedRows = REVIEW_FIELD_DEFS.filter((def) => {
+  const detectedRows = reviewFieldDefs.filter((def) => {
     const f = fieldsMap[def.key];
     return Boolean(f?.best && f.best.value !== null && f.best.value !== undefined && f.best.value !== '');
   });
@@ -206,7 +271,7 @@ export default function OcrResultCard({
       if (!applyFlags[key] && key !== 'strength') return;
       if (key === 'strength' && !applyFlags.strength && !applyFlags.name) return;
 
-      const incStr = getRowDisplayValue(key, incomingRaw);
+      const incStr = getRowDisplayValue(key, incomingRaw, t);
       if (!incStr) return;
 
       if (isDefaultable) {
@@ -219,8 +284,8 @@ export default function OcrResultCard({
       const exStr =
         key === 'prescriptionOnly'
           ? existingRaw
-            ? 'Yes (Rx required)'
-            : 'No'
+            ? t('ocr.resultCard.yesRxShort')
+            : t('ocr.resultCard.no')
           : key === 'expiry' || key === 'manufacturing'
             ? formatMonthYearDisplay(existingRaw) || String(existingRaw)
             : String(existingRaw).trim();
@@ -247,35 +312,35 @@ export default function OcrResultCard({
       if (existingValues.name.trim().toUpperCase() !== combinedIncomingName.trim().toUpperCase()) {
         conflicts.push({
           key: 'name',
-          label: 'Medicine Name',
+          label: t('ocr.resultCard.fields.name'),
           existingDisplay: existingValues.name.trim(),
           incomingDisplay: combinedIncomingName,
         });
       }
     }
 
-    checkConflict('genericName', 'Generic Name', existingValues.genericName, rowValues.genericName);
-    checkConflict('manufacturer', 'Manufacturer', existingValues.manufacturer, rowValues.manufacturer);
-    checkConflict('medicineType', 'Dosage Form', existingValues.medicineType, rowValues.medicineType, {
+    checkConflict('genericName', t('ocr.resultCard.fields.genericName'), existingValues.genericName, rowValues.genericName);
+    checkConflict('manufacturer', t('ocr.resultCard.fields.manufacturer'), existingValues.manufacturer, rowValues.manufacturer);
+    checkConflict('medicineType', t('ocr.resultCard.fields.medicineType'), existingValues.medicineType, rowValues.medicineType, {
       isDefaultable: true,
       defaultVal: DEFAULT_EXISTING_DEFAULTS.medicineType,
     });
-    checkConflict('unitsPerPack', 'Units per Pack', existingValues.unitsPerPack, rowValues.unitsPerPack);
-    checkConflict('suggestedUnit', 'Packaging Unit', existingValues.unit, rowValues.suggestedUnit, {
+    checkConflict('unitsPerPack', t('ocr.resultCard.fields.unitsPerPack'), existingValues.unitsPerPack, rowValues.unitsPerPack);
+    checkConflict('suggestedUnit', t('ocr.resultCard.fields.suggestedUnit'), existingValues.unit, rowValues.suggestedUnit, {
       isDefaultable: true,
       defaultVal: DEFAULT_EXISTING_DEFAULTS.unit,
     });
-    checkConflict('storageCondition', 'Storage Condition', existingValues.storageCondition, rowValues.storageCondition, {
+    checkConflict('storageCondition', t('ocr.resultCard.fields.storageCondition'), existingValues.storageCondition, rowValues.storageCondition, {
       isDefaultable: true,
       defaultVal: DEFAULT_EXISTING_DEFAULTS.storageCondition,
     });
-    checkConflict('prescriptionOnly', 'Prescription (Rx)', existingValues.isPrescriptionOnly, rowValues.prescriptionOnly, {
+    checkConflict('prescriptionOnly', t('ocr.resultCard.fields.prescriptionOnly'), existingValues.isPrescriptionOnly, rowValues.prescriptionOnly, {
       isDefaultable: true,
       defaultVal: DEFAULT_EXISTING_DEFAULTS.isPrescriptionOnly,
     });
-    checkConflict('batch', 'Batch Number', existingValues.batchNumber, rowValues.batch);
-    checkConflict('expiry', 'Expiry Date', existingValues.expiryDate, rowValues.expiry);
-    checkConflict('manufacturing', 'Mfg Date', existingValues.manufacturingDate, rowValues.manufacturing);
+    checkConflict('batch', t('ocr.resultCard.fields.batch'), existingValues.batchNumber, rowValues.batch);
+    checkConflict('expiry', t('ocr.resultCard.fields.expiry'), existingValues.expiryDate, rowValues.expiry);
+    checkConflict('manufacturing', t('ocr.resultCard.fields.manufacturing'), existingValues.manufacturingDate, rowValues.manufacturing);
 
     return conflicts;
   };
@@ -376,10 +441,10 @@ export default function OcrResultCard({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h4 className="text-sm font-semibold text-slate-900">
-            {hasAnySuggestion ? 'Review detected packaging details' : 'No clear details found'}
+            {hasAnySuggestion ? t('ocr.resultCard.reviewTitle') : t('ocr.resultCard.noneFoundTitle')}
           </h4>
           <p className="text-xs text-slate-500 mt-0.5">
-            OCR can misread curved strips, embossed foil, or tiny print. Verify carefully before filling.
+            {t('ocr.resultCard.accuracyNote')}
           </p>
         </div>
         <OcrConfidenceChip confidence={topConfidence} />
@@ -397,7 +462,7 @@ export default function OcrResultCard({
 
       {!hasAnySuggestion && (
         <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
-          Could not read clear details from this photo. Try adding another side, cropping tightly around printed text, improving lighting, or entering details manually.
+          {t('ocr.resultCard.noneFoundDesc')}
         </div>
       )}
 
@@ -423,7 +488,7 @@ export default function OcrResultCard({
                     <input
                       id={`ocr-tick-${def.key}`}
                       type="checkbox"
-                      aria-label={`Include ${def.label}`}
+                      aria-label={t('ocr.resultCard.includeAria', { label: def.label })}
                       checked={isChecked}
                       onChange={(e) =>
                         setApplyFlags((prev) => ({ ...prev, [def.key]: e.target.checked }))
@@ -441,7 +506,7 @@ export default function OcrResultCard({
                         {best?.correctedFromList && (
                           <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-medium">
                             <Sparkles size={10} />
-                            corrected from list
+                            {t('ocr.resultCard.correctedFromList')}
                           </span>
                         )}
                         {Array.isArray(best?.photoLabels) &&
@@ -456,7 +521,7 @@ export default function OcrResultCard({
                           ))}
                         {best?.agreedAcrossPhotos && (
                           <span className="text-[10px] font-medium text-emerald-700">
-                            (confirmed across photos)
+                            {t('ocr.resultCard.confirmedAcrossPhotos')}
                           </span>
                         )}
                       </div>
@@ -490,8 +555,8 @@ export default function OcrResultCard({
                           }
                           className="w-full px-2.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-teal-600 outline-none"
                         >
-                          <option value="true">Yes (Rx / Schedule Drug)</option>
-                          <option value="false">No</option>
+                          <option value="true">{t('ocr.resultCard.yesRx')}</option>
+                          <option value="false">{t('ocr.resultCard.no')}</option>
                         </select>
                       ) : (
                         <div className="flex flex-wrap items-center gap-2">
@@ -536,13 +601,13 @@ export default function OcrResultCard({
                   <div className="pl-6 space-y-1">
                     <span className="text-[11px] text-slate-500 block">
                       {def.key === 'batch'
-                        ? 'Alternative candidates detected (O/0 or I/1). Pick the exact printed value:'
-                        : 'Other candidates detected:'}
+                        ? t('ocr.resultCard.altBatchHint')
+                        : t('ocr.resultCard.altOtherHint')}
                     </span>
                     <div
                       className="flex flex-wrap gap-1.5"
                       role="radiogroup"
-                      aria-label={`Alternative ${def.label} candidates`}
+                      aria-label={t('ocr.resultCard.altAria', { label: def.label })}
                     >
                       {cands.map((cand, idx) => {
                         const candVal =
@@ -575,7 +640,7 @@ export default function OcrResultCard({
                                 : 'bg-white text-slate-700 border-slate-200 hover:border-teal-400'
                             }`}
                           >
-                            {getRowDisplayValue(def.key, candVal)}
+                            {getRowDisplayValue(def.key, candVal, t)}
                           </button>
                         );
                       })}
@@ -587,26 +652,26 @@ export default function OcrResultCard({
           })}
 
           <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600">
-            Donation quantity and packaging condition cannot be read from print and are never auto-filled — you will enter those yourself.
+            {t('ocr.resultCard.qtyPackagingNote')}
           </div>
         </div>
       )}
 
       {result.notes && (
         <p className="text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-          Note: {result.notes}
+          {t('ocr.resultCard.notePrefix', { text: result.notes })}
         </p>
       )}
 
       {confirmOverwriteOpen && conflicts.length > 0 && (
         <div
           role="alertdialog"
-          aria-label="Confirm replacing existing fields"
+          aria-label={t('ocr.resultCard.confirmReplaceAria')}
           className="p-3 rounded-lg bg-amber-50 border border-amber-300 space-y-2.5 text-xs text-amber-950"
         >
           <p className="font-semibold flex items-center gap-1.5">
             <AlertTriangle size={14} className="text-amber-700 flex-shrink-0" />
-            Replace these {conflicts.length} {conflicts.length === 1 ? 'value' : 'values'}?
+            {t('ocr.resultCard.replaceTitle', { count: conflicts.length })}
           </p>
           <div className="space-y-1.5">
             {conflicts.map((c) => (
@@ -638,7 +703,7 @@ export default function OcrResultCard({
               size="sm"
               onClick={() => commitApply(conflictChoices)}
             >
-              Yes, replace values
+              {t('ocr.resultCard.yesReplace')}
             </Button>
             <Button
               type="button"
@@ -646,7 +711,7 @@ export default function OcrResultCard({
               variant="outline"
               onClick={() => setConfirmOverwriteOpen(false)}
             >
-              Keep existing
+              {t('ocr.resultCard.keepExisting')}
             </Button>
           </div>
         </div>
@@ -660,7 +725,7 @@ export default function OcrResultCard({
             className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800"
           >
             {showRawText ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-            {showRawText ? 'Hide raw text' : 'Show raw text'}
+            {showRawText ? t('ocr.resultCard.hideRawText') : t('ocr.resultCard.showRawText')}
           </button>
           {showRawText && (
             <pre className="mt-2 p-2.5 rounded-lg bg-slate-900 text-slate-100 text-[11px] font-mono whitespace-pre-wrap max-h-32 overflow-y-auto">
@@ -673,22 +738,22 @@ export default function OcrResultCard({
       <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
         <Button type="button" variant="ghost" size="sm" onClick={onEnterManually}>
           <Edit3 size={14} />
-          Enter manually
+          {t('ocr.resultCard.enterManually')}
         </Button>
         {canAddAnotherSide && onAddAnotherSide && (
           <Button type="button" variant="outline" size="sm" onClick={onAddAnotherSide}>
             <Plus size={14} />
-            Add another side
+            {t('ocr.resultCard.addAnotherSide')}
           </Button>
         )}
         <Button type="button" variant="outline" size="sm" onClick={onRetry}>
           <RotateCcw size={14} />
-          Retry
+          {t('ocr.resultCard.retry')}
         </Button>
         {hasAnySuggestion && anyTicked && (
           <Button type="button" size="sm" onClick={handleUseValuesClick}>
             <Check size={14} />
-            Fill the form
+            {t('ocr.resultCard.fillForm')}
           </Button>
         )}
       </div>

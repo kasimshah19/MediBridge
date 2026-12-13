@@ -172,3 +172,11 @@ flowchart LR
 ## Platform Governance Controls (Part 0 Foundation)
 
 - **Zero-Cost Feature Flags (`/api/public/config`):** Inspect `features` in the public config payload (`push`, `emailDigest`, `pickups`, `inventory`, `ratings`, `abuseReports`, `disposal`, `impactPublic`); disabling any `FEATURE_*` env variable hides its UI surface cleanly and returns HTTP `404` on its API routes without affecting core verification, matching, or handover flows.
+
+---
+
+## Demo 7 — Multi-Language Switching (`en`, `hi`, `mr`)
+
+1. **Instant Public & Auth Switching:** On `/`, click the top navbar language switcher and toggle **English → हिन्दी → मराठी**. Confirm instant updates without reload, `<html lang>` changes, and localized **English prevails** banners on `/terms` and `/privacy`.
+2. **Account Persistence Across Reloads:** Sign in, switch language from the dashboard topbar or **Profile** (`/profile`) language selector (`PATCH /api/users/me`), reload the browser, and confirm the preferred language remains active across role workflows.
+3. **Receipts & Regulatory Consistency:** Open any completed handover or **Admin → Reports**, confirm UI labels render in Hindi/Marathi while downloadable PDF receipts / CSV exports display the English-record note.

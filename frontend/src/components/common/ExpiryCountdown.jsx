@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Calendar, AlertCircle, Clock } from 'lucide-react';
 
 /**
@@ -13,6 +14,7 @@ export default function ExpiryCountdown({
   compact = false,
   className = '',
 }) {
+  const { t } = useTranslation('common');
   const computedDaysLeft =
     typeof daysLeftProp === 'number'
       ? daysLeftProp
@@ -42,13 +44,13 @@ export default function ExpiryCountdown({
     barColor = 'bg-[#0F766E]';
   }
 
-  const displayText = expiryLabel || (isExpired ? 'Expired' : `${daysLeft} days left`);
+  const displayText = expiryLabel || (isExpired ? t('statuses.expired') : t('expiry.daysLeft', { count: daysLeft }));
 
   if (compact) {
     return (
       <span
         className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium custody-stamp border ${colorClass} ${className}`}
-        title={`Shelf life: ${displayText}`}
+        title={t('expiry.shelfLifeTitle', { text: displayText })}
       >
         {isExpiresToday || daysLeft <= 30 ? (
           <AlertCircle size={12} strokeWidth={1.5} className="shrink-0" />
@@ -74,7 +76,7 @@ export default function ExpiryCountdown({
       {!isExpired && (
         <div
           className="w-full bg-[#F4F4F5] rounded-full h-1 overflow-hidden"
-          title={`${percentRemaining}% shelf life remaining`}
+          title={t('expiry.percentRemaining', { percent: percentRemaining })}
         >
           <div
             className={`h-full transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${barColor}`}

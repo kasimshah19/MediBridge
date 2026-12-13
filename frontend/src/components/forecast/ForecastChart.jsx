@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -21,6 +22,8 @@ export default function ForecastChart({
   showSupply = false,
   showFulfilment = false,
 }) {
+  const { t } = useTranslation('common');
+
   if (!history || history.length === 0) {
     return null;
   }
@@ -38,7 +41,7 @@ export default function ForecastChart({
   const showProjection = status === 'ready' && nextPeriod && Number.isFinite(nextPeriod.estimate);
   if (showProjection) {
     chartData.push({
-      bucket: 'Next (Estimate)',
+      bucket: t('forecast.chart.nextEstimateBucket'),
       actualDemand: null,
       movingAverage: null,
       trendValue: null,
@@ -51,16 +54,14 @@ export default function ForecastChart({
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="text-slate-600">
-          Solid bars show recorded MediBridge activity (IST buckets).
-        </span>
+        <span className="text-slate-600">{t('forecast.chart.caption')}</span>
         {showProjection && (
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-amber-300 bg-amber-50 text-amber-900 font-semibold">
-            Estimate: {nextPeriod.estimate} units
+            {t('forecast.chart.estimateBadge', { estimate: nextPeriod.estimate })}
             {Number.isFinite(nextPeriod.low) && Number.isFinite(nextPeriod.high)
-              ? ` (range ${nextPeriod.low}–${nextPeriod.high})`
+              ? t('forecast.chart.rangeSuffix', { low: nextPeriod.low, high: nextPeriod.high })
               : nextPeriod.wideUncertainty
-              ? ' (wide uncertainty)'
+              ? t('forecast.chart.wideUncertaintySuffix')
               : ''}
           </span>
         )}
@@ -76,14 +77,14 @@ export default function ForecastChart({
             <Legend wrapperStyle={{ fontSize: '12px' }} />
             <Bar
               dataKey="actualDemand"
-              name="Actual demand"
+              name={t('forecast.chart.actualDemand')}
               fill="#0F766E"
               radius={[4, 4, 0, 0]}
             />
             {showSupply && (
               <Bar
                 dataKey="supplyQuantity"
-                name="Approved supply"
+                name={t('forecast.chart.approvedSupply')}
                 fill="#0284C7"
                 radius={[4, 4, 0, 0]}
               />
@@ -91,7 +92,7 @@ export default function ForecastChart({
             {showFulfilment && (
               <Bar
                 dataKey="fulfilmentQuantity"
-                name="Received units"
+                name={t('forecast.chart.receivedUnits')}
                 fill="#16A34A"
                 radius={[4, 4, 0, 0]}
               />
@@ -99,7 +100,7 @@ export default function ForecastChart({
             {showProjection && (
               <Bar
                 dataKey="estimatedDemand"
-                name="Estimate (projected)"
+                name={t('forecast.chart.estimateProjected')}
                 fill="#FDE68A"
                 stroke="#B45309"
                 strokeWidth={2}
@@ -110,7 +111,7 @@ export default function ForecastChart({
             <Line
               type="monotone"
               dataKey="movingAverage"
-              name="Moving average"
+              name={t('forecast.chart.movingAverage')}
               stroke="#0F172A"
               strokeWidth={2}
               dot={false}
@@ -118,7 +119,7 @@ export default function ForecastChart({
             <Line
               type="monotone"
               dataKey="trendValue"
-              name="Linear trend"
+              name={t('forecast.chart.linearTrend')}
               stroke="#64748B"
               strokeWidth={1.5}
               strokeDasharray="5 4"

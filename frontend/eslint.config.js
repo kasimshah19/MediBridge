@@ -3,6 +3,7 @@ import globals from 'globals';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
+import localI18nPlugin from './eslint-rules/no-hardcoded-jsx-text.js';
 
 export default [
   { ignores: ['dist', 'dist-e2e', 'node_modules', 'coverage', 'public/ocr', 'public/ocr-sw.js'] },
@@ -22,6 +23,7 @@ export default [
       react,
       'react-hooks': reactHooks,
       'react-refresh': reactRefresh,
+      'local-i18n': localI18nPlugin,
     },
     rules: {
       ...js.configs.recommended.rules,
@@ -32,6 +34,13 @@ export default [
       'react/no-unescaped-entities': 'off',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      'local-i18n/no-hardcoded-jsx-text': 'error',
+    },
+  },
+  {
+    files: ['src/test/**/*.{js,jsx}', '**/*.test.{js,jsx}', 'scripts/**/*.mjs', 'eslint-rules/**/*.js'],
+    rules: {
+      'local-i18n/no-hardcoded-jsx-text': 'off',
     },
   },
   {

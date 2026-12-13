@@ -1,16 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import toast from 'react-hot-toast';
 import {
   ClipboardCheck,
   Search,
-  Filter,
-  Calendar,
   Clock,
-  ShieldCheck,
-  AlertTriangle,
-  User,
   Unlock,
   CheckCircle2,
-  XCircle,
   Eye,
   RefreshCw,
 } from 'lucide-react';
@@ -27,8 +23,14 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import Skeleton from '../../components/ui/Skeleton';
 import EmptyState from '../../components/ui/EmptyState';
 import DecisionChip from '../../components/verification/DecisionChip';
+import usePageMeta from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
+import { getIntlLocale } from '../../i18n';
 
 export default function AdminVerification() {
+  const { t, i18n } = useTranslation(['admin', 'common']);
+  usePageMeta({ title: t('admin:verification.pageTitle'), noIndex: true });
+  const intlLocale = getIntlLocale(i18n.language);
   const [summary, setSummary] = useState(null);
   const [log, setLog] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 15, total: 0, totalPages: 1 });
@@ -94,12 +96,12 @@ export default function AdminVerification() {
 
     try {
       await forceReleaseDonation(forceReleaseTarget.donationId);
-      setToastMessage(`Force-released claim for donation ${forceReleaseTarget.donationCode}.`);
+      setToastMessage(t('admin:verification.forceReleaseToast', { code: forceReleaseTarget.donationCode }));
       setForceReleaseTarget(null);
       await loadData(true);
     } catch (err) {
       console.error('Force release error:', err);
-      alert(err.response?.data?.message || 'Could not force release claim.');
+      toast.error(getApiErrorMessage(err, t('admin:verification.forceReleaseError')));
     } finally {
       setActionLoading(false);
     }
@@ -120,7 +122,7 @@ export default function AdminVerification() {
             onClick={() => setToastMessage(null)}
             className="text-xs font-semibold text-teal-700 hover:text-teal-900"
           >
-            Dismiss
+            {t('admin:verification.dismiss')}
           </button>
         </div>
       )}
@@ -129,10 +131,10 @@ export default function AdminVerification() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-heading font-medium text-slate-900 tracking-tight">
-            Verification Oversight & Compliance
+            {t('admin:verification.title')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Supervise clinical decisions, active reviewer claims, and regulatory audit records.
+            {t('admin:verification.subtitle')}
           </p>
         </div>
 
@@ -143,34 +145,34 @@ export default function AdminVerification() {
           className="text-xs self-start sm:self-center"
         >
           <RefreshCw size={13} className="mr-1.5" />
-          Refresh Audit Data
+          {t('admin:verification.refreshAuditData')}
         </Button>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <StatCard
-          title="In Verification Queue"
+          title={t('admin:verification.kpis.queueTitle')}
           value={summary?.pendingInQueue ?? 0}
-          description="Donations under inspection"
+          description={t('admin:verification.kpis.queueDesc')}
           color="info"
         />
         <StatCard
-          title="Oldest Waiting Time"
-          value={summary?.oldestWaitingHours !== undefined ? `${summary.oldestWaitingHours}h` : '—'}
-          description="Longest unverified donation"
+          title={t('admin:verification.kpis.waitingTitle')}
+          value={summary?.oldestWaitingHours !== undefined ? t('admin:verification.kpis.waitingValue', { hours: summary.oldestWaitingHours }) : '—'}
+          description={t('admin:verification.kpis.waitingDesc')}
           color="warning"
         />
         <StatCard
-          title="Decisions Today"
+          title={t('admin:verification.kpis.todayTitle')}
           value={summary?.decisionsToday ?? 0}
-          description="Clinical reviews completed today"
+          description={t('admin:verification.kpis.todayDesc')}
           color="success"
         />
         <StatCard
-          title="30-Day Approval Rate"
+          title={t('admin:verification.kpis.approvalRateTitle')}
           value={summary?.approvalRate30Days !== undefined ? `${summary.approvalRate30Days}%` : '—'}
-          description="Approved vs rejected medicines"
+          description={t('admin:verification.kpis.approvalRateDesc')}
           color="primary"
         />
       </div>
@@ -181,15 +183,15 @@ export default function AdminVerification() {
           <div className="flex items-center gap-2">
             <Clock size={16} className="text-primary-700" />
             <h3 className="text-sm font-semibold text-slate-900">
-              Active Pharmacist Claims in Progress ({activeClaims.length})
+              {t('admin:verification.activeClaims.title', { count: activeClaims.length })}
             </h3>
           </div>
-          <span className="text-xs text-text-muted">Lock TTL: 60 minutes</span>
+          <span className="text-xs text-text-muted">{t('admin:verification.activeClaims.lockTtl')}</span>
         </div>
 
         {activeClaims.length === 0 ? (
           <p className="text-xs text-text-muted italic py-2">
-            No active claim locks held right now. Pharmacists can claim donations from the queue.
+            {t('admin:verification.activeClaims.empty')}
           </p>
         ) : (
           <div className="divide-y divide-slate-100">
@@ -204,11 +206,11 @@ export default function AdminVerification() {
                       {claim.donationCode}
                     </span>
                     <span className="font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
-                      {claim.minutesLeft} min left
+                      {t('admin:verification.activeClaims.minLeft', { minutes: claim.minutesLeft })}
                     </span>
                   </div>
                   <p className="text-slate-600 mt-1">
-                    Claimed by: <strong>{claim.pharmacist?.name}</strong>{' '}
+                    {t('admin:verification.activeClaims.claimedBy')} <strong>{claim.pharmacist?.name}</strong>{' '}
                     {claim.pharmacist?.pharmacyName ? `(${claim.pharmacist.pharmacyName})` : ''} •{' '}
                     <span className="text-text-muted">{claim.pharmacist?.email}</span>
                   </p>
@@ -221,7 +223,7 @@ export default function AdminVerification() {
                   className="text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 self-end sm:self-center"
                 >
                   <Unlock size={13} className="mr-1.5" />
-                  Force Release Lock
+                  {t('admin:verification.activeClaims.forceRelease')}
                 </Button>
               </div>
             ))}
@@ -238,14 +240,14 @@ export default function AdminVerification() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by medicine name, batch, or donation..."
+              placeholder={t('admin:verification.filters.searchPlaceholder')}
               className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
             />
           </div>
 
           <div className="sm:col-span-3">
             <select
-              aria-label="Filter verifications by decision"
+              aria-label={t('admin:verification.filters.decisionAria')}
               value={decisionFilter}
               onChange={(e) => {
                 setDecisionFilter(e.target.value);
@@ -253,16 +255,16 @@ export default function AdminVerification() {
               }}
               className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:bg-white focus:outline-none"
             >
-              <option value="">All Decisions</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-              <option value="more_info_requested">Clarifications</option>
+              <option value="">{t('admin:verification.filters.allDecisions')}</option>
+              <option value="approved">{t('admin:verification.filters.approved')}</option>
+              <option value="rejected">{t('admin:verification.filters.rejected')}</option>
+              <option value="more_info_requested">{t('admin:verification.filters.clarifications')}</option>
             </select>
           </div>
 
           <div className="sm:col-span-4 flex items-center gap-2">
             <input
-              aria-label="From date"
+              aria-label={t('admin:verification.filters.fromDateAria')}
               type="date"
               value={fromDate}
               onChange={(e) => {
@@ -271,9 +273,9 @@ export default function AdminVerification() {
               }}
               className="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 text-slate-600 focus:bg-white"
             />
-            <span className="text-text-muted text-xs">to</span>
+            <span className="text-text-muted text-xs">{t('admin:verification.filters.toSeparator')}</span>
             <input
-              aria-label="To date"
+              aria-label={t('admin:verification.filters.toDateAria')}
               type="date"
               value={toDate}
               onChange={(e) => {
@@ -297,22 +299,22 @@ export default function AdminVerification() {
         <Card className="p-8 bg-white border border-slate-200 shadow-soft">
           <EmptyState
             icon={ClipboardCheck}
-            title="No verification records found"
-            description="No logged clinical decisions match your query."
+            title={t('admin:verification.emptyTitle')}
+            description={t('admin:verification.emptyDescription')}
           />
         </Card>
       ) : (
         <Card className="bg-white border border-slate-200 shadow-soft overflow-hidden">
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('admin:verification.table.regionAria')}>
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500  text-xs font-semibold">
-                  <th className="py-3 px-4">Medicine Item</th>
-                  <th className="py-3 px-4">Donation</th>
-                  <th className="py-3 px-4">Pharmacist Reviewer</th>
-                  <th className="py-3 px-4">Decision</th>
-                  <th className="py-3 px-4">Finding / Note</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">{t('admin:verification.table.medicineItem')}</th>
+                  <th className="py-3 px-4">{t('admin:verification.table.donation')}</th>
+                  <th className="py-3 px-4">{t('admin:verification.table.pharmacistReviewer')}</th>
+                  <th className="py-3 px-4">{t('admin:verification.table.decision')}</th>
+                  <th className="py-3 px-4">{t('admin:verification.table.findingNote')}</th>
+                  <th className="py-3 px-4 text-right">{t('admin:verification.table.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -321,7 +323,7 @@ export default function AdminVerification() {
                     <td className="py-3 px-4">
                       <div className="font-semibold text-slate-900">{rec.medicineName}</div>
                       <span className="font-mono text-xs text-text-muted">
-                        Batch: {rec.batchNumber}
+                        {t('admin:verification.table.batchPrefix', { batch: rec.batchNumber })}
                       </span>
                     </td>
 
@@ -357,7 +359,7 @@ export default function AdminVerification() {
                         className="px-2.5 py-1 text-xs font-semibold rounded-lg text-teal-700 hover:bg-teal-50 transition-colors inline-flex items-center gap-1"
                       >
                         <Eye size={13} />
-                        <span>Inspect</span>
+                        <span>{t('admin:verification.table.inspect')}</span>
                       </button>
                     </td>
                   </tr>
@@ -370,7 +372,11 @@ export default function AdminVerification() {
           {pagination.totalPages > 1 && (
             <div className="flex items-center justify-between p-4 border-t border-slate-200 text-xs text-slate-500">
               <span>
-                Showing page {page} of {pagination.totalPages} ({pagination.total} records)
+                {t('admin:verification.pagination.summary', {
+                  page,
+                  totalPages: pagination.totalPages,
+                  total: pagination.total,
+                })}
               </span>
               <div className="flex items-center gap-2">
                 <Button
@@ -380,7 +386,7 @@ export default function AdminVerification() {
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   className="text-xs"
                 >
-                  Previous
+                  {t('admin:verification.pagination.previous')}
                 </Button>
                 <Button
                   size="sm"
@@ -389,7 +395,7 @@ export default function AdminVerification() {
                   onClick={() => setPage((p) => p + 1)}
                   className="text-xs"
                 >
-                  Next
+                  {t('admin:verification.pagination.next')}
                 </Button>
               </div>
             </div>
@@ -401,7 +407,9 @@ export default function AdminVerification() {
       <Drawer
         isOpen={Boolean(selectedRecord)}
         onClose={() => setSelectedRecord(null)}
-        title={`Verification Record: ${selectedRecord?.medicineName || 'Medicine'}`}
+        title={t('admin:verification.drawer.title', {
+          name: selectedRecord?.medicineName || t('admin:verification.drawer.medicineFallback'),
+        })}
       >
         {selectedRecord && (
           <div className="space-y-5 text-xs text-slate-700">
@@ -413,38 +421,47 @@ export default function AdminVerification() {
                 <DecisionChip decision={selectedRecord.decision} size="sm" />
               </div>
               <p className="font-mono text-slate-500">
-                Batch: {selectedRecord.batchNumber} • Donation: {selectedRecord.donationCode} • Round {selectedRecord.round}
+                {t('admin:verification.drawer.metaLine', {
+                  batch: selectedRecord.batchNumber,
+                  code: selectedRecord.donationCode,
+                  round: selectedRecord.round,
+                })}
               </p>
               <p className="text-text-muted text-xs">
-                Verified on {new Date(selectedRecord.verifiedAt).toLocaleString('en-IN')}
+                {t('admin:verification.drawer.verifiedOn', {
+                  date: new Date(selectedRecord.verifiedAt).toLocaleString(intlLocale, { timeZone: 'Asia/Kolkata' }),
+                })}
               </p>
             </div>
 
             {/* Pharmacist Profile */}
             <div className="p-3.5 rounded-xl border border-slate-200 space-y-1">
-              <span className="font-semibold text-slate-900 block text-xs">Reviewing Pharmacist</span>
+              <span className="font-semibold text-slate-900 block text-xs">{t('admin:verification.drawer.reviewingPharmacist')}</span>
               <p className="font-medium text-slate-800">{selectedRecord.pharmacist?.name}</p>
               <p className="text-slate-500">{selectedRecord.pharmacist?.email}</p>
               <p className="text-slate-500">
-                {selectedRecord.pharmacist?.pharmacyName} • License #{selectedRecord.pharmacist?.licenseNumber || 'Active'}
+                {t('admin:verification.drawer.licenseLine', {
+                  pharmacy: selectedRecord.pharmacist?.pharmacyName || '',
+                  license: selectedRecord.pharmacist?.licenseNumber || t('admin:verification.drawer.activeFallback'),
+                })}
               </p>
             </div>
 
             {/* 6-Point Checklist Snapshot */}
             <div className="space-y-2">
-              <span className="font-semibold text-slate-900 block">Checklist Snapshot</span>
+              <span className="font-semibold text-slate-900 block">{t('admin:verification.drawer.checklistHeading')}</span>
               <div className="space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
                 {selectedRecord.checklist ? (
                   Object.entries(selectedRecord.checklist).map(([k, v]) => (
                     <div key={k} className="flex items-center justify-between py-1 border-b border-slate-100 last:border-0">
                       <span className="capitalize">{k.replace(/([A-Z])/g, ' $1')}</span>
                       <span className={v ? 'text-emerald-700 font-semibold' : 'text-text-muted font-medium'}>
-                        {v ? 'Passed ✓' : 'Not verified'}
+                        {v ? t('admin:verification.drawer.passed') : t('admin:verification.drawer.notVerified')}
                       </span>
                     </div>
                   ))
                 ) : (
-                  <p className="text-text-muted italic">No checklist recorded.</p>
+                  <p className="text-text-muted italic">{t('admin:verification.drawer.noChecklist')}</p>
                 )}
               </div>
             </div>
@@ -452,7 +469,7 @@ export default function AdminVerification() {
             {/* Clinical Reason or Question */}
             {selectedRecord.reason && (
               <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 space-y-1">
-                <span className="font-semibold text-rose-900 block">Rejection Note</span>
+                <span className="font-semibold text-rose-900 block">{t('admin:verification.drawer.rejectionNoteHeading')}</span>
                 {selectedRecord.reasonLabel && (
                   <p className="font-semibold text-rose-800">{selectedRecord.reasonLabel}</p>
                 )}
@@ -470,9 +487,9 @@ export default function AdminVerification() {
         onConfirm={handleForceRelease}
         isLoading={actionLoading}
         variant="warning"
-        title="Force Release Claim Lock"
-        description={`Are you sure you want to release the active review claim on donation ${forceReleaseTarget?.donationCode}? It will be returned to the general queue for any pharmacist to claim.`}
-        confirmText="Force Release"
+        title={t('admin:verification.forceReleaseModal.title')}
+        description={t('admin:verification.forceReleaseModal.description', { code: forceReleaseTarget?.donationCode })}
+        confirmText={t('admin:verification.forceReleaseModal.confirmText')}
       />
     </div>
   );

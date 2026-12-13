@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   FileText,
   Search,
@@ -14,15 +15,22 @@ import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import Skeleton from '../../components/ui/Skeleton';
 import DecisionChip from '../../components/verification/DecisionChip';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { getIntlLocale } from '../../i18n';
 
 const DECISION_FILTER_OPTIONS = [
-  { value: '', label: 'All Decisions' },
-  { value: 'approved', label: 'Approved Only' },
-  { value: 'rejected', label: 'Rejected Only' },
-  { value: 'more_info_requested', label: 'Clarifications Only' },
+  { value: '', key: 'all' },
+  { value: 'approved', key: 'approved' },
+  { value: 'rejected', key: 'rejected' },
+  { value: 'more_info_requested', key: 'more_info_requested' },
 ];
 
 export default function PharmacistHistory() {
+  const { t, i18n } = useTranslation(['pharmacist', 'common']);
+  const intlLocale = getIntlLocale(i18n.language);
+
+  usePageMeta({ title: t('history.pageTitle') });
+
   const [history, setHistory] = useState([]);
   const [decisionFilter, setDecisionFilter] = useState('');
   const [search, setSearch] = useState('');
@@ -80,10 +88,10 @@ export default function PharmacistHistory() {
       {/* Header */}
       <div>
         <h1 className="text-2xl sm:text-3xl font-heading font-medium text-slate-900 tracking-tight">
-          Inspection History & Audit
+          {t('history.title')}
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          Complete, immutable regulatory audit trail of all medicine items verified by your license.
+          {t('history.subtitle')}
         </p>
       </div>
 
@@ -97,7 +105,7 @@ export default function PharmacistHistory() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by medicine name or batch..."
+              placeholder={t('history.searchPlaceholder')}
               className="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors"
             />
           </div>
@@ -105,7 +113,7 @@ export default function PharmacistHistory() {
           {/* Decision Select */}
           <div className="sm:col-span-3">
             <select
-              aria-label="Filter verification history by decision"
+              aria-label={t('history.decisionAria')}
               value={decisionFilter}
               onChange={(e) => {
                 setDecisionFilter(e.target.value);
@@ -114,8 +122,8 @@ export default function PharmacistHistory() {
               className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-colors"
             >
               {DECISION_FILTER_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
+                <option key={opt.key} value={opt.value}>
+                  {t(`history.decisions.${opt.key}`)}
                 </option>
               ))}
             </select>
@@ -131,9 +139,9 @@ export default function PharmacistHistory() {
                 setPage(1);
               }}
               className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 text-slate-600 focus:bg-white focus:outline-none"
-              title="From date"
+              title={t('history.fromDateTitle')}
             />
-            <span className="text-text-muted text-xs">to</span>
+            <span className="text-text-muted text-xs">{t('history.dateTo')}</span>
             <input
               type="date"
               value={toDate}
@@ -142,7 +150,7 @@ export default function PharmacistHistory() {
                 setPage(1);
               }}
               className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 text-slate-600 focus:bg-white focus:outline-none"
-              title="To date"
+              title={t('history.toDateTitle')}
             />
           </div>
         </div>
@@ -159,9 +167,9 @@ export default function PharmacistHistory() {
         <Card className="p-8 bg-white border border-slate-200 shadow-soft">
           <EmptyState
             icon={FileText}
-            title="No verification records found"
-            description="No verification decisions matched your filter criteria."
-            actionText="Clear Filters"
+            title={t('history.emptyTitle')}
+            description={t('history.emptyDesc')}
+            actionText={t('history.clearFilters')}
             onAction={() => {
               setDecisionFilter('');
               setSearch('');
@@ -172,37 +180,37 @@ export default function PharmacistHistory() {
         </Card>
       ) : (
         <Card className="bg-white border border-slate-200 shadow-soft overflow-hidden">
-          <div className="record-table overflow-x-auto" role="region" aria-label="Medicine records" tabIndex={0}>
+          <div className="record-table overflow-x-auto" role="region" aria-label={t('history.tableAria')} tabIndex={0}>
             <table role="table" className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500  text-xs font-semibold">
-                  <th className="py-3 px-4">Medicine & Batch</th>
-                  <th className="py-3 px-4">Donation</th>
-                  <th className="py-3 px-4">Decision</th>
-                  <th className="py-3 px-4">Clinical Findings / Reason</th>
-                  <th className="py-3 px-4">Round</th>
-                  <th className="py-3 px-4 text-right">Verified At</th>
+                  <th className="py-3 px-4">{t('history.colMedicineBatch')}</th>
+                  <th className="py-3 px-4">{t('history.colDonation')}</th>
+                  <th className="py-3 px-4">{t('history.colDecision')}</th>
+                  <th className="py-3 px-4">{t('history.colReason')}</th>
+                  <th className="py-3 px-4">{t('history.colRound')}</th>
+                  <th className="py-3 px-4 text-right">{t('history.colVerifiedAt')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {history.map((record) => (
                   <tr key={record._id} className="hover:bg-slate-50/60 transition-colors">
-                    <td data-label="Medicine" className="py-3 px-4 font-semibold text-slate-900">
+                    <td data-label={t('history.colMedicineBatch')} className="py-3 px-4 font-semibold text-slate-900">
                       <div>{record.medicineName}</div>
                       <span className="font-mono text-xs text-slate-500 font-normal">
-                        Batch: {record.batchNumber}
+                        {t('history.batchPrefix', { batch: record.batchNumber })}
                       </span>
                     </td>
 
-                    <td data-label="Donation" className="py-3 px-4 font-mono font-medium text-slate-700">
+                    <td data-label={t('history.colDonation')} className="py-3 px-4 font-mono font-medium text-slate-700">
                       {record.donationCode}
                     </td>
 
-                    <td data-label="Decision" className="py-3 px-4">
+                    <td data-label={t('history.colDecision')} className="py-3 px-4">
                       <DecisionChip decision={record.decision} size="sm" />
                     </td>
 
-                    <td data-label="Reason" className="py-3 px-4 max-w-xs">
+                    <td data-label={t('history.colReason')} className="py-3 px-4 max-w-xs">
                       {record.reason ? (
                         <p className="text-slate-700 truncate" title={record.reason}>
                           {record.reasonLabel ? <strong>{record.reasonLabel}: </strong> : null}
@@ -213,12 +221,12 @@ export default function PharmacistHistory() {
                       )}
                     </td>
 
-                    <td data-label="Round" className="py-3 px-4 text-slate-600 font-medium">
-                      Round {record.round}
+                    <td data-label={t('history.colRound')} className="py-3 px-4 text-slate-600 font-medium">
+                      {t('history.roundValue', { round: record.round })}
                     </td>
 
-                    <td data-label="Verified" className="py-3 px-4 text-right text-slate-500 whitespace-nowrap">
-                      {new Date(record.verifiedAt).toLocaleDateString('en-IN', {
+                    <td data-label={t('history.colVerifiedAt')} className="py-3 px-4 text-right text-slate-500 whitespace-nowrap">
+                      {new Date(record.verifiedAt).toLocaleDateString(intlLocale, {
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric',
@@ -236,7 +244,11 @@ export default function PharmacistHistory() {
           {pagination.totalPages > 1 && (
             <div className="flex items-center justify-between p-4 border-t border-slate-200 text-xs text-slate-500">
               <span>
-                Showing page {page} of {pagination.totalPages} ({pagination.total} records)
+                {t('history.pagination', {
+                  page,
+                  totalPages: pagination.totalPages,
+                  total: pagination.total,
+                })}
               </span>
               <div className="flex items-center gap-2">
                 <Button
@@ -246,7 +258,7 @@ export default function PharmacistHistory() {
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   className="text-xs"
                 >
-                  Previous
+                  {t('common:pagination.previous')}
                 </Button>
                 <Button
                   size="sm"
@@ -255,7 +267,7 @@ export default function PharmacistHistory() {
                   onClick={() => setPage((p) => p + 1)}
                   className="text-xs"
                 >
-                  Next
+                  {t('common:pagination.next')}
                 </Button>
               </div>
             </div>

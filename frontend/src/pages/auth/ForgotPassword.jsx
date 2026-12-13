@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -7,15 +8,23 @@ import { Mail, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
 import Button from '../../components/ui/Button';
 import { forgotPassword } from '../../api/auth.api';
-
-const forgotSchema = z.object({
-  email: z
-    .string({ required_error: 'Email is required' })
-    .trim()
-    .email('Please provide a valid email address'),
-});
+import usePageMeta from '../../hooks/usePageMeta';
 
 export default function ForgotPassword() {
+  const { t } = useTranslation('auth');
+  usePageMeta({ title: t('forgotPassword.pageTitle'), noIndex: true });
+
+  const forgotSchema = useMemo(
+    () =>
+      z.object({
+        email: z
+          .string({ required_error: t('forgotPassword.validation.emailRequired') })
+          .trim()
+          .email(t('forgotPassword.validation.emailInvalid')),
+      }),
+    [t]
+  );
+
   const [isSent, setIsSent] = useState(false);
   const [countdown, setCountdown] = useState(0);
 
@@ -52,14 +61,14 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout
-      heading="Reset your password"
-      subheading="Enter the email associated with your MediBridge account"
+      heading={t('forgotPassword.heading')}
+      subheading={t('forgotPassword.subheading')}
     >
       {!isSent ? (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <label className="block text-[13px] font-medium text-[#171717] mb-1.5">
-              Registered email address
+              {t('forgotPassword.emailLabel')}
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
@@ -68,7 +77,7 @@ export default function ForgotPassword() {
               <input
                 type="email"
                 {...register('email')}
-                placeholder="you@organization.org"
+                placeholder={t('forgotPassword.emailPlaceholder')}
                 className={`w-full h-10 pl-9 pr-3 rounded-lg border bg-white text-sm text-[#171717] placeholder:text-text-muted focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
                   errors.email ? 'border-[#DC2626]' : 'border-neutral-900/12 hover:border-neutral-900/25'
                 }`}
@@ -87,7 +96,7 @@ export default function ForgotPassword() {
               loading={isSubmitting}
               className="w-full"
             >
-              <span>Send recovery link</span>
+              <span>{t('forgotPassword.submit')}</span>
               <ArrowRight size={16} strokeWidth={1.5} />
             </Button>
           </div>
@@ -98,7 +107,7 @@ export default function ForgotPassword() {
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F766E] hover:text-[#115E59] hover:underline"
             >
               <ArrowLeft size={14} strokeWidth={1.5} />
-              <span>Back to sign in</span>
+              <span>{t('forgotPassword.backToLogin')}</span>
             </Link>
           </div>
         </form>
@@ -110,15 +119,16 @@ export default function ForgotPassword() {
 
           <div>
             <h4 className="text-base font-medium text-[#171717]">
-              Check your inbox
+              {t('forgotPassword.sentTitle')}
             </h4>
             <p className="text-xs text-[#525252] mt-1.5 leading-relaxed max-w-sm mx-auto">
-              If an account exists with <strong className="font-medium text-[#171717]">{submittedEmail}</strong>, a password reset link has been sent.
+              {t('forgotPassword.sentMessage', { email: submittedEmail })}
             </p>
           </div>
 
           <div className="p-3 rounded-lg bg-[#FAFAFA] border border-neutral-900/8 text-xs text-text-muted">
-            The link expires in <strong className="font-medium text-[#171717]">15 minutes</strong>.
+            {t('forgotPassword.expiryPrefix')}{' '}
+            <strong className="font-medium text-[#171717]">{t('forgotPassword.expiryDuration')}</strong>.
           </div>
 
           <div className="pt-2 flex flex-col gap-2">
@@ -129,12 +139,14 @@ export default function ForgotPassword() {
               onClick={handleSubmit(onSubmit)}
               className="w-full"
             >
-              {countdown > 0 ? `Resend email in ${countdown}s` : 'Resend recovery email'}
+              {countdown > 0
+                ? t('forgotPassword.resendCountdown', { seconds: countdown })
+                : t('forgotPassword.resendButton')}
             </Button>
 
             <Link to="/login">
               <Button variant="ghost" size="sm" className="w-full">
-                Back to sign in
+                {t('forgotPassword.backToLogin')}
               </Button>
             </Link>
           </div>

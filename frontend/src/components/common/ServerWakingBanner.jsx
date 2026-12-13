@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2, RefreshCw, CloudCog } from 'lucide-react';
 import api from '../../api/axios';
 
@@ -6,6 +7,7 @@ const MAX_RETRY_MS = 90000;
 const RETRY_INTERVAL_MS = 4000;
 
 export default function ServerWakingBanner() {
+  const { t } = useTranslation('common');
   const [waking, setWaking] = useState(false);
   const [isBootstrap, setIsBootstrap] = useState(false);
   const [message, setMessage] = useState('');
@@ -37,10 +39,7 @@ export default function ServerWakingBanner() {
     const handleWaking = (e) => {
       setWaking(true);
       setIsBootstrap((prev) => prev || Boolean(e.detail?.isBootstrap));
-      setMessage(
-        e.detail?.message ||
-          'MediBridge is waking up. Free hosting sleeps when idle. This takes up to a minute.'
-      );
+      setMessage(e.detail?.message || '');
       if (!startedAtRef.current) {
         startedAtRef.current = Date.now();
         setTimedOut(false);
@@ -101,6 +100,8 @@ export default function ServerWakingBanner() {
 
   if (!waking) return null;
 
+  const displayMessage = message || t('banners.serverWakingDefault');
+
   if (isBootstrap) {
     return (
       <div
@@ -113,15 +114,15 @@ export default function ServerWakingBanner() {
             {timedOut ? <CloudCog className="w-6 h-6" strokeWidth={1.5} /> : <Loader2 className="w-6 h-6 animate-spin" strokeWidth={1.5} />}
           </div>
           <div className="space-y-2">
-            <h1 className="text-xl font-medium text-[#171717]">MediBridge is waking up</h1>
+            <h1 className="text-xl font-medium text-[#171717]">{t('banners.serverWakingTitle')}</h1>
             <p className="text-sm text-[#525252] leading-relaxed">
-              {message || 'Free hosting sleeps when idle. This takes up to a minute.'}
+              {message || t('banners.serverWakingDesc')}
             </p>
           </div>
           <div className="text-xs text-text-muted custody-stamp">
             {timedOut
-              ? 'Server took longer than expected to respond.'
-              : `Checking API readiness (attempt ${attempt + 1})`}
+              ? t('banners.serverWakingTimedOut')
+              : t('banners.serverWakingAttempt', { count: attempt + 1 })}
           </div>
           <button
             type="button"
@@ -129,7 +130,7 @@ export default function ServerWakingBanner() {
             className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-medium transition-colors cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
-            <span>Retry now</span>
+            <span>{t('banners.retryNow')}</span>
           </button>
         </div>
       </div>
@@ -143,13 +144,13 @@ export default function ServerWakingBanner() {
       className="bg-[#171717] text-white text-xs sm:text-sm py-2 px-4 flex items-center justify-center gap-3 font-normal sticky top-0 z-50"
     >
       <Loader2 className="w-4 h-4 animate-spin shrink-0" strokeWidth={1.5} />
-      <span>{message}</span>
+      <span>{displayMessage}</span>
       <button
         type="button"
         onClick={handleManualRetry}
         className="underline font-medium hover:text-neutral-200 cursor-pointer"
       >
-        Retry
+        {t('actions.retry')}
       </button>
     </div>
   );

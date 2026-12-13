@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   CheckCircle2,
   ArrowRight,
@@ -17,8 +18,13 @@ import PageHeader from '../../components/layout/PageHeader';
 import { getAdminOverview } from '../../api/admin.api';
 import { getExpirySummary } from '../../api/expiry.api';
 import { getAdminForecastSummary } from '../../api/forecast.api';
+import usePageMeta from '../../hooks/usePageMeta';
+import { getIntlLocale } from '../../i18n';
 
 export default function AdminDashboard() {
+  const { t, i18n } = useTranslation(['admin', 'common']);
+  usePageMeta({ title: t('admin:dashboard.pageTitle'), noIndex: true });
+  const intlLocale = getIntlLocale(i18n.language);
   const { user } = useAuth();
   const [overview, setOverview] = useState(null);
   const [expirySummary, setExpirySummary] = useState(null);
@@ -64,7 +70,7 @@ export default function AdminDashboard() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
         <Spinner size="lg" />
-        <p className="text-xs text-text-muted">Loading administration overview</p>
+        <p className="text-xs text-text-muted">{t('admin:dashboard.loading')}</p>
       </div>
     );
   }
@@ -72,18 +78,18 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Administration overview"
-        subtitle={`Signed in as ${user?.name || 'Admin'}. Review organization applications, pharmacist licenses, and platform audit logs.`}
+        title={t('admin:dashboard.title')}
+        subtitle={t('admin:dashboard.subtitle', { name: user?.name || t('common:roles.admin') })}
         action={
           <div className="flex items-center gap-2">
             <Link to="/admin/audit">
               <Button variant="outline" size="md">
-                Audit trail
+                {t('admin:dashboard.auditTrail')}
               </Button>
             </Link>
             <Link to="/admin/analytics">
               <Button variant="primary" size="md">
-                Analytics
+                {t('admin:dashboard.analytics')}
                 <ArrowRight size={15} strokeWidth={1.5} />
               </Button>
             </Link>
@@ -102,16 +108,16 @@ export default function AdminDashboard() {
             </div>
             <div>
               <h3 className="text-sm font-medium text-[#92400E]">
-                {overview.donationsAwaitingVerification} donation{overview.donationsAwaitingVerification > 1 ? 's' : ''} waiting but no approved pharmacist
+                {t('admin:dashboard.alertNoPharmacistTitle', { count: overview.donationsAwaitingVerification })}
               </h3>
               <p className="text-xs text-[#92400E]/90 mt-0.5">
-                Approve a licensed pharmacist so submitted donations can be verified and released to NGOs.
+                {t('admin:dashboard.alertNoPharmacistBody')}
               </p>
             </div>
           </div>
           <Link to="/admin/pharmacists" className="shrink-0">
             <Button variant="primary" size="sm">
-              Review pharmacists
+              {t('admin:dashboard.alertNoPharmacistReview')}
             </Button>
           </Link>
         </div>
@@ -120,12 +126,14 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
         <Link to="/admin/verification" className="block">
           <StatCard
-            title="Awaiting verification"
+            title={t('admin:dashboard.kpis.awaitingVerification')}
             value={overview?.donationsAwaitingVerification ?? '—'}
             description={
               overview?.oldestWaitingHours
-                ? `Oldest waiting ${overview.oldestWaitingHours}h`
-                : overview ? 'Queue clear' : 'Summary unavailable'
+                ? t('admin:dashboard.kpis.oldestWaiting', { hours: overview.oldestWaitingHours })
+                : overview
+                ? t('admin:dashboard.kpis.queueClear')
+                : t('admin:dashboard.kpis.summaryUnavailable')
             }
             className="h-full hover:border-neutral-900/20 transition-colors"
           />
@@ -133,88 +141,103 @@ export default function AdminDashboard() {
 
         <Link to="/admin/organizations?status=pending" className="block">
           <StatCard
-            title="Pending organizations"
+            title={t('admin:dashboard.kpis.pendingOrganizations')}
             value={overview?.pendingOrganizations ?? '—'}
-            description="Awaiting review"
+            description={t('admin:dashboard.kpis.awaitingReview')}
             className="h-full hover:border-neutral-900/20 transition-colors"
           />
         </Link>
 
         <Link to="/admin/organizations?status=verified" className="block">
           <StatCard
-            title="Verified organizations"
+            title={t('admin:dashboard.kpis.verifiedOrganizations')}
             value={overview?.verifiedOrganizations ?? '—'}
-            description="Active clinics & NGOs"
+            description={t('admin:dashboard.kpis.activeClinicsNgos')}
             className="h-full hover:border-neutral-900/20 transition-colors"
           />
         </Link>
 
         <Link to="/admin/pharmacists?status=pending" className="block">
           <StatCard
-            title="Pending pharmacists"
+            title={t('admin:dashboard.kpis.pendingPharmacists')}
             value={overview?.pendingPharmacists ?? '—'}
-            description="License review"
+            description={t('admin:dashboard.kpis.licenseReview')}
             className="h-full hover:border-neutral-900/20 transition-colors"
           />
         </Link>
 
         <Link to="/admin/expiry?priority=critical" className="block">
           <StatCard
-            title="Critical expiring"
+            title={t('admin:dashboard.kpis.criticalExpiring')}
             value={expirySummary?.critical ?? '—'}
-            description="≤ 30 days remaining"
+            description={t('admin:dashboard.kpis.daysRemaining')}
             className="h-full hover:border-neutral-900/20 transition-colors"
           />
         </Link>
 
         <Link to="/admin/risk" className="block">
           <StatCard
-            title="High-risk to review"
+            title={t('admin:dashboard.kpis.highRiskToReview')}
             value={overview?.highRiskAwaitingReview ?? '—'}
-            description="Flagged donations awaiting check"
+            description={t('admin:dashboard.kpis.flaggedAwaitingCheck')}
             className="h-full hover:border-neutral-900/20 transition-colors"
           />
         </Link>
 
         <StatCard
-          title="Total donors"
+          title={t('admin:dashboard.kpis.totalDonors')}
           value={overview?.totalDonors ?? '—'}
-          description={`From ${overview?.totalUsers ?? '—'} users`}
+          description={t('admin:dashboard.kpis.fromUsers', { count: overview?.totalUsers ?? '—' })}
         />
 
         <Link to="/admin/forecast" className="block">
           <StatCard
-            title="Demand outlook"
+            title={t('admin:dashboard.kpis.demandOutlook')}
             value={
               forecastSummary
                 ? forecastSummary.status === 'ready'
-                  ? `${forecastSummary.medicinesWithSufficientData ?? 0} ready`
-                  : `${forecastSummary.progress?.have ?? 0}/${forecastSummary.progress?.need ?? 6}m`
+                  ? t('admin:dashboard.kpis.readyCount', { count: forecastSummary.medicinesWithSufficientData ?? 0 })
+                  : t('admin:dashboard.kpis.monthsProgress', {
+                      have: forecastSummary.progress?.have ?? 0,
+                      need: forecastSummary.progress?.need ?? 6,
+                    })
                 : '—'
             }
             description={
               forecastSummary
                 ? forecastSummary.status === 'ready'
-                  ? 'Statistical forecast active'
-                  : 'Collecting history'
-                : 'Statistical estimate'
+                  ? t('admin:dashboard.kpis.forecastActive')
+                  : t('admin:dashboard.kpis.collectingHistory')
+                : t('admin:dashboard.kpis.statisticalEstimate')
             }
             className="h-full hover:border-neutral-900/20 transition-colors"
           />
         </Link>
       </div>
 
-      {expiryError && <RequestError title="Unable to load expiry summary" message="Expiry counts are unavailable." onRetry={retry} />}
-      {overviewError ? <RequestError title="Unable to load administration overview" message="Queue counts and review status are unavailable." onRetry={retry} /> : (
+      {expiryError && (
+        <RequestError
+          title={t('admin:dashboard.expiryErrorTitle')}
+          message={t('admin:dashboard.expiryErrorMsg')}
+          onRetry={retry}
+        />
+      )}
+      {overviewError ? (
+        <RequestError
+          title={t('admin:dashboard.overviewErrorTitle')}
+          message={t('admin:dashboard.overviewErrorMsg')}
+          onRetry={retry}
+        />
+      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 space-y-6">
           <Card className="p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-900/8">
               <h3 className="text-base font-medium text-[#171717]">
-                Organization verification queue
+                {t('admin:dashboard.orgQueue.title')}
               </h3>
               <Link to="/admin/organizations" className="text-xs font-medium text-[#0F766E] hover:underline flex items-center gap-1">
-                View all
+                {t('admin:dashboard.orgQueue.viewAll')}
                 <ArrowRight size={13} strokeWidth={1.5} />
               </Link>
             </div>
@@ -227,25 +250,25 @@ export default function AdminDashboard() {
                   </div>
                   <div>
                     <p className="text-sm font-medium text-[#92400E]">
-                      Organizations pending review
+                      {t('admin:dashboard.orgQueue.pendingTitle')}
                     </p>
                     <p className="text-xs text-[#92400E]/85">
-                      Registration certificates and clinic licenses require verification.
+                      {t('admin:dashboard.orgQueue.description')}
                     </p>
                   </div>
                 </div>
                 <Link to="/admin/organizations?status=pending">
                   <Button variant="primary" size="sm">
-                    Review queue
+                    {t('admin:dashboard.orgQueue.cta')}
                   </Button>
                 </Link>
               </div>
             ) : (
               <EmptyState
-            variant="inset"
+                variant="inset"
                 icon={CheckCircle2}
-                title="All organizations reviewed"
-                description="No organization profiles are pending review."
+                title={t('admin:dashboard.orgQueue.emptyTitle')}
+                description={t('admin:dashboard.orgQueue.emptyDescription')}
               />
             )}
           </Card>
@@ -253,10 +276,10 @@ export default function AdminDashboard() {
           <Card className="p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-900/8">
               <h3 className="text-base font-medium text-[#171717]">
-                Pharmacist licensing queue
+                {t('admin:dashboard.pharmQueue.title')}
               </h3>
               <Link to="/admin/pharmacists" className="text-xs font-medium text-[#0F766E] hover:underline flex items-center gap-1">
-                View all
+                {t('admin:dashboard.pharmQueue.viewAll')}
                 <ArrowRight size={13} strokeWidth={1.5} />
               </Link>
             </div>
@@ -269,25 +292,25 @@ export default function AdminDashboard() {
                   </div>
                   <div>
                     <p className="text-sm font-medium text-[#171717]">
-                      Pharmacists awaiting approval
+                      {t('admin:dashboard.pharmQueue.pendingTitle')}
                     </p>
                     <p className="text-xs text-[#525252]">
-                      Verify state registration numbers and pharmacy affiliations.
+                      {t('admin:dashboard.pharmQueue.description')}
                     </p>
                   </div>
                 </div>
                 <Link to="/admin/pharmacists?status=pending">
                   <Button variant="primary" size="sm">
-                    Review licenses
+                    {t('admin:dashboard.pharmQueue.cta')}
                   </Button>
                 </Link>
               </div>
             ) : (
               <EmptyState
-            variant="inset"
+                variant="inset"
                 icon={CheckCircle2}
-                title="All pharmacists reviewed"
-                description="No pharmacist accounts are pending review."
+                title={t('admin:dashboard.pharmQueue.emptyTitle')}
+                description={t('admin:dashboard.pharmQueue.emptyDescription')}
               />
             )}
           </Card>
@@ -296,18 +319,18 @@ export default function AdminDashboard() {
         <div className="lg:col-span-5">
           <Card className="p-6">
             <div className="flex items-center justify-between pb-4 border-b border-neutral-900/8 mb-4">
-              <h3 className="text-base font-medium text-[#171717]">Recent platform events</h3>
+              <h3 className="text-base font-medium text-[#171717]">{t('admin:dashboard.activity.title')}</h3>
               <Link to="/admin/audit" className="text-xs font-medium text-[#0F766E] hover:underline">
-                Full log
+                {t('admin:dashboard.activity.fullLog')}
               </Link>
             </div>
 
             {!overview?.recentActivity || overview.recentActivity.length === 0 ? (
               <EmptyState
-            variant="inset"
+                variant="inset"
                 icon={Activity}
-                title="No events recorded"
-                description="Platform activity will appear here."
+                title={t('admin:dashboard.activity.emptyTitle')}
+                description={t('admin:dashboard.activity.emptyDescription')}
               />
             ) : (
               <div className="space-y-2.5">
@@ -321,14 +344,15 @@ export default function AdminDashboard() {
                         {log.action}
                       </span>
                       <span className="custody-stamp text-xs text-text-muted shrink-0">
-                        {new Date(log.createdAt).toLocaleTimeString([], {
+                        {new Date(log.createdAt).toLocaleTimeString(intlLocale, {
                           hour: '2-digit',
                           minute: '2-digit',
+                          timeZone: 'Asia/Kolkata',
                         })}
                       </span>
                     </div>
                     <p className="text-[#525252] truncate">
-                      {log.userId?.name || 'System'} ({log.userId?.role || 'system'})
+                      {log.userId?.name || t('admin:dashboard.activity.systemUser')} ({t(`common:roles.${log.userId?.role || 'system'}`, { defaultValue: log.userId?.role || t('admin:dashboard.activity.systemRole') })})
                     </p>
                     {log.meta && Object.keys(log.meta).length > 0 && (
                       <p className="custody-stamp text-xs text-text-muted truncate">

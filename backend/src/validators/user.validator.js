@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SUPPORTED_LANGUAGES } from '../config/constants.js';
 
 const passwordPolicy = z
   .string()
@@ -24,6 +25,7 @@ export const updateProfileSchema = z.object({
     .or(z.literal('')),
   address: z.string().trim().optional(),
   avatarUrl: z.string().url().optional().or(z.literal('')),
+  preferredLanguage: z.enum(SUPPORTED_LANGUAGES).optional(),
 
   // Pharmacist update fields
   pharmacistProfile: z

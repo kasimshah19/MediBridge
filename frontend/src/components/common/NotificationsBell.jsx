@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Bell,
   CheckCheck,
@@ -10,7 +11,6 @@ import {
   XCircle,
   CheckCircle2,
   HelpCircle,
-  ShieldCheck,
   RotateCcw,
 } from 'lucide-react';
 import {
@@ -18,29 +18,32 @@ import {
   markNotificationAsRead,
   markAllNotificationsAsRead,
 } from '../../api/notification.api';
+import { getLocalizedNotification } from '../../utils/notifyI18n';
+import { getIntlLocale } from '../../i18n';
 
 // Format relative time
-function formatRelativeTime(dateString) {
+function formatRelativeTime(dateString, t, language) {
   if (!dateString) return '';
   const date = new Date(dateString);
   const now = new Date();
   const diffInSeconds = Math.floor((now - date) / 1000);
 
-  if (diffInSeconds < 60) return 'Just now';
+  if (diffInSeconds < 60) return t('notifications:justNow');
   const diffInMinutes = Math.floor(diffInSeconds / 60);
-  if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+  if (diffInMinutes < 60) return t('notifications:minutesAgo', { count: diffInMinutes });
   const diffInHours = Math.floor(diffInMinutes / 60);
-  if (diffInHours < 24) return `${diffInHours}h ago`;
+  if (diffInHours < 24) return t('notifications:hoursAgo', { count: diffInHours });
   const diffInDays = Math.floor(diffInHours / 24);
-  if (diffInDays < 7) return `${diffInDays}d ago`;
+  if (diffInDays < 7) return t('notifications:daysAgo', { count: diffInDays });
 
-  return date.toLocaleDateString('en-IN', {
+  return date.toLocaleDateString(getIntlLocale(language), {
     month: 'short',
     day: 'numeric',
   });
 }
 
 export default function NotificationsBell() {
+  const { t, i18n } = useTranslation(['notifications', 'common']);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [open, setOpen] = useState(false);
@@ -132,7 +135,7 @@ export default function NotificationsBell() {
       <button
         onClick={() => setOpen(!open)}
         className="relative p-2 rounded-lg hover:bg-[#F4F4F5] text-[#525252] hover:text-[#171717] transition-colors border border-transparent hover:border-neutral-900/8"
-        aria-label="View notifications"
+        aria-label={t('notifications:bellAria')}
       >
         <Bell size={18} strokeWidth={1.5} />
         {unreadCount > 0 && (
@@ -146,10 +149,10 @@ export default function NotificationsBell() {
         <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-hover border border-neutral-900/10 z-40 overflow-hidden flex flex-col max-h-[480px]">
           <div className="px-4 py-3 border-b border-neutral-900/8 flex items-center justify-between bg-[#FAFAFA]">
             <div className="flex items-center gap-2">
-              <span className="text-[13px] font-medium text-[#171717]">Notifications</span>
+              <span className="text-[13px] font-medium text-[#171717]">{t('notifications:title')}</span>
               {unreadCount > 0 && (
                 <span className="px-1.5 py-0.5 text-xs font-mono tabular-nums bg-[#F4F4F5] text-[#171717] border border-neutral-900/8 rounded">
-                  {unreadCount} new
+                  {t('notifications:unreadBadge', { count: unreadCount })}
                 </span>
               )}
             </div>
@@ -160,7 +163,7 @@ export default function NotificationsBell() {
                 className="text-xs font-medium text-[#0F766E] hover:text-[#115E59] flex items-center gap-1 hover:underline"
               >
                 <CheckCheck size={14} strokeWidth={1.5} />
-                Mark all read
+                {t('notifications:markAllRead')}
               </button>
             )}
           </div>
@@ -169,13 +172,15 @@ export default function NotificationsBell() {
             {notifications.length === 0 ? (
               <div className="p-8 text-center text-text-muted">
                 <Bell size={24} strokeWidth={1.5} className="mx-auto mb-2 text-text-muted" />
-                <p className="text-[13px] font-medium text-[#171717]">No notifications</p>
+                <p className="text-[13px] font-medium text-[#171717]">{t('notifications:emptyBellTitle')}</p>
                 <p className="text-xs text-text-muted mt-0.5">
-                  Updates from reviews and handovers appear here
+                  {t('notifications:emptyBellDesc')}
                 </p>
               </div>
             ) : (
-              notifications.map((notif) => (
+              notifications.map((notif) => {
+                const localized = getLocalizedNotification(notif, t);
+                return (
                 <div
                   key={notif._id}
                   onClick={() => handleNotificationClick(notif)}
@@ -219,23 +224,24 @@ export default function NotificationsBell() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className={`text-[13px] text-[#171717] ${!notif.isRead ? 'font-medium' : 'font-normal'}`}>
-                      {notif.title}
+                      {localized.title}
                     </p>
                     <p className="text-xs text-[#525252] mt-0.5 leading-relaxed line-clamp-2">
-                      {notif.message}
+                      {localized.message}
                     </p>
                     <div className="flex items-center gap-2 mt-1.5 text-xs text-text-muted">
                       <Clock size={12} strokeWidth={1.5} />
-                      <span>{formatRelativeTime(notif.createdAt)}</span>
+                      <span>{formatRelativeTime(notif.createdAt, t, i18n.language)}</span>
                       {notif.link && (
                         <span className="flex items-center gap-1 text-[#0F766E] font-medium ml-auto">
-                          Details <ExternalLink size={11} strokeWidth={1.5} />
+                          {t('notifications:details')} <ExternalLink size={11} strokeWidth={1.5} />
                         </span>
                       )}
                     </div>
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
 
@@ -245,7 +251,7 @@ export default function NotificationsBell() {
               onClick={() => setOpen(false)}
               className="text-xs font-medium text-[#0F766E] hover:text-[#115E59] hover:underline inline-flex items-center gap-1"
             >
-              <span>View all notifications</span>
+              <span>{t('notifications:viewAll')}</span>
               <ExternalLink size={12} strokeWidth={1.5} />
             </Link>
           </div>

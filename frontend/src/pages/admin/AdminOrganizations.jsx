@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import {
   Building2,
@@ -32,8 +33,14 @@ import {
 import { getDocumentBlob } from '../../api/organization.api';
 import { useDebounce } from '../../hooks/useDebounce';
 import PreviewSwitch from '../../components/maps/PreviewSwitch';
+import usePageMeta from '../../hooks/usePageMeta';
+import { getApiErrorMessage } from '../../utils/apiError';
+import { getIntlLocale } from '../../i18n';
 
 export default function AdminOrganizations() {
+  const { t, i18n } = useTranslation(['admin', 'common']);
+  usePageMeta({ title: t('admin:organizations.pageTitle'), noIndex: true });
+  const intlLocale = getIntlLocale(i18n.language);
   const [searchParams, setSearchParams] = useSearchParams();
   const initialStatus = searchParams.get('status') || 'pending';
 
@@ -70,8 +77,8 @@ export default function AdminOrganizations() {
       if (res?.success) {
         setData(res.data);
       }
-    } catch {
-      toast.error('Failed to load organizations.');
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, t('admin:organizations.toasts.loadError')));
     } finally {
       setLoading(false);
     }
@@ -90,8 +97,8 @@ export default function AdminOrganizations() {
       if (res?.success) {
         setDetailOrg(res.data.organization);
       }
-    } catch {
-      toast.error('Failed to load organization details.');
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, t('admin:organizations.toasts.detailError')));
     } finally {
       setLoadingDetail(false);
     }
@@ -104,7 +111,7 @@ export default function AdminOrganizations() {
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch {
-      toast.error('Unable to open document file.');
+      toast.error(t('admin:organizations.toasts.docError'));
     }
   };
 
@@ -114,14 +121,14 @@ export default function AdminOrganizations() {
     try {
       await reviewOrganization(detailOrg._id, {
         decision: 'verified',
-        note: 'All credentials and documents successfully audited by compliance administration.',
+        note: t('admin:organizations.verifyModal.defaultNote'),
       });
-      toast.success(`${detailOrg.name} verified successfully!`);
+      toast.success(t('admin:organizations.toasts.verifySuccess', { name: detailOrg.name }));
       setVerifyModalOpen(false);
       handleOpenDetail(detailOrg._id);
       fetchOrganizations();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Verification action failed.');
+      toast.error(getApiErrorMessage(err, t('admin:organizations.toasts.verifyError')));
     } finally {
       setActionLoading(false);
     }
@@ -130,7 +137,7 @@ export default function AdminOrganizations() {
   // Handle Reject Org
   const handleConfirmReject = async () => {
     if (!rejectReason || rejectReason.trim().length < 10) {
-      toast.error('A rejection reason note of at least 10 characters is required.');
+      toast.error(t('admin:organizations.toasts.rejectMinLength'));
       return;
     }
 
@@ -140,13 +147,13 @@ export default function AdminOrganizations() {
         decision: 'rejected',
         note: rejectReason.trim(),
       });
-      toast.success(`${detailOrg.name} verification rejected.`);
+      toast.success(t('admin:organizations.toasts.rejectSuccess', { name: detailOrg.name }));
       setRejectModalOpen(false);
       setRejectReason('');
       handleOpenDetail(detailOrg._id);
       fetchOrganizations();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Rejection action failed.');
+      toast.error(getApiErrorMessage(err, t('admin:organizations.toasts.rejectError')));
     } finally {
       setActionLoading(false);
     }
@@ -155,10 +162,10 @@ export default function AdminOrganizations() {
   const counts = data.counts || {};
 
   const tabs = [
-    { id: 'pending', label: 'Pending Review', count: counts.pending ?? 0, color: 'amber' },
-    { id: 'verified', label: 'Verified', count: counts.verified ?? 0, color: 'teal' },
-    { id: 'rejected', label: 'Rejected', count: counts.rejected ?? 0, color: 'rose' },
-    { id: 'all', label: 'All Organizations', count: counts.all ?? 0, color: 'slate' },
+    { id: 'pending', label: t('admin:organizations.tabs.pending'), count: counts.pending ?? 0, color: 'amber' },
+    { id: 'verified', label: t('admin:organizations.tabs.verified'), count: counts.verified ?? 0, color: 'teal' },
+    { id: 'rejected', label: t('admin:organizations.tabs.rejected'), count: counts.rejected ?? 0, color: 'rose' },
+    { id: 'all', label: t('admin:organizations.tabs.all'), count: counts.all ?? 0, color: 'slate' },
   ];
 
   return (
@@ -167,10 +174,10 @@ export default function AdminOrganizations() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-medium text-text-heading">
-            Organization Verification Management
+            {t('admin:organizations.title')}
           </h1>
           <p className="text-xs sm:text-sm text-text-muted mt-0.5">
-            Audit non-profit registrations, facility licenses, and applicant credentials.
+            {t('admin:organizations.subtitle')}
           </p>
         </div>
       </div>
@@ -215,7 +222,7 @@ export default function AdminOrganizations() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, reg no, or city..."
+            placeholder={t('admin:organizations.searchPlaceholder')}
             className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-400"
           />
         </div>
@@ -223,7 +230,7 @@ export default function AdminOrganizations() {
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <Filter size={16} className="text-text-muted" />
           <select
-            aria-label="Filter organizations by type"
+            aria-label={t('admin:organizations.filterAria')}
             value={selectedType}
             onChange={(e) => {
               setSelectedType(e.target.value);
@@ -231,9 +238,9 @@ export default function AdminOrganizations() {
             }}
             className="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"
           >
-            <option value="">All Categories</option>
-            <option value="ngo">Registered NGO</option>
-            <option value="charitable_clinic">Charitable Clinic</option>
+            <option value="">{t('admin:organizations.categories.all')}</option>
+            <option value="ngo">{t('admin:organizations.categories.ngo')}</option>
+            <option value="charitable_clinic">{t('admin:organizations.categories.charitable_clinic')}</option>
           </select>
         </div>
       </Card>
@@ -242,13 +249,15 @@ export default function AdminOrganizations() {
       {loading ? (
         <div className="flex flex-col items-center justify-center py-20 gap-3">
           <Spinner size="lg" />
-          <p className="text-xs text-text-muted">Loading organizations...</p>
+          <p className="text-xs text-text-muted">{t('admin:organizations.loading')}</p>
         </div>
       ) : data.organizations.length === 0 ? (
         <EmptyState
           icon={Building2}
-          title="No Organizations Found"
-          description={`No organizations matching the current status "${activeTab}" and filter criteria.`}
+          title={t('admin:organizations.emptyTitle')}
+          description={t('admin:organizations.emptyDescription', {
+            status: t(`common:statuses.${activeTab}`, { defaultValue: activeTab }),
+          })}
         />
       ) : (
         <div className="space-y-4">
@@ -257,13 +266,13 @@ export default function AdminOrganizations() {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-100  text-text-muted font-semibold text-xs">
                 <tr>
-                  <th className="px-5 py-3.5">Organization</th>
-                  <th className="px-5 py-3.5">Category</th>
-                  <th className="px-5 py-3.5">Location</th>
-                  <th className="px-5 py-3.5">Contact Person</th>
-                  <th className="px-5 py-3.5">Documents</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5 text-right">Actions</th>
+                  <th className="px-5 py-3.5">{t('admin:organizations.table.organization')}</th>
+                  <th className="px-5 py-3.5">{t('admin:organizations.table.category')}</th>
+                  <th className="px-5 py-3.5">{t('admin:organizations.table.location')}</th>
+                  <th className="px-5 py-3.5">{t('admin:organizations.table.contactPerson')}</th>
+                  <th className="px-5 py-3.5">{t('admin:organizations.table.documents')}</th>
+                  <th className="px-5 py-3.5">{t('admin:organizations.table.status')}</th>
+                  <th className="px-5 py-3.5 text-right">{t('admin:organizations.table.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -275,11 +284,11 @@ export default function AdminOrganizations() {
                   >
                     <td className="px-5 py-4">
                       <p className="font-semibold text-text-heading text-sm">{item.name}</p>
-                      <p className="text-text-muted text-xs">Reg: {item.registrationNumber}</p>
+                      <p className="text-text-muted text-xs">{t('admin:organizations.table.regPrefix', { reg: item.registrationNumber })}</p>
                     </td>
                     <td className="px-5 py-4">
                       <Badge color="info" className="capitalize text-xs">
-                        {item.type?.replace('_', ' ')}
+                        {t(`admin:organizations.categories.${item.type}`, { defaultValue: item.type?.replace('_', ' ') })}
                       </Badge>
                     </td>
                     <td className="px-5 py-4 text-text-body">
@@ -292,7 +301,7 @@ export default function AdminOrganizations() {
                     <td className="px-5 py-4">
                       <span className="inline-flex items-center gap-1 font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md">
                         <FileText size={12} />
-                        {item.documents?.length || 0} files
+                        {t('admin:organizations.table.filesCount', { count: item.documents?.length || 0 })}
                       </span>
                     </td>
                     <td className="px-5 py-4">
@@ -306,7 +315,7 @@ export default function AdminOrganizations() {
                         }
                         className="capitalize"
                       >
-                        {item.verificationStatus}
+                        {t(`common:statuses.${item.verificationStatus}`, { defaultValue: item.verificationStatus })}
                       </Badge>
                     </td>
                     <td className="px-5 py-4 text-right">
@@ -318,7 +327,7 @@ export default function AdminOrganizations() {
                           handleOpenDetail(item._id);
                         }}
                       >
-                        Inspect
+                        {t('admin:organizations.table.inspect')}
                       </Button>
                     </td>
                   </tr>
@@ -338,7 +347,7 @@ export default function AdminOrganizations() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-semibold text-text-heading">{item.name}</h3>
-                    <p className="text-xs text-text-muted">Reg: {item.registrationNumber}</p>
+                    <p className="text-xs text-text-muted">{t('admin:organizations.table.regPrefix', { reg: item.registrationNumber })}</p>
                   </div>
                   <Badge
                     color={
@@ -350,12 +359,12 @@ export default function AdminOrganizations() {
                     }
                     className="capitalize text-xs"
                   >
-                    {item.verificationStatus}
+                    {t(`common:statuses.${item.verificationStatus}`, { defaultValue: item.verificationStatus })}
                   </Badge>
                 </div>
                 <div className="text-xs text-text-muted flex items-center justify-between pt-2 border-t border-slate-100">
                   <span>{item.city}, {item.state}</span>
-                  <span>{item.documents?.length || 0} documents</span>
+                  <span>{t('admin:organizations.table.documentsCount', { count: item.documents?.length || 0 })}</span>
                 </div>
               </Card>
             ))}
@@ -365,7 +374,7 @@ export default function AdminOrganizations() {
           {data.totalPages > 1 && (
             <div className="flex items-center justify-between p-4 bg-white rounded-2xl border border-slate-200">
               <span className="text-xs text-text-muted">
-                Page {data.page} of {data.totalPages} ({data.total} organizations)
+                {t('admin:organizations.pagination.summary', { page: data.page, totalPages: data.totalPages, total: data.total })}
               </span>
               <div className="flex gap-2">
                 <Button
@@ -375,7 +384,7 @@ export default function AdminOrganizations() {
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
                   <ChevronLeft size={16} />
-                  Prev
+                  {t('admin:organizations.pagination.prev')}
                 </Button>
                 <Button
                   variant="outline"
@@ -383,7 +392,7 @@ export default function AdminOrganizations() {
                   disabled={data.page >= data.totalPages}
                   onClick={() => setPage((p) => p + 1)}
                 >
-                  Next
+                  {t('admin:organizations.pagination.next')}
                   <ChevronRight size={16} />
                 </Button>
               </div>
@@ -399,14 +408,17 @@ export default function AdminOrganizations() {
           setSelectedOrgId(null);
           setDetailOrg(null);
         }}
-        title={detailOrg?.name || 'Organization Inspection'}
-        subtitle={detailOrg ? `Category: ${detailOrg.type?.replace('_', ' ').toUpperCase()} • Reg No: ${detailOrg.registrationNumber}` : ''}
+        title={detailOrg?.name || t('admin:organizations.drawer.defaultTitle')}
+        subtitle={detailOrg ? t('admin:organizations.drawer.subtitle', {
+          category: t(`admin:organizations.categories.${detailOrg.type}`, { defaultValue: detailOrg.type?.replace('_', ' ').toUpperCase() }),
+          reg: detailOrg.registrationNumber,
+        }) : ''}
         width="max-w-2xl"
       >
         {loadingDetail || !detailOrg ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3">
             <Spinner size="lg" />
-            <p className="text-xs text-text-muted">Loading audit details...</p>
+            <p className="text-xs text-text-muted">{t('admin:organizations.drawer.loading')}</p>
           </div>
         ) : (
           <div className="space-y-6">
@@ -414,8 +426,8 @@ export default function AdminOrganizations() {
             {detailOrg.verificationStatus === 'pending' && (
               <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold text-amber-900">Review Action Required</p>
-                  <p className="text-xs text-amber-700">Audit submitted credentials against state databases.</p>
+                  <p className="text-xs font-semibold text-amber-900">{t('admin:organizations.drawer.actionRequiredTitle')}</p>
+                  <p className="text-xs text-amber-700">{t('admin:organizations.drawer.actionRequiredDesc')}</p>
                 </div>
                 <div className="flex items-center gap-2 w-full sm:w-auto">
                   <Button
@@ -424,7 +436,7 @@ export default function AdminOrganizations() {
                     onClick={() => setRejectModalOpen(true)}
                     className="flex-1 sm:flex-none"
                   >
-                    Reject
+                    {t('admin:organizations.drawer.reject')}
                   </Button>
                   <Button
                     variant="primary"
@@ -432,7 +444,7 @@ export default function AdminOrganizations() {
                     onClick={() => setVerifyModalOpen(true)}
                     className="flex-1 sm:flex-none"
                   >
-                    Verify Organization
+                    {t('admin:organizations.drawer.verifyOrganization')}
                   </Button>
                 </div>
               </div>
@@ -440,7 +452,7 @@ export default function AdminOrganizations() {
 
             {/* Current Status Badge */}
             <div className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <span className="text-xs text-text-muted font-medium">Verification Status:</span>
+              <span className="text-xs text-text-muted font-medium">{t('admin:organizations.drawer.verificationStatus')}</span>
               <Badge
                 color={
                   detailOrg.verificationStatus === 'verified'
@@ -451,14 +463,14 @@ export default function AdminOrganizations() {
                 }
                 className="capitalize text-xs font-semibold"
               >
-                {detailOrg.verificationStatus}
+                {t(`common:statuses.${detailOrg.verificationStatus}`, { defaultValue: detailOrg.verificationStatus })}
               </Badge>
             </div>
 
             {/* Map Preview */}
             <div className="space-y-2">
               <label className="block text-xs font-semibold  text-text-heading">
-                Facility Map Coordinates
+                {t('admin:organizations.drawer.mapHeading')}
               </label>
               {detailOrg.location?.coordinates && detailOrg.location.coordinates[0] !== 0 ? (
                 <PreviewSwitch
@@ -467,11 +479,11 @@ export default function AdminOrganizations() {
                     lng: detailOrg.location.coordinates[0],
                   }}
                   height="h-56"
-                  title={`${detailOrg.name || 'Organization'} location preview`}
+                  title={t('admin:organizations.drawer.mapPreviewTitle', { name: detailOrg.name || t('admin:matching.mapTab.orgFallback') })}
                 />
               ) : (
                 <div className="h-56 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-center text-xs text-text-muted">
-                  No map coordinates registered
+                  {t('admin:organizations.drawer.mapEmpty')}
                 </div>
               )}
               <p className="text-xs text-text-muted">
@@ -491,17 +503,17 @@ export default function AdminOrganizations() {
             {/* Organization Info Grid */}
             <div className="space-y-3">
               <label className="block text-xs font-semibold  text-text-heading">
-                Profile Information
+                {t('admin:organizations.drawer.profileHeading')}
               </label>
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs text-text-body">
-                <p><strong>Contact Person:</strong> {detailOrg.contactPerson}</p>
-                <p><strong>Official Email:</strong> {detailOrg.email}</p>
-                <p><strong>Official Phone:</strong> {detailOrg.phone}</p>
-                <p><strong>Beneficiaries / Month:</strong> {detailOrg.beneficiariesPerMonth || 'N/A'}</p>
-                <p><strong>Operating Hours:</strong> {detailOrg.operatingHours || 'N/A'}</p>
+                <p><strong>{t('admin:organizations.drawer.contactPersonLabel')}</strong> {detailOrg.contactPerson}</p>
+                <p><strong>{t('admin:organizations.drawer.officialEmailLabel')}</strong> {detailOrg.email}</p>
+                <p><strong>{t('admin:organizations.drawer.officialPhoneLabel')}</strong> {detailOrg.phone}</p>
+                <p><strong>{t('admin:organizations.drawer.beneficiariesLabel')}</strong> {detailOrg.beneficiariesPerMonth || t('admin:organizations.drawer.notAvailable')}</p>
+                <p><strong>{t('admin:organizations.drawer.operatingHoursLabel')}</strong> {detailOrg.operatingHours || t('admin:organizations.drawer.notAvailable')}</p>
                 {detailOrg.website && (
                   <p>
-                    <strong>Website:</strong>{' '}
+                    <strong>{t('admin:organizations.drawer.websiteLabel')}</strong>{' '}
                     <a
                       href={detailOrg.website}
                       target="_blank"
@@ -515,7 +527,7 @@ export default function AdminOrganizations() {
                 )}
                 {detailOrg.description && (
                   <p className="pt-2 border-t border-slate-200/80 leading-relaxed">
-                    <strong>Mission:</strong> {detailOrg.description}
+                    <strong>{t('admin:organizations.drawer.missionLabel')}</strong> {detailOrg.description}
                   </p>
                 )}
               </div>
@@ -524,11 +536,11 @@ export default function AdminOrganizations() {
             {/* Uploaded Documents List with in-app viewer */}
             <div className="space-y-3">
               <label className="block text-xs font-semibold  text-text-heading">
-                Uploaded Verification Documents ({detailOrg.documents?.length || 0})
+                {t('admin:organizations.drawer.documentsHeading', { count: detailOrg.documents?.length || 0 })}
               </label>
 
               {(!detailOrg.documents || detailOrg.documents.length === 0) ? (
-                <p className="text-xs text-text-muted">No documents uploaded.</p>
+                <p className="text-xs text-text-muted">{t('admin:organizations.drawer.noDocuments')}</p>
               ) : (
                 <div className="space-y-2">
                   {detailOrg.documents.map((doc) => (
@@ -543,7 +555,7 @@ export default function AdminOrganizations() {
                         <div>
                           <p className="text-xs font-semibold text-text-heading">{doc.originalName}</p>
                           <p className="text-xs text-text-muted capitalize">
-                            {doc.type.replace(/_/g, ' ')} • {(doc.size / 1024).toFixed(1)} KB
+                            {doc.type.replace(/_/g, ' ')} • {t('admin:organizations.drawer.sizeKb', { size: (doc.size / 1024).toFixed(1) })}
                           </p>
                         </div>
                       </div>
@@ -553,7 +565,7 @@ export default function AdminOrganizations() {
                         onClick={() => handleViewDoc(detailOrg._id, doc._id)}
                       >
                         <Eye size={14} className="mr-1" />
-                        View Document
+                        {t('admin:organizations.drawer.viewDocument')}
                       </Button>
                     </div>
                   ))}
@@ -564,11 +576,11 @@ export default function AdminOrganizations() {
             {/* Review History Timeline */}
             <div className="space-y-3 pt-2">
               <label className="block text-xs font-semibold  text-text-heading">
-                Audit & Review History
+                {t('admin:organizations.drawer.historyHeading')}
               </label>
 
               {(!detailOrg.reviewHistory || detailOrg.reviewHistory.length === 0) ? (
-                <p className="text-xs text-text-muted">No prior reviews recorded.</p>
+                <p className="text-xs text-text-muted">{t('admin:organizations.drawer.noHistory')}</p>
               ) : (
                 <div className="space-y-2">
                   {detailOrg.reviewHistory.map((rev, idx) => (
@@ -581,14 +593,18 @@ export default function AdminOrganizations() {
                           color={rev.decision === 'verified' ? 'success' : 'danger'}
                           className="capitalize text-xs"
                         >
-                          {rev.decision}
+                          {t(`common:statuses.${rev.decision}`, { defaultValue: rev.decision })}
                         </Badge>
                         <span className="text-xs text-text-muted">
-                          {new Date(rev.at).toLocaleString()}
+                          {new Date(rev.at).toLocaleString(intlLocale, { timeZone: 'Asia/Kolkata' })}
                         </span>
                       </div>
-                      <p className="text-text-muted">Reviewer: {rev.reviewerId?.name || 'Admin'}</p>
-                      {rev.note && <p className="text-slate-700 font-medium">"{rev.note}"</p>}
+                      <p className="text-text-muted">
+                        {t('admin:organizations.drawer.reviewerLabel', {
+                          name: rev.reviewerId?.name || t('admin:organizations.drawer.reviewerFallback'),
+                        })}
+                      </p>
+                      {rev.note && <p className="text-slate-700 font-medium">{`"${rev.note}"`}</p>}
                     </div>
                   ))}
                 </div>
@@ -602,18 +618,18 @@ export default function AdminOrganizations() {
       <Modal
         isOpen={verifyModalOpen}
         onClose={() => setVerifyModalOpen(false)}
-        title="Approve Organization Verification"
+        title={t('admin:organizations.verifyModal.title')}
       >
         <div className="space-y-4">
           <p className="text-xs sm:text-sm text-text-body leading-relaxed">
-            Are you sure you want to approve <strong>{detailOrg?.name}</strong>? This will activate their account, grant them NGO dashboard access, send a confirmation email, and list them in the verified public registry.
+            {t('admin:organizations.verifyModal.body', { name: detailOrg?.name })}
           </p>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="ghost" onClick={() => setVerifyModalOpen(false)}>
-              Cancel
+              {t('admin:organizations.verifyModal.cancel')}
             </Button>
             <Button variant="primary" loading={actionLoading} onClick={handleConfirmVerify}>
-              Confirm Verification
+              {t('admin:organizations.verifyModal.confirm')}
             </Button>
           </div>
         </div>
@@ -623,33 +639,33 @@ export default function AdminOrganizations() {
       <Modal
         isOpen={rejectModalOpen}
         onClose={() => setRejectModalOpen(false)}
-        title="Reject Organization Verification"
+        title={t('admin:organizations.rejectModal.title')}
       >
         <div className="space-y-4">
           <p className="text-xs text-text-body leading-relaxed">
-            Please provide a specific reason explaining why <strong>{detailOrg?.name}</strong> could not be approved. This feedback will be emailed to the organization so they can rectify their submission.
+            {t('admin:organizations.rejectModal.body', { name: detailOrg?.name })}
           </p>
 
           <div>
             <label className="block text-xs font-semibold  text-text-heading mb-1.5">
-              Rejection Reason Note * (Minimum 10 characters)
+              {t('admin:organizations.rejectModal.noteLabel')}
             </label>
             <textarea
               rows={4}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
-              placeholder="e.g. The uploaded registration certificate is illegible. Please re-upload a clear scanned copy of your 80G certificate..."
+              placeholder={t('admin:organizations.rejectModal.placeholder')}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-text-heading placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-rose-400"
             />
-            <span className="text-xs text-text-muted">{rejectReason.length} characters (min 10)</span>
+            <span className="text-xs text-text-muted">{t('admin:organizations.rejectModal.charCount', { count: rejectReason.length })}</span>
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="ghost" onClick={() => setRejectModalOpen(false)}>
-              Cancel
+              {t('admin:organizations.rejectModal.cancel')}
             </Button>
             <Button variant="danger" loading={actionLoading} onClick={handleConfirmReject}>
-              Confirm Rejection
+              {t('admin:organizations.rejectModal.confirm')}
             </Button>
           </div>
         </div>

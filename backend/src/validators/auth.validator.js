@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ROLES } from '../config/constants.js';
+import { ROLES, SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE } from '../config/constants.js';
 
 // Password policy regex: min 8 chars, at least 1 uppercase, 1 lowercase, 1 number
 const passwordPolicy = z
@@ -41,6 +41,7 @@ export const registerSchema = z
       .min(2, 'City must be at least 2 characters'),
     state: z.string().trim().optional(),
     address: z.string().trim().optional(),
+    preferredLanguage: z.enum(SUPPORTED_LANGUAGES).optional().default(DEFAULT_LANGUAGE),
 
     // Pharmacist specific fields
     licenseNumber: z.string().trim().optional(),

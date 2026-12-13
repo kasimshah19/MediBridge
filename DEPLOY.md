@@ -97,6 +97,8 @@ This document provides a production deployment guide for **MediBridge** across M
 
 4. Click **Deploy**. Vercel will bundle the React application and deploy to edge locations.
 
+> **Localization & Fonts Note:** Self-hosted `@fontsource/noto-sans-devanagari` font subsets and lazy JSON bundles under `frontend/src/locales/{en,hi,mr}/` are bundled directly in `dist/` — no external Google Fonts or i18n CDN requests are made. CI runs `npm --prefix frontend run i18n:check` and `npm --prefix frontend run lint` (enforcing zero hardcoded JSX UI text) before builds.
+
 ---
 
 ## 5. Post-Deployment Verification & First-Time Boot

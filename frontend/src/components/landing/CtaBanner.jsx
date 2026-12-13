@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { HeartHandshake, Building2, ArrowRight, ShieldCheck } from 'lucide-react';
 import Button from '../ui/Button';
 
 export default function CtaBanner() {
+  const { t } = useTranslation('public');
+
   return (
     <section className="py-16 md:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -14,15 +17,15 @@ export default function CtaBanner() {
           <div className="relative z-10 max-w-3xl mx-auto text-center space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-semibold">
               <ShieldCheck size={16} className="text-teal-200" />
-              <span>Certified Community Medicine Exchange</span>
+              <span>{t('legacyLanding.ctaBadge')}</span>
             </div>
 
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-tight">
-              Ready to Bridge the Healthcare Gap in Your City?
+              {t('legacyLanding.ctaTitle')}
             </h2>
 
             <p className="text-sm sm:text-base text-teal-50 max-w-2xl mx-auto leading-relaxed">
-              Whether you have unexpired medicines at home or manage a charitable dispensary serving patients, your participation saves lives today.
+              {t('legacyLanding.ctaDesc')}
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
@@ -32,7 +35,7 @@ export default function CtaBanner() {
                   className="w-full sm:w-auto bg-white text-teal-800 hover:bg-teal-50 shadow-md font-semibold"
                 >
                   <HeartHandshake className="w-5 h-5 mr-1 text-teal-700" />
-                  Donate Medicines Now
+                  {t('legacyLanding.ctaDonate')}
                   <ArrowRight className="w-4 h-4 ml-1 text-teal-700" />
                 </Button>
               </Link>
@@ -42,7 +45,7 @@ export default function CtaBanner() {
                   className="w-full sm:w-auto bg-teal-900/40 hover:bg-teal-900/60 text-white border border-white/30 backdrop-blur-md font-semibold"
                 >
                   <Building2 className="w-5 h-5 mr-1" />
-                  Register Your NGO / Clinic
+                  {t('legacyLanding.ctaRegisterNgo')}
                 </Button>
               </Link>
             </div>

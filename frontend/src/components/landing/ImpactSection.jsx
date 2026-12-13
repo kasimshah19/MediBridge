@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Building2,
   Users,
@@ -12,6 +13,7 @@ import {
 import { getPublicStats } from '../../api/public.api';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
+import { formatNumber } from '../../utils/format';
 
 function CountUpNumber({ end = 0, duration = 1800 }) {
   const [count, setCount] = useState(0);
@@ -42,17 +44,18 @@ function CountUpNumber({ end = 0, duration = 1800 }) {
     return () => cancelAnimationFrame(frameId);
   }, [end, duration]);
 
-  return <span>{count.toLocaleString()}</span>;
+  return <span>{formatNumber(count)}</span>;
 }
 
 export default function ImpactSection() {
+  const { t } = useTranslation('public');
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(false);
 
   const fetchStats = async () => {
     setLoading(true);
-    setError(null);
+    setError(false);
     try {
       const res = await getPublicStats();
       if (res.success && res.data) {
@@ -65,8 +68,8 @@ export default function ImpactSection() {
           citiesCovered: 0,
         });
       }
-    } catch (err) {
-      setError('Unable to load live statistics.');
+    } catch {
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -90,13 +93,13 @@ export default function ImpactSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-xl mx-auto mb-8">
           <p className="text-xs font-semibold tracking-normal text-teal-700 mb-1">
-            Real Community Impact
+            {t('legacyLanding.impactEyebrow')}
           </p>
           <h2 className="text-2xl sm:text-3xl font-semibold text-text-heading">
-            Live Platform Telemetry
+            {t('legacyLanding.impactTitle')}
           </h2>
           <p className="text-xs sm:text-sm text-text-muted mt-1.5">
-            Transparent, real-time statistics verified across our distributed network.
+            {t('legacyLanding.impactDesc')}
           </p>
         </div>
 
@@ -115,9 +118,9 @@ export default function ImpactSection() {
         {/* Error State with Retry */}
         {!loading && error && (
           <div className="text-center py-6 bg-rose-50/70 rounded-2xl border border-rose-100 p-6 max-w-md mx-auto">
-            <p className="text-xs text-rose-700 font-medium mb-3">{error}</p>
+            <p className="text-xs text-rose-700 font-medium mb-3">{t('legacyLanding.impactError')}</p>
             <Button variant="outline" size="sm" onClick={fetchStats}>
-              <RefreshCw className="w-3.5 h-3.5 mr-1" /> Retry Connection
+              <RefreshCw className="w-3.5 h-3.5 mr-1" /> {t('legacyLanding.impactRetry')}
             </Button>
           </div>
         )}
@@ -129,15 +132,15 @@ export default function ImpactSection() {
               <Sparkles size={24} />
             </div>
             <h3 className="text-lg font-semibold text-text-heading mb-1.5">
-              We are just getting started!
+              {t('legacyLanding.impactEmptyTitle')}
             </h3>
             <p className="text-sm text-text-body max-w-md mx-auto leading-relaxed mb-4">
-              Be among the pioneer donors, certified pharmacists, and charitable healthcare clinics shaping medicine equity in India.
+              {t('legacyLanding.impactEmptyDesc')}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <a href="/register">
                 <Button variant="primary" size="sm">
-                  Join as First Contributor
+                  {t('legacyLanding.impactEmptyCta')}
                 </Button>
               </a>
             </div>
@@ -147,7 +150,6 @@ export default function ImpactSection() {
         {/* Active Stats Grid */}
         {!loading && !error && !allZero && stats && (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-            {/* Stat 1: Verified Organizations */}
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:border-neutral-300 transition-colors duration-200">
               <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mb-2.5">
                 <Building2 size={18} />
@@ -156,11 +158,10 @@ export default function ImpactSection() {
                 <CountUpNumber end={stats.verifiedOrganizations || 0} />
               </p>
               <p className="text-xs sm:text-xs font-semibold text-text-muted mt-1 tracking-normal">
-                Clinics & NGOs
+                {t('legacyLanding.impactStatOrgs')}
               </p>
             </div>
 
-            {/* Stat 2: Registered Donors */}
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:border-neutral-300 transition-colors duration-200">
               <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center mb-2.5">
                 <Users size={18} />
@@ -169,11 +170,10 @@ export default function ImpactSection() {
                 <CountUpNumber end={stats.registeredDonors || 0} />
               </p>
               <p className="text-xs sm:text-xs font-semibold text-text-muted mt-1 tracking-normal">
-                Active Donors
+                {t('legacyLanding.impactStatDonors')}
               </p>
             </div>
 
-            {/* Stat 3: Verified Pharmacists */}
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:border-neutral-300 transition-colors duration-200">
               <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-2.5">
                 <Award size={18} />
@@ -182,11 +182,10 @@ export default function ImpactSection() {
                 <CountUpNumber end={stats.verifiedPharmacists || 0} />
               </p>
               <p className="text-xs sm:text-xs font-semibold text-text-muted mt-1 tracking-normal">
-                Pharmacists
+                {t('legacyLanding.impactStatPharmacists')}
               </p>
             </div>
 
-            {/* Stat 4: Cities Covered */}
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:border-neutral-300 transition-colors duration-200">
               <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center mb-2.5">
                 <MapPinned size={18} />
@@ -195,11 +194,10 @@ export default function ImpactSection() {
                 <CountUpNumber end={stats.citiesCovered || 0} />
               </p>
               <p className="text-xs sm:text-xs font-semibold text-text-muted mt-1 tracking-normal">
-                Cities Covered
+                {t('legacyLanding.impactStatCities')}
               </p>
             </div>
 
-            {/* Stat 5: Completed Handovers */}
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:border-neutral-300 transition-colors duration-200">
               <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center mb-2.5">
                 <CheckCircle2 size={18} />
@@ -208,11 +206,10 @@ export default function ImpactSection() {
                 <CountUpNumber end={stats.completedHandovers || 0} />
               </p>
               <p className="text-xs sm:text-xs font-semibold text-text-muted mt-1 tracking-normal">
-                Handovers
+                {t('legacyLanding.impactStatHandovers')}
               </p>
             </div>
 
-            {/* Stat 6: Medicines Transferred */}
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-teal-100 shadow-soft hover:border-neutral-300 transition-colors duration-200">
               <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center mb-2.5">
                 <PackageCheck size={18} />
@@ -221,7 +218,7 @@ export default function ImpactSection() {
                 <CountUpNumber end={stats.medicinesTransferred || 0} />
               </p>
               <p className="text-xs sm:text-xs font-semibold text-text-muted mt-1 tracking-normal">
-                Units Transferred
+                {t('legacyLanding.impactStatUnits')}
               </p>
             </div>
           </div>

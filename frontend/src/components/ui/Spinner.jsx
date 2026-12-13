@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { cn } from '../../utils/cn';
 
 const sizeMap = {
@@ -10,17 +11,20 @@ const sizeMap = {
  * Reusable animated Spinner.
  */
 export default function Spinner({ size = 'md', className }) {
+  const { t } = useTranslation('common');
+  const loadingText = t('authCheck.loading');
+
   return (
     <div
       role="status"
-      aria-label="Loading"
+      aria-label={loadingText}
       className={cn(
         'animate-spin rounded-full border-neutral-200 border-t-[#0F766E]',
         sizeMap[size] || sizeMap.md,
         className
       )}
     >
-      <span className="sr-only">Loading</span>
+      <span className="sr-only">{loadingText}</span>
     </div>
   );
 }

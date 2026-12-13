@@ -1,0 +1,73 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Part 1 Backend: preferredLanguage, Machine Error Codes & en/hi/mr Email Templates renders all 9 transactional email templates in en, hi, and mr cleanly: accountStatusChanged-subjects 1`] = `
+{
+  "enSubject": "MediBridge - Account Suspended",
+  "hiSubject": "MediBridge - खाता अस्थायी रूप से निलंबित",
+  "mrSubject": "MediBridge - खाते तात्पुरते निलंबित",
+}
+`;
+
+exports[`Part 1 Backend: preferredLanguage, Machine Error Codes & en/hi/mr Email Templates renders all 9 transactional email templates in en, hi, and mr cleanly: expiryAlert-subjects 1`] = `
+{
+  "enSubject": "MediBridge Alert - 2 Medicines Expiring in 30 Days",
+  "hiSubject": "MediBridge सूचना - 2 दवाइयाँ 30 दिनों में समाप्त होंगी",
+  "mrSubject": "MediBridge सूचना - 2 औषधे 30 दिवसांत मुदतबाह्य होतील",
+}
+`;
+
+exports[`Part 1 Backend: preferredLanguage, Machine Error Codes & en/hi/mr Email Templates renders all 9 transactional email templates in en, hi, and mr cleanly: orgRejected-subjects 1`] = `
+{
+  "enSubject": "MediBridge - Action Required: Organization Verification (Seva Trust)",
+  "hiSubject": "MediBridge - कार्रवाई आवश्यक: संस्था सत्यापन (Seva Trust)",
+  "mrSubject": "MediBridge - कृती आवश्यक: संस्था पडताळणी (Seva Trust)",
+}
+`;
+
+exports[`Part 1 Backend: preferredLanguage, Machine Error Codes & en/hi/mr Email Templates renders all 9 transactional email templates in en, hi, and mr cleanly: orgVerified-subjects 1`] = `
+{
+  "enSubject": "MediBridge - Organization Verified (Seva Trust)",
+  "hiSubject": "MediBridge - संस्था सत्यापित (Seva Trust)",
+  "mrSubject": "MediBridge - संस्था प्रमाणित झाली (Seva Trust)",
+}
+`;
+
+exports[`Part 1 Backend: preferredLanguage, Machine Error Codes & en/hi/mr Email Templates renders all 9 transactional email templates in en, hi, and mr cleanly: passwordReset-subjects 1`] = `
+{
+  "enSubject": "MediBridge - Password Reset Request",
+  "hiSubject": "MediBridge - पासवर्ड रीसेट अनुरोध",
+  "mrSubject": "MediBridge - पासवर्ड रीसेट विनंती",
+}
+`;
+
+exports[`Part 1 Backend: preferredLanguage, Machine Error Codes & en/hi/mr Email Templates renders all 9 transactional email templates in en, hi, and mr cleanly: userApproved-subjects 1`] = `
+{
+  "enSubject": "MediBridge - Account Approved",
+  "hiSubject": "MediBridge - खाता स्वीकृत",
+  "mrSubject": "MediBridge - खाते मंजूर",
+}
+`;
+
+exports[`Part 1 Backend: preferredLanguage, Machine Error Codes & en/hi/mr Email Templates renders all 9 transactional email templates in en, hi, and mr cleanly: userRejected-subjects 1`] = `
+{
+  "enSubject": "MediBridge - Application Status Update",
+  "hiSubject": "MediBridge - आवेदन स्थिति सूचना",
+  "mrSubject": "MediBridge - अर्ज स्थिती सूचना",
+}
+`;
+
+exports[`Part 1 Backend: preferredLanguage, Machine Error Codes & en/hi/mr Email Templates renders all 9 transactional email templates in en, hi, and mr cleanly: verificationDecision-subjects 1`] = `
+{
+  "enSubject": "MediBridge - Verification Results for Donation DON-2026-01",
+  "hiSubject": "MediBridge - दान DON-2026-01 का सत्यापन परिणाम",
+  "mrSubject": "MediBridge - देणगी DON-2026-01 पडताळणी निकाल",
+}
+`;
+
+exports[`Part 1 Backend: preferredLanguage, Machine Error Codes & en/hi/mr Email Templates renders all 9 transactional email templates in en, hi, and mr cleanly: verificationMoreInfo-subjects 1`] = `
+{
+  "enSubject": "MediBridge - Clarification Requested for Dolo 650 (DON-2026-01)",
+  "hiSubject": "MediBridge - Dolo 650 (DON-2026-01) के लिए स्पष्टीकरण अनुरोध",
+  "mrSubject": "MediBridge - Dolo 650 (DON-2026-01) साठी स्पष्टीकरण विनंती",
+}
+`;

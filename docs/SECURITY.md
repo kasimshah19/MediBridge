@@ -88,3 +88,11 @@ Configured via `helmet` and custom Express middleware in `src/app.js`:
 
 - **Fail-Closed Feature Gating (`requireFeature`):** Disabled modules (`FEATURE_* = false`) return HTTP `404` cleanly at router boundaries so no disabled endpoints remain reachable.
 - **Zero-PII Notification `i18n.params` (`sanitizeNotificationParams`):** All calls through `notify()` strip credentials, emails, phone numbers, street addresses, and raw coordinates before persisting `Notification.i18n.params`, storing only codes, counts, dates, statuses, or public organization/medicine labels.
+
+---
+
+## 7. Translation Safety, Legal Precedence & Locale Validation
+
+- **Allowlisted Locales:** Both backend (`User.preferredLanguage` Zod/Mongoose enum `['en', 'hi', 'mr']`) and frontend (`normalizeLanguageCode`) allowlist supported codes cleanly, preventing prototype-pollution or path-traversal keys in `i18next` resource loading.
+- **XSS-Safe Interpolation:** All UI strings rely on React JSX escaping and `i18next` `escapeValue` rather than unsafe HTML injection (`dangerouslySetInnerHTML`), keeping translated notification and error payloads safe from XSS.
+- **Legal & Compliance Precedence:** `Terms` (`/terms`) and `Privacy` (`/privacy`) display a clear `"Translations are for convenience. The English version prevails."` notice in non-English locales, while downloadable custody PDF receipts and audit CSVs remain canonical English for regulatory traceability.

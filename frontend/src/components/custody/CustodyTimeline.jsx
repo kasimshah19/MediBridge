@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import Card from '../ui/Card';
+import { useTranslation } from 'react-i18next';
+import { getIntlLocale } from '../../i18n';
 import IntegrityBadge from '../common/IntegrityBadge';
 import {
   CheckCircle,
@@ -7,7 +8,6 @@ import {
   ShieldCheck,
   QrCode,
   FileText,
-  User,
   Building,
   ArrowRight,
   ChevronDown,
@@ -16,66 +16,18 @@ import {
 } from 'lucide-react';
 
 const EVENT_CONFIG = {
-  SUBMITTED: {
-    title: 'Donation Submitted',
-    color: 'border-blue-400 bg-blue-50 text-blue-700',
-    icon: FileText,
-  },
-  AUTO_SCREENED: {
-    title: 'Automated Safety Screening',
-    color: 'border-indigo-400 bg-indigo-50 text-indigo-700',
-    icon: ShieldCheck,
-  },
-  PHARMACIST_APPROVED: {
-    title: 'Pharmacist Inspection Approved',
-    color: 'border-teal-400 bg-teal-50 text-teal-700',
-    icon: CheckCircle,
-  },
-  PHARMACIST_REJECTED: {
-    title: 'Pharmacist Inspection Rejected',
-    color: 'border-rose-400 bg-rose-50 text-rose-700',
-    icon: ShieldCheck,
-  },
-  QR_ISSUED: {
-    title: 'Digital QR Passport Issued',
-    color: 'border-emerald-400 bg-emerald-50 text-emerald-700',
-    icon: QrCode,
-  },
-  MATCH_ACCEPTED: {
-    title: 'Redistribution Match Accepted',
-    color: 'border-amber-400 bg-amber-50 text-amber-700',
-    icon: Building,
-  },
-  HANDOVER_SCHEDULED: {
-    title: 'Physical Handover Scheduled',
-    color: 'border-purple-400 bg-purple-50 text-purple-700',
-    icon: Clock,
-  },
-  HANDOVER_RECEIVED: {
-    title: 'Physical Receipt Confirmed',
-    color: 'border-emerald-500 bg-emerald-100 text-emerald-800',
-    icon: CheckCircle,
-  },
-  HANDOVER_REJECTED_AT_RECEIPT: {
-    title: 'Rejected at Physical Receipt',
-    color: 'border-rose-500 bg-rose-100 text-rose-800',
-    icon: ShieldCheck,
-  },
-  EXPIRED: {
-    title: 'Shelf-Life Expired',
-    color: 'border-slate-400 bg-slate-100 text-slate-700',
-    icon: Clock,
-  },
-  DONOR_CANCELLED: {
-    title: 'Donation Cancelled by Donor',
-    color: 'border-slate-400 bg-slate-100 text-slate-700',
-    icon: FileText,
-  },
-  MATCH_CANCELLED: {
-    title: 'Match Cancelled',
-    color: 'border-slate-400 bg-slate-100 text-slate-700',
-    icon: Clock,
-  },
+  SUBMITTED: { color: 'border-blue-400 bg-blue-50 text-blue-700', icon: FileText },
+  AUTO_SCREENED: { color: 'border-indigo-400 bg-indigo-50 text-indigo-700', icon: ShieldCheck },
+  PHARMACIST_APPROVED: { color: 'border-teal-400 bg-teal-50 text-teal-700', icon: CheckCircle },
+  PHARMACIST_REJECTED: { color: 'border-rose-400 bg-rose-50 text-rose-700', icon: ShieldCheck },
+  QR_ISSUED: { color: 'border-emerald-400 bg-emerald-50 text-emerald-700', icon: QrCode },
+  MATCH_ACCEPTED: { color: 'border-amber-400 bg-amber-50 text-amber-700', icon: Building },
+  HANDOVER_SCHEDULED: { color: 'border-purple-400 bg-purple-50 text-purple-700', icon: Clock },
+  HANDOVER_RECEIVED: { color: 'border-emerald-500 bg-emerald-100 text-emerald-800', icon: CheckCircle },
+  HANDOVER_REJECTED_AT_RECEIPT: { color: 'border-rose-500 bg-rose-100 text-rose-800', icon: ShieldCheck },
+  EXPIRED: { color: 'border-slate-400 bg-slate-100 text-slate-700', icon: Clock },
+  DONOR_CANCELLED: { color: 'border-slate-400 bg-slate-100 text-slate-700', icon: FileText },
+  MATCH_CANCELLED: { color: 'border-slate-400 bg-slate-100 text-slate-700', icon: Clock },
 };
 
 export const CustodyTimeline = ({
@@ -84,6 +36,8 @@ export const CustodyTimeline = ({
   medicineId = '',
   className = '',
 }) => {
+  const { t, i18n } = useTranslation('common');
+  const intlLocale = getIntlLocale(i18n.language);
   const [expandedSeq, setExpandedSeq] = useState(null);
 
   const toggleExpand = (seq) => {
@@ -97,9 +51,9 @@ export const CustodyTimeline = ({
         <div className="flex items-center gap-2">
           <Hash className="w-4 h-4 text-slate-500" />
           <span className="text-xs font-semibold text-slate-700">
-            Immutable SHA-256 Ledger
+            {t('custody.ledgerTitle')}
           </span>
-          <span className="text-xs text-text-muted">({events.length} event{events.length === 1 ? '' : 's'})</span>
+          <span className="text-xs text-text-muted">{t('custody.eventCount', { count: events.length })}</span>
         </div>
         <IntegrityBadge valid={chainValid} />
       </div>
@@ -108,15 +62,16 @@ export const CustodyTimeline = ({
       <div className="relative pl-6 sm:pl-8 space-y-6 before:absolute before:left-3 sm:before:left-4 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-200">
         {events.map((ev, index) => {
           const cfg = EVENT_CONFIG[ev.type] || {
-            title: ev.type?.replace(/_/g, ' ') || 'Custody Event',
             color: 'border-slate-300 bg-slate-50 text-slate-700',
             icon: Clock,
           };
-          const Icon = cfg.icon;
+          const eventTitle = t(`custody.events.${ev.type}`, {
+            defaultValue: ev.type?.replace(/_/g, ' ') || t('custody.fallbackEventTitle'),
+          });
           const isExpanded = expandedSeq === ev.seq;
 
           const dateStr = ev.at
-            ? new Date(ev.at).toLocaleString('en-IN', {
+            ? new Date(ev.at).toLocaleString(intlLocale, {
                 timeZone: 'Asia/Kolkata',
                 dateStyle: 'medium',
                 timeStyle: 'short',
@@ -125,11 +80,11 @@ export const CustodyTimeline = ({
 
           const prevHashShort = ev.prevHash
             ? ev.prevHash === 'GENESIS'
-              ? 'GENESIS'
+              ? t('custody.genesis')
               : `${ev.prevHash.substring(0, 8)}...`
-            : 'GENESIS';
+            : t('custody.genesis');
 
-          const hashShort = ev.hash ? `${ev.hash.substring(0, 10)}...` : 'N/A';
+          const hashShort = ev.hash ? `${ev.hash.substring(0, 10)}...` : t('custody.na');
 
           return (
             <div key={ev.seq || index} className="relative group">
@@ -145,10 +100,12 @@ export const CustodyTimeline = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className={`text-xs font-medium px-2 py-0.5 rounded-md border ${cfg.color}`}>
-                      {cfg.title}
+                      {eventTitle}
                     </span>
                     <span className="text-xs text-[#525252] capitalize bg-[#F4F4F5] px-2 py-0.5 rounded-md font-normal">
-                      {ev.actorRole || ev.actorType || 'system'}
+                      {t(`roles.${ev.actorRole || ev.actorType}`, {
+                        defaultValue: ev.actorRole || ev.actorType || t('custody.systemActor'),
+                      })}
                     </span>
                   </div>
 
@@ -157,12 +114,12 @@ export const CustodyTimeline = ({
 
                 {/* Cryptographic Hash Trail */}
                 <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs custody-stamp text-[#525252] bg-[#FAFAFA] p-2 rounded-lg border border-neutral-900/8">
-                  <span className="text-text-muted">prev:</span>
+                  <span className="text-text-muted">{t('custody.prevLabel')}</span>
                   <span className="text-[#171717] bg-white px-1.5 py-0.5 rounded border border-neutral-900/8">
                     {prevHashShort}
                   </span>
                   <ArrowRight className="w-3 h-3 text-text-muted" strokeWidth={1.5} />
-                  <span className="text-text-muted">hash:</span>
+                  <span className="text-text-muted">{t('custody.hashLabel')}</span>
                   <span className="text-[#0F766E] font-medium bg-white px-1.5 py-0.5 rounded border border-[#0F766E]/20">
                     {hashShort}
                   </span>
@@ -176,7 +133,7 @@ export const CustodyTimeline = ({
                       onClick={() => toggleExpand(ev.seq)}
                       className="text-xs text-primary-700 hover:text-teal-700 font-medium inline-flex items-center gap-1 focus:outline-none"
                     >
-                      <span>{isExpanded ? 'Hide Event Details' : 'View Verified Details'}</span>
+                      <span>{isExpanded ? t('custody.hideDetails') : t('custody.viewDetails')}</span>
                       {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                     </button>
 

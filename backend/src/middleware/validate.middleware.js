@@ -21,7 +21,16 @@ const validate = (schema, source = 'body', errorStatusCode = 400) => (req, _res,
       : 'Validation failed';
     const hasRadiusError = errors.some((e) => e.field === 'radiusKm');
 
-    return next(new ApiError(hasRadiusError ? 422 : errorStatusCode, detail, errors));
+    return next(
+      new ApiError(
+        hasRadiusError ? 422 : errorStatusCode,
+        detail,
+        errors.map((e) => ({ ...e, code: 'VALIDATION_ERROR' })),
+        '',
+        null,
+        'VALIDATION_ERROR'
+      )
+    );
   }
 
   // Replace the source data with parsed (and transformed) data.
