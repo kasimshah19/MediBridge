@@ -328,6 +328,11 @@ MediBridge issues signed JWTs stored in the `httpOnly` `mb_token` cookie (with `
 - **Free VAPID Web Push (`web-push`):** Self-hosted VAPID notifications without paid push services (`npm --prefix backend run push:keys` generates keys). If `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` are omitted, `features.push` resolves to `false` and push controls stay hidden cleanly. Lock-screen payloads use localized generic copy (`en`/`hi`/`mr`) with zero medicine/org names or PII, honor 22:00–07:00 IST quiet hours (urgent `safety` / `handover_qr_scanned` bypass), retry failed deliveries up to 3 attempts via `Delivery` outbox + `/api/internal/jobs/hourly`, prune 404/410 subscriptions, and remove the current browser device on logout.
 - **Actionable Daily Email Digest & Unsubscribe:** Opt-in daily summary at ~08:00 IST (skipped when zero actionable items exist, idempotent once per IST calendar day via `User.lastDigestDate`, capped by `EMAIL_DAILY_LIMIT=250` via `DailyEmailQuota`, and triggered by `/api/internal/jobs/daily-digest` or internal `node-cron`) with HMAC-signed one-click unsubscribe (`GET /api/public/digest/unsubscribe?token=...`).
 
+### Pickup Scheduling & Reminders (Part 4)
+
+- **Time Negotiation Without Replacing QR Proof:** Every scheduled transfer automatically receives a `PKP-YYYY-000001` record (`pickups` collection). Either party proposes 1–3 non-overlapping 30–180 minute slots (`07:00–21:00 IST`, >= 2h lead time, <= 14 days and before `HANDOVER_AUTO_CANCEL_DAYS` — confirmed pickup dates **never** extend the 14-day handover auto-cancel deadline); the counterparty confirms atomically (max 3 rounds, max 2 reschedules).
+- **Reminders, ICS & No-Show Handling:** `/api/internal/jobs/hourly` sends generic 24h and 2h reminders once each and prompts `"Did the handover happen?"` 2h after slot end. Confirmed pickups export privacy-safe `.ics` events (`MediBridge handover TRF-...` + app link only, zero address/phone). No-shows require slot completion + min 10-char note, track 60-day counters (admins flagged once at >= 3 without automatic suspension), and allow counterparty dispute.
+
 ---
 
 ## 🗺️ Development Roadmap
@@ -428,6 +433,12 @@ Every donation follows strict role- and state-based visibility rules with privac
 - `GET /api/users/me/notification-preferences` & `PATCH /api/users/me/notification-preferences` — Manage push opt-in/categories, quiet hours, and daily email digest settings (`transactionalEmail` stays locked on)
 - `POST /api/push/subscribe` & `DELETE /api/push/subscribe` — Register or remove the current browser `PushSubscription` (`PUSH_MAX_DEVICES_PER_USER=5`, oldest evicted)
 - `GET /api/push/devices` & `DELETE /api/push/devices/:id` — List registered browser devices (`currentDevice` flag) and revoke any device
+
+### Pickup Scheduling (`/api/pickups` & `/api/admin/pickups` — Protected)
+- `GET /my?status=&page=` — Paginated pickups for the donor or NGO (`upcoming`, `all`, or status filter)
+- `GET /:transferId` & `GET /:transferId/calendar.ics` — Read pickup schedule and download privacy-safe `.ics` calendar invite (`confirmed` only)
+- `POST /:transferId/propose`, `POST /:transferId/confirm`, `POST /:transferId/decline`, `POST /:transferId/reschedule`, `POST /:transferId/no-show` — Slot proposals, atomic single-winner confirmation, rescheduling, and post-slot no-show reporting
+- `GET /api/admin/pickups?status=&noShow=true` — Read-only admin oversight with 60-day donor/organization no-show counters
 
 ### Public (`/api/public` — Open access)
 - `GET /stats` — Real platform statistics (verified orgs, registered donors, verified pharmacists, cities)

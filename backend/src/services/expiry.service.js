@@ -31,6 +31,7 @@ import recordAuditLog from './audit.service.js';
 import { notify } from './notification.service.js';
 import { recordEvent, isDbConnected } from './custody.service.js';
 import { sendExpiryAlertEmail } from './email.service.js';
+import { cancelPickupForTransfer } from './pickup.service.js';
 import {
   nowIST,
   startOfDayIST,
@@ -689,6 +690,13 @@ export const runExpiryCheck = async ({
 
             if (trChanged) {
               await tr.save();
+              if (tr.status === TRANSFER_STATUS.CANCELLED) {
+                await cancelPickupForTransfer(tr._id, {
+                  by: null,
+                  reason: tr.cancelReason,
+                  at: executionAsOf,
+                });
+              }
             }
           }
         }
@@ -750,6 +758,11 @@ export const runExpiryCheck = async ({
             }
           }
           await tr.save();
+          await cancelPickupForTransfer(tr._id, {
+            by: null,
+            reason: tr.cancelReason,
+            at: executionAsOf,
+          });
 
           const claim = await Claim.findById(tr.claimId);
           if (claim && claim.status === CLAIM_STATUS.ACCEPTED) {

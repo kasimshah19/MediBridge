@@ -177,5 +177,41 @@
   "verificationClarificationReceived": {
     "title": "स्पष्टीकरण प्राप्त",
     "message": "देणगीदाराने {{medicineName}} ({{donationCode}}) साठी उत्तर दिले आहे."
+  },
+  "pickupProposed": {
+    "title": "नवीन पिकअप वेळ प्रस्तावित",
+    "message": "हस्तांतरण {{transferCode}} साठी {{count}} वेळेचे पर्याय सुचवले आहेत."
+  },
+  "pickupConfirmed": {
+    "title": "पिकअप वेळ निश्चित झाली",
+    "message": "हस्तांतरण {{transferCode}} साठी वेळ निश्चित: {{slotLabel}}."
+  },
+  "pickupDeclined": {
+    "title": "सुचवलेल्या वेळा नाकारल्या",
+    "message": "हस्तांतरण {{transferCode}} साठीच्या सुचवलेल्या वेळा नाकारल्या गेल्या."
+  },
+  "pickupRescheduled": {
+    "title": "पिकअप वेळ बदल विनंती",
+    "message": "हस्तांतरण {{transferCode}} साठी नवीन भेट वेळ ठरवणे आवश्यक आहे."
+  },
+  "pickupReminder24h": {
+    "title": "उद्या हस्तांतरण नियोजित आहे",
+    "message": "स्मरणपत्र: MediBridge हस्तांतरण {{transferCode}} {{slotLabel}} ला नियोजित आहे."
+  },
+  "pickupReminder2h": {
+    "title": "हस्तांतरण लवकरच सुरू होईल (2 तास)",
+    "message": "स्मरणपत्र: MediBridge हस्तांतरण {{transferCode}} लवकरच सुरू होईल ({{slotLabel}})."
+  },
+  "pickupPrompt": {
+    "title": "हस्तांतरण पूर्ण झाले का?",
+    "message": "हस्तांतरण {{transferCode}} चा ठरलेला वेळ संपला आहे. QR पूर्णता नोंदवा किंवा अडचण कळवा."
+  },
+  "pickupNoShow": {
+    "title": "चुकलेल्या भेटीची नोंद",
+    "message": "हस्तांतरण {{transferCode}} साठी अनुपस्थिती नोंदवली गेली आहे. तुम्ही यावर आक्षेप घेऊ शकता."
+  },
+  "pickupNoShowAdminFlag": {
+    "title": "वारंवार अनुपस्थिती इशारा (फक्त पुनरावलोकन)",
+    "message": "हस्तांतरण {{transferCode}} साठी 60 दिवसांत {{count}} अनुपस्थिती नोंदवल्या आहेत."
   }
 }

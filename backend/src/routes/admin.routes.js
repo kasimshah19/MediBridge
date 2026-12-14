@@ -60,6 +60,9 @@ import {
   getDonorRiskHistory,
 } from '../controllers/adminRisk.controller.js';
 import { ROLES } from '../config/constants.js';
+import { requireFeature } from '../middleware/featureFlag.middleware.js';
+import { adminPickupsQuerySchema } from '../validators/pickup.validator.js';
+import { getAdminPickups } from '../controllers/pickup.controller.js';
 
 const router = Router();
 
@@ -106,6 +109,7 @@ router.get('/requirements', validate(adminListQuerySchema, 'query'), getAdminReq
 // Phase 7 Transfers & Custody Audit
 router.get('/transfers/summary', getAdminTransfersSummary);
 router.get('/transfers', validate(adminListQuerySchema, 'query'), getAdminTransfers);
+router.get('/pickups', requireFeature('pickups'), validate(adminPickupsQuerySchema, 'query'), getAdminPickups);
 router.get('/custody/:medicineId', getAdminCustodyTrace);
 router.post('/custody/verify', verifyAllCustodyChains);
 

@@ -59,10 +59,19 @@ export const generateTransferCode = async (session = null) => {
   return generateSequentialId('TRF', session);
 };
 
+/**
+ * Generate a unique pickup schedule code: PKP-YYYY-000001
+ * @param {import('mongoose').ClientSession} [session]
+ */
+export const generatePickupCode = async (session = null) => {
+  return generateSequentialId('PKP', session);
+};
+
 export default {
   generateSequentialId,
   generateDonationCode,
   generateMedicineId,
   generateClaimCode,
   generateTransferCode,
+  generatePickupCode,
 };

@@ -19,6 +19,7 @@ import {
   withdrawClaim,
   cancelClaim,
 } from '../../api/claim.api';
+import { getMyTransfers } from '../../api/transfer.api';
 import ClaimCard from '../../components/matching/ClaimCard';
 import HandoverDetailsDrawer from '../../components/matching/HandoverDetailsDrawer';
 import Modal from '../../components/ui/Modal';
@@ -44,6 +45,7 @@ export default function NgoMatches() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [claims, setClaims] = useState([]);
+  const [transferByClaimId, setTransferByClaimId] = useState({});
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, pages: 1 });
 
   // Handover drawer state
@@ -73,13 +75,23 @@ export default function NgoMatches() {
     setLoading(true);
     setLoadError(false);
     try {
-      const res = await getMyClaims({
-        tab: currentTab,
-        page: pagination.page,
-        limit: 10,
-      });
+      const [res, transfersRes] = await Promise.all([
+        getMyClaims({
+          tab: currentTab,
+          page: pagination.page,
+          limit: 10,
+        }),
+        getMyTransfers({ limit: 50 }).catch(() => null),
+      ]);
       setClaims(res.data?.claims || []);
       setPagination(res.data?.pagination || { page: 1, limit: 10, total: 0, pages: 1 });
+      const transfersList = transfersRes?.data?.transfers || [];
+      const nextMap = {};
+      for (const tr of transfersList) {
+        const cid = tr.claimId?._id || tr.claimId;
+        if (cid) nextMap[String(cid)] = tr;
+      }
+      setTransferByClaimId(nextMap);
     } catch (err) {
       setLoadError(true);
       toast.error(getApiErrorMessage(err, t('matches.loadErrorToast')));
@@ -266,6 +278,7 @@ export default function NgoMatches() {
               claim={claim}
               userRole="ngo"
               userId={user?._id}
+              transfer={transferByClaimId[String(claim._id)] || null}
               onAccept={handleOpenAccept}
               onDecline={handleOpenDecline}
               onWithdraw={handleWithdraw}

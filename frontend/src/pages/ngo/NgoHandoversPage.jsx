@@ -170,12 +170,19 @@ export const NgoHandoversPage = () => {
 
                   <div className="mt-2 flex gap-2">
                     {isScheduled ? (
-                      <Link to={`/ngo/handover/scan?code=${transfer.transferCode}`} className="w-full block">
-                        <Button variant="primary" size="sm" className="w-full flex items-center justify-center gap-1.5 text-xs">
-                          <QrCode className="w-3.5 h-3.5" />
-                          <span>{t('handovers.scanReceiveBtn')}</span>
-                        </Button>
-                      </Link>
+                      <>
+                        <Link to={`/ngo/handover/scan?code=${transfer.transferCode}`} className="flex-1 block">
+                          <Button variant="primary" size="sm" className="w-full flex items-center justify-center gap-1.5 text-xs">
+                            <QrCode className="w-3.5 h-3.5" />
+                            <span>{t('handovers.scanReceiveBtn')}</span>
+                          </Button>
+                        </Link>
+                        <Link to={`/ngo/handovers/${transfer._id}`} className="block">
+                          <Button variant="outline" size="sm" className="text-xs px-3">
+                            <span>{t('handovers.viewDetailsBtn')}</span>
+                          </Button>
+                        </Link>
+                      </>
                     ) : (
                       <Link to={`/ngo/handovers/${transfer._id}`} className="w-full block">
                         <Button variant="outline" size="sm" className="w-full flex items-center justify-center gap-1.5 text-xs">

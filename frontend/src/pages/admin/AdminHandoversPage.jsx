@@ -14,6 +14,7 @@ import {
   getAdminCustodyTrace,
   verifyAllCustodyChains,
 } from '../../api/admin.api';
+import { getAdminPickups } from '../../api/pickup.api';
 import {
   Package,
   ShieldCheck,
@@ -21,6 +22,7 @@ import {
   Search,
   Eye,
   CheckCircle,
+  Calendar,
 } from 'lucide-react';
 import usePageMeta from '../../hooks/usePageMeta';
 import { getIntlLocale } from '../../i18n';
@@ -47,6 +49,12 @@ export const AdminHandoversPage = () => {
   const [verificationResult, setVerificationResult] = useState(null);
   const [custodyTraceLoading, setCustodyTraceLoading] = useState(false);
   const [selectedMedicineTrace, setSelectedMedicineTrace] = useState(null);
+
+  // Pickups oversight state
+  const [pickups, setPickups] = useState([]);
+  const [pickupsSummary, setPickupsSummary] = useState(null);
+  const [pickupsLoading, setPickupsLoading] = useState(false);
+  const [pickupNoShowOnly, setPickupNoShowOnly] = useState(false);
 
   const fetchSummary = async () => {
     try {
@@ -82,8 +90,17 @@ export const AdminHandoversPage = () => {
   useEffect(() => {
     if (activeTab === 'transfers') {
       fetchTransfers();
+    } else if (activeTab === 'pickups') {
+      setPickupsLoading(true);
+      getAdminPickups({ noShow: pickupNoShowOnly ? 'true' : undefined })
+        .then((res) => {
+          setPickups(res?.data?.items || []);
+          setPickupsSummary(res?.data?.summary || null);
+        })
+        .catch(() => {})
+        .finally(() => setPickupsLoading(false));
     }
-  }, [activeTab, statusFilter]);
+  }, [activeTab, statusFilter, pickupNoShowOnly]);
 
   const handleRunVerificationCheck = async () => {
     try {
@@ -130,6 +147,16 @@ export const AdminHandoversPage = () => {
             >
               <Package className="w-3.5 h-3.5 mr-1.5" />
               <span>{t('admin:handovers.tabs.transfers')}</span>
+            </Button>
+            <Button
+              variant={activeTab === 'pickups' ? 'primary' : 'outline'}
+              size="sm"
+              onClick={() => setActiveTab('pickups')}
+              className="text-xs"
+              data-testid="admin-tab-pickups"
+            >
+              <Calendar className="w-3.5 h-3.5 mr-1.5" />
+              <span>{t('admin:handovers.tabs.pickups')}</span>
             </Button>
             <Button
               variant={activeTab === 'audit' ? 'primary' : 'outline'}
@@ -297,7 +324,86 @@ export const AdminHandoversPage = () => {
           </div>
         )}
 
-        {/* TAB 2: CUSTODY AUDIT */}
+        {/* TAB 2: PICKUPS & NO-SHOWS */}
+        {activeTab === 'pickups' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-3 text-xs">
+                <span className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-medium text-slate-700">
+                  {t('admin:handovers.pickupsTab.donorNoShows60d', {
+                    count: pickupsSummary?.donorNoShow60dTotal ?? 0,
+                  })}
+                </span>
+                <span className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-medium text-slate-700">
+                  {t('admin:handovers.pickupsTab.orgNoShows60d', {
+                    count: pickupsSummary?.orgNoShow60dTotal ?? 0,
+                  })}
+                </span>
+                <span className="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 font-medium text-amber-800">
+                  {t('admin:handovers.pickupsTab.flagged60d', {
+                    count: pickupsSummary?.flaggedAccounts60d ?? 0,
+                  })}
+                </span>
+              </div>
+
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={pickupNoShowOnly}
+                  onChange={(e) => setPickupNoShowOnly(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-[#0F766E]"
+                />
+                <span>{t('admin:handovers.pickupsTab.noShowOnly')}</span>
+              </label>
+            </div>
+
+            <Card className="border border-slate-200 bg-white overflow-hidden">
+              {pickupsLoading ? (
+                <div className="py-16 flex justify-center">
+                  <Spinner size="md" />
+                </div>
+              ) : pickups.length === 0 ? (
+                <EmptyState
+                  icon={Calendar}
+                  title={t('admin:handovers.pickupsTab.emptyTitle')}
+                  description={t('admin:handovers.pickupsTab.emptyDesc')}
+                />
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {pickups.map((p) => (
+                    <div key={p._id} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-semibold text-slate-900">{p.pickupCode}</span>
+                          <span className="font-mono text-slate-500">{p.transferCode}</span>
+                          <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                            {t(`common:pickup.statuses.${p.status}`)}
+                          </span>
+                        </div>
+                        <div className="text-slate-600">
+                          {p.donorName} → {p.organizationName}
+                        </div>
+                        {p.noShow?.note && (
+                          <p className="text-rose-700">{p.noShow.note}</p>
+                        )}
+                      </div>
+                      <div className="text-right text-slate-500 space-y-0.5">
+                        <div>
+                          {t('admin:handovers.pickupsTab.countersLine', {
+                            donor: p.noShowCounters60d?.donor ?? 0,
+                            org: p.noShowCounters60d?.organization ?? 0,
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+          </div>
+        )}
+
+        {/* TAB 3: CUSTODY AUDIT */}
         {activeTab === 'audit' && (
           <div className="space-y-6">
             {/* Audit Trigger Box */}

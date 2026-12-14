@@ -112,3 +112,11 @@ Configured via `helmet` and custom Express middleware in `src/app.js`:
 - **At-Rest Encryption Keys Hidden by Default (`select: false`):** `PushSubscription.endpoint` and `PushSubscription.keys` are marked `select: false` on Mongoose schemas; duplicate endpoints deduplicate via SHA-256 `endpointHash`, device lists expose only coarse `browserLabel` + `currentDevice`, and `POST /api/auth/logout` deletes only the signing-out browser's subscription (`pushEndpoint`).
 - **Zero-PII Lock Screen & SW Open-Redirect Defense:** Push payloads contain generic localized prompts without medicine names, organization names, phones, or handover PINs, and `frontend/src/sw.js` validates `url` to relative `/...` same-origin paths on `notificationclick`.
 - **Signed Unsubscribe & Cron Hardening:** Daily digest one-click unsubscribe links use `timingSafeEqual`-verified HMAC-SHA256 tokens (`30d` TTL), transactional security emails stay non-disableable (`transactionalEmail: true`), and `/api/internal/jobs/{hourly,daily-digest}` enforce `x-cron-secret` timing-safe verification + strict rate limits + `JobRun` locks.
+
+---
+
+## 10. Pickup Scheduling Access Control, ICS Privacy & Fair No-Show Governance
+
+- **Strict Party Isolation:** Only the donor owner and the matched receiving organization's user can schedule, confirm, decline, reschedule, download `.ics`, or report no-shows (`403` otherwise); admins get read-only access on `GET /api/pickups/:transferId` and `GET /api/admin/pickups`.
+- **Address/Phone Stripping on ICS & Reminders:** Both `.ics` calendar exports and hourly pickup reminder notifications omit pickup addresses, phone numbers, and personal coordinates so external calendar apps and lock screens never cache sensitive donor locations.
+- **Flag-Only No-Show Accountability:** No-show reports require post-slot timestamps (`now >= confirmedSlot.endAt`) + a minimum 10-character explanation, notify the reported party cleanly with dispute instructions, and flag admins at `>= 3` incidents in 60 days without ever triggering automatic account suspension.

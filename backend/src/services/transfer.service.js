@@ -36,6 +36,11 @@ import { recordEvent } from './custody.service.js';
 import { deriveDonationStatus } from './verification.service.js';
 import { assertNotExpired } from './expiry.service.js';
 import recordAuditLog from './audit.service.js';
+import {
+  ensurePickupForTransfer,
+  markPickupCompletedForTransfer,
+  cancelPickupForTransfer,
+} from './pickup.service.js';
 
 /**
  * Creates a Transfer document when a Claim is accepted.
@@ -96,6 +101,10 @@ export const createTransferForClaim = async (claim, session = null) => {
   });
 
   await transfer.save({ session });
+  await ensurePickupForTransfer(transfer, {
+    session,
+    actorId: claim.respondedBy || claim.donorId,
+  });
 
   // Record custody events for each medicine
   const org = await Organization.findById(claim.organizationId).session(session);
@@ -1195,7 +1204,7 @@ export const receiveTransferItems = async ({
 
   await transfer.save();
 
-  // If transfer completed, update Claim
+  // If transfer completed, update Claim & Pickup
   if (transfer.status === TRANSFER_STATUS.COMPLETED) {
     const claim = await Claim.findById(transfer.claimId);
     if (claim) {
@@ -1208,6 +1217,7 @@ export const receiveTransferItems = async ({
       });
       await claim.save();
     }
+    await markPickupCompletedForTransfer(transfer._id, { by: user._id, at: now });
   }
 
   // Update Donation Status
@@ -1302,6 +1312,12 @@ export const cancelTransferForClaim = async ({
   }
 
   await transfer.save();
+  await cancelPickupForTransfer(transfer._id, {
+    by: user._id,
+    reason,
+    at: now,
+    notifyParties: true,
+  });
 
   await recordAuditLog({
     userId: user._id,

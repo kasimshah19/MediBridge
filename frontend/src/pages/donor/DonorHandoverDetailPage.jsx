@@ -8,6 +8,7 @@ import Spinner from '../../components/ui/Spinner';
 import TransferStatusBadge from '../../components/common/TransferStatusBadge';
 import ReceiptButton from '../../components/common/ReceiptButton';
 import HandoverPassPanel from '../../components/transfer/HandoverPassPanel';
+import PickupScheduleCard from '../../components/handover/PickupScheduleCard';
 import { getTransferById } from '../../api/transfer.api';
 import { formatPickupAddress } from '../../utils/format';
 import { usePageMeta } from '../../hooks/usePageMeta';
@@ -135,6 +136,13 @@ export const DonorHandoverDetailPage = () => {
             />
           </div>
         )}
+
+        <PickupScheduleCard
+          transferId={transfer._id}
+          transferCode={transfer.transferCode}
+          transferStatus={transfer.status}
+          role="donor"
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Receiving Organization Info */}

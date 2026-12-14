@@ -63,11 +63,13 @@ async function boot() {
   const { default: Organization } = await import('../../backend/src/models/Organization.js');
   const { default: Donation } = await import('../../backend/src/models/Donation.js');
   const { default: Medicine } = await import('../../backend/src/models/Medicine.js');
+  const { default: Pickup } = await import('../../backend/src/models/Pickup.js');
 
   await Promise.all([
     Organization.syncIndexes().catch(() => {}),
     Donation.syncIndexes().catch(() => {}),
     Medicine.syncIndexes().catch(() => {}),
+    Pickup.syncIndexes().catch(() => {}),
   ]);
 
   const adminEmail = (process.env.E2E_ADMIN_EMAIL || 'admin@medibridge.local').toLowerCase();

@@ -13,6 +13,7 @@ import RevokedToken from '../models/RevokedToken.js';
 import PushSubscription from '../models/PushSubscription.js';
 import Delivery from '../models/Delivery.js';
 import DailyEmailQuota from '../models/DailyEmailQuota.js';
+import Pickup from '../models/Pickup.js';
 
 const models = [
   User,
@@ -30,6 +31,7 @@ const models = [
   PushSubscription,
   Delivery,
   DailyEmailQuota,
+  Pickup,
 ];
 
 /**

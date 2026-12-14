@@ -21,6 +21,7 @@ import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import PageHeader from '../../components/layout/PageHeader';
 import ClaimStatusBadge from '../../components/matching/ClaimStatusBadge';
+import UpcomingPickupsCard from '../../components/handover/UpcomingPickupsCard';
 
 export default function NgoDashboard() {
   const { t } = useTranslation('ngo');
@@ -203,6 +204,10 @@ export default function NgoDashboard() {
               </div>
             )}
           </Card>
+        </div>
+
+        <div className="lg:col-span-12">
+          <UpcomingPickupsCard role="ngo" />
         </div>
 
         <div className="lg:col-span-12">

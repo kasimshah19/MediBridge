@@ -18,6 +18,7 @@ import DistanceBadge from './DistanceBadge';
 import ResponseCountdown from './ResponseCountdown';
 import ClaimTimeline from './ClaimTimeline';
 import OfferNextStepsStepper, { deriveClaimFlowState } from './OfferNextStepsStepper';
+import PickupScheduleCard from '../handover/PickupScheduleCard';
 import Button from '../ui/Button';
 
 export default function ClaimCard({
@@ -258,6 +259,20 @@ export default function ClaimCard({
           )}
         </div>
       </div>
+
+      {/* Accepted Claim Inline Pickup Scheduling */}
+      {isAccepted && transfer?._id && (
+        <div className="mt-3">
+          <PickupScheduleCard
+            compact
+            transferId={transfer._id}
+            transferCode={transfer.transferCode}
+            transferStatus={transfer.status}
+            role={isDonor ? 'donor' : 'ngo'}
+            onOpenCancelMatch={onCancel ? () => onCancel(claim) : null}
+          />
+        </div>
+      )}
 
       {/* Expanded Timeline Drawer/Section */}
       {showTimeline && (

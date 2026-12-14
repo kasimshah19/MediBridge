@@ -23,6 +23,7 @@ import PageHeader from '../../components/layout/PageHeader';
 import StatusBadge from '../../components/common/StatusBadge';
 import ExpiryCountdown from '../../components/common/ExpiryCountdown';
 import PriorityChip from '../../components/common/PriorityChip';
+import UpcomingPickupsCard from '../../components/handover/UpcomingPickupsCard';
 import { getMyDonations, getMyDonationsSummary } from '../../api/donation.api';
 import { getExpiryItems } from '../../api/expiry.api';
 import { getMyAuditLogs } from '../../api/user.api';
@@ -319,6 +320,7 @@ export default function DonorDashboard() {
         </div>
 
         <div className="lg:col-span-4 space-y-6">
+          <UpcomingPickupsCard role="donor" />
           <Card className="p-6">
             <div className="flex items-center justify-between pb-4 border-b border-neutral-900/8 mb-4">
               <h3 className="text-base font-medium text-[#171717]">

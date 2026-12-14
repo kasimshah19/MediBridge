@@ -1,5 +1,6 @@
 import JobRun from '../models/JobRun.js';
 import { processDuePushDeliveries } from './push.service.js';
+import { processHourlyPickupTasks } from './pickup.service.js';
 
 const HOURLY_LOCK_WINDOW_MS = 10 * 60 * 1000;
 
@@ -38,10 +39,12 @@ export async function runHourlyMaintenanceJob({
 
   try {
     const pushStats = await processDuePushDeliveries({ now, dryRun: Boolean(dryRun) });
+    const { pickupReminders, noShowPrompts } = await processHourlyPickupTasks({
+      now,
+      dryRun: Boolean(dryRun),
+    });
 
-    // Extension hooks wired cleanly by subsequent parts:
-    const pickupReminders = { sent: 0 };
-    const noShowPrompts = { flagged: 0 };
+    // Part 5 extension hook: NGO inventory expiry alerts
     const inventoryAlerts = { notified: 0 };
 
     const durationMs = Date.now() - startTime;
@@ -49,8 +52,8 @@ export async function runHourlyMaintenanceJob({
     jobRun.finishedAt = new Date();
     jobRun.durationMs = durationMs;
     jobRun.stats = {
-      scanned: pushStats.due || 0,
-      notificationsCreated: pushStats.sent || 0,
+      scanned: (pushStats.due || 0) + (pickupReminders.sent || 0) + (noShowPrompts.flagged || 0),
+      notificationsCreated: (pushStats.sent || 0) + (pickupReminders.sent || 0) + (noShowPrompts.flagged || 0),
     };
     await jobRun.save();
 

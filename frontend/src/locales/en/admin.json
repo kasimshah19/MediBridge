@@ -584,7 +584,17 @@
     "subtitle": "Oversee physical medicine handovers, inspect manifests, and audit cryptographic hash chains.",
     "tabs": {
       "transfers": "Transfers",
+      "pickups": "Pickups & No-Shows",
       "audit": "Custody Audit"
+    },
+    "pickupsTab": {
+      "donorNoShows60d": "Donor no-shows (60d): {{count}}",
+      "orgNoShows60d": "NGO no-shows (60d): {{count}}",
+      "flagged60d": "Accounts flagged (>=3): {{count}}",
+      "noShowOnly": "No-shows only",
+      "emptyTitle": "No pickup records",
+      "emptyDesc": "Scheduled pickup appointments and no-show flags will appear here.",
+      "countersLine": "60d no-shows: Donor {{donor}} / NGO {{org}}"
     },
     "stats": {
       "totalTransfers": "Total Transfers",

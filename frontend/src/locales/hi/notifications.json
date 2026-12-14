@@ -177,5 +177,41 @@
   "verificationClarificationReceived": {
     "title": "स्पष्टीकरण प्राप्त हुआ",
     "message": "दाता ने {{medicineName}} ({{donationCode}}) के लिए उत्तर दिया है।"
+  },
+  "pickupProposed": {
+    "title": "नया पिकअप समय प्रस्तावित",
+    "message": "हैंडओवर {{transferCode}} के लिए {{count}} समय विकल्प सुझाए गए हैं।"
+  },
+  "pickupConfirmed": {
+    "title": "पिकअप समय पक्का हुआ",
+    "message": "हैंडओवर {{transferCode}} के लिए समय तय हुआ: {{slotLabel}}।"
+  },
+  "pickupDeclined": {
+    "title": "प्रस्तावित समय अस्वीकार हुए",
+    "message": "हैंडओवर {{transferCode}} के लिए सुझाए गए समय अस्वीकार किए गए।"
+  },
+  "pickupRescheduled": {
+    "title": "पिकअप समय बदलने का अनुरोध",
+    "message": "हैंडओवर {{transferCode}} के लिए नया मुलाकात समय तय करना आवश्यक है।"
+  },
+  "pickupReminder24h": {
+    "title": "कल हैंडओवर निर्धारित है",
+    "message": "अनुस्मारक: MediBridge हैंडओवर {{transferCode}} {{slotLabel}} पर तय है।"
+  },
+  "pickupReminder2h": {
+    "title": "हैंडओवर जल्द शुरू होगा (2 घंटे)",
+    "message": "अनुस्मारक: MediBridge हैंडओवर {{transferCode}} जल्द शुरू होगा ({{slotLabel}})।"
+  },
+  "pickupPrompt": {
+    "title": "क्या हैंडओवर पूरा हुआ?",
+    "message": "हैंडओवर {{transferCode}} की तय अवधि समाप्त हो गई। QR पूर्णता दर्ज करें या समस्या बताएं।"
+  },
+  "pickupNoShow": {
+    "title": "छूटी हुई मुलाकात की रिपोर्ट",
+    "message": "हैंडओवर {{transferCode}} में अनुपस्थिति दर्ज हुई है। आप इसकी समीक्षा या विवाद कर सकते हैं।"
+  },
+  "pickupNoShowAdminFlag": {
+    "title": "बार-बार अनुपस्थिति संकेत (केवल समीक्षा)",
+    "message": "हैंडओवर {{transferCode}} में 60 दिनों में {{count}} अनुपस्थितियां चिह्नित हुई हैं।"
   }
 }

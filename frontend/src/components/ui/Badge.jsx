@@ -19,18 +19,20 @@ const dotColors = {
 /**
  * Quiet clinical status stamp / tag.
  */
-export default function Badge({ children, color = 'neutral', dot = false, className }) {
+export default function Badge({ children, color, variant, dot = false, className, ...rest }) {
+  const tone = color || variant || 'neutral';
   return (
     <span
+      {...rest}
       className={cn(
         'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium border leading-4',
-        colorStyles[color] || colorStyles.neutral,
+        colorStyles[tone] || colorStyles.neutral,
         className
       )}
     >
       {dot && (
         <span
-          className={cn('w-1.5 h-1.5 rounded-full shrink-0', dotColors[color] || dotColors.neutral)}
+          className={cn('w-1.5 h-1.5 rounded-full shrink-0', dotColors[tone] || dotColors.neutral)}
           aria-hidden="true"
         />
       )}

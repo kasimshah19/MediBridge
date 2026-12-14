@@ -10,6 +10,7 @@ import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import TransferStatusBadge from '../../components/common/TransferStatusBadge';
 import ReceiptButton from '../../components/common/ReceiptButton';
+import PickupScheduleCard from '../../components/handover/PickupScheduleCard';
 import { getTransferById } from '../../api/transfer.api';
 import { formatPickupAddress } from '../../utils/format';
 import {
@@ -126,6 +127,13 @@ export const NgoHandoverDetailPage = () => {
             )}
           </div>
         </div>
+
+        <PickupScheduleCard
+          transferId={transfer._id}
+          transferCode={transfer.transferCode}
+          transferStatus={transfer.status}
+          role="ngo"
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Donor Summary Card */}

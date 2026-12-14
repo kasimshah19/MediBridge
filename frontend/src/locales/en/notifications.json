@@ -177,5 +177,41 @@
   "verificationClarificationReceived": {
     "title": "Clarification Received",
     "message": "Donor responded for {{medicineName}} ({{donationCode}})."
+  },
+  "pickupProposed": {
+    "title": "New Pickup Time Proposed",
+    "message": "{{count}} meeting slot(s) proposed for handover {{transferCode}}."
+  },
+  "pickupConfirmed": {
+    "title": "Pickup Time Confirmed",
+    "message": "Meeting time confirmed for handover {{transferCode}}: {{slotLabel}}."
+  },
+  "pickupDeclined": {
+    "title": "Pickup Slots Declined",
+    "message": "Proposed pickup slots for handover {{transferCode}} were declined."
+  },
+  "pickupRescheduled": {
+    "title": "Pickup Reschedule Requested",
+    "message": "The meeting time for handover {{transferCode}} needs to be rescheduled."
+  },
+  "pickupReminder24h": {
+    "title": "Upcoming Handover Tomorrow",
+    "message": "Reminder: MediBridge handover {{transferCode}} is scheduled for {{slotLabel}}."
+  },
+  "pickupReminder2h": {
+    "title": "Handover Starting Soon (2h)",
+    "message": "Reminder: MediBridge handover {{transferCode}} starts soon ({{slotLabel}})."
+  },
+  "pickupPrompt": {
+    "title": "Did the handover happen?",
+    "message": "The scheduled meeting window for handover {{transferCode}} ended. Confirm QR completion or report an issue."
+  },
+  "pickupNoShow": {
+    "title": "Missed Pickup Reported",
+    "message": "A missed pickup was recorded for handover {{transferCode}}. You can review or dispute this notice."
+  },
+  "pickupNoShowAdminFlag": {
+    "title": "Repeated No-Show Flag (Review Only)",
+    "message": "Handover {{transferCode}} flagged {{count}} missed pickups in 60 days for review."
   }
 }

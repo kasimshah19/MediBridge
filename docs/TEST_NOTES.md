@@ -33,3 +33,11 @@
   - Verifies `NotificationsSettingsTab` hidden push card when VAPID disabled, zero permission auto-prompting on mount, user-triggered permission/subscribe flow, denied & unsupported & iOS Safari non-standalone guidance states, device removal, digest/quiet-hours toggles, and live `hi`/`mr` language switching.
 - **E2E Coverage (`e2e/specs/push-notifications.spec.js`):**
   - Uses mocked `Notification` + `PushManager` APIs in headless Chromium against real Express/MongoDB backend: confirms permission is never requested until click, `POST /api/push/subscribe` registers device, preferences persist across reload, `POST /api/auth/logout` deletes that device's subscription on the server, and blocked permission renders guidance banner cleanly.
+
+## Part 4: Pickup Scheduling (`Pickup`, Reminders, ICS & No-Show Handling)
+- **Backend Coverage (`backend/tests/part4-pickups.test.js`):**
+  - Tests exact IST boundary enforcement (`07:00`/`21:00 IST`, 2h lead time, 14-day horizon, transfer deadline guard, `30–180` min duration, overlap rejection), authorization matrix (donor owner, receiving org owner, admin read-only vs mutate 403, outsider 403), 3-round & 2-reschedule caps, atomic parallel confirm (`Promise.all`: strictly 1 win + 1 `409`), transfer cancel/complete status propagation, idempotent hourly `24h`/`2h` reminders + post-slot `2h` prompt via `asOf` time travel, privacy-safe `.ics` content (zero address/phone), 60-day no-show admin threshold flagging without auto-suspension, and `en`/`hi`/`mr` pickup notification keys.
+- **Frontend Unit Coverage (`frontend/src/test/part4-pickups.test.jsx`):**
+  - Verifies feature flag gating, preferred time hint, proposal builder + slot submission, incoming slot confirm/ICS export, post-slot no-show modal validation, `en`/`hi`/`mr` switching on `PickupScheduleCard`, and `UpcomingPickupsCard`.
+- **E2E Coverage (`e2e/specs/part4-pickups.spec.js`):**
+  - Exercises full donor propose -> NGO confirm -> `.ics` download -> NGO dashboard `Upcoming pickups` card -> time-traveled hourly reminder -> reschedule -> post-slot no-show flow, `360px` zero horizontal overflow, `@axe-core/playwright` WCAG AA (`0` critical/serious violations), and `en`/`hi`/`mr` card rendering.

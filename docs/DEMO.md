@@ -196,3 +196,11 @@ flowchart LR
 1. **Opt-In Device Activation (`/profile?tab=notifications`):** Sign in, open **Profile → Notifications**, confirm zero browser permission prompts fire automatically on page load, click **Enable notifications on this device**, accept the browser prompt, and confirm `"This device"` appears under Registered Devices.
 2. **Granular Controls & Quiet Hours:** Toggle specific alert categories (`handover`, `safety`, etc.), keep **Quiet hours (22:00 - 07:00 IST)** active, enable **Daily email summary**, and confirm **Security & account emails** stays locked **Always on**.
 3. **Logout Cleanup:** Click **Sign out** and confirm only the departing browser's push subscription is removed from the account so another user on a shared browser cannot receive prior alerts.
+
+---
+
+## Demo 10 — Pickup Scheduling, Calendar Export & No-Show Resolution
+
+1. **Negotiate Meeting Time (`/donor/handovers/:id` & `/ngo/handovers/:id`):** After mutual match acceptance, donor sees their preferred time slot hint and proposes 1–3 IST slots (`07:00–21:00 IST`, `30–180` mins); NGO clicks **Confirm slot** on `/ngo/handovers/:id` (or **Matching → Accepted** compact pickup panel).
+2. **Calendar Export & Upcoming Dashboard Widget:** Both sides see the **Confirmed pickup slot** countdown, click **Add to calendar (.ics)** to download `handover-TRF-....ics` (title + time + link only), and view the live **Upcoming pickups** card on the Donor and NGO dashboards.
+3. **Reschedule & Post-Slot Resolution:** Demonstrate **Reschedule** (limit 2), hourly reminders (`POST /api/internal/jobs/hourly`), and post-meeting **Did the handover happen?** actions (**Done, go to QR handover**, **Reschedule**, **Report no-show**, **Cancel match**), then inspect **Admin → Handovers & Custody → Pickups & No-Shows** for 60-day counters.
