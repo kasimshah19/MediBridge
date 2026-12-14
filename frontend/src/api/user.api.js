@@ -15,3 +15,13 @@ export const getMyAuditLogs = async () => {
   return response.data;
 };
 
+export const getNotificationPreferences = async () => {
+  const response = await api.get('/users/me/notification-preferences');
+  return response.data;
+};
+
+export const updateNotificationPreferences = async (data) => {
+  const response = await api.patch('/users/me/notification-preferences', data);
+  return response.data;
+};
+

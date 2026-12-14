@@ -126,16 +126,15 @@ This document provides a production deployment guide for **MediBridge** across M
 
 ---
 
-## 6. Automated Expiry Job (Cron Scheduling)
+## 6. Automated Scheduled Jobs (Cron & GitHub Actions)
 
-Render free/starter web services sleep if inactive. To maintain the automated expiry lifecycle and notification retention:
-- **Render Cron Job** or **GitHub Actions Cron**:
-  Configure a periodic POST request to:
-  ```http
-  POST https://medibridge-5n0o.onrender.com/api/cron/expiry
-  x-cron-secret: <YOUR_CRON_SECRET>
-  ```
-  Schedule: `0 0 * * *` (Daily at Midnight IST).
+Render free/starter web services sleep if inactive. MediBridge includes three scheduled internal job workflows under `.github/workflows/` (authenticated via `x-cron-secret` -> `CRON_SECRET`):
+- **`POST /api/internal/jobs/expiry`** (`expiry-job.yml`, daily `18:35 UTC` / `00:05 IST`): Expiry priority transitions and retention alerts.
+- **`POST /api/internal/jobs/hourly`** (`hourly-jobs.yml`, `7 * * * *` hourly): Due Web Push retries and post-quiet-hours flush.
+- **`POST /api/internal/jobs/daily-digest`** (`daily-digest.yml`, `30 2 * * *` / `08:00 IST`): Idempotent role-scoped daily summary emails (capped by `EMAIL_DAILY_LIMIT=250`).
+
+> **VAPID Web Push Keys:** Generate a keypair once locally via `npm --prefix backend run push:keys`, then set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (`mailto:...`) in Render Environment Variables. Leave them unset to keep browser push disabled cleanly with zero errors.
+> **GitHub Actions Note:** Free GitHub scheduled crons may experience minor queue delays at the top of the hour and repositories inactive for 60+ days pause scheduled workflows until manually re-enabled. Set `ENABLE_INTERNAL_CRON=true` only on always-on hosts to run matching `node-cron` schedules in-process.
 
 ---
 

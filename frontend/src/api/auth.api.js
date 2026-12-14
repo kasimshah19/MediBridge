@@ -10,8 +10,8 @@ export const login = async (credentials) => {
   return response.data;
 };
 
-export const logout = async () => {
-  const response = await api.post('/auth/logout');
+export const logout = async (payload = {}) => {
+  const response = await api.post('/auth/logout', payload);
   return response.data;
 };
 

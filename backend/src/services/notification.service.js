@@ -2,6 +2,7 @@ import Notification from '../models/Notification.js';
 import { NOTIFICATION_TYPES } from '../config/constants.js';
 import env from '../config/env.js';
 import logger from '../utils/logger.js';
+import { enqueuePushDelivery } from './push.service.js';
 
 const PII_PARAM_KEY_PATTERN =
   /email|phone|mobile|address|line1|line2|password|token|secret|hash|ip|lat|lng|coord|coordinates/i;
@@ -229,9 +230,15 @@ export const notify = async (
     ? (await Notification.create([doc], { session }))[0]
     : await Notification.create(doc);
 
-  if (push && env.FEATURE_PUSH) {
-    // Web Push dispatch hook — wired cleanly in Part 2 without modifying callers
-    logger.debug({ userId: String(userId), type, i18nKey }, 'Push notification hook queued');
+  if (env.NODE_ENV !== 'test' || process.env.VAPID_PUBLIC_KEY) {
+    enqueuePushDelivery({
+      userId,
+      notificationId: created?._id || null,
+      type,
+      link,
+    }).catch((err) => {
+      logger.warn({ err: err?.message, userId: String(userId) }, 'Push enqueue failed safely');
+    });
   }
 
   return created;
@@ -272,8 +279,17 @@ export const notifyMany = async (userIds = [], options = {}) => {
 
   const inserted = await Notification.insertMany(docs, session ? { session } : undefined);
 
-  if (push && env.FEATURE_PUSH) {
-    logger.debug({ count: uniqueIds.length, type, i18nKey }, 'Bulk push notification hook queued');
+  if (env.NODE_ENV !== 'test' || process.env.VAPID_PUBLIC_KEY) {
+    inserted.forEach((doc) => {
+      enqueuePushDelivery({
+        userId: doc.userId,
+        notificationId: doc._id,
+        type,
+        link,
+      }).catch((err) => {
+        logger.warn({ err: err?.message, userId: String(doc.userId) }, 'Bulk push enqueue failed safely');
+      });
+    });
   }
 
   return inserted;

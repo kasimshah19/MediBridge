@@ -133,7 +133,119 @@ self.addEventListener('message', (event) => {
 });
 
 // =========================================================================
-// PART 3 PUSH HANDLERS HOOK
-// Web Push (`push`) and notification click (`notificationclick`) handlers
-// will be attached below in Part 3 without changing precache/navigation rules.
+// PART 3 PUSH HANDLERS
+// Privacy-safe notification rendering + internal deep-link navigation only.
 // =========================================================================
+
+function sanitizeNotificationUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return '/notifications';
+  const trimmed = rawUrl.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) {
+    return '/notifications';
+  }
+  return trimmed;
+}
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+  if (event.data) {
+    try {
+      payload = event.data.json() || {};
+    } catch {
+      try {
+        payload = { body: event.data.text() };
+      } catch {
+        payload = {};
+      }
+    }
+  }
+
+  const title = typeof payload.title === 'string' && payload.title.trim()
+    ? payload.title.trim()
+    : 'MediBridge';
+  const body = typeof payload.body === 'string' && payload.body.trim()
+    ? payload.body.trim()
+    : 'You have a new update.';
+  const targetUrl = sanitizeNotificationUrl(payload.url);
+  const tag = typeof payload.tag === 'string' && payload.tag.trim()
+    ? payload.tag.trim()
+    : undefined;
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: '/pwa-192.png',
+      badge: '/pwa-192.png',
+      tag,
+      renotify: Boolean(tag),
+      data: { url: targetUrl },
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const safePath = sanitizeNotificationUrl(event.notification?.data?.url);
+  const fullUrl = new URL(safePath, self.location.origin).href;
+
+  event.waitUntil(
+    (async () => {
+      const windowClients = await self.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+      });
+
+      for (const client of windowClients) {
+        try {
+          const clientUrl = new URL(client.url);
+          if (clientUrl.origin === self.location.origin) {
+            await client.focus();
+            if (typeof client.navigate === 'function') {
+              await client.navigate(fullUrl);
+            }
+            return;
+          }
+        } catch {
+          // ignore invalid client URL
+        }
+      }
+
+      if (typeof self.clients.openWindow === 'function') {
+        await self.clients.openWindow(fullUrl);
+      }
+    })()
+  );
+});
+
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil(
+    (async () => {
+      try {
+        const applicationServerKey = event.oldSubscription?.options?.applicationServerKey;
+        if (!applicationServerKey) return;
+        const newSubscription = await self.registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey,
+        });
+        const json = newSubscription?.toJSON?.();
+        if (!json?.endpoint || !json?.keys?.p256dh || !json?.keys?.auth) return;
+        await fetch('/api/push/subscribe', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            subscription: {
+              endpoint: json.endpoint,
+              keys: {
+                p256dh: json.keys.p256dh,
+                auth: json.keys.auth,
+              },
+            },
+          }),
+        });
+      } catch {
+        // Subscription renewal is best-effort; ignored if user signed out
+      }
+    })()
+  );
+});

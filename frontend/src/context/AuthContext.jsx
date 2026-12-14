@@ -9,6 +9,7 @@ import {
 } from '../api/auth.api';
 import { clearAxiosAuth } from '../api/axios';
 import { clearRuntimeCachesOnLogout } from '../pwa/registerPwa';
+import { getCurrentPushEndpoint } from '../pwa/pushClient';
 import { updateMe as apiUpdateMe } from '../api/user.api';
 import i18n, { syncUserPreferredLanguage, normalizeLanguageCode, LANGUAGE_STORAGE_KEY } from '../i18n';
 import toast from 'react-hot-toast';
@@ -220,7 +221,13 @@ export function AuthProvider({ children }) {
     }
 
     try {
-      await apiLogout();
+      const pushEndpoint = await Promise.race([
+        getCurrentPushEndpoint(),
+        new Promise((resolve) => {
+          setTimeout(() => resolve(''), 300);
+        }),
+      ]).catch(() => '');
+      await apiLogout(pushEndpoint ? { pushEndpoint } : {});
     } catch {
       // Logout must still clear client state and navigate even on 4xx/5xx/network failures
     } finally {

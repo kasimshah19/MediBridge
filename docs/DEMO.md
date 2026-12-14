@@ -188,3 +188,11 @@ flowchart LR
 1. **Installability & First-Action Prompt:** Sign in, perform any first action (e.g., save/update profile or draft), and observe the localized **Install MediBridge** prompt (`Android/Desktop` native install button or `iOS Safari` Share + Add to Home Screen visual guide). Notice it stays hidden on `/ngo/handover/scan`, when dismissed (for 30 days), or inside standalone mode.
 2. **Offline Resilience Without Unsafe Queuing:** Toggle DevTools **Offline** -> confirm the sticky offline banner renders, cached public routes (`/`, `/about`) remain readable, and Donate/Verify/Handover write buttons are safely disabled.
 3. **SW Update / Version Guard:** When a new build is deployed or `GET /api/public/config` advertises a newer `appVersion`, confirm the `"New version available. Reload"` banner updates the active worker only on click.
+
+---
+
+## Demo 9 — Web Push Notification Settings & Daily Email Digest
+
+1. **Opt-In Device Activation (`/profile?tab=notifications`):** Sign in, open **Profile → Notifications**, confirm zero browser permission prompts fire automatically on page load, click **Enable notifications on this device**, accept the browser prompt, and confirm `"This device"` appears under Registered Devices.
+2. **Granular Controls & Quiet Hours:** Toggle specific alert categories (`handover`, `safety`, etc.), keep **Quiet hours (22:00 - 07:00 IST)** active, enable **Daily email summary**, and confirm **Security & account emails** stays locked **Always on**.
+3. **Logout Cleanup:** Click **Sign out** and confirm only the departing browser's push subscription is removed from the account so another user on a shared browser cannot receive prior alerts.

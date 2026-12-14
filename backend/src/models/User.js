@@ -10,6 +10,7 @@ import {
   APPROVAL_STATUS_ARRAY,
   SUPPORTED_LANGUAGES,
   DEFAULT_LANGUAGE,
+  NOTIFICATION_CATEGORIES_ARRAY,
 } from '../config/constants.js';
 
 const userSchema = new mongoose.Schema(
@@ -149,6 +150,38 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: SUPPORTED_LANGUAGES,
       default: DEFAULT_LANGUAGE,
+    },
+    notificationPrefs: {
+      push: {
+        enabled: { type: Boolean, default: false },
+        categories: {
+          type: [String],
+          enum: NOTIFICATION_CATEGORIES_ARRAY,
+          default: () => [...NOTIFICATION_CATEGORIES_ARRAY],
+        },
+      },
+      emailDigest: {
+        enabled: { type: Boolean, default: false },
+        frequency: {
+          type: String,
+          enum: ['daily'],
+          default: 'daily',
+        },
+      },
+      transactionalEmail: {
+        type: Boolean,
+        default: true,
+      },
+      quietHours: {
+        enabled: { type: Boolean, default: true },
+        startHour: { type: Number, min: 0, max: 23, default: 22 },
+        endHour: { type: Number, min: 0, max: 23, default: 7 },
+      },
+    },
+    lastDigestDate: {
+      type: String,
+      default: null,
+      index: true,
     },
     failedLoginAttempts: {
       type: Number,

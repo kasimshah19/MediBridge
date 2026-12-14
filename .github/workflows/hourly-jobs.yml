@@ -1,0 +1,33 @@
+name: Hourly maintenance jobs
+
+# Trigger hourly at minute 7 UTC and allow manual dispatch
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+
+# REQUIRED GITHUB REPOSITORY SECRETS (same as expiry-check.yml):
+# 1. BACKEND_URL: Base URL of your deployed backend service (no trailing slash, no /api)
+# 2. CRON_SECRET: Secret matching CRON_SECRET in backend environment variables
+#
+# IMPORTANT CAVEATS:
+# - GitHub Actions scheduled cron runs may be delayed under load.
+# - GitHub pauses scheduled workflows automatically if the repository has no commits for 60 consecutive days.
+# - Internal node-cron (jobs/notification.job.js) complements this webhook when ENABLE_INTERNAL_CRON=true.
+
+jobs:
+  trigger-hourly-jobs:
+    name: Run Hourly Jobs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger MediBridge Hourly Maintenance Webhook
+        run: |
+          echo "Triggering MediBridge hourly maintenance jobs..."
+          curl -fsS \
+            --retry 5 \
+            --retry-delay 20 \
+            --retry-all-errors \
+            --max-time 120 \
+            -X POST \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.BACKEND_URL }}/api/internal/jobs/hourly"

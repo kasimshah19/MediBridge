@@ -75,7 +75,14 @@ app.use(
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id', 'X-Cron-Secret'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Request-Id',
+      'X-Cron-Secret',
+      'X-Push-Endpoint-Hash',
+      'X-Push-Endpoint',
+    ],
   })
 );
 

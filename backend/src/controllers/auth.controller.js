@@ -273,6 +273,18 @@ export const logout = asyncHandler(async (req, res) => {
 
   clearAuthCookie(res);
 
+  // Remove THIS browser's push subscription on logout so shared-device next users never receive prior alerts
+  const pushEndpoint = req.body?.pushEndpoint || req.get('x-push-endpoint') || '';
+  const pushEndpointHash = req.body?.pushEndpointHash || req.get('x-push-endpoint-hash') || '';
+  if ((pushEndpoint || pushEndpointHash) && mongoose.connection.readyState === 1) {
+    try {
+      const { unsubscribeDevice } = await import('../services/push.service.js');
+      await unsubscribeDevice({ endpoint: pushEndpoint, endpointHash: pushEndpointHash });
+    } catch {
+      // Never block logout on push cleanup
+    }
+  }
+
   res.status(200).json(new ApiResponse(200, null, 'Successfully signed out'));
 });
 

@@ -113,6 +113,19 @@ services:
         value: "true"
       - key: FEATURE_IMPACT_PUBLIC
         value: "true"
+      # Web Push (optional; run "npm run push:keys" and set secrets in Render Dashboard)
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: "mailto:support@medibridge.org"
+      - key: PUSH_MAX_DEVICES_PER_USER
+        value: "5"
+      - key: EMAIL_DAILY_LIMIT
+        value: "250"
+      - key: DIGEST_SEND_HOUR_IST
+        value: "8"
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET

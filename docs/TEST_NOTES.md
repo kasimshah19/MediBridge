@@ -25,3 +25,11 @@
   - Asserts `GET /api/public/config` exposes `appVersion`.
 - **E2E (`e2e/specs/pwa.spec.js`) & Installability:**
   - Verifies `/manifest.webmanifest`, all generated PNG icons, `/sw.js` registration/controller claim, Chromium CDP `Page.getAppManifest` & `Page.getInstallabilityErrors` (`[]`), non-cached `/api` network fetches, Remember-me cookie integrity & geolocation/nearby map coexistence under active SW, offline app-shell navigation & disabled writes, simulated `appVersion` reload banner, logout runtime cache clearing, and zero unexpected console errors.
+
+## Part 3: Web Push & Daily Email Digest (`web-push`, Outbox & Cron)
+- **Backend Coverage (`backend/tests/part3-push-digest.test.js`):**
+  - Verifies `GET/PATCH /api/users/me/notification-preferences` defaults and non-disableable `transactionalEmail`, `/api/public/config` `vapidPublicKey` & `features.push` gating when keys are set vs. omitted, `/api/push/{subscribe,devices,:id}` LRU device pruning (`PUSH_MAX_DEVICES_PER_USER`), logout-time single-device cleanup, mocked `web-push` (`setWebPushClient`) localized privacy-safe payloads, 404/410 auto-deletion, 503 retry backoff, IST quiet-hours deferral + urgent bypass, daily digest role buckets (`skippedEmpty`, `lastDigestDate` idempotency, `EMAIL_DAILY_LIMIT` enforcement), `x-cron-secret` auth + `JobRun` 409 lock, and HMAC-signed one-click unsubscribe.
+- **Frontend Unit Coverage (`frontend/src/test/part3-push-notifications.test.jsx`):**
+  - Verifies `NotificationsSettingsTab` hidden push card when VAPID disabled, zero permission auto-prompting on mount, user-triggered permission/subscribe flow, denied & unsupported & iOS Safari non-standalone guidance states, device removal, digest/quiet-hours toggles, and live `hi`/`mr` language switching.
+- **E2E Coverage (`e2e/specs/push-notifications.spec.js`):**
+  - Uses mocked `Notification` + `PushManager` APIs in headless Chromium against real Express/MongoDB backend: confirms permission is never requested until click, `POST /api/push/subscribe` registers device, preferences persist across reload, `POST /api/auth/logout` deletes that device's subscription on the server, and blocked permission renders guidance banner cleanly.

@@ -1,0 +1,77 @@
+import JobRun from '../models/JobRun.js';
+import { processDuePushDeliveries } from './push.service.js';
+
+const HOURLY_LOCK_WINDOW_MS = 10 * 60 * 1000;
+
+/**
+ * Runs hourly maintenance tasks with atomic JobRun locking:
+ * - Retries due Web Push deliveries (respecting quiet hours backoff)
+ * - Part 4 extension hook: pickup reminders & no-show prompts
+ * - Part 5 extension hook: NGO inventory expiry alerts
+ */
+export async function runHourlyMaintenanceJob({
+  now = new Date(),
+  dryRun = false,
+  trigger = 'cron',
+  triggeredBy = null,
+} = {}) {
+  const lockCutoff = new Date(now.getTime() - HOURLY_LOCK_WINDOW_MS);
+  const existingRunning = await JobRun.findOne({
+    name: 'hourly_maintenance',
+    status: 'running',
+    startedAt: { $gte: lockCutoff },
+  });
+  if (existingRunning) {
+    return { skipped: true, reason: 'Hourly maintenance job is already running.' };
+  }
+
+  const startTime = Date.now();
+  const jobRun = await JobRun.create({
+    name: 'hourly_maintenance',
+    trigger,
+    triggeredBy,
+    dryRun: Boolean(dryRun),
+    asOf: now,
+    status: 'running',
+    startedAt: new Date(),
+  });
+
+  try {
+    const pushStats = await processDuePushDeliveries({ now, dryRun: Boolean(dryRun) });
+
+    // Extension hooks wired cleanly by subsequent parts:
+    const pickupReminders = { sent: 0 };
+    const noShowPrompts = { flagged: 0 };
+    const inventoryAlerts = { notified: 0 };
+
+    const durationMs = Date.now() - startTime;
+    jobRun.status = 'success';
+    jobRun.finishedAt = new Date();
+    jobRun.durationMs = durationMs;
+    jobRun.stats = {
+      scanned: pushStats.due || 0,
+      notificationsCreated: pushStats.sent || 0,
+    };
+    await jobRun.save();
+
+    return {
+      skipped: false,
+      dryRun: Boolean(dryRun),
+      jobRunId: String(jobRun._id),
+      stats: {
+        pushDeliveries: pushStats,
+        pickupReminders,
+        noShowPrompts,
+        inventoryAlerts,
+      },
+      durationMs,
+    };
+  } catch (err) {
+    jobRun.status = 'failed';
+    jobRun.finishedAt = new Date();
+    jobRun.durationMs = Date.now() - startTime;
+    jobRun.error = err.message;
+    await jobRun.save().catch(() => {});
+    throw err;
+  }
+}

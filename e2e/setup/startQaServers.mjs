@@ -43,6 +43,16 @@ async function boot() {
   process.env.ALLOW_DEV_TIME_TRAVEL = 'true';
   process.env.QR_SIGNING_SECRET = 'qa_e2e_dummy_qr_secret_not_production';
   process.env.STORAGE_DRIVER = 'gridfs';
+  if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
+    const webpushMod = await import(
+      pathToFileURL(path.join(BACKEND_DIR, 'node_modules/web-push/src/index.js')).href
+    );
+    const webpush = webpushMod.default || webpushMod;
+    const vapidKeys = webpush.generateVAPIDKeys();
+    process.env.VAPID_PUBLIC_KEY = vapidKeys.publicKey;
+    process.env.VAPID_PRIVATE_KEY = vapidKeys.privateKey;
+    process.env.VAPID_SUBJECT = 'mailto:e2e@medibridge.local';
+  }
   process.env.CLIENT_URL = `http://127.0.0.1:${FRONTEND_PORT}`;
   process.env.ADDITIONAL_CORS_ORIGINS = `http://localhost:${FRONTEND_PORT},http://127.0.0.1:${FRONTEND_PORT},http://localhost:5173`;
 

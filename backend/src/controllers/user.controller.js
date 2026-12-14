@@ -6,7 +6,28 @@ import ApiResponse from '../utils/ApiResponse.js';
 import toSafeUser from '../utils/toSafeUser.js';
 import { recordAuditLog } from '../services/audit.service.js';
 import asyncHandler from '../middleware/asyncHandler.js';
-import { AUDIT_ACTIONS } from '../config/constants.js';
+import { AUDIT_ACTIONS, NOTIFICATION_CATEGORIES_ARRAY } from '../config/constants.js';
+
+const normalizeNotificationPrefs = (prefs) => ({
+  push: {
+    enabled: Boolean(prefs?.push?.enabled),
+    categories:
+      Array.isArray(prefs?.push?.categories) && prefs.push.categories.length > 0
+        ? prefs.push.categories
+        : [...NOTIFICATION_CATEGORIES_ARRAY],
+  },
+  emailDigest: {
+    enabled: Boolean(prefs?.emailDigest?.enabled),
+    frequency: prefs?.emailDigest?.frequency || 'daily',
+  },
+  transactionalEmail: true,
+  quietHours: {
+    enabled: prefs?.quietHours?.enabled !== false,
+    startHour:
+      Number.isInteger(prefs?.quietHours?.startHour) ? prefs.quietHours.startHour : 22,
+    endHour: Number.isInteger(prefs?.quietHours?.endHour) ? prefs.quietHours.endHour : 7,
+  },
+});
 
 /**
  * Update authenticated user's profile details.
@@ -122,6 +143,83 @@ export const getMyAuditLogs = asyncHandler(async (req, res) => {
         logs: auditLogs,
       },
       'Audit logs retrieved'
+    )
+  );
+});
+
+/**
+ * Retrieve authenticated user's notification preferences.
+ *
+ * @route GET /api/users/me/notification-preferences
+ */
+export const getMyNotificationPreferences = asyncHandler(async (req, res) => {
+  res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        notificationPrefs: normalizeNotificationPrefs(req.user.notificationPrefs),
+      },
+      'Notification preferences retrieved'
+    )
+  );
+});
+
+/**
+ * Update authenticated user's push & daily email digest preferences.
+ * Security & account transactional emails always stay enabled.
+ *
+ * @route PATCH /api/users/me/notification-preferences
+ */
+export const updateMyNotificationPreferences = asyncHandler(async (req, res) => {
+  const user = req.user;
+  const current = normalizeNotificationPrefs(user.notificationPrefs);
+  const incoming = req.body || {};
+
+  const nextPrefs = {
+    push: {
+      enabled:
+        typeof incoming.push?.enabled === 'boolean'
+          ? incoming.push.enabled
+          : current.push.enabled,
+      categories: Array.isArray(incoming.push?.categories)
+        ? incoming.push.categories
+        : current.push.categories,
+    },
+    emailDigest: {
+      enabled:
+        typeof incoming.emailDigest?.enabled === 'boolean'
+          ? incoming.emailDigest.enabled
+          : current.emailDigest.enabled,
+      frequency: incoming.emailDigest?.frequency || current.emailDigest.frequency || 'daily',
+    },
+    transactionalEmail: true,
+    quietHours: {
+      enabled:
+        typeof incoming.quietHours?.enabled === 'boolean'
+          ? incoming.quietHours.enabled
+          : current.quietHours.enabled,
+      startHour:
+        typeof incoming.quietHours?.startHour === 'number'
+          ? incoming.quietHours.startHour
+          : current.quietHours.startHour,
+      endHour:
+        typeof incoming.quietHours?.endHour === 'number'
+          ? incoming.quietHours.endHour
+          : current.quietHours.endHour,
+    },
+  };
+
+  user.notificationPrefs = nextPrefs;
+  await user.save();
+
+  res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        notificationPrefs: normalizeNotificationPrefs(user.notificationPrefs),
+        user: toSafeUser(user),
+      },
+      'Notification preferences updated'
     )
   );
 });

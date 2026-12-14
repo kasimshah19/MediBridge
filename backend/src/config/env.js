@@ -217,6 +217,14 @@ const envSchema = z.object({
     .optional()
     .default('true')
     .transform((val) => val !== 'false'),
+
+  // Part 3: Web Push (VAPID, free, optional) & Email Digest Limits
+  VAPID_PUBLIC_KEY: z.string().optional().default(''),
+  VAPID_PRIVATE_KEY: z.string().optional().default(''),
+  VAPID_SUBJECT: z.string().optional().default('mailto:support@medibridge.org'),
+  PUSH_MAX_DEVICES_PER_USER: z.string().optional().default('5').transform(Number),
+  EMAIL_DAILY_LIMIT: z.string().optional().default('250').transform(Number),
+  DIGEST_SEND_HOUR_IST: z.string().optional().default('8').transform(Number),
 });
 
 const parsed = envSchema.safeParse(process.env);

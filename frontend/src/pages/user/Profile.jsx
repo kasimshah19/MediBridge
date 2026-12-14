@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -19,6 +20,7 @@ import {
   UserCheck,
   Globe,
   Lock,
+  Bell,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
@@ -33,6 +35,7 @@ import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
+import NotificationsSettingsTab from '../../components/pwa/NotificationsSettingsTab';
 
 export default function Profile() {
   const { t, i18n } = useTranslation(['auth', 'common']);
@@ -84,7 +87,11 @@ export default function Profile() {
   );
 
   const { user, refreshUser } = useAuth();
-  const [activeTab, setActiveTab] = useState('details'); // 'details' | 'security' | 'activity'
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState(() =>
+    ['details', 'security', 'activity', 'notifications'].includes(tabParam) ? tabParam : 'details'
+  ); // 'details' | 'security' | 'activity' | 'notifications'
   const [logs, setLogs] = useState([]);
   const [logsLoading, setLogsLoading] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
@@ -335,6 +342,22 @@ export default function Profile() {
           >
             <Activity size={15} strokeWidth={1.5} />
             <span>{t('auth:profile.tabs.activity')}</span>
+          </button>
+
+          <button
+            data-testid="profile-tab-notifications"
+            onClick={() => {
+              setActiveTab('notifications');
+              setSearchParams({ tab: 'notifications' }, { replace: true });
+            }}
+            className={`flex items-center gap-2 h-8 px-3 rounded-lg text-[13px] font-medium transition-colors ${
+              activeTab === 'notifications'
+                ? 'bg-[#F4F4F5] text-[#171717] border border-neutral-900/8'
+                : 'text-[#525252] hover:text-[#171717] hover:bg-[#FAFAFA]'
+            }`}
+          >
+            <Bell size={15} strokeWidth={1.5} />
+            <span>{t('auth:profile.tabs.notifications')}</span>
           </button>
         </div>
       </Card>
@@ -720,6 +743,8 @@ export default function Profile() {
           )}
         </Card>
       )}
+
+      {activeTab === 'notifications' && <NotificationsSettingsTab />}
     </div>
   );
 }

@@ -323,6 +323,11 @@ MediBridge issues signed JWTs stored in the `httpOnly` `mb_token` cookie (with `
 - **Privacy-First Caching & Offline Guards:** Precaches the app shell and hashed static assets and runtime-caches `/ocr/*` and fonts (`CacheFirst` with expiration). Never caches `/api/*`, authenticated uploads/receipts/labels, map tiles, or `Set-Cookie`/`Authorization` responses. Offline write actions are disabled cleanly (no offline write queuing); logout clears runtime caches.
 - **Update & Install UX:** [UpdatePromptBanner.jsx](frontend/src/components/pwa/UpdatePromptBanner.jsx) prompts reload on waiting SW updates or API `appVersion` (`GET /api/public/config`) mismatch; [InstallPrompt.jsx](frontend/src/components/pwa/InstallPrompt.jsx) handles Chrome/Edge `beforeinstallprompt` (30-day dismissal memory) and iOS Safari instructions after the user's first completed action (hidden in standalone mode and on handover scan routes).
 
+### Web Push Alerts & Daily Email Digest (Part 3)
+
+- **Free VAPID Web Push (`web-push`):** Self-hosted VAPID notifications without paid push services (`npm --prefix backend run push:keys` generates keys). If `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` are omitted, `features.push` resolves to `false` and push controls stay hidden cleanly. Lock-screen payloads use localized generic copy (`en`/`hi`/`mr`) with zero medicine/org names or PII, honor 22:00–07:00 IST quiet hours (urgent `safety` / `handover_qr_scanned` bypass), retry failed deliveries up to 3 attempts via `Delivery` outbox + `/api/internal/jobs/hourly`, prune 404/410 subscriptions, and remove the current browser device on logout.
+- **Actionable Daily Email Digest & Unsubscribe:** Opt-in daily summary at ~08:00 IST (skipped when zero actionable items exist, idempotent once per IST calendar day via `User.lastDigestDate`, capped by `EMAIL_DAILY_LIMIT=250` via `DailyEmailQuota`, and triggered by `/api/internal/jobs/daily-digest` or internal `node-cron`) with HMAC-signed one-click unsubscribe (`GET /api/public/digest/unsubscribe?token=...`).
+
 ---
 
 ## 🗺️ Development Roadmap
@@ -419,14 +424,16 @@ Every donation follows strict role- and state-based visibility rules with privac
 - `PATCH /:id/read` — Mark notification as read
 - `PATCH /read-all` — Mark all notifications as read
 
-### Geocoding Proxy (`/api/geocode` — All authenticated users)
-- `GET /search?q=` — OSM Nominatim geocoding proxy with 1 req/sec throttle & 10m cache
-- `GET /reverse?lat=&lng=` — OSM Nominatim reverse geocoding proxy
+### Web Push & Notification Preferences (`/api/push` & `/api/users/me/notification-preferences`)
+- `GET /api/users/me/notification-preferences` & `PATCH /api/users/me/notification-preferences` — Manage push opt-in/categories, quiet hours, and daily email digest settings (`transactionalEmail` stays locked on)
+- `POST /api/push/subscribe` & `DELETE /api/push/subscribe` — Register or remove the current browser `PushSubscription` (`PUSH_MAX_DEVICES_PER_USER=5`, oldest evicted)
+- `GET /api/push/devices` & `DELETE /api/push/devices/:id` — List registered browser devices (`currentDevice` flag) and revoke any device
 
 ### Public (`/api/public` — Open access)
 - `GET /stats` — Real platform statistics (verified orgs, registered donors, verified pharmacists, cities)
 - `GET /organizations` — Directory of verified organizations with sanitized public fields
-- `GET /config` — Platform policy configuration (`minShelfLifeDays`, `maxItems`, `maxPhotos`)
+- `GET /config` — Platform policy configuration (`minShelfLifeDays`, `maxItems`, `maxPhotos`, `vapidPublicKey`, `features`)
+- `GET /digest/unsubscribe?token=` — One-click HMAC-signed daily digest unsubscribe endpoint
 
 ---
 

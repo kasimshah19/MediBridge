@@ -7,6 +7,8 @@ import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import recordAuditLog from '../services/audit.service.js';
 import { runExpiryCheck } from '../services/expiry.service.js';
+import { runDailyDigestJob } from '../services/digest.service.js';
+import { runHourlyMaintenanceJob } from '../services/hourly.service.js';
 import Request from '../models/Request.js';
 import { clearForecastCache } from '../services/forecast.service.js';
 
@@ -103,6 +105,92 @@ router.post('/jobs/expiry', internalJobLimiter, verifyCronSecret, async (req, re
           sampleChanges: result.sampleChanges,
         },
         'Expiry check completed successfully'
+      )
+    );
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/internal/jobs/daily-digest
+ * Sends actionable, idempotent daily summary emails at ~08:00 IST.
+ */
+router.post('/jobs/daily-digest', internalJobLimiter, verifyCronSecret, async (req, res, next) => {
+  try {
+    const { dryRun = false, asOf } = req.body || {};
+
+    let executionAsOf = new Date();
+    if (env.NODE_ENV !== 'production' && env.ALLOW_DEV_TIME_TRAVEL && asOf) {
+      const parsedDate = new Date(asOf);
+      if (!isNaN(parsedDate.getTime())) {
+        executionAsOf = parsedDate;
+      }
+    }
+
+    const result = await runDailyDigestJob({
+      now: executionAsOf,
+      dryRun: Boolean(dryRun),
+      trigger: 'github_actions',
+    });
+
+    if (result.skipped) {
+      return next(new ApiError(409, 'A daily digest job is already running'));
+    }
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          jobRunId: result.jobRunId || null,
+          dryRun: result.dryRun,
+          stats: result.stats,
+          durationMs: result.durationMs || 0,
+        },
+        'Daily digest job completed successfully'
+      )
+    );
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/internal/jobs/hourly
+ * Runs hourly push retries, quiet-hour flush, and scheduled reminders.
+ */
+router.post('/jobs/hourly', internalJobLimiter, verifyCronSecret, async (req, res, next) => {
+  try {
+    const { dryRun = false, asOf } = req.body || {};
+
+    let executionAsOf = new Date();
+    if (env.NODE_ENV !== 'production' && env.ALLOW_DEV_TIME_TRAVEL && asOf) {
+      const parsedDate = new Date(asOf);
+      if (!isNaN(parsedDate.getTime())) {
+        executionAsOf = parsedDate;
+      }
+    }
+
+    const result = await runHourlyMaintenanceJob({
+      now: executionAsOf,
+      dryRun: Boolean(dryRun),
+      trigger: 'github_actions',
+    });
+
+    if (result.skipped) {
+      return next(new ApiError(409, 'An hourly maintenance job is already running'));
+    }
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          jobRunId: result.jobRunId,
+          dryRun: result.dryRun,
+          stats: result.stats,
+          durationMs: result.durationMs,
+        },
+        'Hourly maintenance job completed successfully'
       )
     );
   } catch (err) {

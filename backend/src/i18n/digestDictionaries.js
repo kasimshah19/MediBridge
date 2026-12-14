@@ -1,0 +1,96 @@
+import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from '../config/constants.js';
+
+const DIGEST_TEXT = {
+  en: {
+    subject: 'Your MediBridge daily action summary',
+    badge: 'Daily Digest',
+    heading: 'Items waiting for your attention',
+    intro: 'Here is a quick summary of pending tasks on MediBridge today:',
+    openLink: 'Open',
+    openDashboard: 'Open MediBridge',
+    unsubscribeLink: 'Unsubscribe from daily digest',
+    managePrefsLink: 'Manage notification preferences',
+    unsubSuccessTitle: 'Unsubscribed from daily email digests',
+    unsubSuccessBody:
+      'Daily summary emails are now turned off for your account. Account security and verification emails will continue as normal.',
+    unsubErrorTitle: 'Invalid or expired unsubscribe link',
+    unsubErrorBody: 'Please sign in to your MediBridge profile to update notification settings.',
+    labels: {
+      donor_offers: (n) => `${n} match request${n === 1 ? '' : 's'} awaiting your response`,
+      donor_more_info: (n) => `${n} donation${n === 1 ? '' : 's'} need more information`,
+      donor_handovers: (n) => `${n} upcoming handover${n === 1 ? '' : 's'} scheduled`,
+      donor_expiring: (n) => `${n} approved medicine item${n === 1 ? '' : 's'} expiring within 30 days`,
+      pharm_queue: (n) => `${n} donation${n === 1 ? '' : 's'} awaiting pharmacist verification`,
+      pharm_claims: (n) => `${n} active review claim${n === 1 ? '' : 's'} expiring soon`,
+      ngo_offers: (n) => `${n} incoming medicine offer${n === 1 ? '' : 's'} awaiting response`,
+      ngo_handovers: (n) => `${n} scheduled handover${n === 1 ? '' : 's'} awaiting pickup confirmation`,
+      ngo_expiring: (n) => `${n} reserved/inventory medicine item${n === 1 ? '' : 's'} expiring within 30 days`,
+      admin_orgs: (n) => `${n} organization verification${n === 1 ? '' : 's'} pending review`,
+      admin_pharmacists: (n) => `${n} pharmacist application${n === 1 ? '' : 's'} pending review`,
+      admin_risk: (n) => `${n} flagged donation${n === 1 ? '' : 's'} needing admin review`,
+    },
+  },
+  hi: {
+    subject: 'आपका MediBridge दैनिक कार्य सारांश',
+    badge: 'दैनिक सारांश',
+    heading: 'आपके ध्यान की प्रतीक्षा में कार्य',
+    intro: 'आज MediBridge पर आपके खाते के लिए लंबित कार्यों का संक्षिप्त विवरण:',
+    openLink: 'खोलें',
+    openDashboard: 'MediBridge खोलें',
+    unsubscribeLink: 'दैनिक ईमेल सारांश बंद करें',
+    managePrefsLink: 'सूचना प्राथमिकताएँ बदलें',
+    unsubSuccessTitle: 'दैनिक ईमेल सारांश बंद कर दिया गया है',
+    unsubSuccessBody:
+      'आपके खाते के लिए दैनिक सारांश ईमेल अब बंद हैं। सुरक्षा और खाता सत्यापन ईमेल सामान्य रूप से आते रहेंगे।',
+    unsubErrorTitle: 'अमान्य या समाप्त लिंक',
+    unsubErrorBody: 'सूचना सेटिंग बदलने के लिए कृपया अपनी MediBridge प्रोफ़ाइल में साइन इन करें।',
+    labels: {
+      donor_offers: (n) => `आपकी प्रतिक्रिया के लिए ${n} मिलान अनुरोध प्रतीक्षारत`,
+      donor_more_info: (n) => `${n} दान में अतिरिक्त जानकारी आवश्यक है`,
+      donor_handovers: (n) => `${n} आगामी हैंडओवर निर्धारित हैं`,
+      donor_expiring: (n) => `${n} स्वीकृत दवाइयाँ 30 दिनों के भीतर समाप्त होने वाली हैं`,
+      pharm_queue: (n) => `${n} दान फार्मासिस्ट सत्यापन की प्रतीक्षा में हैं`,
+      pharm_claims: (n) => `आपकी ${n} सक्रिय समीक्षा अवधि जल्द समाप्त हो रही है`,
+      ngo_offers: (n) => `${n} नए दवा प्रस्ताव आपकी प्रतिक्रिया की प्रतीक्षा में हैं`,
+      ngo_handovers: (n) => `${n} निर्धारित हैंडओवर प्राप्ति पुष्टि की प्रतीक्षा में हैं`,
+      ngo_expiring: (n) => `${n} आरक्षित/इन्वेंटरी दवाइयाँ 30 दिनों के भीतर समाप्त हो रही हैं`,
+      admin_orgs: (n) => `${n} संस्था सत्यापन समीक्षा की प्रतीक्षा में हैं`,
+      admin_pharmacists: (n) => `${n} फार्मासिस्ट आवेदन समीक्षा की प्रतीक्षा में हैं`,
+      admin_risk: (n) => `${n} चिह्नित दान एडमिन समीक्षा की प्रतीक्षा में हैं`,
+    },
+  },
+  mr: {
+    subject: 'तुमचा MediBridge दैनिक कार्य सारांश',
+    badge: 'दैनिक सारांश',
+    heading: 'तुमच्या प्रतीक्षेत असलेली कामे',
+    intro: 'आज MediBridge वर तुमच्या खात्यासाठी प्रलंबित कामांचा थोडक्यात सारांश:',
+    openLink: 'उघडा',
+    openDashboard: 'MediBridge उघडा',
+    unsubscribeLink: 'दैनिक ईमेल सारांश बंद करा',
+    managePrefsLink: 'सूचना प्राधान्ये व्यवस्थापित करा',
+    unsubSuccessTitle: 'दैनिक ईमेल सारांश बंद केला आहे',
+    unsubSuccessBody:
+      'तुमच्या खात्यासाठी दैनिक सारांश ईमेल आता बंद केले आहेत. सुरक्षा आणि खाते पडताळणी ईमेल नेहमीप्रमाणे सुरू राहतील.',
+    unsubErrorTitle: 'अवैध किंवा कालबाह्य लिंक',
+    unsubErrorBody: 'सूचना सेटिंग्ज बदलण्यासाठी कृपया तुमच्या MediBridge प्रोफाइलमध्ये साइन इन करा.',
+    labels: {
+      donor_offers: (n) => `तुमच्या प्रतिसादाच्या प्रतीक्षेत ${n} जुळणी विनंती`,
+      donor_more_info: (n) => `${n} देणग्यांमध्ये अधिक माहिती आवश्यक आहे`,
+      donor_handovers: (n) => `${n} आगामी हस्तांतरणे नियोजित आहेत`,
+      donor_expiring: (n) => `${n} मंजूर औषधे 30 दिवसांत कालबाह्य होणार आहेत`,
+      pharm_queue: (n) => `${n} देणग्या फार्मासिस्ट पडताळणीच्या प्रतीक्षेत आहेत`,
+      pharm_claims: (n) => `तुमची ${n} सक्रिय तपासणी मुदत लवकरच संपत आहे`,
+      ngo_offers: (n) => `${n} औषध प्रस्ताव तुमच्या प्रतिसादाच्या प्रतीक्षेत आहेत`,
+      ngo_handovers: (n) => `${n} नियोजित हस्तांतरणे पुष्टीकरणाच्या प्रतीक्षेत आहेत`,
+      ngo_expiring: (n) => `${n} आरक्षित/साठा औषधे 30 दिवसांत कालबाह्य होत आहेत`,
+      admin_orgs: (n) => `${n} संस्था पडताळणी अर्जांची तपासणी प्रलंबित आहे`,
+      admin_pharmacists: (n) => `${n} फार्मासिस्ट अर्ज तपासणी प्रलंबित आहेत`,
+      admin_risk: (n) => `${n} चिन्हांकित देणग्या अॅडमिन तपासणीच्या प्रतीक्षेत आहेत`,
+    },
+  },
+};
+
+export function getDigestDictionary(lang = DEFAULT_LANGUAGE) {
+  const safe = SUPPORTED_LANGUAGES.includes(lang) ? lang : DEFAULT_LANGUAGE;
+  return DIGEST_TEXT[safe] || DIGEST_TEXT.en;
+}

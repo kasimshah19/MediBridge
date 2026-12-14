@@ -12,6 +12,7 @@
     "dev:set-expiry": "node src/scripts/devSetExpiry.js",
     "dev:set-location": "node src/scripts/devSetLocation.js",
     "geo:check": "node src/scripts/geoCheck.js",
+    "push:keys": "node src/scripts/generateVapidKeys.js",
     "verify:phase6": "node src/scripts/verifyPhase6.js",
     "custody:verify": "node src/scripts/verifyCustody.js",
     "backfill:phase7": "node src/scripts/backfillPhase7.js",
@@ -59,6 +60,7 @@
     "pino-http": "^11.0.0",
     "qrcode": "^1.5.4",
     "sharp": "^0.35.5",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

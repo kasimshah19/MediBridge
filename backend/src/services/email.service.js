@@ -1,6 +1,44 @@
 import nodemailer from 'nodemailer';
 import env from '../config/env.js';
 import { getEmailDictionary } from '../i18n/emailDictionaries.js';
+import { getDigestDictionary } from '../i18n/digestDictionaries.js';
+import DailyEmailQuota from '../models/DailyEmailQuota.js';
+import { nowIST } from '../utils/dates.js';
+
+let mailSenderOverride = null;
+
+export function setMailSenderForTests(fn) {
+  mailSenderOverride = typeof fn === 'function' ? fn : null;
+}
+
+export function getEmailDailyLimit() {
+  return Math.max(1, Number(process.env.EMAIL_DAILY_LIMIT || env.EMAIL_DAILY_LIMIT || 250));
+}
+
+export function getTodayIstKey(now = new Date()) {
+  return nowIST(now).toFormat('yyyy-MM-dd');
+}
+
+export async function getRemainingDigestEmailQuota(now = new Date()) {
+  const dateIst = getTodayIstKey(now);
+  const limit = getEmailDailyLimit();
+  const row = await DailyEmailQuota.findOne({ dateIst }).lean();
+  const used = row?.count || 0;
+  return { dateIst, limit, used, remaining: Math.max(0, limit - used) };
+}
+
+async function incrementDailyEmailQuota(now = new Date()) {
+  try {
+    const dateIst = getTodayIstKey(now);
+    await DailyEmailQuota.findOneAndUpdate(
+      { dateIst },
+      { $inc: { count: 1 } },
+      { upsert: true, returnDocument: 'after' }
+    );
+  } catch {
+    // Never fail mail delivery if quota counter cannot increment
+  }
+}
 
 let transporter = null;
 
@@ -17,8 +55,14 @@ if (env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS) {
   });
 }
 
-const sendMailSafe = async ({ to, subject, html, text, devLogSummary }) => {
+const sendMailSafe = async ({ to, subject, html, text, devLogSummary, now = new Date() }) => {
   const plainText = text || html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+  if (mailSenderOverride) {
+    const ok = await mailSenderOverride({ to, subject, html, text: plainText });
+    if (ok !== false) await incrementDailyEmailQuota(now);
+    return ok !== false;
+  }
 
   if (transporter) {
     try {
@@ -29,11 +73,15 @@ const sendMailSafe = async ({ to, subject, html, text, devLogSummary }) => {
         html,
         text: plainText,
       });
+      await incrementDailyEmailQuota(now);
       return true;
     } catch (err) {
       console.error(`❌ Failed to send email to ${to} via SMTP:`, err.message);
+      return false;
     }
   }
+
+  await incrementDailyEmailQuota(now);
 
   if (env.NODE_ENV === 'development') {
     console.log('\n======================================================');
@@ -447,9 +495,84 @@ export const sendAccountStatusChangedEmail = async ({ to, name, action, reason, 
   });
 };
 
+export const renderDailyDigestEmail = ({
+  name = 'User',
+  lang = 'en',
+  items = [],
+  dashboardUrl,
+  unsubscribeUrl,
+  preferencesUrl,
+}) => {
+  const d = getDigestDictionary(lang);
+  const safeClient = (env.CLIENT_URL || 'https://medi-bridge-taupe.vercel.app').replace(/\/+$/, '');
+  const listHtml = items
+    .map((item) => {
+      const targetUrl = `${safeClient}${item.path || '/'}`;
+      return `<li style="margin:8px 0;color:#334155;"><span>${item.text}</span> &nbsp;<a href="${targetUrl}" style="color:#0D9488;font-weight:600;text-decoration:none;">${d.openLink} &rarr;</a></li>`;
+    })
+    .join('');
+
+  const footerExtraHtml = `<p style="margin-top:14px;font-size:12px;color:#64748B;">
+    <a href="${preferencesUrl}" style="color:#0D9488;text-decoration:underline;">${d.managePrefsLink}</a>
+    &nbsp;|&nbsp;
+    <a href="${unsubscribeUrl}" style="color:#64748B;text-decoration:underline;">${d.unsubscribeLink}</a>
+  </p>`;
+
+  const html = buildTransactionalEmailLayout({
+    lang,
+    badge: d.badge,
+    heading: d.heading,
+    name,
+    contentHtml: `<p>${d.intro}</p><ul style="padding-left:18px;margin:12px 0;">${listHtml}</ul>${footerExtraHtml}`,
+    buttonText: d.openDashboard,
+    buttonUrl: dashboardUrl || safeClient,
+  });
+
+  const plainLines = [
+    d.heading,
+    '',
+    d.intro,
+    ...items.map((item) => `- ${item.text} (${safeClient}${item.path || '/'})`),
+    '',
+    `${d.managePrefsLink}: ${preferencesUrl}`,
+    `${d.unsubscribeLink}: ${unsubscribeUrl}`,
+  ].join('\n');
+
+  return { subject: d.subject, html, text: plainLines };
+};
+
+export const sendDailyDigestEmail = async ({
+  to,
+  name,
+  lang = 'en',
+  items = [],
+  dashboardUrl,
+  unsubscribeUrl,
+  preferencesUrl,
+  now = new Date(),
+}) => {
+  const { subject, html, text } = renderDailyDigestEmail({
+    name,
+    lang,
+    items,
+    dashboardUrl,
+    unsubscribeUrl,
+    preferencesUrl,
+  });
+  return sendMailSafe({
+    to,
+    subject,
+    html,
+    text,
+    now,
+    devLogSummary: `Daily digest (${lang}) with ${items.length} actionable buckets sent to ${to}`,
+  });
+};
+
 export default {
   buildTransactionalEmailLayout,
   renderTransactionalEmail,
+  renderDailyDigestEmail,
   sendPasswordResetEmail,
   sendOrgVerifiedEmail,
   sendOrgRejectedEmail,
@@ -459,4 +582,5 @@ export default {
   sendVerificationDecisionEmail,
   sendVerificationMoreInfoEmail,
   sendAccountStatusChangedEmail,
+  sendDailyDigestEmail,
 };

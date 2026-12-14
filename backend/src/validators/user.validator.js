@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SUPPORTED_LANGUAGES } from '../config/constants.js';
+import { SUPPORTED_LANGUAGES, NOTIFICATION_CATEGORIES_ARRAY } from '../config/constants.js';
 
 const passwordPolicy = z
   .string()
@@ -56,3 +56,31 @@ export const changePasswordSchema = z
     message: 'New password and confirm password do not match',
     path: ['confirmPassword'],
   });
+
+export const notificationPrefsSchema = z.object({
+  push: z
+    .object({
+      enabled: z.boolean().optional(),
+      categories: z.array(z.enum(NOTIFICATION_CATEGORIES_ARRAY)).optional(),
+    })
+    .optional(),
+  emailDigest: z
+    .object({
+      enabled: z.boolean().optional(),
+      frequency: z.enum(['daily']).optional(),
+    })
+    .optional(),
+  transactionalEmail: z
+    .boolean()
+    .refine((v) => v === true, {
+      message: 'Security and transactional emails cannot be disabled.',
+    })
+    .optional(),
+  quietHours: z
+    .object({
+      enabled: z.boolean().optional(),
+      startHour: z.coerce.number().int().min(0).max(23).optional(),
+      endHour: z.coerce.number().int().min(0).max(23).optional(),
+    })
+    .optional(),
+});

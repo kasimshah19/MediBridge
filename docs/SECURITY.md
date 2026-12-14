@@ -104,3 +104,11 @@ Configured via `helmet` and custom Express middleware in `src/app.js`:
 - **Zero API or Auth Blob Caching:** Service Worker fetch routing never matches `/api/*`, `/photos`, `/documents`, `/receipt`, `/labels`, `/uploads`, map tiles, or requests carrying `Authorization`, and `privacySafeCachePlugin` rejects any response carrying `Set-Cookie` or `Cache-Control: no-store|private`.
 - **Session & Logout Cache Hygiene:** `AuthContext.logout()` triggers `clearRuntimeCachesOnLogout()`, deleting runtime caches (`medibridge-ocr-v1`, `medibridge-fonts-v1`, etc.) while leaving the `/sw.js` shell worker intact, and Remember-me HTTP-only cookies pass directly between browser and backend API without SW interception.
 - **No Offline Write Queuing:** Non-GET mutations reject cleanly when offline (`OFFLINE_ACTION_BLOCKED`) and offline write buttons are disabled in the UI, eliminating duplicate submissions, stale verification claims, or replay conflicts.
+
+---
+
+## 9. Web Push Privacy, Device Isolation & Digest Token Security
+
+- **At-Rest Encryption Keys Hidden by Default (`select: false`):** `PushSubscription.endpoint` and `PushSubscription.keys` are marked `select: false` on Mongoose schemas; duplicate endpoints deduplicate via SHA-256 `endpointHash`, device lists expose only coarse `browserLabel` + `currentDevice`, and `POST /api/auth/logout` deletes only the signing-out browser's subscription (`pushEndpoint`).
+- **Zero-PII Lock Screen & SW Open-Redirect Defense:** Push payloads contain generic localized prompts without medicine names, organization names, phones, or handover PINs, and `frontend/src/sw.js` validates `url` to relative `/...` same-origin paths on `notificationclick`.
+- **Signed Unsubscribe & Cron Hardening:** Daily digest one-click unsubscribe links use `timingSafeEqual`-verified HMAC-SHA256 tokens (`30d` TTL), transactional security emails stay non-disableable (`transactionalEmail: true`), and `/api/internal/jobs/{hourly,daily-digest}` enforce `x-cron-secret` timing-safe verification + strict rate limits + `JobRun` locks.

@@ -19,6 +19,13 @@ import {
 import env from '../config/env.js';
 import { verifyMedicineToken } from '../services/qr.service.js';
 import { buildTrace } from '../services/custody.service.js';
+import {
+  getVapidConfig,
+  isPushConfigured,
+  isPushEffectivelyEnabled,
+} from '../services/push.service.js';
+import { verifyDigestUnsubscribeToken } from '../services/digest.service.js';
+import { getDigestDictionary } from '../i18n/digestDictionaries.js';
 
 const BASE_PACKAGE_VERSION = (() => {
   try {
@@ -138,7 +145,7 @@ export const getPublicConfig = asyncHandler(async (_req, res) => {
           geminiAvailable: false,
         },
         features: {
-          push: env.FEATURE_PUSH,
+          push: isPushEffectivelyEnabled(),
           emailDigest: env.FEATURE_EMAIL_DIGEST,
           pickups: env.FEATURE_PICKUPS,
           inventory: env.FEATURE_INVENTORY,
@@ -147,6 +154,7 @@ export const getPublicConfig = asyncHandler(async (_req, res) => {
           disposal: env.FEATURE_DISPOSAL,
           impactPublic: env.FEATURE_IMPACT_PUBLIC,
         },
+        vapidPublicKey: isPushConfigured() ? getVapidConfig().publicKey : null,
       },
       'Public platform configuration retrieved successfully.'
     )
@@ -216,9 +224,66 @@ export const verifyMedicinePublic = asyncHandler(async (req, res) => {
   );
 });
 
+/**
+ * One-click HMAC-signed unsubscribe from daily email digests (no login required).
+ * @route GET /api/public/digest/unsubscribe
+ */
+export const unsubscribeDailyDigest = asyncHandler(async (req, res, next) => {
+  const token = String(req.query?.token || req.body?.token || '').trim();
+  const verified = verifyDigestUnsubscribeToken(token);
+  const acceptsJson = req.headers.accept && req.headers.accept.includes('application/json');
+  const prefsUrl = `${(env.CLIENT_URL || 'https://medi-bridge-taupe.vercel.app').replace(/\/+$/, '')}/profile?tab=notifications`;
+
+  if (!verified.valid) {
+    if (acceptsJson) {
+      return next(
+        new ApiError(
+          400,
+          'Invalid or expired unsubscribe link.',
+          'AUTH_RESET_INVALID'
+        )
+      );
+    }
+    const d = getDigestDictionary('en');
+    return res
+      .status(400)
+      .set('Content-Type', 'text/html; charset=utf-8')
+      .send(
+        `<!DOCTYPE html><html lang="en"><body style="font-family:sans-serif;background:#F0FDFA;padding:32px;"><div style="max-width:520px;margin:0 auto;background:#fff;padding:28px;border-radius:12px;border:1px solid #CCFBF1;"><h2>${d.unsubErrorTitle}</h2><p>${d.unsubErrorBody}</p><a href="${prefsUrl}">${d.managePrefsLink}</a></div></body></html>`
+      );
+  }
+
+  const user = await User.findById(verified.userId).select('preferredLanguage notificationPrefs');
+  if (!user) {
+    return next(new ApiError(404, 'User account not found', 'NOT_FOUND'));
+  }
+
+  if (!user.notificationPrefs) user.notificationPrefs = {};
+  if (!user.notificationPrefs.emailDigest) user.notificationPrefs.emailDigest = { frequency: 'daily' };
+  user.notificationPrefs.emailDigest.enabled = false;
+  await user.save();
+
+  const lang = user.preferredLanguage || 'en';
+  const d = getDigestDictionary(lang);
+
+  if (acceptsJson) {
+    return res.status(200).json(
+      new ApiResponse(200, { emailDigestEnabled: false }, d.unsubSuccessTitle)
+    );
+  }
+
+  return res
+    .status(200)
+    .set('Content-Type', 'text/html; charset=utf-8')
+    .send(
+      `<!DOCTYPE html><html lang="${lang}"><body style="font-family:sans-serif;background:#F0FDFA;padding:32px;"><div style="max-width:520px;margin:0 auto;background:#fff;padding:28px;border-radius:12px;border:1px solid #CCFBF1;"><h2 style="color:#0F766E;">${d.unsubSuccessTitle}</h2><p style="color:#334155;">${d.unsubSuccessBody}</p><p><a href="${prefsUrl}" style="color:#0D9488;font-weight:600;">${d.managePrefsLink}</a></p></div></body></html>`
+    );
+});
+
 export default {
   getPublicStats,
   getPublicOrganizations,
   getPublicConfig,
   verifyMedicinePublic,
+  unsubscribeDailyDigest,
 };
