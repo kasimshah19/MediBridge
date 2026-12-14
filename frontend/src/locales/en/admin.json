@@ -1151,5 +1151,35 @@
       "reactivate": "reactivate",
       "block": "block"
     }
+  },
+  "inventory": {
+    "pageTitle": "NGO Inventory Overview",
+    "title": "NGO Inventory Overview",
+    "subtitle": "Platform-wide aggregated medicine stock, anonymized dispensing volume, and write-offs per verified organization.",
+    "privacyBanner": "Aggregated organization counts only. Zero patient, beneficiary, or clinical note data is exposed to platform administrators.",
+    "searchPlaceholder": "Filter by organization name, city, or state...",
+    "loadError": "Failed to load NGO inventory overview.",
+    "emptyTitle": "No organization inventory recorded yet",
+    "emptyDesc": "Inventory totals appear automatically after organizations confirm medicine handovers.",
+    "totals": {
+      "organizations": "Organizations with stock",
+      "lotsCount": "{{count}} total lots",
+      "unitsReceived": "Total units received",
+      "inStockSub": "Currently in stock: {{count}}",
+      "unitsDispensed": "Total units dispensed",
+      "dispensedSub": "Anonymized clinic & camp totals",
+      "expiredOrWrittenOff": "Written off / expired",
+      "writtenOffSub": "Written off: {{writtenOff}} · Expired: {{expired}}"
+    },
+    "table": {
+      "organization": "Organization",
+      "location": "Location",
+      "lots": "Lots",
+      "received": "Received",
+      "inStock": "In stock",
+      "dispensed": "Dispensed",
+      "writtenOff": "Written off",
+      "expiredStock": "Expired stock"
+    }
   }
 }

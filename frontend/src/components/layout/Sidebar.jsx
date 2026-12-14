@@ -23,8 +23,10 @@ import {
   FileSpreadsheet,
   ShieldAlert,
   Bell,
+  Boxes,
 } from 'lucide-react';
 import { useAuth, getDashboardPathForUser } from '../../context/AuthContext';
+import { useFeatureEnabled } from '../../hooks/usePublicConfig';
 import Logo from '../common/Logo';
 import Badge from '../ui/Badge';
 import { cn } from '../../utils/cn';
@@ -32,6 +34,7 @@ import { cn } from '../../utils/cn';
 export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }) {
   const { t } = useTranslation('common');
   const { user, logout } = useAuth();
+  const { enabled: inventoryEnabled } = useFeatureEnabled('inventory');
   const location = useLocation();
 
   if (!user) return null;
@@ -76,6 +79,9 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
       { name: t('nav.verificationLog'), path: '/admin/verification', icon: ClipboardCheck, active: location.pathname.startsWith('/admin/verification') },
       { name: t('nav.donations'), path: '/admin/donations', icon: Heart, active: location.pathname.startsWith('/admin/donations') },
       { name: t('nav.handoversAndCustody'), path: '/admin/handovers', icon: ShieldCheck, active: location.pathname.startsWith('/admin/handovers') },
+      ...(inventoryEnabled
+        ? [{ name: t('nav.inventoryOverview'), path: '/admin/inventory', icon: Boxes, active: location.pathname.startsWith('/admin/inventory') }]
+        : []),
       { name: t('nav.auditLog'), path: '/admin/audit', icon: ShieldAlert, active: location.pathname.startsWith('/admin/audit') }
     );
   }
@@ -96,6 +102,9 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
       { name: t('nav.matching'), path: '/ngo/matches', icon: HeartHandshake, active: location.pathname.startsWith('/ngo/matches') },
       { name: t('nav.handovers'), path: '/ngo/handovers', icon: Package, active: location.pathname === '/ngo/handovers' || location.pathname.startsWith('/ngo/handovers/') },
       { name: t('nav.scanHandoverQr'), path: '/ngo/handover/scan', icon: QrCode, active: location.pathname.startsWith('/ngo/handover/scan') },
+      ...(inventoryEnabled && (user.organizationId?.verificationStatus ? user.organizationId.verificationStatus === 'verified' : Boolean(user.organizationId))
+        ? [{ name: t('nav.inventory'), path: '/ngo/inventory', icon: Boxes, active: location.pathname.startsWith('/ngo/inventory') }]
+        : []),
       { name: t('nav.organizationSetup'), path: '/ngo/onboarding', icon: Building2, active: location.pathname === '/ngo/onboarding' }
     );
   }

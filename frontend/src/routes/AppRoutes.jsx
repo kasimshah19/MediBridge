@@ -84,6 +84,7 @@ const NgoMatches = lazyWithRetry(() => import('../pages/ngo/NgoMatches'));
 const NgoHandoversPage = lazyWithRetry(() => import('../pages/ngo/NgoHandoversPage'));
 const NgoHandoverScanPage = lazyWithRetry(() => import('../pages/ngo/NgoHandoverScanPage'));
 const NgoHandoverDetailPage = lazyWithRetry(() => import('../pages/ngo/NgoHandoverDetailPage'));
+const NgoInventoryPage = lazyWithRetry(() => import('../pages/ngo/NgoInventoryPage'));
 
 // Admin pages (Analytics uses Recharts + Google Maps density layer)
 const AdminDashboard = lazyWithRetry(() => import('../pages/admin/AdminDashboard'));
@@ -99,6 +100,7 @@ const AdminExpiry = lazyWithRetry(() => import('../pages/admin/AdminExpiry'));
 const AdminVerification = lazyWithRetry(() => import('../pages/admin/AdminVerification'));
 const AdminMatching = lazyWithRetry(() => import('../pages/admin/AdminMatching'));
 const AdminHandoversPage = lazyWithRetry(() => import('../pages/admin/AdminHandoversPage'));
+const AdminInventoryPage = lazyWithRetry(() => import('../pages/admin/AdminInventoryPage'));
 const AdminAuditPage = lazyWithRetry(() => import('../pages/admin/AdminAuditPage'));
 
 function RouteSkeleton() {
@@ -188,6 +190,7 @@ export default function AppRoutes() {
               <Route path="/ngo/handovers/:id" element={<NgoHandoverDetailPage />} />
               <Route path="/ngo/handover/scan" element={<NgoHandoverScanPage />} />
               <Route path="/ngo/handover-scan" element={<NgoHandoverScanPage />} />
+              <Route path="/ngo/inventory" element={<NgoInventoryPage />} />
             </Route>
 
             <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
@@ -205,6 +208,7 @@ export default function AppRoutes() {
               <Route path="/admin/expiry" element={<AdminExpiry />} />
               <Route path="/admin/matching" element={<AdminMatching />} />
               <Route path="/admin/handovers" element={<AdminHandoversPage />} />
+              <Route path="/admin/inventory" element={<AdminInventoryPage />} />
               <Route path="/admin/audit" element={<AdminAuditPage />} />
             </Route>
           </Route>

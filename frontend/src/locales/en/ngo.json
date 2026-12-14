@@ -36,7 +36,12 @@
     "demandFallback": "View statistical demand estimates based on your organization's historical requirements.",
     "openForecastBtn": "Open Demand Forecast",
     "monthsUnit": "months",
-    "weeksUnit": "weeks"
+    "weeksUnit": "weeks",
+    "inventorySectionTitle": "Inventory & Dispensing Log",
+    "inventoryStockStat": "Units in stock: {{count}}",
+    "inventoryExpiringStat": "Expiring ≤30d: {{count}}",
+    "inventoryDispensedStat": "Dispensed this month: {{count}}",
+    "openInventoryBtn": "Manage inventory"
   },
   "forecast": {
     "pageTitle": "Demand Forecast",
@@ -516,5 +521,159 @@
       "state": "State Pending"
     },
     "fileSizeKb": "{{size}} KB"
+  },
+  "inventory": {
+    "pageTitle": "Organization Inventory & Dispensing",
+    "title": "Inventory & Dispensing Log",
+    "subtitle": "Manage medicines received through verified handovers with FEFO shelf-life ordering and anonymized audit logs.",
+    "policyBanner": "Quantities use the units declared at donation. MediBridge records stock for transparency; the organization is responsible for lawful dispensing.",
+    "offlineNotice": "You are currently offline. Viewing cached pages is allowed, while dispensing, write-offs, reversals, and report downloads require a connection.",
+    "featureDisabledTitle": "Inventory module disabled",
+    "featureDisabled": "Organization inventory tracking is currently disabled by platform configuration.",
+    "stats": {
+      "inStock": "Units in stock",
+      "inStockDesc": "Across {{lots}} active lots",
+      "expiringSoon": "Expiring ≤30 days",
+      "expiringSoonDesc": "{{lots}} lots needing FEFO priority",
+      "expiredStock": "Expired stock",
+      "expiredStockDesc": "{{lots}} lots pending write-off",
+      "dispensedMonth": "Dispensed this month",
+      "dispensedMonthDesc": "Written off this month: {{writtenOff}}"
+    },
+    "tabs": {
+      "in_stock": "In stock",
+      "expiring_soon": "Expiring soon",
+      "expired_stock": "Expired",
+      "empty": "Empty",
+      "all": "All lots"
+    },
+    "filters": {
+      "searchPlaceholder": "Search medicine, generic, batch, or MED code...",
+      "priorityLabel": "Filter by shelf-life priority",
+      "allPriorities": "All priorities"
+    },
+    "report": {
+      "fromLabel": "Report start date",
+      "toLabel": "Report end date",
+      "downloadCsv": "Download CSV",
+      "downloadPdf": "Download PDF",
+      "downloading": "Preparing..."
+    },
+    "table": {
+      "medicine": "Medicine",
+      "batch": "Batch",
+      "expiry": "Expiry & Priority",
+      "stock": "Remaining / Received",
+      "status": "Status",
+      "actions": "Actions",
+      "remainingOf": "{{remaining}} / {{received}} {{unit}}",
+      "viewLog": "Log",
+      "dispenseBtn": "Dispense",
+      "writeOffBtn": "Write off"
+    },
+    "lotStatuses": {
+      "in_stock": "In stock",
+      "expiring_soon": "Expiring soon",
+      "expired_stock": "Expired",
+      "empty": "Empty"
+    },
+    "empty": {
+      "title": "No stock lots match",
+      "description": "Medicines received through handover QR confirmation automatically appear here.",
+      "clearFilters": "Show all lots"
+    },
+    "drawer": {
+      "title": "Lot Movement Ledger",
+      "subtitle": "Append-only stock ledger",
+      "receivedOn": "Received on",
+      "receivedQty": "Qty received",
+      "remainingQty": "Remaining balance",
+      "timelineTitle": "Append-only movement history",
+      "noMovements": "No movements recorded yet.",
+      "reverseBtn": "Reverse (≤48h)",
+      "reversedBadge": "Reversed",
+      "practitionerBadge": "Practitioner verified",
+      "balanceAfter": "Balance after: {{balance}} {{unit}}",
+      "actorLabel": "Recorded by {{name}}"
+    },
+    "movementTypes": {
+      "received": "Received",
+      "dispensed": "Dispensed",
+      "written_off": "Written off",
+      "reversal": "Reversal"
+    },
+    "dispenseModal": {
+      "title": "Record Anonymized Dispensing",
+      "subtitle": "{{name}} (Batch {{batch}})",
+      "qtyLabel": "Quantity to dispense",
+      "maxAvail": "Max available: {{max}} {{unit}}",
+      "purposeLabel": "Dispensing purpose",
+      "ageBandLabel": "Age band (optional)",
+      "dateLabel": "Dispensing date & time (optional)",
+      "dateHint": "Defaults to now. Cannot be earlier than the lot receipt date or in the future.",
+      "noteLabel": "Operational note (optional, max 200 chars)",
+      "notePlaceholder": "e.g. Issued at morning clinic OPD",
+      "privacyHint": "Strict privacy: do not enter patient names, phone numbers, emails, URLs, or ID numbers.",
+      "confirmPractitionerLabel": "I confirm these medicines are dispensed under licensed medical practitioner supervision in compliance with applicable laws.",
+      "cancelBtn": "Cancel",
+      "submitBtn": "Confirm dispense",
+      "submittingBtn": "Recording...",
+      "purposes": {
+        "outpatient": "Outpatient clinic",
+        "camp": "Medical camp",
+        "referral": "Specialist referral",
+        "emergency": "Emergency care",
+        "other": "Other"
+      },
+      "ageBands": {
+        "unspecified": "Unspecified",
+        "child": "Child",
+        "adult": "Adult",
+        "senior": "Senior"
+      }
+    },
+    "writeOffModal": {
+      "title": "Write Off Stock",
+      "subtitle": "{{name}} (Batch {{batch}})",
+      "qtyLabel": "Quantity to write off",
+      "maxAvail": "Max available: {{max}} {{unit}}",
+      "reasonLabel": "Write-off reason",
+      "noteLabel": "Note (optional, max 200 chars)",
+      "notePlaceholder": "e.g. Segregated for licensed biomedical disposal",
+      "privacyHint": "No personal contact details or IDs.",
+      "cancelBtn": "Cancel",
+      "submitBtn": "Confirm write-off",
+      "submittingBtn": "Recording...",
+      "reasons": {
+        "expired": "Expired",
+        "damaged": "Damaged / compromised",
+        "recalled": "Manufacturer recalled",
+        "returned": "Returned",
+        "other": "Other"
+      }
+    },
+    "reverseModal": {
+      "title": "Reverse Movement Entry",
+      "subtitle": "This adds a compensating reversal entry (+{{qty}} units for {{type}}) without editing historical records.",
+      "noteLabel": "Reason for reversal (optional)",
+      "notePlaceholder": "e.g. Entry correction within 48h",
+      "cancelBtn": "Cancel",
+      "submitBtn": "Confirm reversal",
+      "submittingBtn": "Reversing..."
+    },
+    "toasts": {
+      "loadError": "Failed to load inventory.",
+      "detailError": "Failed to load lot movement log.",
+      "dispenseSuccess": "Dispensing recorded and stock updated.",
+      "dispenseError": "Could not record dispensing.",
+      "writeOffSuccess": "Stock write-off recorded.",
+      "writeOffError": "Could not write off stock.",
+      "reverseSuccess": "Movement reversed cleanly.",
+      "reverseError": "Could not reverse movement.",
+      "reportSuccess": "Inventory report downloaded.",
+      "reportError": "Failed to download inventory report.",
+      "practitionerRequired": "Practitioner supervision confirmation is required.",
+      "invalidQuantity": "Enter a valid quantity within available stock."
+    }
   }
 }

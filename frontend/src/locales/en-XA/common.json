@@ -150,6 +150,7 @@
     "nearbyOrganizations": "[Ñéàŕƀý Öŕĝàñîžàţîöñš ····]",
     "myMatches": "[Mý Màţçĥéš ··]",
     "handovers": "[Ĥàñðöṽéŕš ··]",
+    "inventory": "[Îñṽéñţöŕý ··]",
     "expiryTracker": "[Éẋþîŕý Ţŕàçķéŕ ···]",
     "verificationQueue": "[Ṽéŕîƒîçàţîöñ Qüéüé ····]",
     "verificationHistory": "[Ṽéŕîƒîçàţîöñ Ĥîšţöŕý ····]",
@@ -170,6 +171,7 @@
     "expiryWatch": "[Éẋþîŕý Ŵàţçĥ ··]",
     "matching": "[Màţçĥîñĝ & çļàîɱš ···]",
     "handoversAndCustody": "[Ĥàñðöṽéŕš & çüšţöðý ····]",
+    "inventoryOverview": "[ÑĜÖ Îñṽéñţöŕý ···]",
     "auditLog": "[Àüðîţ ţŕàîļ ··]",
     "workspaceSection": "[Ŵöŕķšþàçé ··]",
     "roleToolsSection": "[{{role}} ţööļš ··]"

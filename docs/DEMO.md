@@ -204,3 +204,11 @@ flowchart LR
 1. **Negotiate Meeting Time (`/donor/handovers/:id` & `/ngo/handovers/:id`):** After mutual match acceptance, donor sees their preferred time slot hint and proposes 1–3 IST slots (`07:00–21:00 IST`, `30–180` mins); NGO clicks **Confirm slot** on `/ngo/handovers/:id` (or **Matching → Accepted** compact pickup panel).
 2. **Calendar Export & Upcoming Dashboard Widget:** Both sides see the **Confirmed pickup slot** countdown, click **Add to calendar (.ics)** to download `handover-TRF-....ics` (title + time + link only), and view the live **Upcoming pickups** card on the Donor and NGO dashboards.
 3. **Reschedule & Post-Slot Resolution:** Demonstrate **Reschedule** (limit 2), hourly reminders (`POST /api/internal/jobs/hourly`), and post-meeting **Did the handover happen?** actions (**Done, go to QR handover**, **Reschedule**, **Report no-show**, **Cancel match**), then inspect **Admin → Handovers & Custody → Pickups & No-Shows** for 60-day counters.
+
+---
+
+## Demo 11 — NGO Inventory & Anonymized Dispensing Log (`/ngo/inventory`, `/admin/inventory`)
+
+1. **Handover-to-Inventory Auto-Creation:** Complete a physical handover QR receipt for an NGO (`8` received strips) and open **Inventory** (`/ngo/inventory`) in the NGO sidebar — verify the lot appears automatically sorted by FEFO expiry priority with stock progress bar and policy banner (*"MediBridge records stock for transparency; the organization is responsible for lawful dispensing."*).
+2. **Anonymized Dispensing, PII Guard & Reversal:** Click **Dispense**, show that **Confirm dispense** stays disabled until **Licensed practitioner supervision** is ticked, demonstrate that entering a phone number/email in the note returns a `422` privacy guard, submit an anonymized OPD dispense, then open **Log** drawer to inspect the append-only timeline and reverse within 48h.
+3. **Write-Off, CSV/PDF Report & Admin Overview:** Write off expired/remaining units (`reasonCode`), download the English CSV or PDF ledger, and switch to **Admin → NGO Inventory** (`/admin/inventory`) to inspect aggregated organization counts with zero patient or beneficiary data.

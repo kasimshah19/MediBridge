@@ -36,7 +36,12 @@
     "demandFallback": "तुमच्या संस्थेच्या ऐतिहासिक गरजांवर आधारित सांख्यिकीय मागणी अंदाज पहा.",
     "openForecastBtn": "मागणी अंदाज उघडा",
     "monthsUnit": "महिने",
-    "weeksUnit": "आठवडे"
+    "weeksUnit": "आठवडे",
+    "inventorySectionTitle": "साठा व वितरण नोंद",
+    "inventoryStockStat": "साठ्यातील युनिट्स: {{count}}",
+    "inventoryExpiringStat": "≤30 दिवसांत मुदत संपणारे: {{count}}",
+    "inventoryDispensedStat": "या महिन्यात वितरित: {{count}}",
+    "openInventoryBtn": "साठा व्यवस्थापित करा"
   },
   "forecast": {
     "pageTitle": "मागणी अंदाज",
@@ -516,5 +521,159 @@
       "state": "State Pending"
     },
     "fileSizeKb": "{{size}} KB"
+  },
+  "inventory": {
+    "pageTitle": "संस्था साठा व वितरण",
+    "title": "साठा व वितरण नोंद",
+    "subtitle": "पडताळलेल्या हस्तांतरणाद्वारे मिळालेली औषधे FEFO क्रमाने आणि निनावी ऑडिट नोंदींसह व्यवस्थापित करा.",
+    "policyBanner": "प्रमाण हे देणगीच्या वेळी जाहीर केलेल्या एककांमध्ये असते. MediBridge पारदर्शकतेसाठी साठ्याची नोंद ठेवते; कायदेशीर वितरणाची जबाबदारी संस्थेची आहे.",
+    "offlineNotice": "तुम्ही ऑफलाइन आहात. जतन केलेली पृष्ठे पाहता येतील, परंतु वितरण, राइट-ऑफ, रिव्हर्सल आणि अहवाल डाउनलोडसाठी इंटरनेट आवश्यक आहे.",
+    "featureDisabledTitle": "साठा विभाग बंद आहे",
+    "featureDisabled": "संस्था साठा ट्रॅकिंग सध्या प्लॅटफॉर्म सेटिंग्जमुळे बंद आहे.",
+    "stats": {
+      "inStock": "साठ्यातील युनिट्स",
+      "inStockDesc": "{{lots}} सक्रिय बॅचेसमध्ये",
+      "expiringSoon": "≤30 दिवसांत कालबाह्य",
+      "expiringSoonDesc": "FEFO प्राधान्याचे {{lots}} बॅचेस",
+      "expiredStock": "कालबाह्य साठा",
+      "expiredStockDesc": "राइट-ऑफसाठी {{lots}} बॅचेस",
+      "dispensedMonth": "या महिन्यात वितरित",
+      "dispensedMonthDesc": "या महिन्यात राइट-ऑफ: {{writtenOff}}"
+    },
+    "tabs": {
+      "in_stock": "साठ्यात",
+      "expiring_soon": "लवकरच कालबाह्य",
+      "expired_stock": "कालबाह्य",
+      "empty": "रिकामे",
+      "all": "सर्व बॅचेस"
+    },
+    "filters": {
+      "searchPlaceholder": "औषध, जेनेरिक, बॅच किंवा MED कोड शोधा...",
+      "priorityLabel": "प्राधान्यानुसार फिल्टर करा",
+      "allPriorities": "सर्व प्राधान्ये"
+    },
+    "report": {
+      "fromLabel": "अहवाल सुरुवात तारीख",
+      "toLabel": "अहवाल शेवट तारीख",
+      "downloadCsv": "CSV डाउनलोड करा",
+      "downloadPdf": "PDF डाउनलोड करा",
+      "downloading": "तयार होत आहे..."
+    },
+    "table": {
+      "medicine": "औषध",
+      "batch": "बॅच",
+      "expiry": "मुदत व प्राधान्य",
+      "stock": "शिल्लक / प्राप्त",
+      "status": "स्थिती",
+      "actions": "कृती",
+      "remainingOf": "{{remaining}} / {{received}} {{unit}}",
+      "viewLog": "नोंद",
+      "dispenseBtn": "वितरित करा",
+      "writeOffBtn": "राइट-ऑफ"
+    },
+    "lotStatuses": {
+      "in_stock": "साठ्यात",
+      "expiring_soon": "लवकरच कालबाह्य",
+      "expired_stock": "कालबाह्य",
+      "empty": "रिकामे"
+    },
+    "empty": {
+      "title": "जुळणारे साठा बॅचेस नाहीत",
+      "description": "हस्तांतरण QR पुष्टीनंतर प्राप्त झालेली औषधे येथे आपोआप दिसतात.",
+      "clearFilters": "सर्व बॅचेस पहा"
+    },
+    "drawer": {
+      "title": "बॅच हालचाल नोंदवही",
+      "subtitle": "केवळ-नोंद वाढवणारी साठा नोंद",
+      "receivedOn": "प्राप्त तारीख",
+      "receivedQty": "प्राप्त प्रमाण",
+      "remainingQty": "शिल्लक प्रमाण",
+      "timelineTitle": "अपरिवर्तनीय हालचाल इतिहास",
+      "noMovements": "अद्याप कोणत्याही हालचाली नोंदवलेल्या नाहीत.",
+      "reverseBtn": "रिव्हर्स करा (≤48 तास)",
+      "reversedBadge": "रिव्हर्स केले",
+      "practitionerBadge": "डॉक्टर/तज्ञ प्रमाणित",
+      "balanceAfter": "यानंतर शिल्लक: {{balance}} {{unit}}",
+      "actorLabel": "{{name}} द्वारे नोंदवले"
+    },
+    "movementTypes": {
+      "received": "प्राप्त",
+      "dispensed": "वितरित",
+      "written_off": "राइट-ऑफ",
+      "reversal": "रिव्हर्सल"
+    },
+    "dispenseModal": {
+      "title": "निनावी वितरण नोंदवा",
+      "subtitle": "{{name}} (बॅच {{batch}})",
+      "qtyLabel": "वितरित प्रमाण",
+      "maxAvail": "कमाल उपलब्ध: {{max}} {{unit}}",
+      "purposeLabel": "वितरण उद्देश",
+      "ageBandLabel": "वयोगट (ऐच्छिक)",
+      "dateLabel": "वितरण तारीख व वेळ (ऐच्छिक)",
+      "dateHint": "रिकामे सोडल्यास सध्याची वेळ वापरली जाईल. प्राप्त तारखेपूर्वी किंवा भविष्यातील तारीख अमान्य आहे.",
+      "noteLabel": "कार्यालयीन नोंद (ऐच्छिक, कमाल 200 अक्षरे)",
+      "notePlaceholder": "उदा. सकाळच्या OPD क्लिनिकमध्ये वितरित",
+      "privacyHint": "गोपनीयता नियम: रुग्णाचे नाव, फोन नंबर, ईमेल, URL किंवा ओळखपत्र क्रमांक लिहू नका.",
+      "confirmPractitionerLabel": "मी पुष्टी करतो/करते की ही औषधे लागू कायद्यांनुसार परवानाधारक वैद्यकीय तज्ञांच्या देखरेखीखाली वितरित केली जात आहेत.",
+      "cancelBtn": "रद्द करा",
+      "submitBtn": "वितरण नोंदवा",
+      "submittingBtn": "नोंदवत आहे...",
+      "purposes": {
+        "outpatient": "बाह्यरुग्ण विभाग (OPD)",
+        "camp": "वैद्यकीय शिबिर",
+        "referral": "तज्ञ संदर्भ",
+        "emergency": "तातडीची सेवा",
+        "other": "इतर"
+      },
+      "ageBands": {
+        "unspecified": "नमूद नाही",
+        "child": "बालक",
+        "adult": "प्रौढ",
+        "senior": "ज्येष्ठ"
+      }
+    },
+    "writeOffModal": {
+      "title": "साठा राइट-ऑफ करा",
+      "subtitle": "{{name}} (बॅच {{batch}})",
+      "qtyLabel": "राइट-ऑफ प्रमाण",
+      "maxAvail": "कमाल उपलब्ध: {{max}} {{unit}}",
+      "reasonLabel": "राइट-ऑफ कारण",
+      "noteLabel": "नोंद (ऐच्छिक, कमाल 200 अक्षरे)",
+      "notePlaceholder": "उदा. अधिकृत जैव-वैद्यकीय विल्हेवाटीसाठी वेगळे केले",
+      "privacyHint": "वैयक्तिक संपर्क तपशील किंवा ओळख क्रमांक लिहू नका.",
+      "cancelBtn": "रद्द करा",
+      "submitBtn": "राइट-ऑफ निश्चित करा",
+      "submittingBtn": "नोंदवत आहे...",
+      "reasons": {
+        "expired": "कालबाह्य (Expired)",
+        "damaged": "नुकसानग्रस्त",
+        "recalled": "कंपनीने परत मागवलेले",
+        "returned": "परत केलेले",
+        "other": "इतर"
+      }
+    },
+    "reverseModal": {
+      "title": "नोंद रिव्हर्स करा",
+      "subtitle": "यामुळे जुन्या नोंदीत बदल न करता {{type}} साठी (+{{qty}} युनिट्स) भरपाई नोंद जोडली जाईल.",
+      "noteLabel": "रिव्हर्सलचे कारण (ऐच्छिक)",
+      "notePlaceholder": "उदा. 48 तासांच्या आत नोंद दुरुस्ती",
+      "cancelBtn": "रद्द करा",
+      "submitBtn": "रिव्हर्सल निश्चित करा",
+      "submittingBtn": "रिव्हर्स होत आहे..."
+    },
+    "toasts": {
+      "loadError": "साठा लोड करण्यात अयशस्वी.",
+      "detailError": "बॅच नोंद लोड करण्यात अयशस्वी.",
+      "dispenseSuccess": "वितरण नोंदवले आणि साठा अद्यतनित केला.",
+      "dispenseError": "वितरण नोंदवता आले नाही.",
+      "writeOffSuccess": "साठा राइट-ऑफ नोंदवला.",
+      "writeOffError": "साठा राइट-ऑफ करता आला नाही.",
+      "reverseSuccess": "नोंद यशस्वीरित्या रिव्हर्स केली.",
+      "reverseError": "नोंद रिव्हर्स करता आली नाही.",
+      "reportSuccess": "साठा अहवाल डाउनलोड झाला.",
+      "reportError": "अहवाल डाउनलोड करण्यात अयशस्वी.",
+      "practitionerRequired": "वैद्यकीय तज्ञ देखरेखीची पुष्टी आवश्यक आहे.",
+      "invalidQuantity": "उपलब्ध साठ्यानुसार वैध प्रमाण प्रविष्ट करा."
+    }
   }
 }

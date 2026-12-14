@@ -63,6 +63,8 @@ import { ROLES } from '../config/constants.js';
 import { requireFeature } from '../middleware/featureFlag.middleware.js';
 import { adminPickupsQuerySchema } from '../validators/pickup.validator.js';
 import { getAdminPickups } from '../controllers/pickup.controller.js';
+import { adminInventoryQuerySchema } from '../validators/inventory.validator.js';
+import { getAdminOverview as getAdminInventoryOverview } from '../controllers/inventory.controller.js';
 
 const router = Router();
 
@@ -110,6 +112,12 @@ router.get('/requirements', validate(adminListQuerySchema, 'query'), getAdminReq
 router.get('/transfers/summary', getAdminTransfersSummary);
 router.get('/transfers', validate(adminListQuerySchema, 'query'), getAdminTransfers);
 router.get('/pickups', requireFeature('pickups'), validate(adminPickupsQuerySchema, 'query'), getAdminPickups);
+router.get(
+  '/inventory/overview',
+  requireFeature('inventory'),
+  validate(adminInventoryQuerySchema, 'query'),
+  getAdminInventoryOverview
+);
 router.get('/custody/:medicineId', getAdminCustodyTrace);
 router.post('/custody/verify', verifyAllCustodyChains);
 

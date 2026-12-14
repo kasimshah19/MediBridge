@@ -296,6 +296,7 @@ MediBridge issues signed JWTs stored in the `httpOnly` `mb_token` cookie (with `
 | `npm run qa:my-donations -- <email>` | Print a donor's donations (`code, status, itemCount, createdAt`) from DB (safe diagnostic, no secrets) |
 | `npm run backfill:phash` | Idempotently compute 64-bit dHash fingerprints for historical medicine photos |
 | `npm run backfill:forecast` | Idempotently backfill normalized medicine keys (`nameNormalized` / normalized `medicineNameLower`) across historical requirements, medicines, and transfers |
+| `npm run backfill:inventory` | Idempotently create `InventoryLot` & initial `received` `InventoryMovement` records for previously received handover items |
 
 ### Frontend
 
@@ -332,6 +333,12 @@ MediBridge issues signed JWTs stored in the `httpOnly` `mb_token` cookie (with `
 
 - **Time Negotiation Without Replacing QR Proof:** Every scheduled transfer automatically receives a `PKP-YYYY-000001` record (`pickups` collection). Either party proposes 1–3 non-overlapping 30–180 minute slots (`07:00–21:00 IST`, >= 2h lead time, <= 14 days and before `HANDOVER_AUTO_CANCEL_DAYS` — confirmed pickup dates **never** extend the 14-day handover auto-cancel deadline); the counterparty confirms atomically (max 3 rounds, max 2 reschedules).
 - **Reminders, ICS & No-Show Handling:** `/api/internal/jobs/hourly` sends generic 24h and 2h reminders once each and prompts `"Did the handover happen?"` 2h after slot end. Confirmed pickups export privacy-safe `.ics` events (`MediBridge handover TRF-...` + app link only, zero address/phone). No-shows require slot completion + min 10-char note, track 60-day counters (admins flagged once at >= 3 without automatic suspension), and allow counterparty dispute.
+
+### NGO Inventory & Anonymized Dispensing Log (Part 5)
+
+- **Automatic Handover-to-Stock Ledger (`inventorylots` + append-only `inventorymovements`):** Confirming item receipt during physical handover (`receiveTransferItems`) idempotently creates an `InventoryLot` (unique `(organizationId, medicineCode)`, `qtyReceived` = actual received count) and its initial `received` movement. Historical transfers can be backfilled safely via `npm --prefix backend run backfill:inventory`.
+- **Anonymized Dispensing, Write-Offs & 48h Reversals:** Dispensing requires `practitionerConfirmed: true`, unexpired stock (`expiryDate >= startOfDayIST`), valid timestamps (`receivedAt <= dispensedAt <= now`), atomic `findOneAndUpdate` balance decrements (never negative), and PII-free operational notes (`utils/piiFilter.js` blocks emails, phone numbers, URLs, and 12-digit ID numbers). Corrections occur exclusively via append-only `reversal` entries within 48 hours (`InventoryMovement` blocks all updates and deletes at the Mongoose schema level).
+- **Custody Extension, Hourly Alerts & Reports:** `DISPENSED` and `WRITTEN_OFF` extend the medicine SHA-256 `CustodyEvent` hash chain with numeric `{ quantity, remaining }` metadata while remaining hidden on public `/verify/:medicineId` responses. `/api/internal/jobs/hourly` dispatches grouped per-NGO alerts (`<=30d`, `<=7d`, expired) once per threshold without ever auto-modifying quantities; `/api/inventory/report` streams formula-safe CSV and English PDF ledgers; `/admin/inventory` surfaces per-organization aggregates without beneficiary data.
 
 ---
 

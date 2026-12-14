@@ -150,6 +150,7 @@
     "nearbyOrganizations": "निकटवर्ती संस्थाएँ",
     "myMatches": "मेरे मिलान",
     "handovers": "हैंडओवर",
+    "inventory": "स्टॉक और वितरण",
     "expiryTracker": "समाप्ति ट्रैकर",
     "verificationQueue": "सत्यापन कतार",
     "verificationHistory": "सत्यापन इतिहास",
@@ -170,6 +171,7 @@
     "expiryWatch": "समाप्ति निगरानी",
     "matching": "मिलान और अनुरोध",
     "handoversAndCustody": "हैंडओवर और अभिरक्षा",
+    "inventoryOverview": "एनजीओ स्टॉक अवलोकन",
     "auditLog": "ऑडिट लॉग",
     "workspaceSection": "कार्यक्षेत्र",
     "roleToolsSection": "{{role}} उपकरण"

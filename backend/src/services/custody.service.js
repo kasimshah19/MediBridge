@@ -102,8 +102,17 @@ export const recordEvent = async ({
   }
 
   const effectiveType = type || eventType;
-  const cleanMeta = sanitizeMeta({ ...meta, ...data });
-  const maxRetries = 5;
+  let cleanMeta = sanitizeMeta({ ...meta, ...data });
+  if (
+    effectiveType === CUSTODY_EVENT_TYPES.DISPENSED ||
+    effectiveType === CUSTODY_EVENT_TYPES.WRITTEN_OFF
+  ) {
+    cleanMeta = {
+      quantity: Number(cleanMeta.quantity ?? 0),
+      remaining: Number(cleanMeta.remaining ?? 0),
+    };
+  }
+  const maxRetries = 12;
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
@@ -324,12 +333,22 @@ export const buildTrace = async (medicineId, viewer = {}) => {
     verifyChain(medicine._id),
   ]);
 
-  const isAdmin = viewer.role === ROLES.ADMIN;
-  const isDonor = viewer.role === ROLES.DONOR;
-  const isNgo = viewer.role === ROLES.NGO;
-  const isPharmacist = viewer.role === ROLES.PHARMACIST;
+  const viewerRole = typeof viewer === 'string' ? viewer : viewer?.role;
+  const isAdmin = viewerRole === ROLES.ADMIN;
+  const isDonor = viewerRole === ROLES.DONOR;
+  const isNgo = viewerRole === ROLES.NGO;
+  const isPharmacist = viewerRole === ROLES.PHARMACIST;
+  const isPublicViewer = !isAdmin && !isDonor && !isNgo && !isPharmacist;
 
-  const timeline = events.map((evt) => {
+  const visibleEvents = isPublicViewer
+    ? events.filter(
+        (evt) =>
+          evt.type !== CUSTODY_EVENT_TYPES.DISPENSED &&
+          evt.type !== CUSTODY_EVENT_TYPES.WRITTEN_OFF
+      )
+    : events;
+
+  const timeline = visibleEvents.map((evt) => {
     let actorLabel = 'System';
     let institutionName = evt.organizationId?.name || null;
 

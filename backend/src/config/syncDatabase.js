@@ -14,6 +14,8 @@ import PushSubscription from '../models/PushSubscription.js';
 import Delivery from '../models/Delivery.js';
 import DailyEmailQuota from '../models/DailyEmailQuota.js';
 import Pickup from '../models/Pickup.js';
+import InventoryLot from '../models/InventoryLot.js';
+import InventoryMovement from '../models/InventoryMovement.js';
 
 const models = [
   User,
@@ -32,6 +34,8 @@ const models = [
   Delivery,
   DailyEmailQuota,
   Pickup,
+  InventoryLot,
+  InventoryMovement,
 ];
 
 /**

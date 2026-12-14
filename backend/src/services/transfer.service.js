@@ -33,6 +33,7 @@ import {
   buildHandoverScanUrl,
 } from './qr.service.js';
 import { recordEvent } from './custody.service.js';
+import { ensureLotForReceivedTransferItem } from './inventory.service.js';
 import { deriveDonationStatus } from './verification.service.js';
 import { assertNotExpired } from './expiry.service.js';
 import recordAuditLog from './audit.service.js';
@@ -1147,6 +1148,16 @@ export const receiveTransferItems = async ({
           labelVerified,
           organizationName: orgName,
         },
+      });
+
+      await ensureLotForReceivedTransferItem({
+        transfer,
+        transferItem,
+        medicine: med,
+        quantity: qty,
+        receivedAt: now,
+        actorUserId: user._id,
+        now,
       });
     } else if (decision === RECEIPT_DECISION.REJECTED) {
       const { reasonCode, note } = plan;

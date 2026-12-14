@@ -213,5 +213,20 @@
   "pickupNoShowAdminFlag": {
     "title": "Repeated No-Show Flag (Review Only)",
     "message": "Handover {{transferCode}} flagged {{count}} missed pickups in 60 days for review."
+  },
+  "inventoryExpiring30": {
+    "title": "Inventory Expiring Within 30 Days",
+    "message_one": "{{orgName}}: {{count}} stock lot in your inventory expires within 30 days.",
+    "message_other": "{{orgName}}: {{count}} stock lots in your inventory expire within 30 days."
+  },
+  "inventoryExpiring7": {
+    "title": "Urgent Inventory Expiry (7 Days)",
+    "message_one": "{{orgName}}: {{count}} stock lot in your inventory expires within 7 days.",
+    "message_other": "{{orgName}}: {{count}} stock lots in your inventory expire within 7 days."
+  },
+  "inventoryExpired": {
+    "title": "Inventory Stock Expired",
+    "message_one": "{{orgName}}: {{count}} stock lot in your inventory has expired and can no longer be dispensed.",
+    "message_other": "{{orgName}}: {{count}} stock lots in your inventory have expired and can no longer be dispensed."
   }
 }

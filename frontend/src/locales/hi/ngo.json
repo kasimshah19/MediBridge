@@ -36,7 +36,12 @@
     "demandFallback": "अपने संगठन की ऐतिहासिक आवश्यकताओं के आधार पर सांख्यिकीय मांग अनुमान देखें।",
     "openForecastBtn": "मांग पूर्वानुमान खोलें",
     "monthsUnit": "महीने",
-    "weeksUnit": "सप्ताह"
+    "weeksUnit": "सप्ताह",
+    "inventorySectionTitle": "इन्वेंटरी और वितरण लॉग",
+    "inventoryStockStat": "स्टॉक इकाइयाँ: {{count}}",
+    "inventoryExpiringStat": "≤30 दिनों में समाप्त: {{count}}",
+    "inventoryDispensedStat": "इस माह वितरित: {{count}}",
+    "openInventoryBtn": "इन्वेंटरी प्रबंधित करें"
   },
   "forecast": {
     "pageTitle": "मांग पूर्वानुमान",
@@ -516,5 +521,159 @@
       "state": "State Pending"
     },
     "fileSizeKb": "{{size}} KB"
+  },
+  "inventory": {
+    "pageTitle": "संगठन इन्वेंटरी और वितरण",
+    "title": "इन्वेंटरी और वितरण लॉग",
+    "subtitle": "सत्यापित हैंडओवर से प्राप्त दवाइयों को FEFO क्रम और गोपनीय ऑडिट लॉग के साथ प्रबंधित करें।",
+    "policyBanner": "मात्रा दान के समय घोषित इकाइयों में दर्ज है। MediBridge पारदर्शिता के लिए स्टॉक रिकॉर्ड करता है; वैध वितरण की जिम्मेदारी संगठन की है।",
+    "offlineNotice": "आप ऑफ़लाइन हैं। सहेजे गए पृष्ठ देखे जा सकते हैं, लेकिन वितरण, राइट-ऑफ़, रिवर्सल और रिपोर्ट डाउनलोड के लिए इंटरनेट आवश्यक है।",
+    "featureDisabledTitle": "इन्वेंटरी मॉड्यूल बंद है",
+    "featureDisabled": "संगठन इन्वेंटरी ट्रैकिंग वर्तमान में प्लेटफ़ॉर्म कॉन्फ़िगरेशन द्वारा बंद है।",
+    "stats": {
+      "inStock": "स्टॉक इकाइयाँ",
+      "inStockDesc": "{{lots}} सक्रिय बैच में",
+      "expiringSoon": "≤30 दिनों में समाप्त",
+      "expiringSoonDesc": "FEFO प्राथमिकता वाले {{lots}} बैच",
+      "expiredStock": "समाप्त स्टॉक",
+      "expiredStockDesc": "राइट-ऑफ़ के लिए {{lots}} बैच",
+      "dispensedMonth": "इस माह वितरित",
+      "dispensedMonthDesc": "इस माह राइट-ऑफ़: {{writtenOff}}"
+    },
+    "tabs": {
+      "in_stock": "स्टॉक में",
+      "expiring_soon": "जल्द समाप्त",
+      "expired_stock": "समाप्त",
+      "empty": "खाली",
+      "all": "सभी बैच"
+    },
+    "filters": {
+      "searchPlaceholder": "दवा, जेनेरिक, बैच या MED कोड खोजें...",
+      "priorityLabel": "प्राथमिकता के अनुसार फ़िल्टर करें",
+      "allPriorities": "सभी प्राथमिकताएँ"
+    },
+    "report": {
+      "fromLabel": "रिपोर्ट प्रारंभ तिथि",
+      "toLabel": "रिपोर्ट समाप्ति तिथि",
+      "downloadCsv": "CSV डाउनलोड करें",
+      "downloadPdf": "PDF डाउनलोड करें",
+      "downloading": "तैयार हो रहा है..."
+    },
+    "table": {
+      "medicine": "दवा",
+      "batch": "बैच",
+      "expiry": "समाप्ति और प्राथमिकता",
+      "stock": "शेष / प्राप्त",
+      "status": "स्थिति",
+      "actions": "कार्रवाई",
+      "remainingOf": "{{remaining}} / {{received}} {{unit}}",
+      "viewLog": "लॉग",
+      "dispenseBtn": "वितरित करें",
+      "writeOffBtn": "राइट-ऑफ़"
+    },
+    "lotStatuses": {
+      "in_stock": "स्टॉक में",
+      "expiring_soon": "जल्द समाप्त",
+      "expired_stock": "समाप्त",
+      "empty": "खाली"
+    },
+    "empty": {
+      "title": "कोई स्टॉक बैच नहीं मिला",
+      "description": "हैंडओवर QR पुष्टि से प्राप्त दवाइयाँ यहाँ स्वतः जुड़ जाती हैं।",
+      "clearFilters": "सभी बैच दिखाएं"
+    },
+    "drawer": {
+      "title": "बैच गतिविधि रजिस्टर",
+      "subtitle": "केवल-जोड़ने योग्य स्टॉक लेजर",
+      "receivedOn": "प्राप्ति तिथि",
+      "receivedQty": "प्राप्त मात्रा",
+      "remainingQty": "शेष मात्रा",
+      "timelineTitle": "अपरिवर्तनीय गतिविधि इतिहास",
+      "noMovements": "अभी तक कोई गतिविधि दर्ज नहीं है।",
+      "reverseBtn": "रिवर्स करें (≤48 घंटे)",
+      "reversedBadge": "रिवर्स किया गया",
+      "practitionerBadge": "चिकित्सक सत्यापित",
+      "balanceAfter": "शेष: {{balance}} {{unit}}",
+      "actorLabel": "{{name}} द्वारा दर्ज"
+    },
+    "movementTypes": {
+      "received": "प्राप्त",
+      "dispensed": "वितरित",
+      "written_off": "राइट-ऑफ़",
+      "reversal": "रिवर्सल"
+    },
+    "dispenseModal": {
+      "title": "गोपनीय वितरण दर्ज करें",
+      "subtitle": "{{name}} (बैच {{batch}})",
+      "qtyLabel": "वितरित मात्रा",
+      "maxAvail": "अधिकतम उपलब्ध: {{max}} {{unit}}",
+      "purposeLabel": "वितरण उद्देश्य",
+      "ageBandLabel": "आयु वर्ग (वैकल्पिक)",
+      "dateLabel": "वितरण तिथि व समय (वैकल्पिक)",
+      "dateHint": "खाली छोड़ने पर वर्तमान समय उपयोग होगा। प्राप्ति तिथि से पहले या भविष्य की तिथि मान्य नहीं है।",
+      "noteLabel": "परिचालन नोट (वैकल्पिक, अधिकतम 200 अक्षर)",
+      "notePlaceholder": "उदा. सुबह की OPD क्लिनिक में वितरित",
+      "privacyHint": "गोपनीयता नियम: रोगी का नाम, फ़ोन, ईमेल, URL या पहचान संख्या दर्ज न करें।",
+      "confirmPractitionerLabel": "मैं पुष्टि करता/करती हूँ कि ये दवाइयाँ लागू कानूनों के अनुसार लाइसेंस प्राप्त चिकित्सक की निगरानी में वितरित की जा रही हैं।",
+      "cancelBtn": "रद्द करें",
+      "submitBtn": "वितरण दर्ज करें",
+      "submittingBtn": "दर्ज हो रहा है...",
+      "purposes": {
+        "outpatient": "ओपीडी क्लिनिक",
+        "camp": "चिकित्सा शिविर",
+        "referral": "विशेषज्ञ रेफ़रल",
+        "emergency": "आपातकालीन देखभाल",
+        "other": "अन्य"
+      },
+      "ageBands": {
+        "unspecified": "अनिर्दिष्ट",
+        "child": "बच्चा",
+        "adult": "वयस्क",
+        "senior": "वरिष्ठ"
+      }
+    },
+    "writeOffModal": {
+      "title": "स्टॉक राइट-ऑफ़ करें",
+      "subtitle": "{{name}} (बैच {{batch}})",
+      "qtyLabel": "राइट-ऑफ़ मात्रा",
+      "maxAvail": "अधिकतम उपलब्ध: {{max}} {{unit}}",
+      "reasonLabel": "राइट-ऑफ़ कारण",
+      "noteLabel": "नोट (वैकल्पिक, अधिकतम 200 अक्षर)",
+      "notePlaceholder": "उदा. अधिकृत जैव-चिकित्सा निपटान हेतु अलग किया गया",
+      "privacyHint": "कोई व्यक्तिगत संपर्क विवरण या ID दर्ज न करें।",
+      "cancelBtn": "रद्द करें",
+      "submitBtn": "राइट-ऑफ़ की पुष्टि करें",
+      "submittingBtn": "दर्ज हो रहा है...",
+      "reasons": {
+        "expired": "समाप्त (Expired)",
+        "damaged": "क्षतिग्रस्त",
+        "recalled": "वापस मंगाई गई (Recall)",
+        "returned": "लौटाई गई",
+        "other": "अन्य"
+      }
+    },
+    "reverseModal": {
+      "title": "प्रविष्टि रिवर्स करें",
+      "subtitle": "यह पुराने रिकॉर्ड को बदले बिना {{type}} के लिए (+{{qty}} इकाइयाँ) एक समायोजन प्रविष्टि जोड़ता है।",
+      "noteLabel": "रिवर्सल का कारण (वैकल्पिक)",
+      "notePlaceholder": "उदा. 48 घंटे के भीतर प्रविष्टि सुधार",
+      "cancelBtn": "रद्द करें",
+      "submitBtn": "रिवर्सल की पुष्टि करें",
+      "submittingBtn": "रिवर्स हो रहा है..."
+    },
+    "toasts": {
+      "loadError": "इन्वेंटरी लोड करने में विफल।",
+      "detailError": "बैच लॉग लोड करने में विफल।",
+      "dispenseSuccess": "वितरण दर्ज और स्टॉक अपडेट किया गया।",
+      "dispenseError": "वितरण दर्ज नहीं किया जा सका।",
+      "writeOffSuccess": "स्टॉक राइट-ऑफ़ दर्ज किया गया।",
+      "writeOffError": "स्टॉक राइट-ऑफ़ नहीं किया जा सका।",
+      "reverseSuccess": "प्रविष्टि सफलतापूर्वक रिवर्स की गई।",
+      "reverseError": "प्रविष्टि रिवर्स नहीं की जा सकी।",
+      "reportSuccess": "इन्वेंटरी रिपोर्ट डाउनलोड की गई।",
+      "reportError": "रिपोर्ट डाउनलोड करने में विफल।",
+      "practitionerRequired": "चिकित्सक निगरानी पुष्टि आवश्यक है।",
+      "invalidQuantity": "उपलब्ध स्टॉक के भीतर मान्य मात्रा दर्ज करें।"
+    }
   }
 }

@@ -150,6 +150,7 @@
     "nearbyOrganizations": "Nearby Organizations",
     "myMatches": "My Matches",
     "handovers": "Handovers",
+    "inventory": "Inventory",
     "expiryTracker": "Expiry Tracker",
     "verificationQueue": "Verification Queue",
     "verificationHistory": "Verification History",
@@ -170,6 +171,7 @@
     "expiryWatch": "Expiry Watch",
     "matching": "Matching & claims",
     "handoversAndCustody": "Handovers & custody",
+    "inventoryOverview": "NGO Inventory",
     "auditLog": "Audit trail",
     "workspaceSection": "Workspace",
     "roleToolsSection": "{{role}} tools"

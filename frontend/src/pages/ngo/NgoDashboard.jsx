@@ -10,11 +10,14 @@ import {
   CheckCircle2,
   ArrowRight,
   BarChart3,
+  Boxes,
 } from 'lucide-react';
 import RequestError from '../../components/ui/RequestError';
 import { useAuth } from '../../context/AuthContext';
 import { getNgoSummary } from '../../api/ngo.api';
 import { getNgoForecastSummary } from '../../api/forecast.api';
+import { getInventorySummary } from '../../api/inventory.api';
+import { useFeatureEnabled } from '../../hooks/usePublicConfig';
 import Card from '../../components/ui/Card';
 import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
@@ -26,27 +29,31 @@ import UpcomingPickupsCard from '../../components/handover/UpcomingPickupsCard';
 export default function NgoDashboard() {
   const { t } = useTranslation('ngo');
   const { user } = useAuth();
+  const { enabled: inventoryEnabled } = useFeatureEnabled('inventory');
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState(null);
   const [forecastSummary, setForecastSummary] = useState(null);
+  const [inventorySummary, setInventorySummary] = useState(null);
   const [error, setError] = useState(null);
 
   usePageMeta({ title: t('dashboard.pageTitle') });
 
   useEffect(() => {
     fetchSummary();
-  }, []);
+  }, [inventoryEnabled]);
 
   const fetchSummary = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [res, fRes] = await Promise.all([
+      const [res, fRes, invRes] = await Promise.all([
         getNgoSummary(),
         getNgoForecastSummary().catch(() => null),
+        inventoryEnabled ? getInventorySummary().catch(() => null) : Promise.resolve(null),
       ]);
       setSummary(res.data);
       setForecastSummary(fRes?.data || null);
+      setInventorySummary(invRes?.data?.summary || null);
     } catch (err) {
       setError(getApiErrorMessage(err, t('dashboard.loadError')));
     } finally {
@@ -209,6 +216,46 @@ export default function NgoDashboard() {
         <div className="lg:col-span-12">
           <UpcomingPickupsCard role="ngo" />
         </div>
+
+        {inventoryEnabled && (
+          <div className="lg:col-span-12">
+            <Card className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#F0FDFA] border border-[#0F766E]/20 flex items-center justify-center shrink-0 text-[#0F766E]">
+                  <Boxes size={18} strokeWidth={1.5} />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-sm font-medium text-[#171717]">
+                    {t('dashboard.inventorySectionTitle')}
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-[#525252]">
+                    <span>
+                      {t('dashboard.inventoryStockStat', {
+                        count: inventorySummary?.unitsInStock || 0,
+                      })}
+                    </span>
+                    <span>
+                      {t('dashboard.inventoryExpiringStat', {
+                        count: inventorySummary?.expiringWithin30Days?.units || 0,
+                      })}
+                    </span>
+                    <span>
+                      {t('dashboard.inventoryDispensedStat', {
+                        count: inventorySummary?.dispensedThisMonth || 0,
+                      })}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <Link to="/ngo/inventory" className="shrink-0">
+                <Button variant="outline" size="sm">
+                  <span>{t('dashboard.openInventoryBtn')}</span>
+                  <ArrowRight size={14} strokeWidth={1.5} />
+                </Button>
+              </Link>
+            </Card>
+          </div>
+        )}
 
         <div className="lg:col-span-12">
           <Card className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

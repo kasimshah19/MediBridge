@@ -23,6 +23,7 @@ import geocodeRoutes from './geocode.routes.js';
 import publicRoutes from './public.routes.js';
 import expiryRoutes from './expiry.routes.js';
 import forecastRoutes from './forecast.routes.js';
+import inventoryRoutes from './inventory.routes.js';
 import internalRoutes from './internal.routes.js';
 
 const router = Router();
@@ -53,6 +54,7 @@ router.use('/geocode', geocodeRoutes);
 router.use('/public', publicRoutes);
 router.use('/expiry', expiryRoutes);
 router.use('/forecast', forecastRoutes);
+router.use('/inventory', inventoryRoutes);
 router.use('/internal', internalRoutes);
 
 export default router;

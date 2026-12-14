@@ -18,6 +18,7 @@
     "backfill:phase7": "node src/scripts/backfillPhase7.js",
     "backfill:phash": "node src/scripts/backfillPhash.js",
     "backfill:forecast": "node src/scripts/backfillForecast.js",
+    "backfill:inventory": "node src/scripts/backfillInventory.js",
     "storage:migrate": "node src/scripts/migrateStorage.js",
     "storage:orphans": "node src/scripts/cleanupOrphanFiles.js",
     "security:check": "node src/scripts/securityCheck.js",

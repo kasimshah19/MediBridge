@@ -169,6 +169,18 @@ const FALLBACK_TEMPLATES = {
     title: 'Clarification Received',
     message: `Donor responded for ${medicineName || 'medicine'} (${donationCode || ''}).`,
   }),
+  'notifications.inventoryExpiring30': ({ count, orgName }) => ({
+    title: 'Inventory Expiring Within 30 Days',
+    message: `${orgName ? `${orgName}: ` : ''}${count ?? 0} stock lot${count === 1 ? '' : 's'} in your inventory will expire within 30 days.`,
+  }),
+  'notifications.inventoryExpiring7': ({ count, orgName }) => ({
+    title: 'Urgent Inventory Expiry (7 Days)',
+    message: `${orgName ? `${orgName}: ` : ''}${count ?? 0} stock lot${count === 1 ? '' : 's'} in your inventory will expire within 7 days.`,
+  }),
+  'notifications.inventoryExpired': ({ count, orgName }) => ({
+    title: 'Inventory Stock Expired',
+    message: `${orgName ? `${orgName}: ` : ''}${count ?? 0} stock lot${count === 1 ? '' : 's'} in your inventory ${count === 1 ? 'has' : 'have'} expired and can no longer be dispensed.`,
+  }),
 };
 
 function resolveEnglishFallback({ i18nKey, params, title, message }) {
