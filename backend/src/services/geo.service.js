@@ -15,6 +15,7 @@ import {
 import env from '../config/env.js';
 import { roundCoordinate, scoreMatch } from '../utils/geo.js';
 import { decorateMedicine } from './expiry.service.js';
+import { formatPublicOrgRatingSummary } from './rating.service.js';
 
 /**
  * Finds the single nearest verified organization within maxDistanceKm (default 500 km).
@@ -140,6 +141,7 @@ export const findNearbyOrganizations = async ({
         state: 1,
         servicesOffered: 1,
         description: 1,
+        ratingSummary: 1,
         distanceMeters: 1,
         distanceKm: {
           $round: [{ $divide: ['$distanceMeters', 1000] }, 1],
@@ -164,7 +166,10 @@ export const findNearbyOrganizations = async ({
   ];
 
   const [facetRes] = await Organization.aggregate(pipeline);
-  const organizations = facetRes?.data || [];
+  const organizations = (facetRes?.data || []).map((org) => ({
+    ...org,
+    ratingSummary: formatPublicOrgRatingSummary(org.ratingSummary),
+  }));
   const total = facetRes?.metadata?.[0]?.total || 0;
 
   let nearestOrganization = null;
@@ -459,6 +464,7 @@ export const findNearbyOrganizationsForDonation = async (
         state: 1,
         servicesOffered: 1,
         description: 1,
+        ratingSummary: 1,
         distanceKm: {
           $round: [{ $divide: ['$distanceMeters', 1000] }, 1],
         },
@@ -554,6 +560,7 @@ export const findNearbyOrganizationsForDonation = async (
         state: org.state,
         servicesOffered: org.servicesOffered || [],
         description: org.description || '',
+        ratingSummary: formatPublicOrgRatingSummary(org.ratingSummary),
         location: org.location,
         distanceKm: org.distanceKm,
         openRequirementsCount: orgReqs.length,

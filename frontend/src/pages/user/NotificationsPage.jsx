@@ -10,7 +10,9 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import notificationApi from '../../api/notification.api';
+import { useAuth } from '../../context/AuthContext';
 import usePageMeta from '../../hooks/usePageMeta';
+import PendingRatingsBanner from '../../components/safety/PendingRatingsBanner';
 import { formatDateTimeIST } from '../../utils/format';
 import { getLocalizedNotification } from '../../utils/notifyI18n';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -18,6 +20,7 @@ import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
 
 export default function NotificationsPage() {
+  const { user } = useAuth();
   const { t, i18n } = useTranslation(['notifications', 'common']);
   usePageMeta({ title: t('notifications:title'), noIndex: true });
 
@@ -135,6 +138,8 @@ export default function NotificationsPage() {
           </button>
         </div>
       </div>
+
+      {['donor', 'ngo'].includes(user?.role) && <PendingRatingsBanner role={user.role} />}
 
       {/* Tabs & Type Filter */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium">

@@ -11,6 +11,8 @@ import Spinner from '../../components/ui/Spinner';
 import TransferStatusBadge from '../../components/common/TransferStatusBadge';
 import ReceiptButton from '../../components/common/ReceiptButton';
 import PickupScheduleCard from '../../components/handover/PickupScheduleCard';
+import HandoverRatingCard from '../../components/safety/HandoverRatingCard';
+import ReportProblemButton from '../../components/safety/ReportProblemButton';
 import { getTransferById } from '../../api/transfer.api';
 import { formatPickupAddress } from '../../utils/format';
 import {
@@ -108,7 +110,7 @@ export const NgoHandoverDetailPage = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {isScheduled && (
               <Link to={`/ngo/handover/scan?code=${transfer.transferCode}`}>
                 <Button variant="primary" size="md" className="flex items-center gap-2">
@@ -125,6 +127,14 @@ export const NgoHandoverDetailPage = () => {
                 variant="primary"
               />
             )}
+
+            <ReportProblemButton
+              targetType="transfer"
+              targetId={transfer._id}
+              defaultCategory="other"
+              size="sm"
+              variant="outline"
+            />
           </div>
         </div>
 
@@ -133,6 +143,12 @@ export const NgoHandoverDetailPage = () => {
           transferCode={transfer.transferCode}
           transferStatus={transfer.status}
           role="ngo"
+        />
+
+        <HandoverRatingCard
+          transferId={transfer._id}
+          transferStatus={transfer.status}
+          hasReceivedItem={(transfer.items || []).some((i) => i.status === 'received')}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

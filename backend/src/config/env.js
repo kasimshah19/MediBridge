@@ -225,6 +225,12 @@ const envSchema = z.object({
   PUSH_MAX_DEVICES_PER_USER: z.string().optional().default('5').transform(Number),
   EMAIL_DAILY_LIMIT: z.string().optional().default('250').transform(Number),
   DIGEST_SEND_HOUR_IST: z.string().optional().default('8').transform(Number),
+
+  // Part 6: Ratings & Abuse/Safety Reports
+  RATING_MIN_PUBLIC: z.string().optional().default('3').transform(Number),
+  RATING_WINDOW_DAYS: z.string().optional().default('14').transform(Number),
+  RATING_EDIT_WINDOW_HOURS: z.string().optional().default('24').transform(Number),
+  ABUSE_REPORT_DAILY_LIMIT: z.string().optional().default('5').transform(Number),
 });
 
 const parsed = envSchema.safeParse(process.env);

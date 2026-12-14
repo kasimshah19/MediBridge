@@ -19,6 +19,8 @@ import ResponseCountdown from './ResponseCountdown';
 import ClaimTimeline from './ClaimTimeline';
 import OfferNextStepsStepper, { deriveClaimFlowState } from './OfferNextStepsStepper';
 import PickupScheduleCard from '../handover/PickupScheduleCard';
+import OrgRatingBadge from '../safety/OrgRatingBadge';
+import ReportProblemButton from '../safety/ReportProblemButton';
 import Button from '../ui/Button';
 
 export default function ClaimCard({
@@ -91,6 +93,12 @@ export default function ClaimCard({
           <div>
             <h4 className="text-sm font-semibold text-slate-900">{counterpartyName}</h4>
             <p className="text-xs text-slate-500 capitalize">{counterpartySub}</p>
+            {isDonor && claim.organizationId?.ratingSummary && (
+              <OrgRatingBadge
+                ratingSummary={claim.organizationId.ratingSummary}
+                className="mt-1"
+              />
+            )}
           </div>
         </div>
 
@@ -257,6 +265,11 @@ export default function ClaimCard({
               {t('matching.claimCard.cancel')}
             </Button>
           )}
+          <ReportProblemButton
+            targetType="claim"
+            targetId={claim._id}
+            defaultCategory="other"
+          />
         </div>
       </div>
 

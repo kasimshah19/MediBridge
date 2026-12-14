@@ -1181,5 +1181,99 @@
       "writtenOff": "राइट-ऑफ",
       "expiredStock": "कालबाह्य साठा"
     }
+  },
+  "safety": {
+    "pageTitle": "सुरक्षा अहवाल आणि रेटिंग मॉडरेशन",
+    "title": "सुरक्षा अहवाल आणि रेटिंग मॉडरेशन",
+    "subtitle": "सुरक्षा अहवाल आणि रेटिंग मॉडरेशनची गोपनीय मानवी तपासणी. स्थिती बदलल्याने कोणतीही स्वयंचलित कारवाई होत नाही.",
+    "tabs": {
+      "reports": "सुरक्षा अहवाल",
+      "ratings": "रेटिंग मॉडरेशन"
+    },
+    "stats": {
+      "open": "खुले अहवाल",
+      "inReview": "तपासणीत",
+      "urgentOpen": "तातडीचे सक्रिय",
+      "resolved": "सोडवलेले / फेटाळलेले"
+    },
+    "ratingStats": {
+      "total": "एकूण रेटिंग",
+      "donorToOrg": "दाता → NGO",
+      "ngoToDonor": "NGO → दाता (खाजगी)",
+      "hidden": "मॉडरेटेड (लपवलेले)"
+    },
+    "filters": {
+      "all": "सर्व",
+      "status": "स्थिती",
+      "category": "प्रकार",
+      "targetType": "लक्ष्य",
+      "visibility": "दृश्यता",
+      "direction": "दिशा"
+    },
+    "statuses": {
+      "open": "खुला",
+      "in_review": "तपासणीत",
+      "resolved": "सोडवले",
+      "dismissed": "फेटाळले"
+    },
+    "targets": {
+      "user": "वापरकर्ता",
+      "organization": "संस्था",
+      "donation": "दान",
+      "claim": "दावा",
+      "transfer": "हस्तांतरण",
+      "pickup": "पिकअप",
+      "rating": "रेटिंग"
+    },
+    "visibility": {
+      "visible": "दृश्यमान",
+      "hidden": "लपवलेले"
+    },
+    "directions": {
+      "donor_to_org": "दाता → NGO",
+      "ngo_to_donor": "NGO → दाता (फक्त प्रशासन)"
+    },
+    "urgentBadge": "तातडीची तपासणी",
+    "reportedBy": "{{name}} ({{role}}) यांनी नोंदवले",
+    "notesCount": "{{count}} अंतर्गत नोंदी",
+    "inspectReport": "तपासा",
+    "emptyReports": "सध्याच्या फिल्टरशी जुळणारे कोणतेही सुरक्षा अहवाल नाहीत.",
+    "emptyRatings": "सध्याच्या फिल्टरशी जुळणाऱ्या कोणत्याही रेटिंग नाहीत.",
+    "loadError": "सुरक्षा अहवाल लोड करता आले नाहीत.",
+    "ratingsLoadError": "रेटिंग लोड करता आल्या नाहीत.",
+    "detailError": "सुरक्षा अहवालाचा तपशील लोड करता आला नाही.",
+    "detailDrawerTitle": "सुरक्षा अहवाल तपशील",
+    "passiveReviewNote": "फक्त मानवी तपासणी: हा अहवाल अद्यतनित केल्याने खाती निलंबित होत नाहीत किंवा जोखीम गुण बदलत नाहीत.",
+    "ngoToDonorConfidentialNote": "NGO → दाता रेटिंग गोपनीय असून फक्त प्रशासकांनाच दिसतात. त्यामुळे जोखीम गुण, जुळणी किंवा मंजुरीवर परिणाम होत नाही.",
+    "reporterHeading": "तक्रारदार",
+    "targetAccountHeading": "संबंधित पक्ष / संस्था",
+    "descriptionHeading": "अहवालाचे वर्णन",
+    "links": {
+      "users": "वापरकर्ते उघडा",
+      "organizations": "संस्था उघडा",
+      "matching": "जुळणी उघडा",
+      "donations": "दान उघडा"
+    },
+    "updateStatusLabel": "तपासणी स्थिती अद्यतनित करा",
+    "internalNoteLabel": "अंतर्गत प्रशासन टीप जोडा (ऐच्छिक)",
+    "internalNotePlaceholder": "निरीक्षणे किंवा पुढील पावले लिहा (फक्त प्रशासनासाठी)...",
+    "saveUpdate": "अद्यतन जतन करा",
+    "provideStatusOrNote": "जतन करण्यापूर्वी स्थिती बदला किंवा टीप लिहा.",
+    "reportUpdated": "सुरक्षा अहवाल अद्यतनित केला.",
+    "updateError": "सुरक्षा अहवाल अद्यतनित करता आला नाही.",
+    "internalNotesHeading": "अंतर्गत प्रशासन नोंदी",
+    "historyHeading": "तपासणी इतिहास",
+    "hideAction": "रेटिंग लपवा",
+    "unhideAction": "रेटिंग पूर्ववत करा",
+    "hideModalTitle": "सार्वजनिक / NGO दृश्यापासून रेटिंग लपवा",
+    "unhideModalTitle": "रेटिंग दृश्यता पूर्ववत करा",
+    "reasonLabel": "मॉडरेशन कारण (किमान 5 अक्षरे)",
+    "reasonPlaceholder": "ही रेटिंग का लपवली जात आहे ते स्पष्ट करा...",
+    "unhideConfirmText": "रेटिंग पूर्ववत केल्यावर किमान मर्यादा पूर्ण झाल्यास ती पुन्हा संस्थेच्या सरासरीत समाविष्ट होईल.",
+    "reasonRequired": "कृपया किमान 5 अक्षरांचे कारण लिहा.",
+    "ratingHidden": "रेटिंग लपवली गेली आणि संस्थेची सरासरी पुन्हा मोजली गेली.",
+    "ratingUnhidden": "रेटिंग पूर्ववत केली गेली आणि संस्थेची सरासरी पुन्हा मोजली गेली.",
+    "moderationError": "रेटिंग दृश्यता अद्यतनित करता आली नाही.",
+    "hiddenReasonLabel": "लपवण्याचे कारण: {{reason}}"
   }
 }

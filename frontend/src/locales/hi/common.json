@@ -174,7 +174,8 @@
     "inventoryOverview": "एनजीओ स्टॉक अवलोकन",
     "auditLog": "ऑडिट लॉग",
     "workspaceSection": "कार्यक्षेत्र",
-    "roleToolsSection": "{{role}} उपकरण"
+    "roleToolsSection": "{{role}} उपकरण",
+    "safetyReports": "सुरक्षा रिपोर्ट"
   },
   "footer": {
     "description": "MediBridge दवा दाताओं, लाइसेंस प्राप्त फार्मासिस्टों और गैर-लाभकारी स्वास्थ्य क्लीनिकों को प्रलेखित बैच जांच और QR अभिरक्षा रिकॉर्ड से जोड़ता है।",
@@ -834,6 +835,72 @@
       "rescheduled": "पिकअप पुनर्निर्धारण के लिए भेजा गया",
       "noShowReported": "अनुपस्थिति रिपोर्ट दर्ज हो गई",
       "actionError": "पिकअप शेड्यूल अपडेट करने में विफल"
+    }
+  },
+  "ratings": {
+    "notEnoughRatings": "अभी पर्याप्त रेटिंग नहीं हैं",
+    "ratingCount": "{{count}} रेटिंग",
+    "ratingCount_one": "{{count}} रेटिंग",
+    "ratingCount_other": "{{count}} रेटिंग",
+    "cardTitle": "हैंडओवर फ़ीडबैक",
+    "donorSubtitle": "{{name}} के साथ अपने हैंडओवर अनुभव को साझा करें।",
+    "ngoSubtitle": "गोपनीय दाता हैंडओवर टिप्पणी (केवल MediBridge व्यवस्थापकों को दिखाई देती है)।",
+    "ngoPrivateAssessmentNote": "NGO → दाता रेटिंग केवल MediBridge व्यवस्थापकों को दिखाई देती है और यह जोखिम स्कोर, मिलान या स्वीकृति को कभी प्रभावित नहीं करती।",
+    "editBtn": "रेटिंग संपादित करें",
+    "lockedBadge": "24 घंटे बाद लॉक",
+    "starsLabel": "रेटिंग",
+    "starOptionAria": "5 में से {{count}} स्टार दें",
+    "tagsLabel": "अनुभव टैग (वैकल्पिक)",
+    "tags": {
+      "on_time": "समय पर",
+      "polite": "विनम्र व्यवहार",
+      "clear_communication": "स्पष्ट संवाद",
+      "well_organized": "सुव्यवस्थित",
+      "medicines_as_described": "दवाएं विवरण के अनुरूप",
+      "late": "देरी हुई",
+      "unprepared": "तैयारी अधूरी",
+      "unclear_communication": "अस्पष्ट संवाद",
+      "medicines_not_as_described": "दवाएं विवरण से अलग",
+      "no_show": "उपस्थित नहीं हुए"
+    },
+    "commentLabel": "टिप्पणी (वैकल्पिक, अधिकतम 300 अक्षर)",
+    "commentPlaceholder": "फ़ोन नंबर या ईमेल के बिना संक्षिप्त हैंडओवर अनुभव लिखें...",
+    "commentPrivacyHint": "फ़ोन नंबर, ईमेल, लिंक या पहचान संख्या न लिखें।",
+    "submittingBtn": "सहेजा जा रहा है...",
+    "submitBtn": "रेटिंग सबमिट करें",
+    "submitSuccess": "धन्यवाद! आपकी हैंडओवर रेटिंग सहेज ली गई।",
+    "editSuccess": "आपकी रेटिंग अपडेट कर दी गई।",
+    "submitError": "रेटिंग सहेजी नहीं जा सकी।",
+    "submittedBanner": "आपने इस हैंडओवर को {{stars}}/5 स्टार दिए हैं।",
+    "editableUntil": "{{deadline}} IST तक संपादन योग्य",
+    "pendingPromptTitle": "{{count}} पूर्ण हैंडओवर आपकी रेटिंग की प्रतीक्षा में हैं",
+    "pendingPromptTitle_one": "{{count}} पूर्ण हैंडओवर आपकी रेटिंग की प्रतीक्षा में है",
+    "pendingPromptTitle_other": "{{count}} पूर्ण हैंडओवर आपकी रेटिंग की प्रतीक्षा में हैं",
+    "pendingPromptDesc": "{{code}} ({{counterparty}}) के लिए अनुभव साझा करें।",
+    "rateHandoverBtn": "रेटिंग दें"
+  },
+  "safetyReport": {
+    "buttonLabel": "समस्या की रिपोर्ट करें",
+    "modalTitle": "सुरक्षा या आचरण समस्या की रिपोर्ट करें",
+    "emergency112": "यदि कोई तत्काल खतरे में है, तो 112 पर कॉल करें।",
+    "confidentialNotice": "रिपोर्ट की समीक्षा MediBridge व्यवस्थापकों द्वारा गोपनीय रूप से की जाती है। रिपोर्ट किए गए पक्ष को शिकायतकर्ता का नाम नहीं बताया जाता।",
+    "categoryLabel": "समस्या की श्रेणी",
+    "descriptionLabel": "क्या हुआ? (न्यूनतम 20 अक्षर)",
+    "descriptionPlaceholder": "घटना का स्पष्ट विवरण लिखें। MediBridge कोड मान्य हैं, लेकिन फ़ोन नंबर, ईमेल, लिंक या आधार नंबर न लिखें...",
+    "privacyHint": "फ़ोन नंबर, ईमेल, URL या व्यक्तिगत आईडी न डालें।",
+    "minLengthError": "कृपया समस्या समझाने के लिए कम से कम 20 अक्षर लिखें।",
+    "submittingBtn": "सबमिट हो रहा है...",
+    "submitBtn": "सुरक्षा रिपोर्ट सबमिट करें",
+    "submitSuccess": "सुरक्षा रिपोर्ट {{code}} दर्ज हो गई। MediBridge को सुरक्षित रखने में मदद के लिए धन्यवाद।",
+    "submitError": "सुरक्षा रिपोर्ट दर्ज नहीं हो सकी।",
+    "categories": {
+      "no_show": "हैंडओवर में अनुपस्थिति / नो-शो",
+      "harassment": "उत्पीड़न या असुरक्षित व्यवहार",
+      "asked_for_payment": "पैसे या भुगतान की मांग",
+      "unsafe_or_fake_medicine": "असुरक्षित, खुली या संदिग्ध नकली दवा",
+      "privacy_violation": "गोपनीयता या डेटा का दुरुपयोग",
+      "misleading_information": "भ्रामक जानकारी या फ़ीडबैक",
+      "other": "अन्य सुरक्षा समस्या"
     }
   }
 }

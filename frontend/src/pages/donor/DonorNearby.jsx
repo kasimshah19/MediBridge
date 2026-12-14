@@ -18,6 +18,8 @@ import LocationPickerSwitch from '../../components/maps/LocationPickerSwitch';
 import RadiusSelector from '../../components/matching/RadiusSelector';
 import DistanceBadge from '../../components/matching/DistanceBadge';
 import SelectedNgoDrawer from '../../components/matching/SelectedNgoDrawer';
+import OrgRatingBadge from '../../components/safety/OrgRatingBadge';
+import ReportProblemButton from '../../components/safety/ReportProblemButton';
 import usePublicConfig from '../../hooks/usePublicConfig';
 import {
   watchCurrentIndiaLocation,
@@ -447,6 +449,9 @@ export default function DonorNearby() {
                       <p className="text-xs text-slate-500 capitalize mt-0.5">
                         {org.type?.replace('_', ' ')} • {org.city}, {org.state}
                       </p>
+                      <div className="mt-1.5 flex items-center gap-2 flex-wrap">
+                        <OrgRatingBadge ratingSummary={org.ratingSummary} />
+                      </div>
                     </div>
 
                     <Button
@@ -505,6 +510,14 @@ export default function DonorNearby() {
                       </div>
                     </div>
                   )}
+
+                  <div className="mt-3 pt-2 border-t border-slate-100 flex justify-end">
+                    <ReportProblemButton
+                      targetType="organization"
+                      targetId={org._id}
+                      defaultCategory="other"
+                    />
+                  </div>
                 </div>
                 );
               })}

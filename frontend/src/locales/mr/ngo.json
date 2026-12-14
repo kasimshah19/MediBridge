@@ -41,7 +41,11 @@
     "inventoryStockStat": "साठ्यातील युनिट्स: {{count}}",
     "inventoryExpiringStat": "≤30 दिवसांत मुदत संपणारे: {{count}}",
     "inventoryDispensedStat": "या महिन्यात वितरित: {{count}}",
-    "openInventoryBtn": "साठा व्यवस्थापित करा"
+    "openInventoryBtn": "साठा व्यवस्थापित करा",
+    "tabs": {
+      "overview": "सारांश",
+      "feedback": "अभिप्राय"
+    }
   },
   "forecast": {
     "pageTitle": "मागणी अंदाज",
@@ -675,5 +679,16 @@
       "practitionerRequired": "वैद्यकीय तज्ञ देखरेखीची पुष्टी आवश्यक आहे.",
       "invalidQuantity": "उपलब्ध साठ्यानुसार वैध प्रमाण प्रविष्ट करा."
     }
+  },
+  "feedback": {
+    "loadError": "संस्थेचा अभिप्राय लोड करता आला नाही.",
+    "title": "दाता अभिप्राय सारांश",
+    "privacyNote": "दाता रेटिंग निनावीपणे एकत्रित केल्या जातात. दात्यांची ओळख व हस्तांतरण क्रमांक कधीही दाखवले जात नाहीत.",
+    "belowThresholdTitle": "{{min}} पैकी {{count}} रेटिंग गोळा झाल्या",
+    "thresholdExplanation": "दात्यांच्या गोपनीयतेसाठी किमान {{min}} दृश्यमान रेटिंग पूर्ण होईपर्यंत सरासरी, टॅग आणि टिप्पण्या लपवल्या जातात.",
+    "tagSummaryTitle": "प्रमुख अभिप्राय टॅग",
+    "commentsTitle": "निनावी टिप्पण्या",
+    "anonymousLabel": "निनावी दाता अभिप्राय",
+    "noCommentsYet": "अद्याप रेटिंगसोबत कोणतीही लेखी टिप्पणी नाही."
   }
 }

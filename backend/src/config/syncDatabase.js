@@ -16,6 +16,8 @@ import DailyEmailQuota from '../models/DailyEmailQuota.js';
 import Pickup from '../models/Pickup.js';
 import InventoryLot from '../models/InventoryLot.js';
 import InventoryMovement from '../models/InventoryMovement.js';
+import Rating from '../models/Rating.js';
+import AbuseReport from '../models/AbuseReport.js';
 
 const models = [
   User,
@@ -36,6 +38,8 @@ const models = [
   Pickup,
   InventoryLot,
   InventoryMovement,
+  Rating,
+  AbuseReport,
 ];
 
 /**

@@ -91,6 +91,7 @@ const AdminDashboard = lazyWithRetry(() => import('../pages/admin/AdminDashboard
 const AdminAnalyticsPage = lazyWithRetry(() => import('../pages/admin/AdminAnalyticsPage'));
 const AdminForecastPage = lazyWithRetry(() => import('../pages/admin/AdminForecastPage'));
 const AdminRiskPage = lazyWithRetry(() => import('../pages/admin/AdminRiskPage'));
+const AdminSafetyPage = lazyWithRetry(() => import('../pages/admin/AdminSafetyPage'));
 const AdminReportsPage = lazyWithRetry(() => import('../pages/admin/AdminReportsPage'));
 const AdminUsersPage = lazyWithRetry(() => import('../pages/admin/AdminUsersPage'));
 const AdminOrganizations = lazyWithRetry(() => import('../pages/admin/AdminOrganizations'));
@@ -199,6 +200,7 @@ export default function AppRoutes() {
               <Route path="/admin/forecast" element={<AdminForecastPage />} />
               <Route path="/admin/risk" element={<AdminRiskPage />} />
               <Route path="/admin/risk/:donationId" element={<AdminRiskPage />} />
+              <Route path="/admin/safety" element={<AdminSafetyPage />} />
               <Route path="/admin/reports" element={<AdminReportsPage />} />
               <Route path="/admin/users" element={<AdminUsersPage />} />
               <Route path="/admin/organizations" element={<AdminOrganizations />} />

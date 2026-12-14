@@ -34,6 +34,7 @@ import {
 } from './qr.service.js';
 import { recordEvent } from './custody.service.js';
 import { ensureLotForReceivedTransferItem } from './inventory.service.js';
+import { requestHandoverRatings } from './rating.service.js';
 import { deriveDonationStatus } from './verification.service.js';
 import { assertNotExpired } from './expiry.service.js';
 import recordAuditLog from './audit.service.js';
@@ -1256,6 +1257,13 @@ export const receiveTransferItems = async ({
     link: `/donor/handovers/${transfer._id}`,
     push: true,
   });
+
+  if (
+    transfer.status === TRANSFER_STATUS.COMPLETED ||
+    transfer.status === TRANSFER_STATUS.PARTIALLY_COMPLETED
+  ) {
+    await requestHandoverRatings({ transfer, orgName });
+  }
 
   await recordAuditLog({
     userId: user._id,

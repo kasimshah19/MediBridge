@@ -20,6 +20,8 @@ import StatusBadge from '../common/StatusBadge';
 import DistanceBadge from './DistanceBadge';
 import ItemSelectList from './ItemSelectList';
 import OfferNextStepsStepper from './OfferNextStepsStepper';
+import OrgRatingBadge from '../safety/OrgRatingBadge';
+import ReportProblemButton from '../safety/ReportProblemButton';
 import usePublicConfig from '../../hooks/usePublicConfig';
 import { createClaim } from '../../api/claim.api';
 
@@ -169,11 +171,21 @@ export default function SelectedNgoDrawer({
                       {organization.type?.replace(/_/g, ' ') || t('matching.selectedNgo.ngoFallback')} • {organization.city},{' '}
                       {organization.state}
                     </p>
+                    <div className="mt-1.5">
+                      <OrgRatingBadge ratingSummary={organization.ratingSummary} />
+                    </div>
                   </div>
                 </div>
-                {organization.distanceKm !== undefined && (
-                  <DistanceBadge distanceKm={organization.distanceKm} />
-                )}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {organization.distanceKm !== undefined && (
+                    <DistanceBadge distanceKm={organization.distanceKm} />
+                  )}
+                  <ReportProblemButton
+                    targetType="organization"
+                    targetId={organization._id}
+                    defaultCategory="other"
+                  />
+                </div>
               </div>
 
               {organization.description && (

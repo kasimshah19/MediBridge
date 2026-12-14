@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { getApiErrorMessage } from '../../utils/apiError';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   FilePlus,
   Search,
@@ -11,13 +11,14 @@ import {
   ArrowRight,
   BarChart3,
   Boxes,
+  Star,
 } from 'lucide-react';
 import RequestError from '../../components/ui/RequestError';
 import { useAuth } from '../../context/AuthContext';
 import { getNgoSummary } from '../../api/ngo.api';
 import { getNgoForecastSummary } from '../../api/forecast.api';
 import { getInventorySummary } from '../../api/inventory.api';
-import { useFeatureEnabled } from '../../hooks/usePublicConfig';
+import { usePublicConfig } from '../../hooks/usePublicConfig';
 import Card from '../../components/ui/Card';
 import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
@@ -25,11 +26,17 @@ import Spinner from '../../components/ui/Spinner';
 import PageHeader from '../../components/layout/PageHeader';
 import ClaimStatusBadge from '../../components/matching/ClaimStatusBadge';
 import UpcomingPickupsCard from '../../components/handover/UpcomingPickupsCard';
+import PendingRatingsBanner from '../../components/safety/PendingRatingsBanner';
+import NgoFeedbackPanel from '../../components/safety/NgoFeedbackPanel';
 
 export default function NgoDashboard() {
   const { t } = useTranslation('ngo');
   const { user } = useAuth();
-  const { enabled: inventoryEnabled } = useFeatureEnabled('inventory');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { config } = usePublicConfig();
+  const inventoryEnabled = config?.features?.inventory !== false;
+  const ratingsEnabled = config?.features?.ratings !== false;
+  const activeTab = ratingsEnabled && searchParams.get('tab') === 'feedback' ? 'feedback' : 'overview';
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState(null);
   const [forecastSummary, setForecastSummary] = useState(null);
@@ -90,7 +97,41 @@ export default function NgoDashboard() {
         }
       />
 
-      {loading ? (
+      {ratingsEnabled && (
+        <div className="flex items-center gap-2 border-b border-neutral-900/10 pb-2">
+          <button
+            type="button"
+            onClick={() => setSearchParams({})}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              activeTab === 'overview'
+                ? 'bg-[#171717] text-white'
+                : 'bg-white border border-neutral-900/10 text-[#525252] hover:text-[#171717]'
+            }`}
+          >
+            {t('dashboard.tabs.overview')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSearchParams({ tab: 'feedback' })}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors inline-flex items-center gap-1.5 ${
+              activeTab === 'feedback'
+                ? 'bg-[#171717] text-white'
+                : 'bg-white border border-neutral-900/10 text-[#525252] hover:text-[#171717]'
+            }`}
+          >
+            <Star size={13} aria-hidden="true" />
+            <span>{t('dashboard.tabs.feedback')}</span>
+          </button>
+        </div>
+      )}
+
+      {activeTab === 'feedback' ? (
+        <NgoFeedbackPanel />
+      ) : (
+        <>
+          <PendingRatingsBanner role="ngo" />
+
+          {loading ? (
         <div className="py-12 flex justify-center">
           <Spinner size="lg" />
         </div>
@@ -302,6 +343,8 @@ export default function NgoDashboard() {
           </Card>
         </div>
       </div>
+      )}
+        </>
       )}
     </div>
   );

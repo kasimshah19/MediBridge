@@ -33,6 +33,7 @@ import {
 import { recordEvent, isDbConnected } from '../services/custody.service.js';
 import { generateLabelsPdf } from '../services/pdf.service.js';
 import { assessAndSaveDonationRisk } from '../services/risk.service.js';
+import { sanitizePublicOrganizationSummary } from '../services/rating.service.js';
 import { stripRiskAndHashFields } from '../utils/phash.js';
 
 /**
@@ -474,9 +475,15 @@ export const getDonationById = async (req, res, next) => {
     // Attach claims for owner or admin
     if (isOwner || isAdmin) {
       const claims = await Claim.find({ donationId: donation._id })
-        .populate('organizationId', 'name type city state pincode')
+        .populate('organizationId', 'name type city state pincode ratingSummary')
         .sort({ createdAt: -1 });
-      donationObj.claims = claims;
+      donationObj.claims = claims.map((c) => {
+        const obj = c.toObject ? c.toObject() : { ...c };
+        if (obj.organizationId) {
+          obj.organizationId = sanitizePublicOrganizationSummary(obj.organizationId);
+        }
+        return obj;
+      });
     }
 
     return res

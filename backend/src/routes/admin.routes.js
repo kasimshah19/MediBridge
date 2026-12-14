@@ -65,6 +65,17 @@ import { adminPickupsQuerySchema } from '../validators/pickup.validator.js';
 import { getAdminPickups } from '../controllers/pickup.controller.js';
 import { adminInventoryQuerySchema } from '../validators/inventory.validator.js';
 import { getAdminOverview as getAdminInventoryOverview } from '../controllers/inventory.controller.js';
+import { adminRatingsQuerySchema, hideRatingSchema } from '../validators/rating.validator.js';
+import { getAdminRatings, hideAdminRating } from '../controllers/rating.controller.js';
+import {
+  adminAbuseReportsQuerySchema,
+  adminUpdateAbuseReportSchema,
+} from '../validators/abuseReport.validator.js';
+import {
+  getAdminSafetyReportDetail,
+  getAdminSafetyReports,
+  patchAdminSafetyReport,
+} from '../controllers/abuseReport.controller.js';
 
 const router = Router();
 
@@ -117,6 +128,54 @@ router.get(
   requireFeature('inventory'),
   validate(adminInventoryQuerySchema, 'query'),
   getAdminInventoryOverview
+);
+
+// Part 6: Ratings Moderation & Safety / Abuse Reports
+router.get(
+  '/ratings',
+  requireFeature('ratings'),
+  validate(adminRatingsQuerySchema, 'query'),
+  getAdminRatings
+);
+router.patch(
+  '/ratings/:id/hide',
+  requireFeature('ratings'),
+  validate(hideRatingSchema),
+  hideAdminRating
+);
+router.get(
+  '/abuse-reports',
+  requireFeature('abuseReports'),
+  validate(adminAbuseReportsQuerySchema, 'query'),
+  getAdminSafetyReports
+);
+router.get(
+  '/abuse-reports/:id',
+  requireFeature('abuseReports'),
+  getAdminSafetyReportDetail
+);
+router.patch(
+  '/abuse-reports/:id',
+  requireFeature('abuseReports'),
+  validate(adminUpdateAbuseReportSchema),
+  patchAdminSafetyReport
+);
+router.get(
+  '/safety-reports',
+  requireFeature('abuseReports'),
+  validate(adminAbuseReportsQuerySchema, 'query'),
+  getAdminSafetyReports
+);
+router.get(
+  '/safety-reports/:id',
+  requireFeature('abuseReports'),
+  getAdminSafetyReportDetail
+);
+router.patch(
+  '/safety-reports/:id',
+  requireFeature('abuseReports'),
+  validate(adminUpdateAbuseReportSchema),
+  patchAdminSafetyReport
 );
 router.get('/custody/:medicineId', getAdminCustodyTrace);
 router.post('/custody/verify', verifyAllCustodyChains);

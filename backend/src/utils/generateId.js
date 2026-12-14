@@ -67,6 +67,14 @@ export const generatePickupCode = async (session = null) => {
   return generateSequentialId('PKP', session);
 };
 
+/**
+ * Generate a unique safety/abuse report code: ABR-YYYY-000001
+ * @param {import('mongoose').ClientSession} [session]
+ */
+export const generateAbuseReportCode = async (session = null) => {
+  return generateSequentialId('ABR', session);
+};
+
 export default {
   generateSequentialId,
   generateDonationCode,
@@ -74,4 +82,5 @@ export default {
   generateClaimCode,
   generateTransferCode,
   generatePickupCode,
+  generateAbuseReportCode,
 };

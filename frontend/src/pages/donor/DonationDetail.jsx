@@ -58,6 +58,8 @@ import MapViewSwitch from '../../components/maps/MapViewSwitch';
 import RadiusSelector from '../../components/matching/RadiusSelector';
 import DistanceBadge from '../../components/matching/DistanceBadge';
 import SelectedNgoDrawer from '../../components/matching/SelectedNgoDrawer';
+import OrgRatingBadge from '../../components/safety/OrgRatingBadge';
+import ReportProblemButton from '../../components/safety/ReportProblemButton';
 import usePublicConfig from '../../hooks/usePublicConfig';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -462,6 +464,14 @@ export default function DonationDetail() {
               <span>{t('detail.cancelDonation')}</span>
             </Button>
           )}
+
+          <ReportProblemButton
+            targetType="donation"
+            targetId={donation._id}
+            defaultCategory="other"
+            size="sm"
+            variant="outline"
+          />
         </div>
       </div>
 
@@ -680,6 +690,10 @@ export default function DonationDetail() {
                               <p className="text-[11px] text-slate-500 capitalize mt-0.5">
                                 {org.type?.replace(/_/g, ' ')} • {org.city}
                               </p>
+                              <OrgRatingBadge
+                                ratingSummary={org.ratingSummary}
+                                className="mt-1.5"
+                              />
                             </div>
                           ))
                         )}

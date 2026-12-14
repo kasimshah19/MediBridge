@@ -24,6 +24,8 @@ import publicRoutes from './public.routes.js';
 import expiryRoutes from './expiry.routes.js';
 import forecastRoutes from './forecast.routes.js';
 import inventoryRoutes from './inventory.routes.js';
+import ratingRoutes from './rating.routes.js';
+import abuseReportRoutes from './abuseReport.routes.js';
 import internalRoutes from './internal.routes.js';
 
 const router = Router();
@@ -55,6 +57,9 @@ router.use('/public', publicRoutes);
 router.use('/expiry', expiryRoutes);
 router.use('/forecast', forecastRoutes);
 router.use('/inventory', inventoryRoutes);
+router.use('/ratings', ratingRoutes);
+router.use('/abuse-reports', abuseReportRoutes);
+router.use('/safety-reports', abuseReportRoutes);
 router.use('/internal', internalRoutes);
 
 export default router;

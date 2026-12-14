@@ -1181,5 +1181,99 @@
       "writtenOff": "राइट-ऑफ़",
       "expiredStock": "समाप्त स्टॉक"
     }
+  },
+  "safety": {
+    "pageTitle": "सुरक्षा रिपोर्ट और रेटिंग मॉडरेशन",
+    "title": "सुरक्षा रिपोर्ट और रेटिंग मॉडरेशन",
+    "subtitle": "सुरक्षा रिपोर्ट और रेटिंग मॉडरेशन की गोपनीय मानवीय समीक्षा। स्थिति बदलने से कोई स्वचालित कार्रवाई नहीं होती।",
+    "tabs": {
+      "reports": "सुरक्षा रिपोर्ट",
+      "ratings": "रेटिंग मॉडरेशन"
+    },
+    "stats": {
+      "open": "खुली रिपोर्ट",
+      "inReview": "समीक्षाधीन",
+      "urgentOpen": "अत्यावश्यक सक्रिय",
+      "resolved": "निस्तारित / खारिज"
+    },
+    "ratingStats": {
+      "total": "कुल रेटिंग",
+      "donorToOrg": "दाता → NGO",
+      "ngoToDonor": "NGO → दाता (निजी)",
+      "hidden": "मॉडरेटेड (छिपी हुई)"
+    },
+    "filters": {
+      "all": "सभी",
+      "status": "स्थिति",
+      "category": "श्रेणी",
+      "targetType": "लक्ष्य",
+      "visibility": "दृश्यता",
+      "direction": "दिशा"
+    },
+    "statuses": {
+      "open": "खुली",
+      "in_review": "समीक्षाधीन",
+      "resolved": "सुलझाई गई",
+      "dismissed": "खारिज"
+    },
+    "targets": {
+      "user": "उपयोगकर्ता",
+      "organization": "संगठन",
+      "donation": "दान",
+      "claim": "दावा",
+      "transfer": "हस्तांतरण",
+      "pickup": "पिकअप",
+      "rating": "रेटिंग"
+    },
+    "visibility": {
+      "visible": "दृश्यमान",
+      "hidden": "छिपी हुई"
+    },
+    "directions": {
+      "donor_to_org": "दाता → NGO",
+      "ngo_to_donor": "NGO → दाता (केवल एडमिन)"
+    },
+    "urgentBadge": "अत्यावश्यक समीक्षा",
+    "reportedBy": "{{name}} ({{role}}) द्वारा रिपोर्ट किया गया",
+    "notesCount": "{{count}} आंतरिक नोट",
+    "inspectReport": "जांचें",
+    "emptyReports": "वर्तमान फ़िल्टर से कोई सुरक्षा रिपोर्ट मेल नहीं खाती।",
+    "emptyRatings": "वर्तमान फ़िल्टर से कोई रेटिंग मेल नहीं खाती।",
+    "loadError": "सुरक्षा रिपोर्ट लोड नहीं हो सकीं।",
+    "ratingsLoadError": "रेटिंग लोड नहीं हो सकीं।",
+    "detailError": "सुरक्षा रिपोर्ट विवरण लोड नहीं हो सका।",
+    "detailDrawerTitle": "सुरक्षा रिपोर्ट विवरण",
+    "passiveReviewNote": "केवल मानवीय समीक्षा: इस रिपोर्ट को अपडेट करने से खाते निलंबित नहीं होते और जोखिम स्कोर नहीं बदलता।",
+    "ngoToDonorConfidentialNote": "NGO → दाता रेटिंग गोपनीय हैं और केवल एडमिन को दिखती हैं। ये जोखिम स्कोर, मिलान या स्वीकृति को प्रभावित नहीं करतीं।",
+    "reporterHeading": "रिपोर्टकर्ता",
+    "targetAccountHeading": "संबंधित पक्ष / संगठन",
+    "descriptionHeading": "रिपोर्ट विवरण",
+    "links": {
+      "users": "उपयोगकर्ता खोलें",
+      "organizations": "संगठन खोलें",
+      "matching": "मिलान खोलें",
+      "donations": "दान खोलें"
+    },
+    "updateStatusLabel": "समीक्षा स्थिति अपडेट करें",
+    "internalNoteLabel": "आंतरिक एडमिन नोट जोड़ें (वैकल्पिक)",
+    "internalNotePlaceholder": "जांच निष्कर्ष या अगले कदम लिखें (केवल एडमिन)...",
+    "saveUpdate": "समीक्षा अपडेट सहेजें",
+    "provideStatusOrNote": "सहेजने से पहले स्थिति बदलें या नोट लिखें।",
+    "reportUpdated": "सुरक्षा रिपोर्ट अपडेट की गई।",
+    "updateError": "सुरक्षा रिपोर्ट अपडेट नहीं हो सकी।",
+    "internalNotesHeading": "आंतरिक एडमिन नोट्स",
+    "historyHeading": "समीक्षा इतिहास",
+    "hideAction": "रेटिंग छिपाएं",
+    "unhideAction": "रेटिंग बहाल करें",
+    "hideModalTitle": "सार्वजनिक / NGO दृश्य से रेटिंग छिपाएं",
+    "unhideModalTitle": "रेटिंग दृश्यता बहाल करें",
+    "reasonLabel": "मॉडरेशन कारण (न्यूनतम 5 अक्षर)",
+    "reasonPlaceholder": "यह रेटिंग क्यों छिपाई जा रही है लिखें...",
+    "unhideConfirmText": "रेटिंग बहाल करने से न्यूनतम सीमा पूरी होने पर यह पुनः संगठन औसत में शामिल होगी।",
+    "reasonRequired": "कृपया कम से कम 5 अक्षरों का कारण दर्ज करें।",
+    "ratingHidden": "रेटिंग छिपाई गई और संगठन औसत पुनः गणना की गई।",
+    "ratingUnhidden": "रेटिंग बहाल की गई और संगठन औसत पुनः गणना की गई।",
+    "moderationError": "रेटिंग दृश्यता अपडेट नहीं हो सकी।",
+    "hiddenReasonLabel": "छिपाने का कारण: {{reason}}"
   }
 }

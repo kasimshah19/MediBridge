@@ -41,7 +41,11 @@
     "inventoryStockStat": "स्टॉक इकाइयाँ: {{count}}",
     "inventoryExpiringStat": "≤30 दिनों में समाप्त: {{count}}",
     "inventoryDispensedStat": "इस माह वितरित: {{count}}",
-    "openInventoryBtn": "इन्वेंटरी प्रबंधित करें"
+    "openInventoryBtn": "इन्वेंटरी प्रबंधित करें",
+    "tabs": {
+      "overview": "सारांश",
+      "feedback": "फ़ीडबैक"
+    }
   },
   "forecast": {
     "pageTitle": "मांग पूर्वानुमान",
@@ -675,5 +679,16 @@
       "practitionerRequired": "चिकित्सक निगरानी पुष्टि आवश्यक है।",
       "invalidQuantity": "उपलब्ध स्टॉक के भीतर मान्य मात्रा दर्ज करें।"
     }
+  },
+  "feedback": {
+    "loadError": "संगठन का फ़ीडबैक लोड नहीं हो सका।",
+    "title": "दाता फ़ीडबैक सारांश",
+    "privacyNote": "दाता रेटिंग गुमनाम रूप से संकलित की जाती हैं। दाता की पहचान और ट्रांसफर कोड कभी नहीं दिखाए जाते।",
+    "belowThresholdTitle": "{{min}} में से {{count}} रेटिंग प्राप्त हुईं",
+    "thresholdExplanation": "दाता की गोपनीयता के लिए, कम से कम {{min}} दृश्यमान रेटिंग मिलने तक औसत, टैग और टिप्पणियां छिपी रहती हैं।",
+    "tagSummaryTitle": "मुख्य फ़ीडबैक टैग",
+    "commentsTitle": "गुमनाम टिप्पणियां",
+    "anonymousLabel": "गुमनाम दाता फ़ीडबैक",
+    "noCommentsYet": "अभी तक रेटिंग के साथ कोई लिखित टिप्पणी नहीं आई है।"
   }
 }

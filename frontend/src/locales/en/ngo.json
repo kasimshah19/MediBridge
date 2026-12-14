@@ -41,7 +41,11 @@
     "inventoryStockStat": "Units in stock: {{count}}",
     "inventoryExpiringStat": "Expiring ≤30d: {{count}}",
     "inventoryDispensedStat": "Dispensed this month: {{count}}",
-    "openInventoryBtn": "Manage inventory"
+    "openInventoryBtn": "Manage inventory",
+    "tabs": {
+      "overview": "Overview",
+      "feedback": "Feedback"
+    }
   },
   "forecast": {
     "pageTitle": "Demand Forecast",
@@ -675,5 +679,16 @@
       "practitionerRequired": "Practitioner supervision confirmation is required.",
       "invalidQuantity": "Enter a valid quantity within available stock."
     }
+  },
+  "feedback": {
+    "loadError": "Unable to load organization feedback.",
+    "title": "Donor feedback summary",
+    "privacyNote": "Donor ratings are aggregated anonymously. Donor identities and transfer references are never shown.",
+    "belowThresholdTitle": "{{count}} of {{min}} ratings collected",
+    "thresholdExplanation": "To protect donor anonymity, your average rating, tags, and comments stay hidden until at least {{min}} visible ratings are received.",
+    "tagSummaryTitle": "Common feedback tags",
+    "commentsTitle": "Anonymous comments",
+    "anonymousLabel": "Anonymous donor feedback",
+    "noCommentsYet": "No written comments accompanied the submitted ratings yet."
   }
 }

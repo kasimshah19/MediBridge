@@ -135,6 +135,10 @@ export const getPublicConfig = asyncHandler(async (_req, res) => {
         handoverReminderDays: env.HANDOVER_REMINDER_DAYS || 3,
         handoverAutoCancelDays: env.HANDOVER_AUTO_CANCEL_DAYS || 14,
         rememberMeDays: env.REMEMBER_ME_DAYS || 30,
+        ratingMinPublic: env.RATING_MIN_PUBLIC ?? 3,
+        ratingWindowDays: env.RATING_WINDOW_DAYS ?? 14,
+        ratingEditHours: env.RATING_EDIT_WINDOW_HOURS ?? 24,
+        abuseReportDailyLimit: env.ABUSE_REPORT_DAILY_LIMIT ?? 5,
         forecast: {
           minMonths: env.FORECAST_MIN_MONTHS,
           minWeeks: env.FORECAST_MIN_WEEKS,

@@ -24,6 +24,7 @@ import {
   ShieldAlert,
   Bell,
   Boxes,
+  Flag,
 } from 'lucide-react';
 import { useAuth, getDashboardPathForUser } from '../../context/AuthContext';
 import { useFeatureEnabled } from '../../hooks/usePublicConfig';
@@ -70,6 +71,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
       { name: t('nav.analytics'), path: '/admin/analytics', icon: BarChart3, active: location.pathname.startsWith('/admin/analytics') },
       { name: t('nav.demandForecast'), path: '/admin/forecast', icon: BarChart3, active: location.pathname.startsWith('/admin/forecast') },
       { name: t('nav.riskMonitor'), path: '/admin/risk', icon: ShieldAlert, active: location.pathname.startsWith('/admin/risk') },
+      { name: t('nav.safetyReports'), path: '/admin/safety', icon: Flag, active: location.pathname.startsWith('/admin/safety') },
       { name: t('nav.reports'), path: '/admin/reports', icon: FileSpreadsheet, active: location.pathname.startsWith('/admin/reports') },
       { name: t('nav.users'), path: '/admin/users', icon: Users, active: location.pathname.startsWith('/admin/users') },
       { name: t('nav.organizations'), path: '/admin/organizations', icon: Building2, active: location.pathname.startsWith('/admin/organizations') },

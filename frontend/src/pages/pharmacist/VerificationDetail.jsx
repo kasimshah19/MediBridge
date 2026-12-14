@@ -26,6 +26,7 @@ import ItemReviewCard from '../../components/verification/ItemReviewCard';
 import VerificationPanel from '../../components/verification/VerificationPanel';
 import RiskBadge from '../../components/risk/RiskBadge';
 import RiskSignalList from '../../components/risk/RiskSignalList';
+import ReportProblemButton from '../../components/safety/ReportProblemButton';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { getApiErrorMessage } from '../../utils/apiError';
 
@@ -205,10 +206,19 @@ export default function VerificationDetail() {
           </p>
         </div>
 
-        {/* Declarations confirmation pill */}
-        <div className="flex items-center gap-2 bg-teal-50 border border-teal-200/80 px-3 py-1.5 rounded-xl text-xs text-teal-900">
-          <ShieldCheck size={16} className="text-primary-700 flex-shrink-0" />
-          <span>{t('detail.sealedBadge')}</span>
+        {/* Declarations confirmation & safety report */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 bg-teal-50 border border-teal-200/80 px-3 py-1.5 rounded-xl text-xs text-teal-900">
+            <ShieldCheck size={16} className="text-primary-700 flex-shrink-0" />
+            <span>{t('detail.sealedBadge')}</span>
+          </div>
+          <ReportProblemButton
+            targetType="donation"
+            targetId={donation._id}
+            defaultCategory="unsafe_or_fake_medicine"
+            size="sm"
+            variant="outline"
+          />
         </div>
       </div>
 

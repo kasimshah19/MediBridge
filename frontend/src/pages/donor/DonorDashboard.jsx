@@ -24,6 +24,7 @@ import StatusBadge from '../../components/common/StatusBadge';
 import ExpiryCountdown from '../../components/common/ExpiryCountdown';
 import PriorityChip from '../../components/common/PriorityChip';
 import UpcomingPickupsCard from '../../components/handover/UpcomingPickupsCard';
+import PendingRatingsBanner from '../../components/safety/PendingRatingsBanner';
 import { getMyDonations, getMyDonationsSummary } from '../../api/donation.api';
 import { getExpiryItems } from '../../api/expiry.api';
 import { getMyAuditLogs } from '../../api/user.api';
@@ -124,6 +125,7 @@ export default function DonorDashboard() {
           </Button>
         </div>
       )}
+      <PendingRatingsBanner role="donor" />
       {summary?.needsResponse > 0 && (
         <div className="bg-[#FFFBEB] border border-[#B45309]/25 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">

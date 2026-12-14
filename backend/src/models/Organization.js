@@ -202,6 +202,19 @@ const organizationSchema = new mongoose.Schema(
       unique: true, // One organization per NGO user
       index: true,
     },
+    ratingSummary: {
+      avg: {
+        type: Number,
+        default: 0,
+        min: 0,
+        max: 5,
+      },
+      count: {
+        type: Number,
+        default: 0,
+        min: 0,
+      },
+    },
   },
   {
     timestamps: true,

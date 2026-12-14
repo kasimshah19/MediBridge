@@ -23,7 +23,11 @@
     "expiry_expired": "Expired items",
     "claim_received": "Claims & matches",
     "handover_reminder": "Handovers",
-    "system": "System & security"
+    "system": "System & security",
+    "rating_requested": "Rating reminders",
+    "rating_received": "Feedback updates",
+    "safety_report_new": "Safety reports",
+    "safety_report_update": "Safety review updates"
   },
   "loadErrorTitle": "Unable to load notifications",
   "loadErrorFallback": "The request failed. Please try again.",
@@ -228,5 +232,25 @@
     "title": "Inventory Stock Expired",
     "message_one": "{{orgName}}: {{count}} stock lot in your inventory has expired and can no longer be dispensed.",
     "message_other": "{{orgName}}: {{count}} stock lots in your inventory have expired and can no longer be dispensed."
+  },
+  "ratingRequested": {
+    "title": "Rate Your Completed Handover",
+    "message": "Your handover {{transferCode}} is complete. You can rate your experience within 14 days."
+  },
+  "ratingReceived": {
+    "title": "New Handover Feedback Received",
+    "message": "Your organization received new handover feedback. Anonymized feedback appears once at least 3 ratings are collected."
+  },
+  "safetyReportNew": {
+    "title": "Safety Report Received",
+    "message": "Your safety report ({{reportCode}}) has been received and queued for confidential administrator review."
+  },
+  "safetyReportUrgentAdmin": {
+    "title": "Urgent Safety Report Flagged",
+    "message": "Safety report {{reportCode}} requires priority administrator review."
+  },
+  "safetyReportUpdate": {
+    "title": "Safety Report Reviewed",
+    "message": "Your report ({{reportCode}}) was reviewed. Thank you."
   }
 }

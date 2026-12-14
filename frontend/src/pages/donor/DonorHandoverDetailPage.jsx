@@ -9,6 +9,8 @@ import TransferStatusBadge from '../../components/common/TransferStatusBadge';
 import ReceiptButton from '../../components/common/ReceiptButton';
 import HandoverPassPanel from '../../components/transfer/HandoverPassPanel';
 import PickupScheduleCard from '../../components/handover/PickupScheduleCard';
+import HandoverRatingCard from '../../components/safety/HandoverRatingCard';
+import ReportProblemButton from '../../components/safety/ReportProblemButton';
 import { getTransferById } from '../../api/transfer.api';
 import { formatPickupAddress } from '../../utils/format';
 import { usePageMeta } from '../../hooks/usePageMeta';
@@ -117,13 +119,22 @@ export const DonorHandoverDetailPage = () => {
             </p>
           </div>
 
-          {(isCompleted || transfer.status === 'partially_completed') && (
-            <ReceiptButton
-              transferId={transfer._id}
-              transferCode={transfer.transferCode}
-              variant="primary"
+          <div className="flex flex-wrap items-center gap-2">
+            {(isCompleted || transfer.status === 'partially_completed') && (
+              <ReceiptButton
+                transferId={transfer._id}
+                transferCode={transfer.transferCode}
+                variant="primary"
+              />
+            )}
+            <ReportProblemButton
+              targetType="transfer"
+              targetId={transfer._id}
+              defaultCategory="other"
+              size="sm"
+              variant="outline"
             />
-          )}
+          </div>
         </div>
 
         {/* Digital Handover Pass Section (live active, scanned, or completed receipt card) */}
@@ -142,6 +153,12 @@ export const DonorHandoverDetailPage = () => {
           transferCode={transfer.transferCode}
           transferStatus={transfer.status}
           role="donor"
+        />
+
+        <HandoverRatingCard
+          transferId={transfer._id}
+          transferStatus={transfer.status}
+          hasReceivedItem={(transfer.items || []).some((i) => i.status === 'received')}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

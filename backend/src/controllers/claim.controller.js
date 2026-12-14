@@ -11,6 +11,7 @@ import {
   getHandoverDetails as getHandoverDetailsService,
 } from '../services/claim.service.js';
 import { ROLES, CLAIM_STATUS, CLAIM_INITIATOR } from '../config/constants.js';
+import { sanitizePublicOrganizationSummary } from '../services/rating.service.js';
 
 /**
  * Create a new claim (NGO requesting from donation, or Donor offering to NGO).
@@ -183,17 +184,25 @@ export const getMyClaims = asyncHandler(async (req, res) => {
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limitNum)
-      .populate('organizationId', 'name type city state pincode')
+      .populate('organizationId', 'name type city state pincode ratingSummary')
       .populate('donationId', 'donationCode status location')
       .populate('donorId', 'name city state'),
     Claim.countDocuments(query),
   ]);
 
+  const safeClaims = claims.map((c) => {
+    const obj = c.toObject ? c.toObject() : { ...c };
+    if (obj.organizationId) {
+      obj.organizationId = sanitizePublicOrganizationSummary(obj.organizationId);
+    }
+    return obj;
+  });
+
   res.status(200).json(
     new ApiResponse(
       200,
       {
-        claims,
+        claims: safeClaims,
         pagination: {
           page: pageNum,
           limit: limitNum,
@@ -212,7 +221,7 @@ export const getMyClaims = asyncHandler(async (req, res) => {
  */
 export const getClaimById = asyncHandler(async (req, res) => {
   const claim = await Claim.findById(req.params.id)
-    .populate('organizationId', 'name type city state pincode servicesOffered')
+    .populate('organizationId', 'name type city state pincode servicesOffered ratingSummary')
     .populate('donationId', 'donationCode status location')
     .populate('donorId', 'name city state')
     .populate('requirementId', 'medicineName quantityNeeded urgency');
@@ -232,8 +241,13 @@ export const getClaimById = asyncHandler(async (req, res) => {
     throw new ApiError(403, 'You do not have permission to view this claim.');
   }
 
+  const safeClaim = claim.toObject ? claim.toObject() : { ...claim };
+  if (safeClaim.organizationId) {
+    safeClaim.organizationId = sanitizePublicOrganizationSummary(safeClaim.organizationId);
+  }
+
   res.status(200).json(
-    new ApiResponse(200, { claim }, 'Claim details retrieved.')
+    new ApiResponse(200, { claim: safeClaim }, 'Claim details retrieved.')
   );
 });
 

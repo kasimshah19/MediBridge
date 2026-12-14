@@ -181,6 +181,26 @@ const FALLBACK_TEMPLATES = {
     title: 'Inventory Stock Expired',
     message: `${orgName ? `${orgName}: ` : ''}${count ?? 0} stock lot${count === 1 ? '' : 's'} in your inventory ${count === 1 ? 'has' : 'have'} expired and can no longer be dispensed.`,
   }),
+  'notifications.ratingRequested': ({ transferCode }) => ({
+    title: 'Rate this handover',
+    message: `Handover ${transferCode || ''} is complete. You can optionally rate your experience within 14 days.`,
+  }),
+  'notifications.ratingReceived': () => ({
+    title: 'New feedback received',
+    message: 'Your organization received new handover feedback.',
+  }),
+  'notifications.safetyReportNew': ({ reportCode }) => ({
+    title: 'Safety report received',
+    message: `Thank you. Your report${reportCode ? ` (${reportCode})` : ''} has been logged for review.`,
+  }),
+  'notifications.safetyReportUrgentAdmin': ({ reportCode }) => ({
+    title: 'Urgent safety report submitted',
+    message: `Urgent safety report ${reportCode || ''} requires review in the safety queue.`,
+  }),
+  'notifications.safetyReportUpdate': () => ({
+    title: 'Safety report update',
+    message: 'Your report was reviewed. Thank you.',
+  }),
 };
 
 function resolveEnglishFallback({ i18nKey, params, title, message }) {

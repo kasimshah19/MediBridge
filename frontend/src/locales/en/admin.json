@@ -1181,5 +1181,99 @@
       "writtenOff": "Written off",
       "expiredStock": "Expired stock"
     }
+  },
+  "safety": {
+    "pageTitle": "Safety Reports & Rating Moderation",
+    "title": "Safety reports & rating moderation",
+    "subtitle": "Confidential human review for safety reports and rating moderation. Reviewing or updating status never takes automated action.",
+    "tabs": {
+      "reports": "Safety reports",
+      "ratings": "Ratings moderation"
+    },
+    "stats": {
+      "open": "Open reports",
+      "inReview": "In review",
+      "urgentOpen": "Urgent active",
+      "resolved": "Resolved / dismissed"
+    },
+    "ratingStats": {
+      "total": "Total ratings",
+      "donorToOrg": "Donor → NGO",
+      "ngoToDonor": "NGO → Donor (private)",
+      "hidden": "Moderated (hidden)"
+    },
+    "filters": {
+      "all": "All",
+      "status": "Status",
+      "category": "Category",
+      "targetType": "Target",
+      "visibility": "Visibility",
+      "direction": "Direction"
+    },
+    "statuses": {
+      "open": "Open",
+      "in_review": "In review",
+      "resolved": "Resolved",
+      "dismissed": "Dismissed"
+    },
+    "targets": {
+      "user": "User",
+      "organization": "Organization",
+      "donation": "Donation",
+      "claim": "Claim",
+      "transfer": "Transfer",
+      "pickup": "Pickup",
+      "rating": "Rating"
+    },
+    "visibility": {
+      "visible": "Visible",
+      "hidden": "Hidden"
+    },
+    "directions": {
+      "donor_to_org": "Donor → NGO",
+      "ngo_to_donor": "NGO → Donor (admin only)"
+    },
+    "urgentBadge": "Urgent review",
+    "reportedBy": "Reported by {{name}} ({{role}})",
+    "notesCount": "{{count}} internal note(s)",
+    "inspectReport": "Inspect",
+    "emptyReports": "No safety reports match the current filters.",
+    "emptyRatings": "No ratings match the current filters.",
+    "loadError": "Could not load safety reports.",
+    "ratingsLoadError": "Could not load ratings.",
+    "detailError": "Could not load safety report details.",
+    "detailDrawerTitle": "Safety report details",
+    "passiveReviewNote": "Human-only review: updating this report logs notes and notifies the reporter generically without suspending accounts or changing risk scores.",
+    "ngoToDonorConfidentialNote": "NGO → donor ratings are confidential and visible only to admins. They never affect donor risk scores, matching, or approvals.",
+    "reporterHeading": "Reporter",
+    "targetAccountHeading": "Related party / organization",
+    "descriptionHeading": "Report description",
+    "links": {
+      "users": "Open Users",
+      "organizations": "Open Organizations",
+      "matching": "Open Matching",
+      "donations": "Open Donations"
+    },
+    "updateStatusLabel": "Update review status",
+    "internalNoteLabel": "Add internal admin note (optional)",
+    "internalNotePlaceholder": "Document findings or follow-up steps (admins only)...",
+    "saveUpdate": "Save review update",
+    "provideStatusOrNote": "Change status or add a note before saving.",
+    "reportUpdated": "Safety report updated.",
+    "updateError": "Could not update safety report.",
+    "internalNotesHeading": "Internal admin notes",
+    "historyHeading": "Review history",
+    "hideAction": "Hide rating",
+    "unhideAction": "Restore rating",
+    "hideModalTitle": "Hide rating from public / NGO view",
+    "unhideModalTitle": "Restore rating visibility",
+    "reasonLabel": "Moderation reason (minimum 5 characters)",
+    "reasonPlaceholder": "Explain why this rating is being hidden...",
+    "unhideConfirmText": "Restoring this rating includes it again in organization rating summaries once the minimum threshold is met.",
+    "reasonRequired": "Please enter a reason (at least 5 characters).",
+    "ratingHidden": "Rating hidden and organization average recomputed.",
+    "ratingUnhidden": "Rating restored and organization average recomputed.",
+    "moderationError": "Could not update rating visibility.",
+    "hiddenReasonLabel": "Hidden reason: {{reason}}"
   }
 }

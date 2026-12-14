@@ -174,7 +174,8 @@
     "inventoryOverview": "NGO Inventory",
     "auditLog": "Audit trail",
     "workspaceSection": "Workspace",
-    "roleToolsSection": "{{role}} tools"
+    "roleToolsSection": "{{role}} tools",
+    "safetyReports": "Safety reports"
   },
   "footer": {
     "description": "MediBridge connects medicine donors, licensed pharmacists, and non-profit healthcare clinics with documented batch screening and QR custody records.",
@@ -834,6 +835,72 @@
       "rescheduled": "Pickup moved to reschedule requested",
       "noShowReported": "No-show report recorded",
       "actionError": "Unable to update pickup schedule"
+    }
+  },
+  "ratings": {
+    "notEnoughRatings": "Not enough ratings yet",
+    "ratingCount": "{{count}} ratings",
+    "ratingCount_one": "{{count}} rating",
+    "ratingCount_other": "{{count}} ratings",
+    "cardTitle": "Handover feedback",
+    "donorSubtitle": "Share your handover experience with {{name}}.",
+    "ngoSubtitle": "Confidential donor handover note (visible only to MediBridge admins).",
+    "ngoPrivateAssessmentNote": "NGO → donor ratings are visible only to MediBridge administrators and never affect risk scores, matching, or approvals.",
+    "editBtn": "Edit rating",
+    "lockedBadge": "Locked after 24h",
+    "starsLabel": "Rating",
+    "starOptionAria": "Rate {{count}} out of 5 stars",
+    "tagsLabel": "Experience tags (optional)",
+    "tags": {
+      "on_time": "On time",
+      "polite": "Polite",
+      "clear_communication": "Clear communication",
+      "well_organized": "Well organized",
+      "medicines_as_described": "Medicines as described",
+      "late": "Late",
+      "unprepared": "Unprepared",
+      "unclear_communication": "Unclear communication",
+      "medicines_not_as_described": "Medicines not as described",
+      "no_show": "No-show"
+    },
+    "commentLabel": "Comment (optional, max 300 chars)",
+    "commentPlaceholder": "Share brief handover feedback without phone numbers or emails...",
+    "commentPrivacyHint": "Do not include phone numbers, emails, links, or ID numbers.",
+    "submittingBtn": "Saving...",
+    "submitBtn": "Submit rating",
+    "submitSuccess": "Thank you! Your handover rating was saved.",
+    "editSuccess": "Your rating was updated.",
+    "submitError": "Could not save rating.",
+    "submittedBanner": "You rated this handover {{stars}}/5 stars.",
+    "editableUntil": "Editable until {{deadline}} IST",
+    "pendingPromptTitle": "{{count}} completed handovers await your rating",
+    "pendingPromptTitle_one": "{{count}} completed handover awaits your rating",
+    "pendingPromptTitle_other": "{{count}} completed handovers await your rating",
+    "pendingPromptDesc": "Share feedback for {{code}} ({{counterparty}}).",
+    "rateHandoverBtn": "Rate handover"
+  },
+  "safetyReport": {
+    "buttonLabel": "Report a problem",
+    "modalTitle": "Report a safety or conduct problem",
+    "emergency112": "If anyone is in immediate danger, call 112.",
+    "confidentialNotice": "Reports are reviewed privately by MediBridge administrators. The reported party is not told who filed the report.",
+    "categoryLabel": "Issue category",
+    "descriptionLabel": "What happened? (minimum 20 characters)",
+    "descriptionPlaceholder": "Describe what happened clearly. MediBridge reference codes are fine, but do not include phone numbers, emails, links, or Aadhaar numbers...",
+    "privacyHint": "No phone numbers, emails, URLs, or personal IDs.",
+    "minLengthError": "Please write at least 20 characters explaining what happened.",
+    "submittingBtn": "Submitting...",
+    "submitBtn": "Submit safety report",
+    "submitSuccess": "Safety report {{code}} submitted. Thank you for helping keep MediBridge safe.",
+    "submitError": "Could not submit safety report.",
+    "categories": {
+      "no_show": "Missed handover / No-show",
+      "harassment": "Harassment or unsafe behaviour",
+      "asked_for_payment": "Asked for payment or money",
+      "unsafe_or_fake_medicine": "Unsafe, tampered, or suspected fake medicine",
+      "privacy_violation": "Privacy or data misuse",
+      "misleading_information": "Misleading listing or feedback",
+      "other": "Other safety concern"
     }
   }
 }

@@ -174,7 +174,8 @@
     "inventoryOverview": "एनजीओ साठा आढावा",
     "auditLog": "ऑडिट साखळी",
     "workspaceSection": "कार्यक्षेत्र",
-    "roleToolsSection": "{{role}} साधने"
+    "roleToolsSection": "{{role}} साधने",
+    "safetyReports": "सुरक्षा अहवाल"
   },
   "footer": {
     "description": "MediBridge औषध देणगीदार, परवानाधारक फार्मासिस्ट आणि सेवाभावी दवाखाने यांना दस्तऐवजीकृत बॅच तपासणी आणि QR ताबा नोंदींशी जोडते.",
@@ -834,6 +835,72 @@
       "rescheduled": "पिकअप वेळ बदलासाठी पाठवला",
       "noShowReported": "अनुपस्थिती तक्रार नोंदवली गेली",
       "actionError": "पिकअप वेळापत्रक अद्यतनित करता आले नाही"
+    }
+  },
+  "ratings": {
+    "notEnoughRatings": "अद्याप पुरेशा रेटिंग नाहीत",
+    "ratingCount": "{{count}} रेटिंग",
+    "ratingCount_one": "{{count}} रेटिंग",
+    "ratingCount_other": "{{count}} रेटिंग",
+    "cardTitle": "हस्तांतरण अभिप्राय",
+    "donorSubtitle": "{{name}} सोबतचा तुमचा हस्तांतरण अनुभव नोंदवा.",
+    "ngoSubtitle": "गोपनीय दाता हस्तांतरण नोंद (फक्त MediBridge प्रशासकांनाच दिसते).",
+    "ngoPrivateAssessmentNote": "NGO → दाता रेटिंग फक्त MediBridge प्रशासकांना दिसते आणि त्यामुळे जोखीम गुण, जुळणी किंवा मंजुरीवर कोणताही परिणाम होत नाही.",
+    "editBtn": "रेटिंग संपादित करा",
+    "lockedBadge": "24 तासांनंतर लॉक",
+    "starsLabel": "रेटिंग",
+    "starOptionAria": "5 पैकी {{count}} स्टार द्या",
+    "tagsLabel": "अनुभव टॅग (ऐच्छिक)",
+    "tags": {
+      "on_time": "वेळेवर",
+      "polite": "सौजन्यशील",
+      "clear_communication": "स्पष्ट संवाद",
+      "well_organized": "सुव्यवस्थित",
+      "medicines_as_described": "वर्णनाप्रमाणे औषधे",
+      "late": "उशीर झाला",
+      "unprepared": "तयारी अपूर्ण",
+      "unclear_communication": "अस्पष्ट संवाद",
+      "medicines_not_as_described": "औषधे वर्णनापेक्षा वेगळी",
+      "no_show": "गैरहजेरी"
+    },
+    "commentLabel": "टीप (ऐच्छिक, कमाल 300 अक्षरे)",
+    "commentPlaceholder": "फोन नंबर किंवा ईमेलशिवाय थोडक्यात अभिप्राय लिहा...",
+    "commentPrivacyHint": "फोन नंबर, ईमेल, लिंक किंवा ओळखपत्र क्रमांक टाकू नका.",
+    "submittingBtn": "जतन होत आहे...",
+    "submitBtn": "रेटिंग सबमिट करा",
+    "submitSuccess": "धन्यवाद! तुमची हस्तांतरण रेटिंग जतन झाली आहे.",
+    "editSuccess": "तुमची रेटिंग अद्यतनित केली आहे.",
+    "submitError": "रेटिंग जतन करता आली नाही.",
+    "submittedBanner": "तुम्ही या हस्तांतरणाला {{stars}}/5 स्टार दिले आहेत.",
+    "editableUntil": "{{deadline}} IST पर्यंत संपादन करण्यायोग्य",
+    "pendingPromptTitle": "{{count}} पूर्ण झालेली हस्तांतरणे तुमच्या रेटिंगच्या प्रतीक्षेत आहेत",
+    "pendingPromptTitle_one": "{{count}} पूर्ण झालेले हस्तांतरण तुमच्या रेटिंगच्या प्रतीक्षेत आहे",
+    "pendingPromptTitle_other": "{{count}} पूर्ण झालेली हस्तांतरणे तुमच्या रेटिंगच्या प्रतीक्षेत आहेत",
+    "pendingPromptDesc": "{{code}} ({{counterparty}}) साठी अभिप्राय नोंदवा.",
+    "rateHandoverBtn": "रेटिंग द्या"
+  },
+  "safetyReport": {
+    "buttonLabel": "समस्या नोंदवा",
+    "modalTitle": "सुरक्षा किंवा वर्तणूक समस्या नोंदवा",
+    "emergency112": "कोणीही तात्काळ धोक्यात असल्यास 112 वर कॉल करा.",
+    "confidentialNotice": "अहवालांची तपासणी MediBridge प्रशासक गोपनीयतेने करतात. तक्रार कोणी केली हे समोरच्या पक्षाला सांगितले जात नाही.",
+    "categoryLabel": "समस्येचा प्रकार",
+    "descriptionLabel": "काय घडले? (किमान 20 अक्षरे)",
+    "descriptionPlaceholder": "काय घडले ते स्पष्ट लिहा. MediBridge कोड चालतील, पण फोन नंबर, ईमेल, लिंक किंवा आधार क्रमांक लिहू नका...",
+    "privacyHint": "फोन नंबर, ईमेल, URL किंवा वैयक्तिक क्रमांक नकोत.",
+    "minLengthError": "कृपया काय घडले ते स्पष्ट करण्यासाठी किमान 20 अक्षरे लिहा.",
+    "submittingBtn": "सबमिट होत आहे...",
+    "submitBtn": "सुरक्षा अहवाल सबमिट करा",
+    "submitSuccess": "सुरक्षा अहवाल {{code}} नोंदवला गेला. MediBridge सुरक्षित ठेवल्याबद्दल धन्यवाद.",
+    "submitError": "सुरक्षा अहवाल सबमिट करता आला नाही.",
+    "categories": {
+      "no_show": "हस्तांतरण गैरहजेरी / नो-शो",
+      "harassment": "त्रास किंवा असुरक्षित वर्तणूक",
+      "asked_for_payment": "पैशांची किंवा शुल्काची मागणी",
+      "unsafe_or_fake_medicine": "असुरक्षित, उघडलेली किंवा संशयित बनावट औषधे",
+      "privacy_violation": "गोपनीयता किंवा माहितीचा गैरवापर",
+      "misleading_information": "दिशाभूल करणारी माहिती किंवा अभिप्राय",
+      "other": "इतर सुरक्षा समस्या"
     }
   }
 }

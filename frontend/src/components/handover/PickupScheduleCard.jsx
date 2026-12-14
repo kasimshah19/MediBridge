@@ -34,6 +34,7 @@ import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 import Spinner from '../ui/Spinner';
 import Modal from '../ui/Modal';
+import ReportProblemButton from '../safety/ReportProblemButton';
 
 const DURATION_OPTIONS = [30, 60, 90, 120, 180];
 const NO_SHOW_REASON_CODES = [
@@ -354,17 +355,24 @@ export default function PickupScheduleCard({
           </div>
         </div>
 
-        {compact && (
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            onClick={() => setShowBuilder((prev) => !prev)}
-          >
-            {showBuilder ? <ChevronUp className="w-3.5 h-3.5 mr-1" /> : <ChevronDown className="w-3.5 h-3.5 mr-1" />}
-            <span>{showBuilder ? t('pickup.collapse') : t('pickup.manageTime')}</span>
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          <ReportProblemButton
+            targetType="pickup"
+            targetId={pickup._id}
+            defaultCategory="no_show"
+          />
+          {compact && (
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              onClick={() => setShowBuilder((prev) => !prev)}
+            >
+              {showBuilder ? <ChevronUp className="w-3.5 h-3.5 mr-1" /> : <ChevronDown className="w-3.5 h-3.5 mr-1" />}
+              <span>{showBuilder ? t('pickup.collapse') : t('pickup.manageTime')}</span>
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Preferred time hint */}
