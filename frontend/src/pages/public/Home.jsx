@@ -20,13 +20,13 @@ import StatCard from '../../components/ui/StatCard';
 import Skeleton from '../../components/ui/Skeleton';
 import EmptyState from '../../components/ui/EmptyState';
 import Accordion from '../../components/ui/Accordion';
-import { getPublicStats, getPublicOrganizations } from '../../api/public.api';
+import { getPublicImpact, getPublicOrganizations } from '../../api/public.api';
 import useCountUp from '../../hooks/useCountUp';
 import usePageMeta from '../../hooks/usePageMeta';
 
-function AnimatedStat({ value, label }) {
+function AnimatedStat({ value, label, description }) {
   const animatedValue = useCountUp(value, 1200);
-  return <StatCard title={label} value={animatedValue} />;
+  return <StatCard title={label} value={animatedValue} description={description} />;
 }
 
 export default function Home() {
@@ -46,7 +46,7 @@ export default function Home() {
     setStatsLoading(true);
     setStatsError(false);
     try {
-      const res = await getPublicStats();
+      const res = await getPublicImpact(12);
       if (res?.success) {
         setStats(res.data);
       }
@@ -78,10 +78,11 @@ export default function Home() {
 
   const allStatsZero =
     stats &&
-    stats.verifiedOrganizations === 0 &&
-    stats.registeredDonors === 0 &&
-    stats.verifiedPharmacists === 0 &&
-    stats.citiesCovered === 0;
+    (stats.isZeroState ||
+      (stats.completedHandovers === 0 &&
+        stats.medicinesTransferredUnits === 0 &&
+        stats.verifiedOrganizations === 0 &&
+        stats.citiesCovered === 0));
 
   const faqItems = t('public:home.faqs', { returnObjects: true }) || [];
   const steps = t('public:home.steps', { returnObjects: true }) || [];
@@ -103,9 +104,15 @@ export default function Home() {
               {t('public:home.metricsSub')}
             </p>
           </div>
-          <Link to="/verify" className="text-sm font-medium text-[#0F766E] hover:underline">
-            {t('public:home.verifyMedicineLink')}
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/impact" className="text-sm font-medium text-[#0F766E] hover:underline inline-flex items-center gap-1">
+              <span>{t('public:home.viewImpactLink')}</span>
+              <ArrowRight size={14} strokeWidth={1.5} />
+            </Link>
+            <Link to="/verify" className="text-sm font-medium text-[#525252] hover:text-[#171717] hover:underline">
+              {t('public:home.verifyMedicineLink')}
+            </Link>
+          </div>
         </div>
 
         {statsLoading && (
@@ -140,18 +147,38 @@ export default function Home() {
                     {t('public:home.openRegDesc')}
                   </p>
                 </div>
-                <Link to="/register">
-                  <Button variant="primary" size="sm">
-                    {t('public:home.registerAccount')}
-                  </Button>
-                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link to="/impact">
+                    <Button variant="outline" size="sm">
+                      {t('public:home.viewImpactLink')}
+                    </Button>
+                  </Link>
+                  <Link to="/register">
+                    <Button variant="primary" size="sm">
+                      {t('public:home.registerAccount')}
+                    </Button>
+                  </Link>
+                </div>
               </Card>
             ) : (
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <AnimatedStat label={t('public:home.statOrganizations')} value={stats.verifiedOrganizations} />
-                <AnimatedStat label={t('public:home.statDonors')} value={stats.registeredDonors} />
-                <AnimatedStat label={t('public:home.statPharmacists')} value={stats.verifiedPharmacists} />
-                <AnimatedStat label={t('public:home.statCities')} value={stats.citiesCovered} />
+                <AnimatedStat
+                  label={t('public:home.statHandovers')}
+                  value={stats.completedHandovers}
+                />
+                <AnimatedStat
+                  label={t('public:home.statUnitsTransferred')}
+                  value={stats.medicinesTransferredUnits}
+                  description={t('public:home.statUnitsNote')}
+                />
+                <AnimatedStat
+                  label={t('public:home.statOrganizations')}
+                  value={stats.verifiedOrganizations}
+                />
+                <AnimatedStat
+                  label={t('public:home.statCities')}
+                  value={stats.citiesCovered}
+                />
               </div>
             )}
           </>

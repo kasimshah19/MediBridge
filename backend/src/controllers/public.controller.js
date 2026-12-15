@@ -26,6 +26,7 @@ import {
 } from '../services/push.service.js';
 import { verifyDigestUnsubscribeToken } from '../services/digest.service.js';
 import { getDigestDictionary } from '../i18n/digestDictionaries.js';
+import { getPublicImpactMetrics, formatImpactCsv } from '../services/impact.service.js';
 
 const BASE_PACKAGE_VERSION = (() => {
   try {
@@ -83,6 +84,36 @@ export const getPublicStats = asyncHandler(async (_req, res) => {
       'Public statistics retrieved successfully.'
     )
   );
+});
+
+/**
+ * Get privacy-safe real public impact aggregates and IST monthly series.
+ * Cached for 10 minutes, zero fake numbers, zero small-cell (<3) breakdowns.
+ * @route GET /api/public/impact
+ */
+export const getPublicImpact = asyncHandler(async (req, res) => {
+  const months = req.validated?.months ?? Number(req.query.months || 12);
+  const impact = await getPublicImpactMetrics({ months });
+
+  res.setHeader('Cache-Control', 'public, max-age=600');
+  res.status(200).json(
+    new ApiResponse(200, impact, 'Public impact aggregates retrieved successfully.')
+  );
+});
+
+/**
+ * Download injection-safe CSV of public impact aggregates and monthly IST series.
+ * @route GET /api/public/impact.csv
+ */
+export const downloadPublicImpactCsv = asyncHandler(async (req, res) => {
+  const months = req.validated?.months ?? Number(req.query.months || 12);
+  const impact = await getPublicImpactMetrics({ months });
+  const csv = formatImpactCsv(impact);
+
+  res.setHeader('Cache-Control', 'public, max-age=600');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="medibridge-public-impact.csv"');
+  res.status(200).send(csv);
 });
 
 /**

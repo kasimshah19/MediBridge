@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import {
   getPublicStats,
+  getPublicImpact,
+  downloadPublicImpactCsv,
   getPublicOrganizations,
   getPublicConfig,
   verifyMedicinePublic,
@@ -11,11 +13,26 @@ import { validate } from '../middleware/validate.middleware.js';
 import { requireFeature } from '../middleware/featureFlag.middleware.js';
 import { publicVerifyLimiter } from '../config/rateLimits.js';
 import { publicDisposalQuerySchema } from '../validators/disposal.validator.js';
+import { publicImpactQuerySchema } from '../validators/impact.validator.js';
 
 const router = Router();
 
 // Public routes (no authentication required)
 router.get('/stats', getPublicStats);
+router.get(
+  '/impact',
+  requireFeature('impactPublic'),
+  publicVerifyLimiter,
+  validate(publicImpactQuerySchema, 'query'),
+  getPublicImpact
+);
+router.get(
+  '/impact.csv',
+  requireFeature('impactPublic'),
+  publicVerifyLimiter,
+  validate(publicImpactQuerySchema, 'query'),
+  downloadPublicImpactCsv
+);
 router.get('/organizations', getPublicOrganizations);
 router.get('/config', getPublicConfig);
 router.get(

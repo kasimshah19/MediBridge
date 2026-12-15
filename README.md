@@ -266,6 +266,11 @@ MediBridge computes an explainable, 100% free rule-based heuristic **risk score*
   | Weekly | `FORECAST_MIN_WEEKS` (`8`) | `FORECAST_MIN_NONZERO_WEEKS` (`5`) | Returns `{ status: 'insufficient_data', progress: { have, need, unit: 'weeks' } }`; **zero forecast values or synthetic numbers rendered** |
 - **Advisory Only & Privacy:** Statistical estimates are read-only guidance that never modify approvals, matching, claims, or notifications. NGOs can only view their own organization (`403` for Donors/Pharmacists); city-level aggregates in `/api/admin/forecast/geo` hide cities with fewer than `FORECAST_MIN_CITY_CONTRIBUTORS` (`3`) distinct contributing organizations; zero donor PII or coordinates appear in any JSON response or CSV export (`=`, `+`, `-`, `@` cells neutralized).
 
+#### Public Impact Dashboard (`/impact`)
+
+- **Real, Privacy-Safe Aggregates (`GET /api/public/impact`, cached 10 minutes):** Exposes completed handovers, donor-declared medicine units transferred (`"Units as declared by donors"`), verified organizations, cities covered (only cities with `>= 3` contributing records), items safety-screened out (`auto_screening` + `pharmacist` + `receiving_org` receipt rejections without double counting), pharmacist verifications, average days from submission to handover (`null` until `>= 5` completed handovers), self-reported net dispensing units by verified organizations, self-declared safe disposals, and a zero-filled `Asia/Kolkata` (IST) monthly trend series from earliest real activity to today.
+- **No Fake Claims & Open Transparency:** Shows `"We are just getting started. Be among the first to join"` with registration/verify CTAs when empty, never estimates monetary rupee values or `"lives saved"`, never publishes city/organization breakdowns below `3` records, includes a `"How we count"` methodology accordion + `"X items were stopped before reaching a patient"` safety highlight, and supports copy-link sharing and formula-injection-safe CSV export (`GET /api/public/impact.csv` + client export).
+
 #### Authentication
 
 MediBridge issues signed JWTs stored in the `httpOnly` `mb_token` cookie (with `path=/`, `sameSite=lax`, `secure=true` in production, and no explicit `Domain` attribute so Vercel `/api` rewrites remain first-party).

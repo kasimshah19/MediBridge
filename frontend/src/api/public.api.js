@@ -24,8 +24,14 @@ export const getPublicConfig = async () => {
   return response.data;
 };
 
+export const getPublicImpact = async (months = 12) => {
+  const response = await api.get('/public/impact', { params: { months } });
+  return response.data;
+};
+
 export default {
   getPublicStats,
   getPublicOrganizations,
   getPublicConfig,
+  getPublicImpact,
 };

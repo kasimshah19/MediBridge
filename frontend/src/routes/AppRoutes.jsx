@@ -46,6 +46,7 @@ const Terms = lazyWithRetry(() => import('../pages/public/Terms'));
 const Privacy = lazyWithRetry(() => import('../pages/public/Privacy'));
 const VerifyPage = lazyWithRetry(() => import('../pages/public/VerifyPage'));
 const DisposalPage = lazyWithRetry(() => import('../pages/public/DisposalPage'));
+const ImpactPage = lazyWithRetry(() => import('../pages/public/ImpactPage'));
 
 const Login = lazyWithRetry(() => import('../pages/auth/Login'));
 const Register = lazyWithRetry(() => import('../pages/auth/Register'));
@@ -142,6 +143,7 @@ export default function AppRoutes() {
           <Route path="/verify" element={<VerifyPage />} />
           <Route path="/verify/:medicineId" element={<VerifyPage />} />
           <Route path="/disposal" element={<DisposalPage />} />
+          <Route path="/impact" element={<ImpactPage />} />
         </Route>
 
         {/* 2. Public-Only Auth Routes (Redirects to dashboard if signed in) */}

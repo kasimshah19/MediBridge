@@ -20,6 +20,7 @@ export default function Navbar() {
     { name: t('nav.howItWorks'), path: '/#how-it-works' },
     { name: t('nav.forNgos'), path: '/for-ngos' },
     { name: t('nav.verifyQr'), path: '/verify' },
+    { name: t('nav.impact'), path: '/impact' },
     { name: t('nav.about'), path: '/about' },
   ];
 
@@ -38,13 +39,13 @@ export default function Navbar() {
             <Logo size="md" />
           </div>
 
-          <nav className="hidden md:flex items-center gap-6" aria-label={t('nav.mainNavAria')}>
+          <nav className="hidden md:flex items-center gap-5 lg:gap-6" aria-label={t('nav.mainNavAria')}>
             {navLinks.map((item) =>
               item.path.startsWith('/#') ? (
                 <a
                   key={item.path}
                   href={item.path}
-                  className="text-sm font-normal text-[#525252] hover:text-[#171717] transition-colors"
+                  className="text-sm font-normal text-[#525252] hover:text-[#171717] transition-colors whitespace-nowrap"
                 >
                   {item.name}
                 </a>
@@ -53,7 +54,7 @@ export default function Navbar() {
                   key={item.path}
                   to={item.path}
                   className={cn(
-                    'text-sm transition-colors',
+                    'text-sm transition-colors whitespace-nowrap',
                     isActive(item.path)
                       ? 'text-[#171717] font-medium'
                       : 'text-[#525252] font-normal hover:text-[#171717]'

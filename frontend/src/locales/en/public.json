@@ -33,13 +33,17 @@
   "home": {
     "metaTitle": "Turn unused medicines into clinic supply",
     "metaDescription": "MediBridge connects verified medicine donors, licensed pharmacists, and non-profit clinics through pharmacist screening, geo-matched clinics, and QR chain of custody.",
-    "metricsHeading": "Live network metrics",
+    "metricsHeading": "Live platform impact",
     "metricsSub": "Counts synced directly from verified database records",
+    "viewImpactLink": "View public impact",
     "verifyMedicineLink": "Verify a medicine ID",
     "metricsError": "Unable to load live metrics",
-    "openRegTitle": "Network registrations are open",
+    "openRegTitle": "We are just getting started. Be among the first to join",
     "openRegDesc": "Join as a donor, licensed pharmacist, or verified non-profit clinic.",
     "registerAccount": "Register account",
+    "statHandovers": "Completed handovers",
+    "statUnitsTransferred": "Units transferred",
+    "statUnitsNote": "Units as declared by donors",
     "statOrganizations": "Verified organizations",
     "statDonors": "Registered donors",
     "statPharmacists": "Licensed pharmacists",
@@ -402,5 +406,88 @@
         "cta": "Onboard Your Organization"
       }
     ]
+  },
+  "impact": {
+    "metaTitle": "Public Impact Dashboard — MediBridge",
+    "metaDescription": "Verified public impact aggregates from MediBridge: completed handovers, donor-declared units transferred, safety screening rejections, and honest methodology.",
+    "badge": "Public Transparency",
+    "heading": "Public impact dashboard",
+    "subtitle": "Real aggregate counts compiled directly from MediBridge records. No estimated rupee values, no invented projections, and no personal data.",
+    "disabledTitle": "Public impact dashboard is disabled",
+    "disabledDesc": "This public transparency view is currently turned off in server configuration.",
+    "periodAria": "Select monthly trend window",
+    "monthsOption": "{{count}} months",
+    "shareAria": "Copy link to public impact dashboard",
+    "shareButton": "Copy link",
+    "downloadCsvAria": "Download impact aggregates as CSV",
+    "downloadCsv": "Download data (CSV)",
+    "linkCopiedToast": "Link copied to clipboard",
+    "copyFailedToast": "Could not copy link automatically",
+    "csvDownloadedToast": "Impact CSV downloaded",
+    "errorTitle": "Unable to load public impact data",
+    "errorDesc": "Please try again in a moment.",
+    "zeroTitle": "We are just getting started. Be among the first to join",
+    "zeroDesc": "No completed handovers or verified medicine redistributions are recorded yet. Every number on this page will come strictly from real platform activity.",
+    "zeroCtaRegister": "Register account",
+    "zeroCtaNgo": "Learn how NGOs join",
+    "zeroCtaVerify": "Verify a medicine ID",
+    "primarySectionTitle": "Verified platform impact totals",
+    "metricHandovers": "Completed handovers",
+    "metricHandoversNote": "Physical QR handovers confirmed complete by receiving organizations.",
+    "metricUnitsTransferred": "Medicine units transferred",
+    "donorDeclaredBadge": "Donor-declared",
+    "metricUnitsTransferredNote": "Units as declared by donors and accepted at physical receipt.",
+    "metricVerifiedOrgs": "Verified organizations",
+    "metricVerifiedOrgsNote": "NGOs and charitable clinics verified with document checks.",
+    "metricCitiesCovered": "Cities covered",
+    "metricCitiesCoveredNote": "Counted only when at least {{min}} contributing records exist in a city.",
+    "metricVerifications": "Pharmacist verifications",
+    "metricVerificationsNote": "Logged inspection decisions recorded by licensed pharmacists.",
+    "metricAvgDays": "Average days submit to handover",
+    "metricAvgDaysInsufficient": "Not enough data yet (needs {{min}}+ completed handovers)",
+    "daysValue": "{{days}} days",
+    "metricAvgDaysNote": "Calendar span from donation submission to completed physical handover.",
+    "metricDispensed": "Units dispensed by clinics",
+    "selfReportedBadge": "Self-reported",
+    "metricDispensedNote": "Self-reported net dispensing logged by verified organizations (after reversals).",
+    "metricDisposals": "Safe disposals logged",
+    "selfDeclaredBadge": "Self-declared",
+    "metricDisposalsNote": "Self-declared medicine disposal records submitted by users and clinics.",
+    "safetyStoppedHeading": "{{count}} items were stopped before reaching a patient",
+    "safetyStoppedSub": "Automated safety rules, pharmacist inspections, and clinic receipt checklists reject compromised or ineligible medicines.",
+    "safetyAuto": "Auto-screening rejections",
+    "safetyPharmacist": "Pharmacist rejections",
+    "safetyReceipt": "Rejected at handover receipt",
+    "chartHeading": "Monthly platform activity",
+    "chartSubtitleIst": "Zero-filled from first real activity to today (Asia/Kolkata IST)",
+    "seriesHandovers": "Completed handovers",
+    "seriesVerifications": "Pharmacist reviews",
+    "seriesScreenedOut": "Items stopped safely",
+    "noMonthlyData": "Not enough activity yet to draw a monthly chart.",
+    "methodologyHeading": "How we count",
+    "methodologySub": "Transparent definitions and privacy safeguards behind every metric shown above.",
+    "methodologyItems": [
+      {
+        "question": "Why are medicine quantities labelled 'units as declared by donors'?",
+        "answer": "Donors enter pack or unit counts during submission, and receiving organizations confirm whether the physical count matches at handover. Because strip or pack sizes differ by medicine, MediBridge reports raw donor-declared units rather than converting them into estimated rupee values or clinical doses."
+      },
+      {
+        "question": "What does 'self-reported' clinic dispensing and disposal mean?",
+        "answer": "Dispensing logs and safe-disposal entries are self-declared by verified partner organizations and donors in their workspace logs. MediBridge does not claim independent clinical audits beyond the logged entries and removes any reversed dispensing mistakes from the total."
+      },
+      {
+        "question": "Why does 'Cities covered' or 'Average days' sometimes show lower numbers or hide values?",
+        "answer": "To protect donor and clinic privacy, cities with fewer than 3 contributing records are suppressed from the public count, and no city or organization breakdown with fewer than 3 records is ever published. Average days from submission to handover remains hidden until at least 5 completed handovers exist."
+      },
+      {
+        "question": "How are safety rejections counted?",
+        "answer": "Every item rejected by automated screening (expired, short shelf life, loose tablets, injections, cold-chain, or controlled items), rejected during pharmacist inspection, or rejected by an NGO at physical receipt is counted once. Donor-initiated cancellations are excluded so the figure reflects safety checks."
+      },
+      {
+        "question": "Does MediBridge estimate rupee savings or lives saved?",
+        "answer": "No. MediBridge never displays invented monetary valuations, estimated rupee savings, or 'lives saved' claims."
+      }
+    ],
+    "generatedAtNote": "Snapshot generated in IST at {{timestamp}} (cached for up to 10 minutes; zero personal or confidential fields included)."
   }
 }

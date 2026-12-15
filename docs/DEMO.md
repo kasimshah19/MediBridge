@@ -228,3 +228,11 @@ flowchart LR
 1. **Honest Empty Public Directory & Guidance (`/disposal`):** Visit `/disposal` from the public footer before points exist and observe `"General guidance only. Follow your local authorities' rules."` paired with the honest empty state (`"No disposal points are listed yet in this area..."`).
 2. **Admin Curates & Audits Take-Back Points (`/admin/disposal-points`):** Sign in as Admin, open **Disposal points** in the sidebar, click **Add disposal point**, drop a pin on the map picker with address autofill, record **How this was verified** and **Last verified on** (showing 180-day re-verification reminders when older), and save.
 3. **Donor Self-Declared Disposal & Anonymized Admin Log:** Open any donation with a `rejected` or `expired` item on `/donor/donations/:id`, review the **Dispose safely** card, pick the nearby curated point, tick the confirmation checkbox, and submit to mint a `DSP-YYYY-XXXXXX` self-declared record (status transitions to `disposed`, `CUSTODY_EVENT_TYPES.DISPOSED` written), or optionally link a disposal record inside NGO Inventory **Write off**, then inspect **Admin → Disposal → Self-declared records** (`/admin/disposal`).
+
+---
+
+## Demo 14 — Public Impact Dashboard (`/impact` & Home Live Impact Strip)
+
+1. **Honest Zero-State Before Activity:** On a clean database, visit `/` or `/impact` and highlight `"We are just getting started. Be among the first to join"` with direct **Register account**, **Learn how NGOs join**, and **Verify a medicine ID** CTAs (zero placeholder numbers).
+2. **Real Platform Aggregates & Safety Rigor:** After completing donations and handovers, show the **Home** Live Impact strip updating from `/api/public/impact`, click **View public impact**, inspect count-up hero totals (`Donor-declared` units, `Self-reported` clinic dispensing, hidden `< 3` city cells), open **Safety rigor** (`"X items were stopped before reaching a patient"`), view the IST monthly bar chart, and expand **How we count** to explain honest measurement boundaries (zero estimated rupee or `"lives saved"` claims).
+3. **Share, Export CSV & Multi-Language:** Switch months (`6m`/`12m`/`24m`), click **Copy link**, click **Download data (CSV)** to save `medibridge-impact-12m.csv`, and toggle `English` / `हिन्दी` / `मराठी`.
