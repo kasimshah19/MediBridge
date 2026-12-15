@@ -84,6 +84,8 @@ This document provides a production deployment guide for **MediBridge** across M
 | `RATING_MIN_PUBLIC` / `RATING_WINDOW_DAYS` / `RATING_EDIT_WINDOW_HOURS` | `3` / `14` / `24` | Minimum public rating threshold, post-handover rating window, and edit window |
 | `ABUSE_REPORT_DAILY_LIMIT` | `5` | Maximum safety reports per user per IST day |
 | `DISPOSAL_POINT_STALE_DAYS` / `DISPOSAL_REMINDER_AFTER_DAYS` | `180` / `14` | Disposal point re-verification interval and donor reminder threshold |
+| `ASSIST_TIMEOUT_MS` | `300` | Timeout budget in ms for synchronous AI Assist hints |
+| `FEATURE_NAME_NORMALIZATION` / `FEATURE_DUP_WARNING` / `FEATURE_PHARMACIST_ASSIST` / `FEATURE_IMAGE_QUALITY` / `FEATURE_MATCH_RANKING` / `FEATURE_ROUTING_SUGGESTIONS` / `FEATURE_ANOMALY_ALERTS` / `FEATURE_LABEL_LANG` / `FEATURE_CATEGORIES` / `FEATURE_HELP_ASSISTANT` / `FEATURE_PHOTO_COMPARE` | `true` | Optional toggles for AI Assist Pack modules (`404` & UI hidden when `false`) |
 
 ---
 
@@ -169,3 +171,5 @@ Render free/starter tier spins down after 15 minutes of inactivity:
    Add a free monitor (e.g., [UptimeRobot](https://uptimerobot.com) or [BetterStack](https://betterstack.com)) pinging `https://medibridge-5n0o.onrender.com/api/health` every 10 minutes.
 2. **Graceful User Experience**:
    The MediBridge frontend includes built-in Axios interceptors and a `ServerWakingBanner` component that automatically detects 502/503/504 cold starts, shows an animated waking banner, and auto-retries requests every 5 seconds until the server responds.
+
+AI assists, human decides.

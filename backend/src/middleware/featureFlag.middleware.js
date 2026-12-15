@@ -14,6 +14,17 @@ export const FEATURE_ENV_KEYS = {
   abuseReports: 'FEATURE_ABUSE_REPORTS',
   disposal: 'FEATURE_DISPOSAL',
   impactPublic: 'FEATURE_IMPACT_PUBLIC',
+  nameNormalization: 'FEATURE_NAME_NORMALIZATION',
+  dupWarning: 'FEATURE_DUP_WARNING',
+  pharmacistAssist: 'FEATURE_PHARMACIST_ASSIST',
+  imageQuality: 'FEATURE_IMAGE_QUALITY',
+  matchRanking: 'FEATURE_MATCH_RANKING',
+  routingSuggestions: 'FEATURE_ROUTING_SUGGESTIONS',
+  anomalyAlerts: 'FEATURE_ANOMALY_ALERTS',
+  labelLang: 'FEATURE_LABEL_LANG',
+  categories: 'FEATURE_CATEGORIES',
+  helpAssistant: 'FEATURE_HELP_ASSISTANT',
+  photoCompare: 'FEATURE_PHOTO_COMPARE',
 };
 
 /**

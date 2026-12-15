@@ -113,6 +113,31 @@ services:
         value: "true"
       - key: FEATURE_IMPACT_PUBLIC
         value: "true"
+      # AI Assist Pack Feature Flags
+      - key: ASSIST_TIMEOUT_MS
+        value: "300"
+      - key: FEATURE_NAME_NORMALIZATION
+        value: "true"
+      - key: FEATURE_DUP_WARNING
+        value: "true"
+      - key: FEATURE_PHARMACIST_ASSIST
+        value: "true"
+      - key: FEATURE_IMAGE_QUALITY
+        value: "true"
+      - key: FEATURE_MATCH_RANKING
+        value: "true"
+      - key: FEATURE_ROUTING_SUGGESTIONS
+        value: "true"
+      - key: FEATURE_ANOMALY_ALERTS
+        value: "true"
+      - key: FEATURE_LABEL_LANG
+        value: "true"
+      - key: FEATURE_CATEGORIES
+        value: "true"
+      - key: FEATURE_HELP_ASSISTANT
+        value: "true"
+      - key: FEATURE_PHOTO_COMPARE
+        value: "true"
       # Web Push (optional; run "npm run push:keys" and set secrets in Render Dashboard)
       - key: VAPID_PUBLIC_KEY
         sync: false

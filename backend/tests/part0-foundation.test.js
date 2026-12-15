@@ -56,6 +56,17 @@ describe('Part 0: Feature Flags & Central Notification Refactor', () => {
       abuseReports: true,
       disposal: true,
       impactPublic: true,
+      nameNormalization: true,
+      dupWarning: true,
+      pharmacistAssist: true,
+      imageQuality: true,
+      matchRanking: true,
+      routingSuggestions: true,
+      anomalyAlerts: true,
+      labelLang: true,
+      categories: true,
+      helpAssistant: true,
+      photoCompare: true,
     });
 
     process.env.VAPID_PUBLIC_KEY = 'BTestPart0VapidKey0123456789ABCDEF';

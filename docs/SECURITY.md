@@ -137,3 +137,14 @@ Configured via `helmet` and custom Express middleware in `src/app.js`:
 | **Safety Reports (`abusereports`)** | No access (`401`) | Own submitted reports (`ABR-...`) & generic resolution status | Own submitted reports (`ABR-...`) | Own submitted reports (`ABR-...`) & safety action on claims/transfers | Full moderation desk (`/admin/safety`), internal notes, never leaks reporter to reported party |
 | **Safe Disposal (`disposalpoints`, `disposalrecords`)** | Active curated public facility fields only (no `verificationNotes`, no donor records) | Curated search + report bad info + own self-declared `DSP-...` records | Curated search + report bad info | Curated search + org write-off `DSP-...` records + report bad info | Curated CRUD (with `verificationNotes` & stale check) + anonymized donor `First Name (City)` summary |
 | **Public Impact (`/impact`)** | Platform aggregates only (`>= 3` cities, `>= 5` handovers for avg days, `0` PII/codes/coords) | Same public aggregates | Same public aggregates | Same public aggregates | Same public aggregates (full ops metrics stay behind Admin Analytics) |
+| **AI Assist Hints (Part 0+ Foundation)** | Disabled when user-scoped | Only logged-in user's own hints & own data | Hints without added donor PII beyond existing queue | Own org routing/ranking hints only | Full platform anomaly alerts without patient PII |
+
+---
+
+## 12. AI Assist Pack Privacy, Non-Automation & Non-Logging Policy (Part 0)
+
+- **Zero External Calls & Strict Scope Isolation:** All assistive modules execute locally using existing Node.js code, `sharp`, MongoDB aggregations, or on-device Tesseract — never external LLMs/APIs. Per-organization insights stay isolated to that organization and admin; pharmacist hints never add donor identity; any help assistant answers strictly from the logged-in user's own authorized scope.
+- **No Sensitive Log Payload:** `runAssistiveHint()` and structured Pino logs record only `assistLabel` and non-sensitive error categories — never medicine photos, raw OCR transcripts, or chat/question message bodies.
+- **Conservative Curated Data & Human Decision Boundary:** Clinical/pharmacological reference tables remain small, unambiguous, pharmacist-reviewed (`docs/REVIEW_NEEDED_AI_ASSIST.md`), free of dosing/medical advice, and strictly advisory (`"Automated hint. It can be wrong. A person always decides."`).
+
+AI assists, human decides.

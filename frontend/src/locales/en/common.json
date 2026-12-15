@@ -988,5 +988,11 @@
       "recordedHeading": "Self-declared disposal recorded ({{code}})",
       "recordedHint": "This log is self-declared for closure and custody transparency and is never verified or certified."
     }
+  },
+  "assist": {
+    "suggestionLabel": "Suggestion",
+    "hintLabel": "Hint",
+    "disclaimerTooltip": "Automated hint. It can be wrong. A person always decides.",
+    "moreInfoAria": "Explain automated hint"
   }
 }

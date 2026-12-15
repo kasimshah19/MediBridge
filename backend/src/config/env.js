@@ -235,6 +235,64 @@ const envSchema = z.object({
   // Part 7: Disposal / Take-Back Flow
   DISPOSAL_POINT_STALE_DAYS: z.string().optional().default('180').transform(Number),
   DISPOSAL_REMINDER_AFTER_DAYS: z.string().optional().default('14').transform(Number),
+
+  // AI Assist Pack Feature Flags (Part 0 foundation; all default true, disabled => 404 & UI hidden)
+  ASSIST_TIMEOUT_MS: z.string().optional().default('300').transform(Number),
+  FEATURE_NAME_NORMALIZATION: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_DUP_WARNING: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_PHARMACIST_ASSIST: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_IMAGE_QUALITY: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_MATCH_RANKING: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_ROUTING_SUGGESTIONS: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_ANOMALY_ALERTS: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_LABEL_LANG: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_CATEGORIES: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_HELP_ASSISTANT: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
+  FEATURE_PHOTO_COMPARE: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val !== 'false'),
 });
 
 const parsed = envSchema.safeParse(process.env);

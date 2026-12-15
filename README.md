@@ -214,6 +214,8 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | `RATING_MIN_PUBLIC` / `RATING_WINDOW_DAYS` / `RATING_EDIT_WINDOW_HOURS` | No | Public rating reveal threshold (`3`), post-handover rating window (`14`), and edit window (`24`) |
 | `ABUSE_REPORT_DAILY_LIMIT` | No | Daily safety reports allowed per user (`5`) |
 | `DISPOSAL_POINT_STALE_DAYS` / `DISPOSAL_REMINDER_AFTER_DAYS` | No | Take-back verification staleness threshold (`180`) and donor disposal reminder delay (`14`) |
+| `ASSIST_TIMEOUT_MS` | No | Maximum fail-safe timeout in ms for synchronous AI Assist hints (`300`) |
+| `FEATURE_NAME_NORMALIZATION` / `FEATURE_DUP_WARNING` / `FEATURE_PHARMACIST_ASSIST` / `FEATURE_IMAGE_QUALITY` / `FEATURE_MATCH_RANKING` / `FEATURE_ROUTING_SUGGESTIONS` / `FEATURE_ANOMALY_ALERTS` / `FEATURE_LABEL_LANG` / `FEATURE_CATEGORIES` / `FEATURE_HELP_ASSISTANT` / `FEATURE_PHOTO_COMPARE` | No | Modular toggles for AI Assist Pack hints (`true`; when `false`, routes return `404` and hint UI stays hidden) |
 
 ### Frontend (`frontend/.env`)
 
@@ -1157,3 +1159,17 @@ MediBridge was engineered and brought to production by a collaborative, cross-fu
 ## 📄 License
 
 This project is for educational and demonstration purposes. Distributed under the **MIT License**.
+
+---
+
+## 🧠 AI Assist Pack (Part 0 Foundation)
+
+MediBridge's **AI Assist Pack** adds free, deterministic, explainable assistive intelligence (`sharp`, MongoDB aggregations, pure-JS distance/statistics, and existing on-device Tesseract) with strict human control:
+
+- **What It Never Does:** Never calls paid APIs or external LLMs, never auto-approves, auto-rejects, or auto-blocks, never alters screening rules, pharmacist checklists, claim holds, handover proofs, or custody transitions, never invents clinical dosing/indications/advice, and never logs medicine photos, OCR text, or chat bodies.
+- **Fail-Safe & Timeout Guardrails:** Every assistive helper runs inside `runAssistiveHint()` (`ASSIST_TIMEOUT_MS=300`) so errors or timeouts gracefully omit the hint without ever interrupting submissions, reviews, matching, or handovers.
+- **Modular Feature Flags (all default `true`; exposed in `GET /api/public/config` `features`):**
+  - `FEATURE_NAME_NORMALIZATION`, `FEATURE_DUP_WARNING`, `FEATURE_PHARMACIST_ASSIST`, `FEATURE_IMAGE_QUALITY`, `FEATURE_MATCH_RANKING`, `FEATURE_ROUTING_SUGGESTIONS`, `FEATURE_ANOMALY_ALERTS`, `FEATURE_LABEL_LANG`, `FEATURE_CATEGORIES`, `FEATURE_HELP_ASSISTANT`, `FEATURE_PHOTO_COMPARE`.
+- **Pharmacist Review Requirement:** Reference datasets introduced across the AI Assist Pack require explicit sign-off in [`docs/REVIEW_NEEDED_AI_ASSIST.md`](docs/REVIEW_NEEDED_AI_ASSIST.md).
+
+AI assists, human decides.

@@ -251,3 +251,12 @@ flowchart LR
 | **4:15 – 5:00** | **Rating & Safety Report** on handover & `/admin/safety` | Submit donor -> NGO rating (hidden under `< 3` threshold), open **Report a problem** showing `"If anyone is in immediate danger, call 112."`, inspect Admin triage desk. |
 | **5:00 – 5:30** | **Safe Disposal & Curated Take-Back** on `/donor/donations/:id` & `/disposal` | Declare disposal on a rejected/expired item (`DSP-...`, `DISPOSED` custody event), then browse public curated `/disposal` directory + `"General guidance only"` banner. |
 | **5:30 – 6:00** | **Public Impact Dashboard** on `/` → `/impact` | Click Home Live Impact strip -> `/impact`, show count-up hero totals (`Donor-declared`, `Self-reported`), safety stop count, IST chart, **How we count** accordion, and CSV download. |
+
+---
+
+## Demo 16 — AI Assist Pack Overview (Fail-Safe Guardrails & Controls)
+
+1. **Feature Flag Parity (`/api/public/config`):** Inspect the `features` object in `GET /api/public/config` showing all 11 AI Assist toggles enabled by default (`nameNormalization`, `dupWarning`, `pharmacistAssist`, `imageQuality`, `matchRanking`, `routingSuggestions`, `anomalyAlerts`, `labelLang`, `categories`, `helpAssistant`, `photoCompare`).
+2. **Honest Human-First Labeling (`AssistHint`):** Show that every assistive element uses standardized `"Suggestion"` / `"Hint"` badges with the disclaimer *"Automated hint. It can be wrong. A person always decides."* — never modifying screening rules, checklists, or safety decisions.
+
+AI assists, human decides.
