@@ -20,6 +20,7 @@ import { getItemPhotoBlob } from '../../api/donation.api';
 import PriorityChip from '../common/PriorityChip';
 import ExpiryCountdown from '../common/ExpiryCountdown';
 import DecisionChip from './DecisionChip';
+import PharmacistAssistPanel from './PharmacistAssistPanel';
 import Lightbox from '../ui/Lightbox';
 import Button from '../ui/Button';
 import AssistHint from '../ui/AssistHint';
@@ -425,6 +426,16 @@ export default function ItemReviewCard({
                 <p className="text-xs text-text-muted italic">{t('verification.itemCard.noPhotos')}</p>
               )}
             </div>
+
+            {/* Part 4: Pharmacist On-Device Assist Panel (Compare form with photo) */}
+            {item.photos?.length > 0 && (
+              <PharmacistAssistPanel
+                item={item}
+                donationId={donationId}
+                photoUrls={photoUrls}
+                onZoomPhoto={(url) => setActiveLightboxSrc(url)}
+              />
+            )}
 
             {/* Previous Verification Rounds / Clarification History */}
             {item.previousVerifications?.length > 0 && (

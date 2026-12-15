@@ -154,6 +154,14 @@ export const duplicateCheckLimiter = createLimiter({
   customMessage: 'Too many duplicate checks. Please slow down your edits.',
 });
 
+// Pharmacist verification assist audit log (counts only): 60 per minute per user/IP
+export const assistAuditLimiter = createLimiter({
+  windowMs: 60 * 1000,
+  max: isProd ? 60 : 300,
+  keyGenerator: (req) => (req.user?._id ? `user:${req.user._id}` : String(req.ip)),
+  customMessage: 'Too many verification assist audit requests. Please slow down.',
+});
+
 export default {
   globalLimiter,
   authLimiter,
@@ -173,4 +181,5 @@ export default {
   forecastLimiter,
   medicineSuggestLimiter,
   duplicateCheckLimiter,
+  assistAuditLimiter,
 };

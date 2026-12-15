@@ -1,6 +1,8 @@
 import asyncHandler from '../middleware/asyncHandler.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import verificationService from '../services/verification.service.js';
+import AuditLog from '../models/AuditLog.js';
+import { AUDIT_ACTIONS } from '../config/constants.js';
 
 /**
  * 1. GET /api/verification/summary - Real dashboard statistics for the logged-in pharmacist.
@@ -113,6 +115,26 @@ export const getHistory = asyncHandler(async (req, res) => {
   res.status(200).json(new ApiResponse(200, result, 'Verification history retrieved successfully.'));
 });
 
+/**
+ * 8. POST /api/verification/assist-used - Optional counts-only audit event for pharmacist on-device OCR assist.
+ * Stores ONLY donationId & photoCount (never OCR text, photo data, or comparison contents).
+ */
+export const logAssistUsed = asyncHandler(async (req, res) => {
+  const { donationId, photoCount } = req.body;
+  await AuditLog.create({
+    userId: req.user._id,
+    action: AUDIT_ACTIONS.VERIFICATION_ASSIST_USED,
+    ip: req.ip || req.connection?.remoteAddress,
+    userAgent: req.headers['user-agent'],
+    meta: {
+      donationId,
+      ...(typeof photoCount === 'number' ? { photoCount } : {}),
+    },
+  });
+
+  res.status(200).json(new ApiResponse(200, { logged: true }, 'Assist usage recorded.'));
+});
+
 export default {
   getSummary,
   getQueue,
@@ -121,4 +143,5 @@ export default {
   release,
   decide,
   getHistory,
+  logAssistUsed,
 };

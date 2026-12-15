@@ -335,6 +335,66 @@
       "confirmApproveBtn": "मद स्वीकृत करें",
       "confirmRejectBtn": "अस्वीकृति की पुष्टि करें",
       "confirmMoreInfoBtn": "अनुरोध भेजें"
+    },
+    "assist": {
+      "title": "फ़ॉर्म की तुलना फ़ोटो से करें",
+      "readBtn": "फ़ोटो पढ़ें",
+      "rereadBtn": "फ़ोटो फिर से पढ़ें",
+      "cancelBtn": "पढ़ना रद्द करें",
+      "deviceOnlyNote": "डिवाइस पर Tesseract OCR आपके ब्राउज़र में अस्थायी रूप से अधिकतम 4 फ़ोटो पढ़ता है। कुछ भी सहेजा या बाहर भेजा नहीं जाता और जांच सूची/निर्णय नियम नहीं बदलते।",
+      "photoNum": "फ़ोटो {{num}}",
+      "readingProgress": "डिवाइस पर फ़ोटो पढ़े जा रहे हैं...",
+      "qualitySummary": "{{total}} में से {{flagged}} फ़ोटो में गुणवत्ता संकेत ({{flags}}) मिले — OCR पाठ अधूरा हो सकता है।",
+      "summaryLine": "{{match}} फ़ील्ड मेल खाते हैं, {{mismatch}} संभावित बेमेल, {{notFound}} नहीं मिले",
+      "unclearCount": "{{count}} अस्पष्ट",
+      "doubleCheckTitle": "दोबारा जांचने योग्य बिंदु",
+      "noHints": "नियम जांच में कोई अतिरिक्त विसंगति नहीं मिली।",
+      "possibleConfusion": "संभावित {{pairs}} पढ़ने की त्रुटि",
+      "zoomAria": "{{field}} के लिए फ़ोटो बड़ा करके देखें",
+      "statuses": {
+        "match": "मेल खाता है",
+        "mismatch": "संभावित बेमेल",
+        "not_found": "फ़ोटो में नहीं मिला",
+        "unclear": "अस्पष्ट"
+      },
+      "columns": {
+        "field": "फ़ील्ड",
+        "formValue": "फ़ॉर्म मान",
+        "photoReading": "फ़ोटो पाठ",
+        "status": "स्थिति",
+        "photo": "फ़ोटो"
+      },
+      "fields": {
+        "batch": "बैच संख्या",
+        "expiry": "समाप्ति तिथि",
+        "manufacturing": "निर्माण तिथि",
+        "name": "दवा का नाम",
+        "manufacturer": "निर्माता",
+        "medicineType": "दवा का रूप",
+        "packagingWords": "पैकेजिंग शब्द"
+      },
+      "hints": {
+        "batch_differs": {
+          "title": "बैच संख्या अलग है: फ़ॉर्म \"{{formValue}}\" बनाम फ़ोटो \"{{photoValue}}\"",
+          "tooltip": "ज़ूम की गई फ़ोटो में छपे बैच अक्षरों की सावधानी से जांच करें; O/0 और I/1 OCR में गलत पढ़े जा सकते हैं।"
+        },
+        "expiry_year_differs": {
+          "title": "समाप्ति वर्ष अलग है: फ़ॉर्म {{formYear}} बनाम फ़ोटो {{photoYear}}",
+          "tooltip": "निर्णय से पहले स्ट्रिप पर छपा EXP माह/वर्ष सीधे सत्यापित करें।"
+        },
+        "name_differs_normalized": {
+          "title": "दवा का नाम अलग है: फ़ॉर्म \"{{formValue}}\" बनाम फ़ोटो \"{{photoValue}}\"",
+          "tooltip": "सामान्यीकृत नाम मेल नहीं खा रहे; जांचें कि फ़ोटो इसी दवा का है।"
+        },
+        "type_word_contradiction": {
+          "title": "फ़ॉर्म में \"{{formType}}\" है लेकिन फ़ोटो में \"{{photoWord}}\" लिखा है",
+          "tooltip": "पैकेजिंग पर छपा रूप चयनित दवा प्रकार से भिन्न प्रतीत होता है।"
+        },
+        "restricted_keywords_unflagged": {
+          "title": "फ़ोटो में प्रतिबंधित/भंडारण शब्द ({{keywords}}) हैं जो फ़ॉर्म में नहीं दर्शाए गए",
+          "tooltip": "नीति नियमों के अनुसार लेबल पर शेड्यूल X/H, कोल्ड-चेन (2-8°C) या इंजेक्शन घोषणा की जांच करें।"
+        }
+      }
     }
   }
 }

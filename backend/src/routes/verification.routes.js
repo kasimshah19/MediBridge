@@ -2,10 +2,13 @@ import { Router } from 'express';
 import { protect } from '../middleware/auth.middleware.js';
 import { requireApprovedPharmacist } from '../middleware/role.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
+import { requireFeature } from '../middleware/featureFlag.middleware.js';
+import { assistAuditLimiter } from '../config/rateLimits.js';
 import {
   decisionSchema,
   queueQuerySchema,
   historyQuerySchema,
+  assistUsedSchema,
 } from '../validators/verification.validator.js';
 import {
   getSummary,
@@ -15,6 +18,7 @@ import {
   release,
   decide,
   getHistory,
+  logAssistUsed,
 } from '../controllers/verification.controller.js';
 
 const router = Router();
@@ -29,5 +33,12 @@ router.post('/donations/:id/claim', claim);
 router.post('/donations/:id/release', release);
 router.post('/items/:medicineId/decision', validate(decisionSchema), decide);
 router.get('/history', validate(historyQuerySchema, 'query'), getHistory);
+router.post(
+  '/assist-used',
+  requireFeature('pharmacistAssist'),
+  assistAuditLimiter,
+  validate(assistUsedSchema),
+  logAssistUsed
+);
 
 export default router;

@@ -76,3 +76,8 @@ export const historyQuerySchema = z.object({
   page: coercePage(1),
   limit: coerceLimit(10, 50),
 });
+
+export const assistUsedSchema = z.object({
+  donationId: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Valid donationId is required.'),
+  photoCount: z.number().int().min(1).max(10).optional(),
+});

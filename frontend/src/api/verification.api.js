@@ -73,6 +73,14 @@ export const getVerificationHistory = async (params = {}) => {
   return response.data;
 };
 
+/**
+ * 8. POST /api/verification/assist-used - Counts-only audit log when pharmacist runs on-device assist.
+ */
+export const logVerificationAssistUsed = async (payload) => {
+  const response = await api.post('/verification/assist-used', payload);
+  return response.data;
+};
+
 export default {
   getVerificationSummary,
   getVerificationQueue,
@@ -81,4 +89,5 @@ export default {
   releaseDonation,
   submitMedicineDecision,
   getVerificationHistory,
+  logVerificationAssistUsed,
 };

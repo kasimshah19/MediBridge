@@ -335,6 +335,66 @@
       "confirmApproveBtn": "Approve Item",
       "confirmRejectBtn": "Confirm Rejection",
       "confirmMoreInfoBtn": "Send Inquiry"
+    },
+    "assist": {
+      "title": "Compare form with photo",
+      "readBtn": "Read the photos",
+      "rereadBtn": "Re-read photos",
+      "cancelBtn": "Cancel read",
+      "deviceOnlyNote": "On-device Tesseract OCR reads up to 4 photos temporarily in your browser. Nothing is stored or shared externally, and checklist/decision rules never change.",
+      "photoNum": "Photo {{num}}",
+      "readingProgress": "Reading photos on device...",
+      "qualitySummary": "{{flagged}} of {{total}} photos were flagged by quality hints ({{flags}}) — OCR readings may be incomplete.",
+      "summaryLine": "{{match}} fields match, {{mismatch}} possible mismatch, {{notFound}} not found",
+      "unclearCount": "{{count}} unclear",
+      "doubleCheckTitle": "Things to double check",
+      "noHints": "No extra discrepancies detected by the rule check.",
+      "possibleConfusion": "Possible {{pairs}} reading confusion",
+      "zoomAria": "Inspect photo for {{field}}",
+      "statuses": {
+        "match": "Match",
+        "mismatch": "Possible mismatch",
+        "not_found": "Not found in photo",
+        "unclear": "Unclear"
+      },
+      "columns": {
+        "field": "Field",
+        "formValue": "Form value",
+        "photoReading": "Photo reading",
+        "status": "Status",
+        "photo": "Photo"
+      },
+      "fields": {
+        "batch": "Batch number",
+        "expiry": "Expiry date",
+        "manufacturing": "Mfg date",
+        "name": "Medicine name",
+        "manufacturer": "Manufacturer",
+        "medicineType": "Medicine type",
+        "packagingWords": "Packaging words"
+      },
+      "hints": {
+        "batch_differs": {
+          "title": "Batch number differs: form \"{{formValue}}\" vs photo \"{{photoValue}}\"",
+          "tooltip": "Compare stamped batch characters carefully in the zoomed photo; characters like O/0 and I/1 can be misread by OCR."
+        },
+        "expiry_year_differs": {
+          "title": "Expiry year differs: form {{formYear}} vs photo {{photoYear}}",
+          "tooltip": "Verify the printed EXP month/year directly on the strip before deciding."
+        },
+        "name_differs_normalized": {
+          "title": "Medicine name differs: form \"{{formValue}}\" vs photo \"{{photoValue}}\"",
+          "tooltip": "Normalized active/brand names differ beyond fuzzy tolerance; confirm the photo matches this listing."
+        },
+        "type_word_contradiction": {
+          "title": "Form says \"{{formType}}\" but photo text mentions \"{{photoWord}}\"",
+          "tooltip": "Dosage form words on the packaging appear to contradict the selected medicine type."
+        },
+        "restricted_keywords_unflagged": {
+          "title": "Photo text mentions restricted/storage terms ({{keywords}}) not reflected in form",
+          "tooltip": "Check Schedule X/H, cold-chain (2-8 C), or injectable declarations on the physical label against policy rules."
+        }
+      }
     }
   }
 }

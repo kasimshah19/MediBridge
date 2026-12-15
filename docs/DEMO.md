@@ -281,4 +281,11 @@ flowchart LR
 1. **Pre-OCR & Step 2 Non-Blocking Quality Warnings (`/donor/donate`):** Select a blurry or dim strip photo in **Scan from photo** or Step 2 photo upload — point out the immediate on-device `ImageQualityNotice` (`"Photo looks blurry — OCR text reading may be unreliable."` before OCR, zero layout shift slot in Step 2) offering **"Retake"** or **"Use anyway"** without ever blocking submission or OCR.
 2. **Pharmacist Quality Chip (`/pharmacist/verification`):** Upload a flagged photo via **"Use anyway"**, submit the donation, and open it in the Pharmacist Verification Panel to show the informational **"Photo may be blurry"** `AssistHint` chip underneath that photo thumbnail.
 
+---
+
+## Demo 20 — AI Assist Pack Part 4 (Pharmacist Assist Panel: Photo vs Form)
+
+1. **Manual On-Device Compare (`/pharmacist/verification/:id`):** Open a claimed donation, inspect the **Compare form with photo** panel inside `ItemReviewCard` (showing Part 3 quality hints if present and zero auto-running OCR on mount), and click **Read the photos**.
+2. **Character Diff, Confusion Tag & Double-Check Hints:** Observe the summary banner (`"X fields match, Y possible mismatch, Z not found"`), inline character diff highlighting differing characters (with **Possible O/0 reading confusion** when applicable), `"Unclear"` status for low-confidence reads, the **Things to double check** tooltip list (batch/year/name mismatches, dosage-form contradiction, unflagged restricted/cold-chain text), **Zoom** lightbox button, and confirm checklist toggles remain manually controlled and zero OCR readings persist on reload.
+
 AI assists, human decides.

@@ -97,9 +97,10 @@ export function useOcrEngine(config = {}) {
   }, [cancelScan]);
 
   const runScan = useCallback(
-    async (fileOrItems, { crop = null } = {}) => {
+    async (fileOrItems, { crop = null, maxPhotos = 3 } = {}) => {
+      const limit = Math.max(1, Math.min(6, Number(maxPhotos) || 3));
       const items = Array.isArray(fileOrItems)
-        ? fileOrItems.filter((x) => Boolean(x?.file || x)).slice(0, 3)
+        ? fileOrItems.filter((x) => Boolean(x?.file || x)).slice(0, limit)
         : fileOrItems
           ? [{ file: fileOrItems, crop, label: 'Photo 1', thumbnailUrl: null }]
           : [];
