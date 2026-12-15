@@ -1429,5 +1429,83 @@
       "toggleFailed": "पर्याय स्थिती बदलता आली नाही.",
       "exportFailed": "CSV निर्यात करता आले नाही."
     }
+  },
+  "anomalies": {
+    "pageTitle": "असामान्य सतर्कता",
+    "title": "असामान्य हालचाल सतर्कता",
+    "subtitle": "नोंदणी, नकार दर, प्रतीक्षा रांग आणि लॉगिनमधील सांख्यिकीय संकेत. केवळ सूचक इशारे; निर्णय नेहमी प्रशासक घेतात.",
+    "disabledSubtitle": "असामान्य सतर्कता सध्या बंद आहेत.",
+    "loadError": "सतर्कता लोड करता आल्या नाहीत.",
+    "errorTitle": "सतर्कता लोड करण्यात अडचण",
+    "loading": "सतर्कता सिग्नल तपासत आहे...",
+    "acknowledgedToast": "सतर्कता नोंदवली गेली.",
+    "resolvedToast": "सतर्कता पूर्ण झाल्याचे नोंदवले.",
+    "updateError": "स्थिती अद्यतनित करता आली नाही.",
+    "emptyTitle": "कोणतीही असामान्य हालचाल आढळली नाही",
+    "emptyDesc": "सर्व तपासलेले दर आणि प्रतीक्षा कालावधी सामान्य पातळीवर आहेत.",
+    "baselineHealthTitle": "आधार डेटा संकलित होत आहे",
+    "baselineHealthDesc": "{{required}} दिवसांच्या डेटानंतर सतर्कता सुरू होतात: {{required}} पैकी {{collected}} दिवस संकलित.",
+    "lastSeen": "शेवटचे आढळले: {{date}}",
+    "notePrefix": "टीप: {{note}}",
+    "inspectArea": "संबंधित विभाग पहा",
+    "ackBtn": "नोंद घ्या",
+    "resolveBtn": "सोडवले म्हणून खूण करा",
+    "ackNoteLabel": "नोंदणी टीप (ऐच्छिक)",
+    "resolveNoteLabel": "निराकरण टीप (ऐच्छिक)",
+    "notePlaceholder": "निरीक्षण किंवा केलेली कार्यवाही लिहा...",
+    "confirmAction": "निश्चित करा",
+    "stats": {
+      "openTitle": "खुल्या सतर्कता",
+      "openDesc": "प्रशासकीय पुनरावलोकनाची प्रतीक्षा",
+      "criticalTitle": "गंभीर खुल्या",
+      "criticalDesc": "उच्च विचलन असलेल्या सूचना",
+      "ackTitle": "नोंद घेतलेल्या",
+      "ackDesc": "तपास सुरू आहे",
+      "resolvedTitle": "पूर्ण / स्वयं-निराकरण",
+      "resolvedDesc": "सामान्य झालेले किंवा बंद केलेले"
+    },
+    "filters": {
+      "typeAria": "प्रकारानुसार गाळा",
+      "severityAria": "तीव्रतेनुसार गाळा",
+      "statusAria": "स्थितीनुसार गाळा",
+      "allTypes": "सर्व प्रकार",
+      "allSeverities": "सर्व तीव्रता",
+      "allStatuses": "सर्व स्थिती"
+    },
+    "severities": {
+      "info": "माहिती",
+      "warning": "इशारा",
+      "critical": "गंभीर"
+    },
+    "statuses": {
+      "open": "खुले",
+      "acknowledged": "नोंद घेतलेली",
+      "resolved": "पूर्ण",
+      "auto_resolved": "स्वयं-निराकरण"
+    },
+    "types": {
+      "submission_spike": "दान नोंदणी वाढ",
+      "rejection_rate_jump": "नकार दरात वाढ",
+      "requirement_spike": "औषध मागणी वाढ",
+      "slow_organization": "संस्थेचा संथ प्रतिसाद",
+      "queue_backlog": "पडताळणी रांग विलंब",
+      "handover_overdue_concentration": "प्रलंबित हस्तांतरण केंद्रीकरण",
+      "failed_login_spike": "अयशस्वी लॉगिन वाढ"
+    },
+    "chart": {
+      "baselineVsValue": "आधार पातळी विरुद्ध सद्यस्थिती",
+      "thresholdLabel": "मर्यादा: {{threshold}}",
+      "baseline": "आधार",
+      "observed": "सद्यस्थिती"
+    },
+    "messages": {
+      "submission_spike": "आज {{value}} दाने नोंदवली गेली, सामान्य सरासरी {{baseline}}/दिवस आहे (मर्यादा {{threshold}}, z={{zScore}}).",
+      "rejection_rate_jump": "नकार दर {{value}}% ({{rejected}}/{{decided}}) झाला, आधार दर {{baseline}}% आहे (z={{zScore}}).",
+      "requirement_spike": "आज {{medicine}} साठी {{value}} मागण्या आल्या, सामान्य सरासरी {{baseline}}/दिवस आहे (z={{zScore}}).",
+      "slow_organization": "{{organization}} चा {{decidedCount}} दाव्यांमधील सरासरी प्रतिसाद वेळ {{value}} तास आहे (आधार {{baseline}} तास, मर्यादा {{threshold}} तास).",
+      "queue_backlog": "{{pendingCount}} दाने पडताळणीच्या प्रतीक्षेत आहेत; सर्वाधिक प्रतीक्षा {{oldestWaitingHours}} तास (मर्यादा {{thresholdHours}} तास) आणि {{flaggedWaitingCount}} उच्च-जोखीम बाबी प्रतीक्षेत आहेत.",
+      "handover_overdue_concentration": "{{organization}} कडे {{reminderDays}} दिवसांपेक्षा जास्त काळाची {{value}} प्रलंबित हस्तांतरणे आहेत (मर्यादा {{threshold}}).",
+      "failed_login_spike": "आज {{value}} अयशस्वी लॉगिन प्रयत्न झाले, सामान्य सरासरी {{baseline}}/दिवस आहे (मर्यादा {{threshold}}, z={{zScore}})."
+    }
   }
 }

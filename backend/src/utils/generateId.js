@@ -83,6 +83,14 @@ export const generateDisposalRecordCode = async (session = null) => {
   return generateSequentialId('DSP', session);
 };
 
+/**
+ * Generate a unique admin anomaly alert code: ANM-YYYY-000001
+ * @param {import('mongoose').ClientSession} [session]
+ */
+export const generateAnomalyAlertCode = async (session = null) => {
+  return generateSequentialId('ANM', session);
+};
+
 export default {
   generateSequentialId,
   generateDonationCode,
@@ -92,4 +100,5 @@ export default {
   generatePickupCode,
   generateAbuseReportCode,
   generateDisposalRecordCode,
+  generateAnomalyAlertCode,
 };

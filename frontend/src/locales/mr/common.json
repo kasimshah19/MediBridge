@@ -179,7 +179,8 @@
     "roleToolsSection": "{{role}} साधने",
     "safetyReports": "सुरक्षा अहवाल",
     "safeDisposal": "सुरक्षित विल्हेवाट",
-    "disposalPoints": "विल्हेवाट केंद्रे"
+    "disposalPoints": "विल्हेवाट केंद्रे",
+    "alerts": "सतर्कता"
   },
   "footer": {
     "description": "MediBridge औषध देणगीदार, परवानाधारक फार्मासिस्ट आणि सेवाभावी दवाखाने यांना दस्तऐवजीकृत बॅच तपासणी आणि QR ताबा नोंदींशी जोडते.",

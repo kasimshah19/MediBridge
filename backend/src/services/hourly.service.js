@@ -67,6 +67,11 @@ export async function runHourlyMaintenanceJob({
       dryRun: Boolean(dryRun),
     });
 
+    const anomalyAlerts = await (await import('./anomaly.service.js')).processHourlyAnomalyAlerts({
+      now,
+      dryRun: Boolean(dryRun),
+    });
+
     const durationMs = Date.now() - startTime;
     jobRun.status = 'success';
     jobRun.finishedAt = new Date();
@@ -78,14 +83,16 @@ export async function runHourlyMaintenanceJob({
         (noShowPrompts.flagged || 0) +
         (inventoryAlerts.scannedLots || 0) +
         (disposalReminders.scanned || 0) +
-        (routingAlerts.scanned || 0),
+        (routingAlerts.scanned || 0) +
+        (anomalyAlerts.scannedDetectors || 0),
       notificationsCreated:
         (pushStats.sent || 0) +
         (pickupReminders.sent || 0) +
         (noShowPrompts.flagged || 0) +
         (inventoryAlerts.notified || 0) +
         (disposalReminders.notifiedDonors || 0) +
-        (routingAlerts.notificationsCreated || 0),
+        (routingAlerts.notificationsCreated || 0) +
+        (anomalyAlerts.notificationsCreated || 0),
     };
     await jobRun.save();
 
@@ -101,6 +108,7 @@ export async function runHourlyMaintenanceJob({
         disposalReminders,
         orgStatsRefresh,
         routingAlerts,
+        anomalyAlerts,
       },
       durationMs,
     };

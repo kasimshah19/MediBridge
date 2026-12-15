@@ -250,6 +250,12 @@ const envSchema = z.object({
   // Part 6: Expiry-aware routing suggestions
   ROUTING_URGENT_DAYS: z.string().optional().default('45').transform(Number),
   ROUTING_PICKUP_MARGIN_HOURS: z.string().optional().default('24').transform(Number),
+  // Part 7: Admin anomaly alert thresholds & baseline windows
+  ANOMALY_BASELINE_DAYS: z.string().optional().default('28').transform(Number),
+  ANOMALY_MIN_BASELINE_DAYS: z.string().optional().default('14').transform(Number),
+  ANOMALY_Z_THRESHOLD: z.string().optional().default('3').transform(Number),
+  ANOMALY_QUEUE_BACKLOG_HOURS: z.string().optional().default('48').transform(Number),
+  ANOMALY_RESOLVED_TTL_DAYS: z.string().optional().default('180').transform(Number),
   FEATURE_NAME_NORMALIZATION: z
     .string()
     .optional()

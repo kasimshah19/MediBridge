@@ -107,6 +107,12 @@ import {
 } from '../controllers/disposal.controller.js';
 import { adminRoutingWorklistQuerySchema } from '../validators/routing.validator.js';
 import { getRoutingWorklist } from '../controllers/routing.controller.js';
+import {
+  adminAnomaliesQuerySchema,
+  anomalyParamsSchema,
+  anomalyUpdateSchema,
+} from '../validators/anomaly.validator.js';
+import { getAdminAnomalies, patchAdminAnomaly } from '../controllers/anomaly.controller.js';
 
 const router = Router();
 
@@ -322,6 +328,23 @@ router.get(
   analyticsLimiter,
   validate(adminRoutingWorklistQuerySchema, 'query'),
   getRoutingWorklist
+);
+
+// AI Assist Pack Part 7 — Admin Anomaly Alerts (flag-only, zero automatic enforcement)
+router.get(
+  '/anomalies',
+  requireFeature('anomalyAlerts'),
+  analyticsLimiter,
+  validate(adminAnomaliesQuerySchema, 'query'),
+  getAdminAnomalies
+);
+router.patch(
+  '/anomalies/:id',
+  requireFeature('anomalyAlerts'),
+  riskActionLimiter,
+  validate(anomalyParamsSchema, 'params'),
+  validate(anomalyUpdateSchema),
+  patchAdminAnomaly
 );
 
 export default router;

@@ -300,4 +300,8 @@ flowchart LR
 1. **Donor "Expiring soon" Suggestions (`/donor/donations/:id` & `/donor`):** View an approved donation containing an unreserved medicine expiring within 45 days -> inspect the **Expiring soon** card listing up to 3 matched verified organizations, distances, typical response hours (only when sample ≥ 5), and tight-timeline feasibility warnings -> click **Offer to this organization** to confirm the Offer Modal opens prefilled without automatically submitting any claim.
 2. **NGO Chip & Admin Worklist (`/ngo/find`, `/admin/expiry`):** Toggle **Expiring soon** on **Find Medicines** to focus near-expiry offers soonest-first, then open **Admin → Expiry Tracker → Expiring unmatched donations** to inspect codes-only unmatched items and bracket counts.
 
+## Demo 23 — AI Assist Pack Part 7 (Admin Anomaly Alerts)
+
+1. **Admin Alerts Overview (`/admin/anomalies`):** Open **Alerts** in the Admin sidebar -> verify the baseline data-health banner (`Alerts start after 14 days of data: X of 14 days collected`) or empty state (`No unusual activity detected`), inspect alert cards with baseline-vs-value bars, filter by type/severity/status, follow deep links to Verification/Handovers/Users, and acknowledge or resolve an alert with an operator note.
+
 AI assists, human decides.

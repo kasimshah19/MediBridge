@@ -1429,5 +1429,83 @@
       "toggleFailed": "उपनाम स्थिति बदली नहीं जा सकी।",
       "exportFailed": "CSV निर्यात नहीं हो सका।"
     }
+  },
+  "anomalies": {
+    "pageTitle": "असामान्य गतिविधि अलर्ट",
+    "title": "असामान्य गतिविधि अलर्ट",
+    "subtitle": "जमा, अस्वीकृति, कतार और लॉगिन के सांख्यिकीय संकेत। यह केवल संकेत हैं; अंतिम निर्णय एडमिन ही लेते हैं।",
+    "disabledSubtitle": "असामान्य गतिविधि अलर्ट अभी बंद हैं।",
+    "loadError": "अलर्ट लोड नहीं हो सके।",
+    "errorTitle": "अलर्ट लोड करने में समस्या",
+    "loading": "अलर्ट सिग्नल जांचे जा रहे हैं...",
+    "acknowledgedToast": "अलर्ट की पुष्टि दर्ज की गई।",
+    "resolvedToast": "अलर्ट को हल के रूप में चिह्नित किया गया।",
+    "updateError": "अलर्ट स्थिति अपडेट करने में विफल।",
+    "emptyTitle": "कोई असामान्य गतिविधि नहीं मिली",
+    "emptyDesc": "सभी जाँची गई दरें और प्रतीक्षा समय सामान्य आधार रेखा के भीतर हैं।",
+    "baselineHealthTitle": "आधार डेटा एकत्र हो रहा है",
+    "baselineHealthDesc": "अलर्ट {{required}} दिनों के डेटा के बाद शुरू होते हैं: {{collected}} में से {{required}} दिन पूरे।",
+    "lastSeen": "अंतिम बार देखा गया: {{date}}",
+    "notePrefix": "टिप्पणी: {{note}}",
+    "inspectArea": "संबंधित पृष्ठ देखें",
+    "ackBtn": "पुष्टि करें",
+    "resolveBtn": "हल चिह्नित करें",
+    "ackNoteLabel": "पुष्टि टिप्पणी (वैकल्पिक)",
+    "resolveNoteLabel": "समाधान टिप्पणी (वैकल्पिक)",
+    "notePlaceholder": "जाँच या कार्रवाई का संक्षिप्त विवरण लिखें...",
+    "confirmAction": "पुष्टि करें",
+    "stats": {
+      "openTitle": "खुले अलर्ट",
+      "openDesc": "समीक्षा की प्रतीक्षा",
+      "criticalTitle": "गंभीर खुले अलर्ट",
+      "criticalDesc": "अधिक विचलन वाले संकेत",
+      "ackTitle": "पुष्ट अलर्ट",
+      "ackDesc": "जाँच प्रगति पर",
+      "resolvedTitle": "हल / स्वतः समाप्त",
+      "resolvedDesc": "सामान्य या मैन्युअल रूप से बंद"
+    },
+    "filters": {
+      "typeAria": "प्रकार के अनुसार फ़िल्टर करें",
+      "severityAria": "गंभीरता के अनुसार फ़िल्टर करें",
+      "statusAria": "स्थिति के अनुसार फ़िल्टर करें",
+      "allTypes": "सभी प्रकार",
+      "allSeverities": "सभी गंभीरताएँ",
+      "allStatuses": "सभी स्थितियाँ"
+    },
+    "severities": {
+      "info": "जानकारी",
+      "warning": "चेतावनी",
+      "critical": "गंभीर"
+    },
+    "statuses": {
+      "open": "खुला",
+      "acknowledged": "पुष्ट",
+      "resolved": "हल हो गया",
+      "auto_resolved": "स्वतः सामान्य"
+    },
+    "types": {
+      "submission_spike": "दान जमा उछाल",
+      "rejection_rate_jump": "अस्वीकृति दर में उछाल",
+      "requirement_spike": "दवा मांग उछाल",
+      "slow_organization": "धीमी संस्था प्रतिक्रिया",
+      "queue_backlog": "सत्यापन कतार विलंब",
+      "handover_overdue_concentration": "विलंबित हैंडओवर केंद्रण",
+      "failed_login_spike": "विफल लॉगिन उछाल"
+    },
+    "chart": {
+      "baselineVsValue": "आधार रेखा बनाम वर्तमान",
+      "thresholdLabel": "सीमा: {{threshold}}",
+      "baseline": "आधार",
+      "observed": "वर्तमान"
+    },
+    "messages": {
+      "submission_spike": "आज {{value}} दान जमा हुए, जबकि सामान्य औसत {{baseline}}/दिन है (सीमा {{threshold}}, z={{zScore}})।",
+      "rejection_rate_jump": "अस्वीकृति दर {{value}}% ({{rejected}}/{{decided}}) रही, जबकि आधार दर {{baseline}}% है (z={{zScore}})।",
+      "requirement_spike": "आज {{medicine}} की {{value}} मांगें आईं, सामान्य औसत {{baseline}}/दिन है (z={{zScore}})।",
+      "slow_organization": "{{organization}} का औसत प्रतिक्रिया समय {{decidedCount}} दावों में {{value}} घंटे रहा (आधार {{baseline}} घंटे, सीमा {{threshold}} घंटे)।",
+      "queue_backlog": "{{pendingCount}} दान सत्यापन की प्रतीक्षा में हैं; अधिकतम प्रतीक्षा {{oldestWaitingHours}} घंटे (सीमा {{thresholdHours}} घंटे) और {{flaggedWaitingCount}} उच्च-जोखिम आइटम प्रतीक्षारत हैं।",
+      "handover_overdue_concentration": "{{organization}} के पास {{reminderDays}} दिनों से अधिक पुराने {{value}} शेड्यूल्ड हैंडओवर लंबित हैं (सीमा {{threshold}})।",
+      "failed_login_spike": "आज {{value}} विफल लॉगिन प्रयास दर्ज हुए, सामान्य औसत {{baseline}}/दिन है (सीमा {{threshold}}, z={{zScore}})।"
+    }
   }
 }

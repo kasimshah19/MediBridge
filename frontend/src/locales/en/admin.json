@@ -1429,5 +1429,83 @@
       "toggleFailed": "Could not change alias status.",
       "exportFailed": "Could not export aliases CSV."
     }
+  },
+  "anomalies": {
+    "pageTitle": "Anomaly Alerts",
+    "title": "Operational Anomaly Alerts",
+    "subtitle": "Statistical anomaly flags across submissions, rejections, queues, and logons. Flag-only; administrators always decide.",
+    "disabledSubtitle": "Anomaly alerts are currently disabled.",
+    "loadError": "Unable to load anomaly alerts.",
+    "errorTitle": "Could not load anomaly alerts",
+    "loading": "Checking anomaly signals...",
+    "acknowledgedToast": "Alert acknowledged.",
+    "resolvedToast": "Alert marked resolved.",
+    "updateError": "Failed to update alert status.",
+    "emptyTitle": "No unusual activity detected",
+    "emptyDesc": "All monitored activity rates, queue wait times, and response times are within normal baseline thresholds.",
+    "baselineHealthTitle": "Baseline data still collecting",
+    "baselineHealthDesc": "Alerts start after {{required}} days of data: {{collected}} of {{required}} days collected.",
+    "lastSeen": "Last seen: {{date}}",
+    "notePrefix": "Note: {{note}}",
+    "inspectArea": "Open related view",
+    "ackBtn": "Acknowledge",
+    "resolveBtn": "Resolve",
+    "ackNoteLabel": "Acknowledgement note (optional)",
+    "resolveNoteLabel": "Resolution note (optional)",
+    "notePlaceholder": "Record observation or verification action taken...",
+    "confirmAction": "Confirm",
+    "stats": {
+      "openTitle": "Open Alerts",
+      "openDesc": "Awaiting admin review",
+      "criticalTitle": "Critical Open",
+      "criticalDesc": "High-deviation alerts",
+      "ackTitle": "Acknowledged",
+      "ackDesc": "Under investigation",
+      "resolvedTitle": "Resolved / Auto-Cleared",
+      "resolvedDesc": "Cleared manually or normalized"
+    },
+    "filters": {
+      "typeAria": "Filter by anomaly type",
+      "severityAria": "Filter by severity",
+      "statusAria": "Filter by status",
+      "allTypes": "All Alert Types",
+      "allSeverities": "All Severities",
+      "allStatuses": "All Statuses"
+    },
+    "severities": {
+      "info": "Info",
+      "warning": "Warning",
+      "critical": "Critical"
+    },
+    "statuses": {
+      "open": "Open",
+      "acknowledged": "Acknowledged",
+      "resolved": "Resolved",
+      "auto_resolved": "Auto-Resolved"
+    },
+    "types": {
+      "submission_spike": "Submission Spike",
+      "rejection_rate_jump": "Rejection Rate Jump",
+      "requirement_spike": "Requirement Spike",
+      "slow_organization": "Slow Organization Response",
+      "queue_backlog": "Verification Queue Backlog",
+      "handover_overdue_concentration": "Overdue Handover Concentration",
+      "failed_login_spike": "Failed Login Spike"
+    },
+    "chart": {
+      "baselineVsValue": "Baseline vs Observed",
+      "thresholdLabel": "Trigger threshold: {{threshold}}",
+      "baseline": "Baseline",
+      "observed": "Observed"
+    },
+    "messages": {
+      "submission_spike": "{{value}} donations submitted today vs {{baseline}}/day baseline (threshold {{threshold}}, z={{zScore}}).",
+      "rejection_rate_jump": "Rejection rate rose to {{value}}% ({{rejected}}/{{decided}} items) vs {{baseline}}% baseline (z={{zScore}}).",
+      "requirement_spike": "{{value}} requests today for {{medicine}} vs {{baseline}}/day baseline (z={{zScore}}).",
+      "slow_organization": "{{organization}} median claim response is {{value}}h across {{decidedCount}} claims vs {{baseline}}h platform median (threshold {{threshold}}h).",
+      "queue_backlog": "{{pendingCount}} donation(s) waiting verification; oldest wait is {{oldestWaitingHours}}h (threshold {{thresholdHours}}h) and {{flaggedWaitingCount}} high-risk flagged item(s) await review.",
+      "handover_overdue_concentration": "{{organization}} has {{value}} scheduled handovers older than {{reminderDays}} days (threshold {{threshold}}).",
+      "failed_login_spike": "{{value}} failed login attempts today vs {{baseline}}/day baseline (threshold {{threshold}}, z={{zScore}})."
+    }
   }
 }

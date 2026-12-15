@@ -179,7 +179,8 @@
     "roleToolsSection": "{{role}} उपकरण",
     "safetyReports": "सुरक्षा रिपोर्ट",
     "safeDisposal": "सुरक्षित निपटान",
-    "disposalPoints": "निपटान केंद्र"
+    "disposalPoints": "निपटान केंद्र",
+    "alerts": "अलर्ट"
   },
   "footer": {
     "description": "MediBridge दवा दाताओं, लाइसेंस प्राप्त फार्मासिस्टों और गैर-लाभकारी स्वास्थ्य क्लीनिकों को प्रलेखित बैच जांच और QR अभिरक्षा रिकॉर्ड से जोड़ता है।",

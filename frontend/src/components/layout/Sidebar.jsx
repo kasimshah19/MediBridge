@@ -39,6 +39,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
   const { user, logout } = useAuth();
   const { enabled: inventoryEnabled } = useFeatureEnabled('inventory');
   const { enabled: nameNormEnabled } = useFeatureEnabled('nameNormalization');
+  const { enabled: anomalyAlertsEnabled } = useFeatureEnabled('anomalyAlerts');
   const location = useLocation();
 
   if (!user) return null;
@@ -74,6 +75,9 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
       { name: t('nav.analytics'), path: '/admin/analytics', icon: BarChart3, active: location.pathname.startsWith('/admin/analytics') },
       { name: t('nav.demandForecast'), path: '/admin/forecast', icon: BarChart3, active: location.pathname.startsWith('/admin/forecast') },
       { name: t('nav.riskMonitor'), path: '/admin/risk', icon: ShieldAlert, active: location.pathname.startsWith('/admin/risk') },
+      ...(anomalyAlertsEnabled
+        ? [{ name: t('nav.alerts'), path: '/admin/anomalies', icon: Bell, active: location.pathname.startsWith('/admin/anomalies') }]
+        : []),
       { name: t('nav.safetyReports'), path: '/admin/safety', icon: Flag, active: location.pathname.startsWith('/admin/safety') },
       { name: t('nav.reports'), path: '/admin/reports', icon: FileSpreadsheet, active: location.pathname.startsWith('/admin/reports') },
       { name: t('nav.users'), path: '/admin/users', icon: Users, active: location.pathname.startsWith('/admin/users') },

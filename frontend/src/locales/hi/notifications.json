@@ -29,7 +29,8 @@
     "safety_report_new": "सुरक्षा रिपोर्ट",
     "safety_report_update": "सुरक्षा समीक्षा अपडेट",
     "disposal_recorded": "निपटान घोषणाएं",
-    "disposal_reminder": "सुरक्षित निपटान अनुस्मारक"
+    "disposal_reminder": "सुरक्षित निपटान अनुस्मारक",
+    "anomaly_alert": "असामान्य गतिविधि अलर्ट"
   },
   "loadErrorTitle": "सूचनाएँ लोड नहीं हो सकीं",
   "loadErrorFallback": "अनुरोध विफल रहा। कृपया पुनः प्रयास करें।",
@@ -270,5 +271,9 @@
   "adminRoutingUrgent": {
     "title": "जल्द समाप्त होने वाले बिना दावा दान",
     "message": "{{donationCount}} दान ({{codes}}) की {{itemCount}} स्वीकृत दवाइयाँ 45 दिनों के भीतर समाप्त हो रही हैं और उन पर कोई सक्रिय दावा नहीं है।"
+  },
+  "adminAnomalyGrouped": {
+    "title": "असामान्य गतिविधि अलर्ट",
+    "message": "समीक्षा के लिए {{count}} नए असामान्य गतिविधि अलर्ट ({{codes}}) दर्ज हुए हैं।"
   }
 }

@@ -179,7 +179,8 @@
     "roleToolsSection": "{{role}} tools",
     "safetyReports": "Safety reports",
     "safeDisposal": "Safe disposal",
-    "disposalPoints": "Disposal points"
+    "disposalPoints": "Disposal points",
+    "alerts": "Alerts"
   },
   "footer": {
     "description": "MediBridge connects medicine donors, licensed pharmacists, and non-profit healthcare clinics with documented batch screening and QR custody records.",

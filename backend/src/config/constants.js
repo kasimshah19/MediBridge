@@ -310,6 +310,7 @@ export const NOTIFICATION_TYPES = {
   DISPOSAL_RECORDED: 'disposal_recorded',
   DISPOSAL_REMINDER: 'disposal_reminder',
   RISK_HIGH: 'risk_high',
+  ANOMALY_ALERT: 'anomaly_alert',
 };
 
 export const NOTIFICATION_TYPES_ARRAY = Object.values(NOTIFICATION_TYPES);
@@ -370,6 +371,7 @@ export const NOTIFICATION_TYPE_TO_CATEGORY = {
   [NOTIFICATION_TYPES.DISPOSAL_REMINDER]: NOTIFICATION_CATEGORIES.EXPIRY,
   [NOTIFICATION_TYPES.ALERT]: NOTIFICATION_CATEGORIES.SAFETY,
   [NOTIFICATION_TYPES.RISK_HIGH]: NOTIFICATION_CATEGORIES.SAFETY,
+  [NOTIFICATION_TYPES.ANOMALY_ALERT]: NOTIFICATION_CATEGORIES.SAFETY,
 };
 
 // Verification decision
@@ -722,6 +724,8 @@ export const AUDIT_ACTIONS = {
   NAME_ALIAS_UPDATED: 'NAME_ALIAS_UPDATED',
   NAME_ALIAS_TOGGLED: 'NAME_ALIAS_TOGGLED',
   NAME_ALIAS_EXPORTED: 'NAME_ALIAS_EXPORTED',
+  ANOMALY_ALERT_ACKNOWLEDGED: 'ANOMALY_ALERT_ACKNOWLEDGED',
+  ANOMALY_ALERT_RESOLVED: 'ANOMALY_ALERT_RESOLVED',
 };
 
 export const AUDIT_ACTIONS_ARRAY = Object.values(AUDIT_ACTIONS);
@@ -974,3 +978,69 @@ export const DISPOSAL_ACTOR_TYPES_ARRAY = Object.values(DISPOSAL_ACTOR_TYPES);
 
 export const DISPOSAL_POINT_STALE_DAYS = 180;
 export const DISPOSAL_REMINDER_AFTER_DAYS = 14;
+
+// AI Assist Pack Part 7: Admin Anomaly Alert Detectors, Formulas & Thresholds
+export const ANOMALY_TYPES = {
+  SUBMISSION_SPIKE: 'submission_spike',
+  REJECTION_RATE_JUMP: 'rejection_rate_jump',
+  REQUIREMENT_SPIKE: 'requirement_spike',
+  SLOW_ORGANIZATION: 'slow_organization',
+  QUEUE_BACKLOG: 'queue_backlog',
+  HANDOVER_OVERDUE_CONCENTRATION: 'handover_overdue_concentration',
+  FAILED_LOGIN_SPIKE: 'failed_login_spike',
+};
+
+export const ANOMALY_TYPES_ARRAY = Object.values(ANOMALY_TYPES);
+
+export const ANOMALY_SEVERITIES = {
+  INFO: 'info',
+  WARNING: 'warning',
+  CRITICAL: 'critical',
+};
+
+export const ANOMALY_SEVERITIES_ARRAY = Object.values(ANOMALY_SEVERITIES);
+
+export const ANOMALY_STATUSES = {
+  OPEN: 'open',
+  ACKNOWLEDGED: 'acknowledged',
+  RESOLVED: 'resolved',
+  AUTO_RESOLVED: 'auto_resolved',
+};
+
+export const ANOMALY_STATUSES_ARRAY = Object.values(ANOMALY_STATUSES);
+
+/**
+ * Documented anomaly detection thresholds & robust statistical formulas:
+ * - Z-score spike detectors (a, b, c, g) evaluate today against trailing 28-day daily baseline
+ *   after verifying >= 14 days of history. Standard z = (today - mean) / std; when std === 0
+ *   (zero variance baseline), falls back to MAD scaled score 0.6745 * (today - median) / (1.4826 * MAD)
+ *   and a zero-dispersion floor guard: today >= max(minToday, multiplier * max(1, median)).
+ * - (a) submission_spike: z >= 3, today >= 5 donations, >= 14 baseline days.
+ * - (b) rejection_rate_jump: today rejection rate (rejected / decided) vs 28d daily rates,
+ *       z >= 3, today >= 5 decided & >= 3 rejected, delta >= 0.15, >= 14 baseline days.
+ * - (c) requirement_spike: per normalized medicineKey open/submitted daily requests, z >= 3, today >= 5, >= 14d baseline.
+ * - (d) slow_organization: 30d median response hours > max(48h, 3 * platformMedian) with >= 5 decided claims.
+ * - (e) queue_backlog: pending/under_verification donations oldest > 48h OR high-risk flagged donations awaiting review >= 1.
+ * - (f) handover_overdue_concentration: >= 3 SCHEDULED transfers older than HANDOVER_REMINDER_DAYS (3d) for one org.
+ * - (g) failed_login_spike: LOGIN_FAILED AuditLog count vs 28d baseline, z >= 3, today >= 10, >= 14d baseline (counts only).
+ */
+export const ANOMALY_DETECTOR_THRESHOLDS = {
+  BASELINE_DAYS: 28,
+  MIN_BASELINE_DAYS: 14,
+  Z_SCORE_THRESHOLD: 3,
+  ZERO_VAR_MULTIPLIER: 3,
+  SUBMISSION_SPIKE_MIN_TODAY: 5,
+  REJECTION_MIN_DECIDED_TODAY: 5,
+  REJECTION_MIN_REJECTED_TODAY: 3,
+  REJECTION_MIN_RATE_DELTA: 0.15,
+  REQUIREMENT_SPIKE_MIN_TODAY: 5,
+  SLOW_ORG_WINDOW_DAYS: 30,
+  SLOW_ORG_MIN_HOURS: 48,
+  SLOW_ORG_PLATFORM_MULTIPLIER: 3,
+  SLOW_ORG_MIN_DECIDED: 5,
+  QUEUE_BACKLOG_HOURS: 48,
+  QUEUE_FLAGGED_MIN_DONATIONS: 1,
+  HANDOVER_OVERDUE_MIN_COUNT: 3,
+  FAILED_LOGIN_MIN_TODAY: 10,
+  RESOLVED_TTL_SECONDS: 180 * 86400,
+};

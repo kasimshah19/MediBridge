@@ -29,7 +29,8 @@
     "safety_report_new": "Safety reports",
     "safety_report_update": "Safety review updates",
     "disposal_recorded": "Disposal declarations",
-    "disposal_reminder": "Safe disposal reminders"
+    "disposal_reminder": "Safe disposal reminders",
+    "anomaly_alert": "Anomaly alerts"
   },
   "loadErrorTitle": "Unable to load notifications",
   "loadErrorFallback": "The request failed. Please try again.",
@@ -270,5 +271,9 @@
   "adminRoutingUrgent": {
     "title": "Expiring Unmatched Donations Need Routing",
     "message": "{{itemCount}} approved item(s) across {{donationCount}} donation(s) ({{codes}}) expire within 45 days and have no active claim."
+  },
+  "adminAnomalyGrouped": {
+    "title": "Operational Anomaly Alert",
+    "message": "{{count}} new anomaly alert(s) ({{codes}}) detected for admin review."
   }
 }
