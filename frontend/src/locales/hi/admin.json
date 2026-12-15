@@ -861,6 +861,10 @@
       "colAcceptance": "स्वीकृति",
       "colAvgResponse": "औसत प्रतिक्रिया",
       "colReceived": "प्राप्त",
+      "colBehaviorScore": "मैच व्यवहार",
+      "colCompletion180d": "पूर्णता (180 दिन)",
+      "neutralTag": "(तटस्थ <5)",
+      "medianTag": "(माध्यिका {{hours}}h)",
       "empty": "इस अवधि में कोई सत्यापित संगठन नहीं"
     },
     "pharmacists": {

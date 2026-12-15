@@ -139,6 +139,7 @@ const claimSchema = new mongoose.Schema(
 
 // Indexes
 claimSchema.index({ organizationId: 1, status: 1 });
+claimSchema.index({ organizationId: 1, initiatedBy: 1, createdAt: -1 });
 claimSchema.index({ donorId: 1, status: 1 });
 claimSchema.index({ donationId: 1, status: 1 });
 claimSchema.index({ status: 1, expiresAt: 1 });

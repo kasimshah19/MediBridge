@@ -861,6 +861,10 @@
       "colAcceptance": "Acceptance",
       "colAvgResponse": "Avg Response",
       "colReceived": "Received",
+      "colBehaviorScore": "Match Behavior",
+      "colCompletion180d": "Completion (180d)",
+      "neutralTag": "(Neutral <5)",
+      "medianTag": "(Med {{hours}}h)",
       "empty": "No verified organizations in this period"
     },
     "pharmacists": {

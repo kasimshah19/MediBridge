@@ -288,4 +288,11 @@ flowchart LR
 1. **Manual On-Device Compare (`/pharmacist/verification/:id`):** Open a claimed donation, inspect the **Compare form with photo** panel inside `ItemReviewCard` (showing Part 3 quality hints if present and zero auto-running OCR on mount), and click **Read the photos**.
 2. **Character Diff, Confusion Tag & Double-Check Hints:** Observe the summary banner (`"X fields match, Y possible mismatch, Z not found"`), inline character diff highlighting differing characters (with **Possible O/0 reading confusion** when applicable), `"Unclear"` status for low-confidence reads, the **Things to double check** tooltip list (batch/year/name mismatches, dosage-form contradiction, unflagged restricted/cold-chain text), **Zoom** lightbox button, and confirm checklist toggles remain manually controlled and zero OCR readings persist on reload.
 
+---
+
+## Demo 21 — AI Assist Pack Part 5 (Behaviour-Aware Fair Match Ranking)
+
+1. **Fair Donor-Facing Chips & "Why this order" (`/donor/nearby`):** Open Nearby Organizations as a donor -> verify experienced responsive organizations show **"Usually responds within a day"** while newer organizations (< 5 decided claims) fairly receive **"Not enough history yet"** (with neutral `5/10` ranking weight, zero raw percentages or negative labels). Expand **Why this order** to inspect the `45/15/15/15/10` weights and deterministic tie-breakers (`score -> distance -> name`).
+2. **NGO & Admin Private Stats (`/ngo/dashboard`, `/admin/analytics`):** Log in as a verified NGO to view **"Your response stats"** (180-day donor offers, acceptance rate, median response hours, handover completion rate, and `< 5` neutrality note), then switch to **Admin → Analytics → Verified Organizations Activity** to inspect the platform-wide `Match Behavior` & `Completion (180d)` columns.
+
 AI assists, human decides.

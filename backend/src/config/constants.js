@@ -495,6 +495,23 @@ export const MAX_OPEN_REQUIREMENTS_PER_ORG = 10;
 export const MAX_PENDING_CLAIMS_PER_ORG = 5;
 export const CLAIM_RESPONSE_TTL_HOURS = 72;
 
+// Part 5 Behaviour-Aware Match Ranking weights (both sets sum strictly to 100)
+export const MATCH_WEIGHTS_LEGACY = Object.freeze({
+  name: 50,
+  urgency: 20,
+  distance: 15,
+  shelfLife: 15,
+  responsiveness: 0,
+});
+
+export const MATCH_WEIGHTS_BEHAVIOURAL_DEFAULT = Object.freeze({
+  name: 45,
+  urgency: 15,
+  distance: 15,
+  shelfLife: 15,
+  responsiveness: 10,
+});
+
 // Transfer / chain of custody status (Phase 7)
 export const TRANSFER_STATUS = {
   SCHEDULED: 'scheduled',

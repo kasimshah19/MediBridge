@@ -861,6 +861,10 @@
       "colAcceptance": "[Àççéþţàñçé ··]",
       "colAvgResponse": "[Àṽĝ Ŕéšþöñšé ··]",
       "colReceived": "[Ŕéçéîṽéð ··]",
+      "colBehaviorScore": "[Màţçĥ Ɓéĥàṽîöŕ ···]",
+      "colCompletion180d": "[Çöɱþļéţîöñ (180ð) ···]",
+      "neutralTag": "[(Ñéüţŕàļ <5) ··]",
+      "medianTag": "[(Méð {{hours}}ĥ) ··]",
       "empty": "[Ñö ṽéŕîƒîéð öŕĝàñîžàţîöñš îñ ţĥîš þéŕîöð ········]"
     },
     "pharmacists": {

@@ -13,10 +13,18 @@ import {
   MAX_RADIUS_KM,
 } from '../config/constants.js';
 import env from '../config/env.js';
-import { roundCoordinate, scoreMatch } from '../utils/geo.js';
+import {
+  roundCoordinate,
+  scoreMatch,
+  scoreOrgResponsiveness,
+  compareRankedOrganizations,
+  getActiveMatchWeights,
+} from '../utils/geo.js';
 import { decorateMedicine } from './expiry.service.js';
 import { formatPublicOrgRatingSummary } from './rating.service.js';
 import { getMergedAliasMap, buildSmartMedicineQuery } from './nameAlias.service.js';
+import { getOrgStatsMap } from './orgStats.service.js';
+import { runAssistiveHint } from '../utils/assistFailSafe.js';
 
 /**
  * Finds the single nearest verified organization within maxDistanceKm (default 500 km).
@@ -156,7 +164,7 @@ export const findNearbyOrganizations = async ({
         },
       },
     },
-    { $sort: { distanceMeters: 1 } },
+    { $sort: { distanceMeters: 1, name: 1, _id: 1 } },
     { $project: { distanceMeters: 0 } },
     {
       $facet: {
@@ -167,10 +175,48 @@ export const findNearbyOrganizations = async ({
   ];
 
   const [facetRes] = await Organization.aggregate(pipeline);
-  const organizations = (facetRes?.data || []).map((org) => ({
-    ...org,
-    ratingSummary: formatPublicOrgRatingSummary(org.ratingSummary),
-  }));
+  const rawOrgs = facetRes?.data || [];
+
+  let statsMap = new Map();
+  if (env.FEATURE_MATCH_RANKING && rawOrgs.length > 0) {
+    statsMap = await runAssistiveHint(
+      () => getOrgStatsMap(rawOrgs.map((o) => o._id), { now }),
+      { fallback: new Map(), label: 'match_ranking_nearby' }
+    );
+  }
+
+  const organizations = rawOrgs.map((org) => {
+    const base = {
+      ...org,
+      ratingSummary: formatPublicOrgRatingSummary(org.ratingSummary),
+    };
+    if (!env.FEATURE_MATCH_RANKING) {
+      return base;
+    }
+    const resp = scoreOrgResponsiveness(statsMap.get(String(org._id)), {
+      maxWeight: env.MATCH_WEIGHT_RESPONSIVENESS || 10,
+      minSample: env.MATCH_RESPONSIVENESS_MIN_SAMPLE || 5,
+    });
+    return {
+      ...base,
+      responsivenessChip: resp.chipKey,
+    };
+  });
+
+  if (env.FEATURE_MATCH_RANKING && organizations.length > 1) {
+    organizations.sort((a, b) => {
+      const distDiff = (a.distanceKm ?? 0) - (b.distanceKm ?? 0);
+      if (distDiff !== 0) return distDiff;
+      const ptsA = scoreOrgResponsiveness(statsMap.get(String(a._id))).points;
+      const ptsB = scoreOrgResponsiveness(statsMap.get(String(b._id))).points;
+      if (ptsB !== ptsA) return ptsB - ptsA;
+      const nameCmp = String(a.name || '').localeCompare(String(b.name || ''), 'en', {
+        sensitivity: 'base',
+      });
+      if (nameCmp !== 0) return nameCmp;
+      return String(a._id).localeCompare(String(b._id));
+    });
+  }
   const total = facetRes?.metadata?.[0]?.total || 0;
 
   let nearestOrganization = null;
@@ -185,6 +231,15 @@ export const findNearbyOrganizations = async ({
     limit: limitNum,
     totalPages: Math.ceil(total / limitNum) || 1,
     nearestOrganization,
+    ...(env.FEATURE_MATCH_RANKING
+      ? {
+          rankingExplanation: {
+            tieBreakRule: 'distance_then_responsiveness_then_name',
+            weights: getActiveMatchWeights({ useBehavioural: true }),
+            minSample: env.MATCH_RESPONSIVENESS_MIN_SAMPLE || 5,
+          },
+        }
+      : {}),
   };
 };
 
@@ -529,8 +584,9 @@ export const findNearbyOrganizationsForDonation = async (
 
   const orgIds = nearbyOrgs.map((o) => o._id);
 
-  // 3. Fetch all open requirements for these nearby orgs
-  const [openReqs, existingClaims] = await Promise.all([
+  // 3. Fetch all open requirements and precomputed OrgStats for these nearby orgs
+  const matchRankingEnabled = Boolean(env.FEATURE_MATCH_RANKING);
+  const [openReqs, existingClaims, orgStatsMap] = await Promise.all([
     Request.find({
       organizationId: { $in: orgIds },
       status: REQUEST_STATUS.OPEN,
@@ -541,6 +597,12 @@ export const findNearbyOrganizationsForDonation = async (
       organizationId: { $in: orgIds },
       status: { $in: [CLAIM_STATUS.PENDING, CLAIM_STATUS.ACCEPTED] },
     }).select('organizationId status'),
+    matchRankingEnabled
+      ? runAssistiveHint(() => getOrgStatsMap(orgIds, { now }), {
+          fallback: new Map(),
+          label: 'match_ranking_donation',
+        })
+      : Promise.resolve(new Map()),
   ]);
 
   const activeClaimOrgSet = new Set(existingClaims.map((c) => c.organizationId.toString()));
@@ -555,19 +617,30 @@ export const findNearbyOrganizationsForDonation = async (
 
   // 4. Compute matches per organization
   const aliasMap = env.FEATURE_NAME_NORMALIZATION ? await getMergedAliasMap() : null;
+  const activeWeights = getActiveMatchWeights({ useBehavioural: matchRankingEnabled });
   const results = [];
 
   for (const org of nearbyOrgs) {
-    const orgReqs = reqMap.get(org._id.toString()) || [];
-    const hasActiveClaim = activeClaimOrgSet.has(org._id.toString());
+    const orgIdStr = org._id.toString();
+    const orgReqs = reqMap.get(orgIdStr) || [];
+    const hasActiveClaim = activeClaimOrgSet.has(orgIdStr);
+    const orgStats = matchRankingEnabled ? orgStatsMap.get(orgIdStr) : undefined;
+    const baseResp = matchRankingEnabled
+      ? scoreOrgResponsiveness(orgStats, {
+          maxWeight: activeWeights.responsiveness,
+          minSample: env.MATCH_RESPONSIVENESS_MIN_SAMPLE || 5,
+        })
+      : null;
 
     let bestScore = 0;
+    let bestBreakdown = null;
     const matchedRequirements = [];
 
     for (const req of orgReqs) {
       let reqBestScore = 0;
       let reqBestItemName = '';
       let reqReasons = [];
+      let reqBreakdown = null;
 
       for (const item of decoratedItems) {
         const s = scoreMatch(item, req, {
@@ -575,12 +648,15 @@ export const findNearbyOrganizationsForDonation = async (
           maxRadiusKm: radiusKm,
           now,
           aliasMap,
+          orgStats,
+          useBehavioural: matchRankingEnabled,
         });
 
         if (s.score > reqBestScore) {
           reqBestScore = s.score;
           reqBestItemName = item.name;
           reqReasons = s.reasons;
+          reqBreakdown = s.breakdown;
         }
       }
 
@@ -597,6 +673,7 @@ export const findNearbyOrganizationsForDonation = async (
 
       if (reqBestScore > bestScore) {
         bestScore = reqBestScore;
+        bestBreakdown = reqBreakdown;
       }
     }
 
@@ -613,25 +690,38 @@ export const findNearbyOrganizationsForDonation = async (
         location: org.location,
         distanceKm: org.distanceKm,
         openRequirementsCount: orgReqs.length,
+        ...(matchRankingEnabled && baseResp
+          ? { responsivenessChip: baseResp.chipKey }
+          : {}),
       },
       bestMatchScore: bestScore,
       matchedRequirements,
       hasActiveClaim,
       availableItemsCount: decoratedItems.length,
+      ...(matchRankingEnabled
+        ? {
+            rankingExplanation: {
+              tieBreakRule:
+                sort === 'nearest'
+                  ? 'distance_then_score_then_name'
+                  : 'score_then_distance_then_name',
+              weights: activeWeights,
+              breakdown: bestBreakdown || {
+                name: 0,
+                urgency: 0,
+                distance: 0,
+                shelfLife: 0,
+                responsiveness: baseResp?.points ?? 0,
+              },
+              responsivenessChip: baseResp?.chipKey || null,
+            },
+          }
+        : {}),
     });
   }
 
-  // 5. Sort
-  if (sort === 'nearest') {
-    results.sort((a, b) => a.organization.distanceKm - b.organization.distanceKm);
-  } else {
-    // Default: best_match then nearest
-    results.sort(
-      (a, b) =>
-        b.bestMatchScore - a.bestMatchScore ||
-        a.organization.distanceKm - b.organization.distanceKm
-    );
-  }
+  // 5. Sort deterministically (score -> distance -> name -> _id, or distance -> score -> name -> _id)
+  results.sort((a, b) => compareRankedOrganizations(a, b, { sort }));
 
   return results.slice(skip, skip + limitNum);
 };

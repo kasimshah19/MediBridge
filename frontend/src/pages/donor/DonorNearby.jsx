@@ -18,6 +18,7 @@ import LocationPickerSwitch from '../../components/maps/LocationPickerSwitch';
 import RadiusSelector from '../../components/matching/RadiusSelector';
 import DistanceBadge from '../../components/matching/DistanceBadge';
 import SelectedNgoDrawer from '../../components/matching/SelectedNgoDrawer';
+import OrgResponsivenessBadge, { WhyThisOrderBanner } from '../../components/matching/OrgResponsivenessBadge';
 import OrgRatingBadge from '../../components/safety/OrgRatingBadge';
 import ReportProblemButton from '../../components/safety/ReportProblemButton';
 import usePublicConfig from '../../hooks/usePublicConfig';
@@ -75,6 +76,7 @@ export default function DonorNearby() {
   const [organizations, setOrganizations] = useState([]);
   const [nearestOrg, setNearestOrg] = useState(null);
   const [total, setTotal] = useState(0);
+  const [rankingExplanation, setRankingExplanation] = useState(null);
   const [selectedOrgId, setSelectedOrgId] = useState(null);
   const [mobileView, setMobileView] = useState('list'); // 'list' | 'map'
   const cardRefs = useRef({});
@@ -122,6 +124,7 @@ export default function DonorNearby() {
       setOrganizations(list);
       setTotal(res.data?.total ?? list.length);
       setNearestOrg(res.data?.nearestOrganization || null);
+      setRankingExplanation(res.data?.rankingExplanation || null);
     } catch (err) {
       if (request !== requestSequence.current) return;
       setError(getApiErrorMessage(err, t('common:requestError.message')));
@@ -380,6 +383,8 @@ export default function DonorNearby() {
             <span>{t('nearby.sortedByDistance')}</span>
           </div>
 
+          <WhyThisOrderBanner rankingExplanation={rankingExplanation} />
+
           {loading ? (
             <div className="py-24 flex flex-col items-center justify-center gap-2 text-text-muted">
               <Spinner size="lg" />
@@ -451,6 +456,7 @@ export default function DonorNearby() {
                       </p>
                       <div className="mt-1.5 flex items-center gap-2 flex-wrap">
                         <OrgRatingBadge ratingSummary={org.ratingSummary} />
+                        <OrgResponsivenessBadge chipKey={org.responsivenessChip} />
                       </div>
                     </div>
 

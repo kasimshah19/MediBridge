@@ -45,6 +45,19 @@
     "tabs": {
       "overview": "Overview",
       "feedback": "Feedback"
+    },
+    "responseStats": {
+      "title": "Your response stats",
+      "subtitle": "Precomputed 180-day responsiveness from donor offers received by your organization.",
+      "neutralBadge": "Neutral score ({{have}} of {{need}} decided)",
+      "scoreBadge": "{{points}} / {{max}} matching pts",
+      "receivedLabel": "Donor offers (180d)",
+      "acceptanceLabel": "Acceptance rate",
+      "medianResponseLabel": "Median response",
+      "completionLabel": "Handover completion",
+      "hoursVal": "{{hours}}h",
+      "noDataYet": "Stats will appear after hourly refresh.",
+      "fairnessNote": "At least {{min}} decided donor offers in 180 days are required before responsiveness adjusts match order; newer organizations hold a neutral midpoint (5/10)."
     }
   },
   "forecast": {

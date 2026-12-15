@@ -528,6 +528,20 @@
       "moderate": "Moderate Match",
       "nearby": "Nearby Match"
     },
+    "responsiveness": {
+      "responds_1d": "Usually responds within a day",
+      "responds_2d": "Usually responds within 2 days",
+      "verified_partner": "Consistent verification partner",
+      "not_enough_history": "Not enough history yet"
+    },
+    "whyOrder": {
+      "title": "Why this order",
+      "showDetails": "Details",
+      "hideDetails": "Hide",
+      "weightsSummary": "Suggested order balances medicine name match ({{name}}%), urgency ({{urgency}}%), distance ({{distance}}%), remaining shelf life ({{shelfLife}}%), and organization responsiveness ({{responsiveness}}%).",
+      "fairnessNote": "New organizations below {{min}} decided donor offers receive a neutral midpoint responsiveness score so they are never penalized.",
+      "tieBreakNote": "Ties break deterministically by proximity, responsiveness, and organization name."
+    },
     "radius": {
       "label": "Radius:",
       "ariaLabel": "Search radius",

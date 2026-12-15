@@ -37,6 +37,7 @@ import {
 import analyticsApi from '../../api/analytics.api';
 import reportApi from '../../api/report.api';
 import usePageMeta from '../../hooks/usePageMeta';
+import usePublicConfig from '../../hooks/usePublicConfig';
 import toast from 'react-hot-toast';
 import { formatNumberIndian, formatDateIST } from '../../utils/format';
 import Spinner from '../../components/ui/Spinner';
@@ -60,6 +61,8 @@ const PRIORITY_COLORS = {
 export default function AdminAnalyticsPage() {
   const { t, i18n } = useTranslation(['admin', 'common']);
   usePageMeta({ title: t('admin:analytics.pageTitle'), noIndex: true });
+  const { config } = usePublicConfig();
+  const matchRankingEnabled = config?.features?.matchRanking !== false;
 
   const [controlsOpen, setControlsOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -791,12 +794,18 @@ export default function AdminAnalyticsPage() {
                   <th className="py-2.5 px-3">{t('admin:analytics.orgs.colAcceptance')}</th>
                   <th className="py-2.5 px-3">{t('admin:analytics.orgs.colAvgResponse')}</th>
                   <th className="py-2.5 px-3">{t('admin:analytics.orgs.colReceived')}</th>
+                  {matchRankingEnabled && (
+                    <>
+                      <th className="py-2.5 px-3">{t('admin:analytics.orgs.colBehaviorScore')}</th>
+                      <th className="py-2.5 px-3">{t('admin:analytics.orgs.colCompletion180d')}</th>
+                    </>
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {organizations.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="text-center py-4 text-text-muted">
+                    <td colSpan={matchRankingEnabled ? 8 : 6} className="text-center py-4 text-text-muted">
                       {t('admin:analytics.orgs.empty')}
                     </td>
                   </tr>
@@ -809,6 +818,32 @@ export default function AdminAnalyticsPage() {
                       <td className="py-2.5 px-3 font-medium text-emerald-700">{org.acceptanceRate}%</td>
                       <td className="py-2.5 px-3 text-slate-500">{t('admin:analytics.kpis.hoursValue', { hours: org.avgResponseHours })}</td>
                       <td className="py-2.5 px-3 font-semibold text-slate-900">{formatNumberIndian(org.itemsReceived)}</td>
+                      {matchRankingEnabled && (
+                        <>
+                          <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">
+                            {org.behaviorStats ? (
+                              <span>
+                                {org.behaviorStats.responsivenessPoints}/{org.behaviorStats.maxResponsivenessPoints}{' '}
+                                <span className="text-[10px] text-slate-500">
+                                  {org.behaviorStats.isNeutralSample
+                                    ? t('admin:analytics.orgs.neutralTag')
+                                    : t('admin:analytics.orgs.medianTag', {
+                                        hours: org.behaviorStats.medianResponseHours ?? '—',
+                                      })}
+                                </span>
+                              </span>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3 text-slate-700">
+                            {org.behaviorStats?.handoverCompletionRate !== null &&
+                            org.behaviorStats?.handoverCompletionRate !== undefined
+                              ? `${org.behaviorStats.handoverCompletionRate}%`
+                              : '—'}
+                          </td>
+                        </>
+                      )}
                     </tr>
                   ))
                 )}

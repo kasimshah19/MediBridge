@@ -36,6 +36,7 @@ export default function NgoDashboard() {
   const { config } = usePublicConfig();
   const inventoryEnabled = config?.features?.inventory !== false;
   const ratingsEnabled = config?.features?.ratings !== false;
+  const matchRankingEnabled = config?.features?.matchRanking !== false;
   const activeTab = ratingsEnabled && searchParams.get('tab') === 'feedback' ? 'feedback' : 'overview';
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState(null);
@@ -294,6 +295,92 @@ export default function NgoDashboard() {
                   <ArrowRight size={14} strokeWidth={1.5} />
                 </Button>
               </Link>
+            </Card>
+          </div>
+        )}
+
+        {matchRankingEnabled && (
+          <div className="lg:col-span-12">
+            <Card className="p-5 space-y-3" data-testid="ngo-response-stats-card">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-medium text-[#171717]">
+                    {t('dashboard.responseStats.title')}
+                  </h3>
+                  <p className="text-xs text-[#525252]">
+                    {t('dashboard.responseStats.subtitle')}
+                  </p>
+                </div>
+                {summary?.responseStats && (
+                  <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                    {summary.responseStats.isNeutralSample
+                      ? t('dashboard.responseStats.neutralBadge', {
+                          have: summary.responseStats.decidedCount ?? 0,
+                          need: summary.responseStats.minSampleRequired ?? 5,
+                        })
+                      : t('dashboard.responseStats.scoreBadge', {
+                          points: summary.responseStats.responsivenessPoints ?? 0,
+                          max: summary.responseStats.maxResponsivenessPoints ?? 10,
+                        })}
+                  </span>
+                )}
+              </div>
+
+              {summary?.responseStats ? (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div className="rounded-lg border border-neutral-900/10 bg-[#FAFAFA] p-2.5">
+                    <span className="text-[#737373] block">
+                      {t('dashboard.responseStats.receivedLabel')}
+                    </span>
+                    <span className="text-base font-semibold text-[#171717]">
+                      {summary.responseStats.claimsReceived ?? 0}
+                    </span>
+                  </div>
+                  <div className="rounded-lg border border-neutral-900/10 bg-[#FAFAFA] p-2.5">
+                    <span className="text-[#737373] block">
+                      {t('dashboard.responseStats.acceptanceLabel')}
+                    </span>
+                    <span className="text-base font-semibold text-[#171717]">
+                      {summary.responseStats.acceptanceRate !== null &&
+                      summary.responseStats.acceptanceRate !== undefined
+                        ? `${summary.responseStats.acceptanceRate}%`
+                        : '—'}
+                    </span>
+                  </div>
+                  <div className="rounded-lg border border-neutral-900/10 bg-[#FAFAFA] p-2.5">
+                    <span className="text-[#737373] block">
+                      {t('dashboard.responseStats.medianResponseLabel')}
+                    </span>
+                    <span className="text-base font-semibold text-[#171717]">
+                      {summary.responseStats.medianResponseHours !== null &&
+                      summary.responseStats.medianResponseHours !== undefined
+                        ? t('dashboard.responseStats.hoursVal', {
+                            hours: summary.responseStats.medianResponseHours,
+                          })
+                        : '—'}
+                    </span>
+                  </div>
+                  <div className="rounded-lg border border-neutral-900/10 bg-[#FAFAFA] p-2.5">
+                    <span className="text-[#737373] block">
+                      {t('dashboard.responseStats.completionLabel')}
+                    </span>
+                    <span className="text-base font-semibold text-[#171717]">
+                      {summary.responseStats.handoverCompletionRate !== null &&
+                      summary.responseStats.handoverCompletionRate !== undefined
+                        ? `${summary.responseStats.handoverCompletionRate}%`
+                        : '—'}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-[#737373]">{t('dashboard.responseStats.noDataYet')}</p>
+              )}
+
+              <p className="text-[11px] text-[#737373]">
+                {t('dashboard.responseStats.fairnessNote', {
+                  min: summary?.responseStats?.minSampleRequired ?? 5,
+                })}
+              </p>
             </Card>
           </div>
         )}

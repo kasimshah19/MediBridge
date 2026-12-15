@@ -28,6 +28,8 @@ import Notification from '../models/Notification.js';
 import AuditLog from '../models/AuditLog.js';
 import CustodyEvent from '../models/CustodyEvent.js';
 import ApiError from '../utils/ApiError.js';
+import { getOrgStatsMap } from './orgStats.service.js';
+import { scoreOrgResponsiveness } from '../utils/geo.js';
 import { nowIST, TIMEZONE } from '../utils/dates.js';
 
 // In-memory analytics cache
@@ -838,6 +840,9 @@ export const getOrganizationPerformance = async ({ page = 1, limit = 10, range }
     .lean();
 
   const results = [];
+  const behaviorStatsMap = env.FEATURE_MATCH_RANKING
+    ? await getOrgStatsMap(orgs.map((o) => o._id)).catch(() => new Map())
+    : new Map();
 
   for (const org of orgs) {
     const claims = await Claim.find({
@@ -888,6 +893,43 @@ export const getOrganizationPerformance = async ({ page = 1, limit = 10, range }
       status: 'active',
     });
 
+    const precomputed = env.FEATURE_MATCH_RANKING
+      ? behaviorStatsMap.get(String(org._id)) || null
+      : null;
+    const minSampleRequired = env.MATCH_RESPONSIVENESS_MIN_SAMPLE || 5;
+    let behaviorStats = null;
+    if (env.FEATURE_MATCH_RANKING && precomputed) {
+      const decCount =
+        Number(precomputed.claimsAccepted || 0) +
+        Number(precomputed.claimsDeclined || 0) +
+        Number(precomputed.claimsExpiredNoResponse || 0);
+      const respScore = scoreOrgResponsiveness(precomputed, {
+        maxWeight: env.MATCH_WEIGHT_RESPONSIVENESS || 10,
+        minSample: minSampleRequired,
+      });
+      behaviorStats = {
+        window: precomputed.window || `${env.MATCH_STATS_WINDOW_DAYS || 180}d`,
+        claimsReceived: Number(precomputed.claimsReceived || 0),
+        claimsAccepted: Number(precomputed.claimsAccepted || 0),
+        claimsDeclined: Number(precomputed.claimsDeclined || 0),
+        claimsExpiredNoResponse: Number(precomputed.claimsExpiredNoResponse || 0),
+        decidedCount: decCount,
+        acceptanceRate180d:
+          decCount > 0 ? Math.round((Number(precomputed.claimsAccepted || 0) / decCount) * 1000) / 10 : null,
+        medianResponseHours: precomputed.medianResponseHours ?? null,
+        handoverCompletionRate:
+          precomputed.handoverCompletionRate !== null &&
+          precomputed.handoverCompletionRate !== undefined
+            ? Math.round(precomputed.handoverCompletionRate * 1000) / 10
+            : null,
+        responsivenessPoints: respScore.points,
+        maxResponsivenessPoints: env.MATCH_WEIGHT_RESPONSIVENESS || 10,
+        isNeutralSample: respScore.isNeutral,
+        minSampleRequired,
+        updatedAt: precomputed.updatedAt,
+      };
+    }
+
     results.push({
       organizationId: org._id,
       name: org.name,
@@ -900,6 +942,7 @@ export const getOrganizationPerformance = async ({ page = 1, limit = 10, range }
       avgResponseHours,
       itemsReceived,
       openRequirements,
+      behaviorStats,
     });
   }
 

@@ -3,6 +3,7 @@ import { processDuePushDeliveries } from './push.service.js';
 import { processHourlyPickupTasks } from './pickup.service.js';
 import { processHourlyInventoryAlerts } from './inventory.service.js';
 import { processDisposalReminders } from './disposal.service.js';
+import { refreshAllVerifiedOrgStats } from './orgStats.service.js';
 
 const HOURLY_LOCK_WINDOW_MS = 10 * 60 * 1000;
 
@@ -56,6 +57,11 @@ export async function runHourlyMaintenanceJob({
       dryRun: Boolean(dryRun),
     });
 
+    const orgStatsRefresh = await refreshAllVerifiedOrgStats({
+      now,
+      dryRun: Boolean(dryRun),
+    });
+
     const durationMs = Date.now() - startTime;
     jobRun.status = 'success';
     jobRun.finishedAt = new Date();
@@ -86,6 +92,7 @@ export async function runHourlyMaintenanceJob({
         noShowPrompts,
         inventoryAlerts,
         disposalReminders,
+        orgStatsRefresh,
       },
       durationMs,
     };

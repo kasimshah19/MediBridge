@@ -238,6 +238,15 @@ const envSchema = z.object({
 
   // AI Assist Pack Feature Flags (Part 0 foundation; all default true, disabled => 404 & UI hidden)
   ASSIST_TIMEOUT_MS: z.string().optional().default('300').transform(Number),
+  // Part 5: Behaviour-aware match ranking weights & OrgStats cache controls
+  MATCH_WEIGHT_NAME: z.string().optional().default('45').transform(Number),
+  MATCH_WEIGHT_URGENCY: z.string().optional().default('15').transform(Number),
+  MATCH_WEIGHT_DISTANCE: z.string().optional().default('15').transform(Number),
+  MATCH_WEIGHT_SHELF_LIFE: z.string().optional().default('15').transform(Number),
+  MATCH_WEIGHT_RESPONSIVENESS: z.string().optional().default('10').transform(Number),
+  MATCH_RESPONSIVENESS_MIN_SAMPLE: z.string().optional().default('5').transform(Number),
+  MATCH_STATS_WINDOW_DAYS: z.string().optional().default('180').transform(Number),
+  MATCH_STATS_STALE_HOURS: z.string().optional().default('6').transform(Number),
   FEATURE_NAME_NORMALIZATION: z
     .string()
     .optional()
