@@ -40,3 +40,16 @@ export const getDonorRiskHistory = async (donorId) => {
   const response = await api.get(`/admin/risk/donors/${donorId}`);
   return response.data;
 };
+
+export const getAdminRiskSimilarPhotos = async (id) => {
+  const response = await api.get(`/admin/risk/donations/${id}/similar-photos`);
+  return response.data;
+};
+
+export const getAdminRiskPhotoBlob = async (donationId, itemId, photoId) => {
+  const response = await api.get(
+    `/admin/risk/donations/${donationId}/items/${itemId}/photos/${photoId}/file`,
+    { responseType: 'blob' }
+  );
+  return URL.createObjectURL(response.data);
+};

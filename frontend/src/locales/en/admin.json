@@ -1112,6 +1112,25 @@
       "summary": "Page {{page}} of {{totalPages}} ({{total}} total)",
       "previous": "Previous",
       "next": "Next"
+    },
+    "similarPhotos": {
+      "title": "Similar photos detected",
+      "advisoryNote": "Visual similarity hint based on perceptual hash Hamming distance. Admin decides; never auto-acts.",
+      "matchCountBadge": "Showing {{shown}} of {{total}} match(es) (max distance ≤ {{maxDist}})",
+      "loadErrorTitle": "Unable to load similar photos",
+      "loadError": "Failed to retrieve similar photo matches.",
+      "noneFound": "No matching active photos found within the configured lookback and Hamming distance window.",
+      "scopeCrossAccount": "Cross-account photo match",
+      "scopeSameDonor": "Same-donor reuse across items",
+      "hammingLabel": "Hamming d={{distance}} · {{pct}}% match",
+      "openSlider": "Compare slider",
+      "hideSlider": "Hide slider",
+      "flaggedSide": "Flagged donation photo",
+      "matchedSide": "Matched submission photo",
+      "sliderAria": "Swipe compare position",
+      "zoom": "Zoom",
+      "loadingPhoto": "Loading photo...",
+      "qualityOk": "Quality OK"
     }
   },
   "users": {

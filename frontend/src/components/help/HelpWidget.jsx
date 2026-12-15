@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -151,11 +152,13 @@ export default function HelpWidget() {
         <span>{t('helpAssistant.buttonLabel')}</span>
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-neutral-900/40"
-          onClick={() => setOpen(false)}
-        >
+      {open &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[70] flex justify-end bg-neutral-900/40"
+            onClick={() => setOpen(false)}
+          >
           <section
             role="dialog"
             aria-modal="true"
@@ -503,7 +506,8 @@ export default function HelpWidget() {
               </Button>
             </form>
           </section>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

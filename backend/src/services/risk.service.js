@@ -1154,6 +1154,171 @@ export const getAdminRiskDonationDetail = async (donationId) => {
   };
 };
 
+/**
+ * Finds visually similar photos via indexed phashChunks prefilter + exact Hamming distance.
+ * Read-only, admin-only, capped at 6 matches, and redacts other donors to an internal ref code.
+ */
+export const getAdminRiskSimilarPhotos = async (donationId, { limit = 6 } = {}) => {
+  const maxCap = Math.min(6, Math.max(1, Number(limit) || 6));
+  const config = getRiskConfig();
+  const photoLookbackStart = new Date(Date.now() - config.photoLookbackDays * MS_PER_DAY);
+
+  const donation = await Donation.findById(donationId)
+    .select('_id donationCode donorId status submittedAt riskAssessment')
+    .lean();
+  if (!donation) {
+    return null;
+  }
+
+  const currentItems = await Medicine.find({ donationId: donation._id })
+    .select('+photos.phash +photos.phashChunks')
+    .lean();
+
+  const sourcePhotos = [];
+  const chunkSet = new Set();
+  for (const item of currentItems) {
+    for (const p of item.photos || []) {
+      if (p.phash && Array.isArray(p.phashChunks) && p.phashChunks.length === 4) {
+        sourcePhotos.push({
+          itemId: String(item._id),
+          medicineCode: item.medicineId || null,
+          medicineName: item.name,
+          batchNumber: item.batchNumber || null,
+          photoId: String(p._id),
+          originalName: p.originalName || null,
+          qualityFlags: Array.isArray(p.qualityFlags) ? p.qualityFlags : [],
+          uploadedAt: p.uploadedAt || null,
+          phash: p.phash,
+        });
+        p.phashChunks.forEach((c) => chunkSet.add(c));
+      }
+    }
+  }
+
+  const hasDuplicatePhotoSignal = Boolean(
+    (donation.riskAssessment?.signals || []).some(
+      (s) =>
+        s.code === RISK_SIGNAL_CODES.DUPLICATE_PHOTO_CROSS_ACCOUNT ||
+        s.code === RISK_SIGNAL_CODES.DUPLICATE_PHOTO_SAME_DONOR
+    )
+  );
+
+  if (sourcePhotos.length === 0 || chunkSet.size === 0) {
+    return {
+      donationId: String(donation._id),
+      donationCode: donation.donationCode,
+      phashMaxDistance: config.phashMaxDistance,
+      hasDuplicatePhotoSignal,
+      totalFound: 0,
+      cappedAt: maxCap,
+      matches: [],
+      note: 'Visual similarity hint based on perceptual dHash Hamming distance. Admin inspection only; never alters statuses or blocks submissions automatically.',
+    };
+  }
+
+  const candidateDocs = await Medicine.find({
+    'photos.phashChunks': { $in: Array.from(chunkSet) },
+    createdAt: { $gte: photoLookbackStart },
+  })
+    .select('+photos.phash +photos.phashChunks')
+    .limit(250)
+    .lean();
+
+  const candidateDonationIds = Array.from(
+    new Set(candidateDocs.map((d) => String(d.donationId)).filter(Boolean))
+  );
+
+  const validDonations =
+    candidateDonationIds.length > 0
+      ? await Donation.find({
+          _id: { $in: candidateDonationIds },
+          status: { $in: ACTIVE_SUBMISSION_STATUSES },
+        })
+          .select('_id donationCode status submittedAt donorId')
+          .lean()
+      : [];
+
+  const donationById = new Map(validDonations.map((d) => [String(d._id), d]));
+  const rawMatches = [];
+
+  for (const src of sourcePhotos) {
+    for (const cand of candidateDocs) {
+      if (String(cand._id) === src.itemId) continue;
+      const candDon = donationById.get(String(cand.donationId));
+      if (!candDon) continue;
+
+      for (const candPhoto of cand.photos || []) {
+        if (!candPhoto.phash) continue;
+        const dist = hammingDistance(src.phash, candPhoto.phash);
+        if (dist > config.phashMaxDistance) continue;
+
+        const isCrossAccount = String(cand.donorId) !== String(donation.donorId);
+        const donorRef = cand.donorId
+          ? `DNR-${String(cand.donorId).slice(-6).toUpperCase()}`
+          : 'DNR-000000';
+
+        rawMatches.push({
+          matchKey: `${src.itemId}:${src.photoId}:${cand._id}:${candPhoto._id}`,
+          matchScope: isCrossAccount ? 'cross_account' : 'same_donor',
+          hammingDistance: dist,
+          similarityPct: Math.max(0, Math.round(((64 - dist) / 64) * 100)),
+          sourcePhoto: {
+            donationId: String(donation._id),
+            donationCode: donation.donationCode,
+            itemId: src.itemId,
+            medicineId: src.medicineCode,
+            medicineName: src.medicineName,
+            batchNumber: src.batchNumber,
+            photoId: src.photoId,
+            originalName: src.originalName,
+            qualityFlags: src.qualityFlags,
+            uploadedAt: src.uploadedAt,
+            blobPath: `/admin/risk/donations/${donation._id}/items/${src.itemId}/photos/${src.photoId}/file`,
+          },
+          matchedPhoto: {
+            donationId: String(candDon._id),
+            donationCode: candDon.donationCode,
+            donationStatus: candDon.status,
+            submittedAt: candDon.submittedAt || cand.createdAt || null,
+            donorRef,
+            itemId: String(cand._id),
+            medicineId: cand.medicineId || null,
+            medicineName: cand.name,
+            batchNumber: cand.batchNumber || null,
+            photoId: String(candPhoto._id),
+            originalName: candPhoto.originalName || null,
+            qualityFlags: Array.isArray(candPhoto.qualityFlags) ? candPhoto.qualityFlags : [],
+            uploadedAt: candPhoto.uploadedAt || null,
+            blobPath: `/admin/risk/donations/${candDon._id}/items/${cand._id}/photos/${candPhoto._id}/file`,
+            adminRiskRoute: `/admin/risk/${candDon._id}`,
+          },
+        });
+      }
+    }
+  }
+
+  rawMatches.sort((a, b) => {
+    if (a.hammingDistance !== b.hammingDistance) {
+      return a.hammingDistance - b.hammingDistance;
+    }
+    if (a.matchScope !== b.matchScope) {
+      return a.matchScope === 'cross_account' ? -1 : 1;
+    }
+    return 0;
+  });
+
+  return {
+    donationId: String(donation._id),
+    donationCode: donation.donationCode,
+    phashMaxDistance: config.phashMaxDistance,
+    hasDuplicatePhotoSignal,
+    totalFound: rawMatches.length,
+    cappedAt: maxCap,
+    matches: rawMatches.slice(0, maxCap),
+    note: 'Visual similarity hint based on perceptual dHash Hamming distance. Admin inspection only; never alters statuses or blocks submissions automatically.',
+  };
+};
+
 export const reviewAdminRiskDonation = async ({
   donationId,
   decision,
@@ -1218,5 +1383,6 @@ export default {
   getAdminRiskSummary,
   getAdminRiskDonations,
   getAdminRiskDonationDetail,
+  getAdminRiskSimilarPhotos,
   reviewAdminRiskDonation,
 };

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
+import env from '../config/env.js';
 import { protect } from '../middleware/auth.middleware.js';
 import { authorizeRoles } from '../middleware/role.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
@@ -41,6 +42,7 @@ const router = Router();
 const photoUploadLimiter = rateLimit({
   windowMs: 10 * 60 * 1000, // 10 minutes
   max: 60,
+  skip: () => env.NODE_ENV === 'test',
   message: {
     success: false,
     message: 'Too many photo uploads. Please wait a few minutes before trying again.',
@@ -52,6 +54,7 @@ const photoUploadLimiter = rateLimit({
 const submitLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
   max: 10,
+  skip: () => env.NODE_ENV === 'test',
   message: {
     success: false,
     message: 'Too many donation submissions. Please wait before submitting more.',

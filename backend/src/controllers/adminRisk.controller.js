@@ -31,6 +31,22 @@ export const getRiskDonationDetail = asyncHandler(async (req, res) => {
   res.status(200).json(new ApiResponse(200, detail, 'Donation risk detail retrieved successfully.'));
 });
 
+export const getRiskDonationSimilarPhotos = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new ApiError(404, 'Donation record not found.');
+  }
+
+  const result = await riskService.getAdminRiskSimilarPhotos(id, { limit: 6 });
+  if (!result) {
+    throw new ApiError(404, 'Donation record not found.');
+  }
+
+  res
+    .status(200)
+    .json(new ApiResponse(200, result, 'Similar photo matches retrieved successfully.'));
+});
+
 export const reviewRiskDonation = asyncHandler(async (req, res) => {
   const { id } = req.params;
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -102,6 +118,7 @@ export default {
   getRiskSummary,
   getRiskDonations,
   getRiskDonationDetail,
+  getRiskDonationSimilarPhotos,
   reviewRiskDonation,
   recomputeRiskDonation,
   getDonorRiskHistory,

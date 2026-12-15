@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -29,6 +29,8 @@ import StatusBadge from '../../components/common/StatusBadge';
 import RiskBadge from '../../components/risk/RiskBadge';
 import RiskSignalList from '../../components/risk/RiskSignalList';
 import RiskReviewPanel from '../../components/risk/RiskReviewPanel';
+
+const SimilarPhotosPanel = lazy(() => import('../../components/risk/SimilarPhotosPanel'));
 import {
   getAdminRiskSummary,
   getAdminRiskDonations,
@@ -339,6 +341,14 @@ export default function AdminRiskPage() {
                 showScoreDetails
                 title={t('admin:risk.detail.signalsTitle')}
               />
+
+              {/* Side-by-Side Similar Photos (lazy-loaded only when DUPLICATE_PHOTO signals exist & flag enabled) */}
+              <Suspense fallback={null}>
+                <SimilarPhotosPanel
+                  donationId={detail._id}
+                  signals={detail.riskAssessment?.signals || []}
+                />
+              </Suspense>
 
               {/* Items Summary */}
               <div className="space-y-2">

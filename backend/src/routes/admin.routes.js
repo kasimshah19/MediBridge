@@ -55,10 +55,12 @@ import {
   getRiskSummary,
   getRiskDonations,
   getRiskDonationDetail,
+  getRiskDonationSimilarPhotos,
   reviewRiskDonation,
   recomputeRiskDonation,
   getDonorRiskHistory,
 } from '../controllers/adminRisk.controller.js';
+import { streamItemPhoto } from '../controllers/donation.controller.js';
 import { ROLES } from '../config/constants.js';
 import { requireFeature } from '../middleware/featureFlag.middleware.js';
 import { adminPickupsQuerySchema } from '../validators/pickup.validator.js';
@@ -254,6 +256,18 @@ router.post('/custody/verify', verifyAllCustodyChains);
 router.get('/risk/summary', riskLimiter, getRiskSummary);
 router.get('/risk/donations', riskLimiter, validate(adminRiskListQuerySchema, 'query'), getRiskDonations);
 router.get('/risk/donations/:id', riskLimiter, getRiskDonationDetail);
+router.get(
+  '/risk/donations/:id/similar-photos',
+  requireFeature('photoCompare'),
+  riskLimiter,
+  getRiskDonationSimilarPhotos
+);
+router.get(
+  '/risk/donations/:donationId/items/:itemId/photos/:photoId/file',
+  requireFeature('photoCompare'),
+  riskLimiter,
+  streamItemPhoto
+);
 router.patch('/risk/donations/:id/review', riskActionLimiter, validate(adminRiskReviewSchema), reviewRiskDonation);
 router.post('/risk/donations/:id/review', riskActionLimiter, validate(adminRiskReviewSchema), reviewRiskDonation);
 router.post('/risk/donations/:id/recompute', riskActionLimiter, recomputeRiskDonation);

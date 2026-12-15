@@ -14,13 +14,16 @@ import Pickup from '../src/models/Pickup.js';
 import DisposalRecord from '../src/models/DisposalRecord.js';
 import PushSubscription from '../src/models/PushSubscription.js';
 import User from '../src/models/User.js';
+import NameAlias from '../src/models/NameAlias.js';
+import OrgStats from '../src/models/OrgStats.js';
+import AnomalyAlert from '../src/models/AnomalyAlert.js';
 import { verifyChain } from '../src/services/custody.service.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
-export async function runConsistencyCheck({ uri } = {}) {
+export async function runConsistencyCheck({ uri, staleOrgStatsHours = 48 } = {}) {
   const targetUri = uri || process.env.TEST_MONGODB_URI || process.env.MONGODB_URI;
   if (!targetUri) {
     throw new Error('MONGODB_URI or TEST_MONGODB_URI must be set.');
@@ -261,6 +264,75 @@ export async function runConsistencyCheck({ uri } = {}) {
       }
     }
 
+    // 13. Orphan NameAlias rows (missing user actor ref or blank keys)
+    const aliases = await NameAlias.find()
+      .select('_id aliasKey canonicalKey createdBy updatedBy')
+      .lean();
+    for (const alias of aliases) {
+      const missingKey = !alias.aliasKey?.trim() || !alias.canonicalKey?.trim();
+      const missingCreator = alias.createdBy && !usersById.has(String(alias.createdBy));
+      const missingUpdater = alias.updatedBy && !usersById.has(String(alias.updatedBy));
+      if (missingKey || missingCreator || missingUpdater) {
+        anomalies.push({
+          rule: 'ORPHAN_NAME_ALIAS',
+          entity: `NameAlias:${alias.aliasKey || alias._id}`,
+          detail: missingKey
+            ? 'Alias row has empty aliasKey or canonicalKey.'
+            : `Alias row references non-existent user (${missingCreator ? alias.createdBy : alias.updatedBy}).`,
+        });
+      }
+    }
+
+    // 14. Stale or orphan OrgStats rows
+    const orgStatsRows = await OrgStats.find().select('_id organizationId updatedAt').lean();
+    const staleCutoffMs = Math.max(1, Number(staleOrgStatsHours) || 48) * 60 * 60 * 1000;
+    for (const stat of orgStatsRows) {
+      if (!orgIds.has(String(stat.organizationId))) {
+        anomalies.push({
+          rule: 'STALE_ORGSTATS',
+          entity: `OrgStats:${stat.organizationId}`,
+          detail: 'OrgStats references non-existent Organization.',
+        });
+      } else if (!stat.updatedAt || now.getTime() - new Date(stat.updatedAt).getTime() > staleCutoffMs) {
+        anomalies.push({
+          rule: 'STALE_ORGSTATS',
+          entity: `OrgStats:${stat.organizationId}`,
+          detail: `OrgStats updatedAt=${stat.updatedAt ? new Date(stat.updatedAt).toISOString() : 'missing'} exceeds ${staleOrgStatsHours}h freshness window.`,
+        });
+      }
+    }
+
+    // 15. AnomalyAlert dedup duplicates (same dedupKey or duplicate open alert per type+subjectRef)
+    const alerts = await AnomalyAlert.find()
+      .select('_id alertCode dedupKey type subjectRef status')
+      .lean();
+    const seenDedupKeys = new Map();
+    const seenOpenPairs = new Map();
+    for (const al of alerts) {
+      if (seenDedupKeys.has(al.dedupKey)) {
+        anomalies.push({
+          rule: 'DUPLICATE_ANOMALY_ALERT_DEDUP',
+          entity: `AnomalyAlert:${al.alertCode || al._id}`,
+          detail: `Duplicate dedupKey "${al.dedupKey}" also held by ${seenDedupKeys.get(al.dedupKey)}.`,
+        });
+      } else {
+        seenDedupKeys.set(al.dedupKey, al.alertCode || String(al._id));
+      }
+
+      if (al.status === 'open') {
+        const pairKey = `${al.type}|${al.subjectRef || ''}`;
+        if (seenOpenPairs.has(pairKey)) {
+          anomalies.push({
+            rule: 'DUPLICATE_ANOMALY_ALERT_DEDUP',
+            entity: `AnomalyAlert:${al.alertCode || al._id}`,
+            detail: `Multiple open anomaly alerts for (${pairKey}) alongside ${seenOpenPairs.get(pairKey)}.`,
+          });
+        } else {
+          seenOpenPairs.set(pairKey, al.alertCode || String(al._id));
+        }
+      }
+    }
+
     return {
       ok: anomalies.length === 0,
       checked: {
@@ -274,6 +346,9 @@ export async function runConsistencyCheck({ uri } = {}) {
         pickups: pickups.length,
         disposalRecords: disposalRecords.length,
         pushSubscriptions: pushSubs.length,
+        nameAliases: aliases.length,
+        orgStats: orgStatsRows.length,
+        anomalyAlerts: alerts.length,
       },
       anomalies,
     };
