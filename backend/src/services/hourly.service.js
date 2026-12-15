@@ -62,6 +62,11 @@ export async function runHourlyMaintenanceJob({
       dryRun: Boolean(dryRun),
     });
 
+    const routingAlerts = await (await import('./routing.service.js')).processHourlyRoutingAlerts({
+      now,
+      dryRun: Boolean(dryRun),
+    });
+
     const durationMs = Date.now() - startTime;
     jobRun.status = 'success';
     jobRun.finishedAt = new Date();
@@ -72,13 +77,15 @@ export async function runHourlyMaintenanceJob({
         (pickupReminders.sent || 0) +
         (noShowPrompts.flagged || 0) +
         (inventoryAlerts.scannedLots || 0) +
-        (disposalReminders.scanned || 0),
+        (disposalReminders.scanned || 0) +
+        (routingAlerts.scanned || 0),
       notificationsCreated:
         (pushStats.sent || 0) +
         (pickupReminders.sent || 0) +
         (noShowPrompts.flagged || 0) +
         (inventoryAlerts.notified || 0) +
-        (disposalReminders.notifiedDonors || 0),
+        (disposalReminders.notifiedDonors || 0) +
+        (routingAlerts.notificationsCreated || 0),
     };
     await jobRun.save();
 
@@ -93,6 +100,7 @@ export async function runHourlyMaintenanceJob({
         inventoryAlerts,
         disposalReminders,
         orgStatsRefresh,
+        routingAlerts,
       },
       durationMs,
     };

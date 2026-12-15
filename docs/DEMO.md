@@ -295,4 +295,9 @@ flowchart LR
 1. **Fair Donor-Facing Chips & "Why this order" (`/donor/nearby`):** Open Nearby Organizations as a donor -> verify experienced responsive organizations show **"Usually responds within a day"** while newer organizations (< 5 decided claims) fairly receive **"Not enough history yet"** (with neutral `5/10` ranking weight, zero raw percentages or negative labels). Expand **Why this order** to inspect the `45/15/15/15/10` weights and deterministic tie-breakers (`score -> distance -> name`).
 2. **NGO & Admin Private Stats (`/ngo/dashboard`, `/admin/analytics`):** Log in as a verified NGO to view **"Your response stats"** (180-day donor offers, acceptance rate, median response hours, handover completion rate, and `< 5` neutrality note), then switch to **Admin → Analytics → Verified Organizations Activity** to inspect the platform-wide `Match Behavior` & `Completion (180d)` columns.
 
+## Demo 22 — AI Assist Pack Part 6 (Expiry-Aware Routing Suggestions)
+
+1. **Donor "Expiring soon" Suggestions (`/donor/donations/:id` & `/donor`):** View an approved donation containing an unreserved medicine expiring within 45 days -> inspect the **Expiring soon** card listing up to 3 matched verified organizations, distances, typical response hours (only when sample ≥ 5), and tight-timeline feasibility warnings -> click **Offer to this organization** to confirm the Offer Modal opens prefilled without automatically submitting any claim.
+2. **NGO Chip & Admin Worklist (`/ngo/find`, `/admin/expiry`):** Toggle **Expiring soon** on **Find Medicines** to focus near-expiry offers soonest-first, then open **Admin → Expiry Tracker → Expiring unmatched donations** to inspect codes-only unmatched items and bracket counts.
+
 AI assists, human decides.

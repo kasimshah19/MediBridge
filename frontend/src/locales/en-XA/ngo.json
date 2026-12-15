@@ -204,7 +204,8 @@
     "charCount": "[{{count}}/300 çĥàŕàçţéŕš ···]",
     "cancel": "[Çàñçéļ ··]",
     "submittingRequest": "[Šüƀɱîţţîñĝ Ŕéqüéšţ... ····]",
-    "submitRequestBtn": "[Šüƀɱîţ Çļàîɱ Ŕéqüéšţ ····]"
+    "submitRequestBtn": "[Šüƀɱîţ Çļàîɱ Ŕéqüéšţ ····]",
+    "expiringSoonChip": "[Éẋþîŕîñĝ šööñ ···]"
   },
   "matches": {
     "pageTitle": "[ÑĜÖ Màţçĥéš & Çļàîɱš ····]",

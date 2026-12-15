@@ -58,6 +58,7 @@ import MapViewSwitch from '../../components/maps/MapViewSwitch';
 import RadiusSelector from '../../components/matching/RadiusSelector';
 import DistanceBadge from '../../components/matching/DistanceBadge';
 import SelectedNgoDrawer from '../../components/matching/SelectedNgoDrawer';
+import ExpiringSoonRoutingCard from '../../components/matching/ExpiringSoonRoutingCard';
 import OrgRatingBadge from '../../components/safety/OrgRatingBadge';
 import ReportProblemButton from '../../components/safety/ReportProblemButton';
 import SafeDisposalCard from '../../components/disposal/SafeDisposalCard';
@@ -275,6 +276,8 @@ export default function DonationDetail() {
   const [selectedNearbyOrgId, setSelectedNearbyOrgId] = useState(null);
   const [selectedNearbyOrg, setSelectedNearbyOrg] = useState(null);
   const [nearbyDrawerOpen, setNearbyDrawerOpen] = useState(false);
+  const [prefillMedicineIds, setPrefillMedicineIds] = useState(null);
+  const [openOfferDirectly, setOpenOfferDirectly] = useState(false);
 
   const fetchDetails = async () => {
     try {
@@ -704,6 +707,19 @@ export default function DonationDetail() {
                 </div>
               )}
             </div>
+          )}
+
+          {donation.status === 'approved' && (
+            <ExpiringSoonRoutingCard
+              donation={donation}
+              onOfferOrganization={(org, prefillIds) => {
+                setSelectedNearbyOrgId(org._id);
+                setSelectedNearbyOrg(org);
+                setPrefillMedicineIds(prefillIds);
+                setOpenOfferDirectly(true);
+                setNearbyDrawerOpen(true);
+              }}
+            />
           )}
 
           <SafeDisposalCard donation={donation} onDisposed={fetchDetails} />
@@ -1269,9 +1285,15 @@ export default function DonationDetail() {
       {/* Selected NGO Drawer + Offer Flow + Next-Steps Stepper */}
       <SelectedNgoDrawer
         isOpen={nearbyDrawerOpen}
-        onClose={() => setNearbyDrawerOpen(false)}
+        onClose={() => {
+          setNearbyDrawerOpen(false);
+          setOpenOfferDirectly(false);
+          setPrefillMedicineIds(null);
+        }}
         organization={selectedNearbyOrg}
         fixedDonation={donation}
+        initialSelectedMedicineIds={prefillMedicineIds}
+        initialOpenModal={openOfferDirectly}
         onOfferSuccess={() => fetchDetails()}
       />
     </div>

@@ -43,6 +43,8 @@ export default function SelectedNgoDrawer({
   donations = [],
   donationsLoading = false,
   fixedDonation = null,
+  initialSelectedMedicineIds = null,
+  initialOpenModal = false,
   onOfferSuccess,
 }) {
   const { t, i18n } = useTranslation('common');
@@ -71,8 +73,22 @@ export default function SelectedNgoDrawer({
       setModalOpen(false);
       setSentClaim(null);
       setOfferMessage('');
+      return;
     }
-  }, [isOpen, organization?._id]);
+    if (initialOpenModal && approvedDonations.length > 0) {
+      const firstApproved = approvedDonations[0];
+      const available = getUnreservedApprovedItems(firstApproved);
+      const availableSet = new Set(available.map((m) => String(m._id)));
+      const prefilled = Array.isArray(initialSelectedMedicineIds) && initialSelectedMedicineIds.length > 0
+        ? initialSelectedMedicineIds.map((id) => String(id)).filter((id) => availableSet.has(id))
+        : available.map((m) => m._id);
+      setSelectedDonationId(firstApproved._id);
+      setSelectedMedicineIds(prefilled.length > 0 ? prefilled : available.map((m) => m._id));
+      setOfferMessage('');
+      setSentClaim(null);
+      setModalOpen(true);
+    }
+  }, [isOpen, organization?._id, initialOpenModal]);
 
   const openOfferModal = () => {
     if (!hasApproved) return;

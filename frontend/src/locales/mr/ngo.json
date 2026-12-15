@@ -204,7 +204,8 @@
     "charCount": "{{count}}/300 अक्षरे",
     "cancel": "रद्द करा",
     "submittingRequest": "विनंती पाठवत आहे...",
-    "submitRequestBtn": "क्लेम विनंती पाठवा"
+    "submitRequestBtn": "क्लेम विनंती पाठवा",
+    "expiringSoonChip": "लवकर कालबाह्य होणारी"
   },
   "matches": {
     "pageTitle": "NGO मॅच आणि क्लेम",

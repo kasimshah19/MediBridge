@@ -7,6 +7,7 @@ import {
   Search,
   MapPin,
   Package,
+  Clock,
   Map as MapIcon,
   List as ListIcon,
 } from 'lucide-react';
@@ -45,6 +46,8 @@ export default function NgoFindMedicines() {
     configuredRadii.length > 0 ? Math.max(...configuredRadii) : (config?.maxRadiusKm || 500);
   const setRadiusKm = setSelectedRadiusKm;
   const [search, setSearch] = useState('');
+  const [expiringSoonOnly, setExpiringSoonOnly] = useState(false);
+  const routingEnabled = config?.features?.routingSuggestions !== false;
   const requestSequence = useRef(0);
   useEffect(() => () => { requestSequence.current += 1; }, []);
   const [error, setError] = useState(null);
@@ -73,18 +76,23 @@ export default function NgoFindMedicines() {
 
   useEffect(() => {
     fetchAvailable();
-  }, [radiusKm, search]);
+  }, [radiusKm, search, expiringSoonOnly]);
 
   const fetchAvailable = async () => {
     const request = ++requestSequence.current;
     setLoading(true);
     setError(null);
     try {
-      const res = await getAvailableMedicines({
+      const params = {
         radiusKm,
         search: search.trim() || undefined,
         limit: 20,
-      });
+      };
+      if (routingEnabled && expiringSoonOnly) {
+        params.sort = 'expiry_soonest';
+        params.expiringSoon = 'true';
+      }
+      const res = await getAvailableMedicines(params);
       if (request !== requestSequence.current) return;
       setResults(res.data?.donations || []);
       setTotal(res.data?.total || 0);
@@ -199,9 +207,27 @@ export default function NgoFindMedicines() {
             className="w-full min-h-[38px] pl-9 pr-3 py-1.5 text-sm bg-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20"
           />
         </div>
-        <div className="flex items-center gap-2 text-xs text-slate-500 w-full sm:w-auto justify-end px-2">
-          <MapPin className="w-3.5 h-3.5 text-primary-700" />
-          <span>{t('find.radiusPrefix')} <strong>{t('find.radiusKm', { km: radiusKm })}</strong></span>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 w-full sm:w-auto justify-end px-2">
+          {routingEnabled && (
+            <button
+              type="button"
+              data-testid="ngo-expiring-soon-chip"
+              aria-pressed={expiringSoonOnly}
+              onClick={() => setExpiringSoonOnly((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors min-h-[34px] cursor-pointer ${
+                expiringSoonOnly
+                  ? 'bg-amber-100 border-amber-400 text-amber-950'
+                  : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-amber-300 hover:bg-amber-50/50'
+              }`}
+            >
+              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('find.expiringSoonChip')}</span>
+            </button>
+          )}
+          <div className="flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-primary-700" />
+            <span>{t('find.radiusPrefix')} <strong>{t('find.radiusKm', { km: radiusKm })}</strong></span>
+          </div>
         </div>
       </div>
 

@@ -266,5 +266,9 @@
   "disposalReminder": {
     "title": "Safe medicine disposal reminder",
     "message": "You have {{count}} expired or rejected item(s) eligible for safe disposal ({{days}}+ days). Check local guidance and take-back points."
+  },
+  "adminRoutingUrgent": {
+    "title": "Expiring Unmatched Donations Need Routing",
+    "message": "{{itemCount}} approved item(s) across {{donationCount}} donation(s) ({{codes}}) expire within 45 days and have no active claim."
   }
 }

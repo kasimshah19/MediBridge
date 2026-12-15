@@ -497,6 +497,20 @@
       "dryRunFailed": "Dry run failed to execute",
       "completed": "Expiry check completed! Newly expired: {{newlyExpired}}, Priority updated: {{priorityChanged}}",
       "execFailed": "Expiry execution failed"
+    },
+    "routingWorklist": {
+      "title": "Expiring unmatched donations",
+      "subtitle": "Approved, unreserved medicines expiring within {{days}} days with no active claim (counts and codes only).",
+      "bracket7": "≤ 7d: {{count}}",
+      "bracket15": "8–15d: {{count}}",
+      "totalSummary": "{{items}} item(s) across {{donations}} donation(s)",
+      "empty": "No unmatched approved donations are near expiry right now.",
+      "colDonation": "Donation",
+      "colMedicine": "Medicine",
+      "colQty": "Quantity",
+      "colCity": "City",
+      "colDaysLeft": "Days Left",
+      "daysLeftValue": "{{days}}d"
     }
   },
   "matching": {

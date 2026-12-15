@@ -28,6 +28,9 @@ import {
 import toast from 'react-hot-toast';
 import { getExpirySummary, getExpiryItems, getExpiryTimeline } from '../../api/expiry.api.js';
 import { getAdminExpiryJobs, runAdminExpiryCheck } from '../../api/admin.api.js';
+import { getAdminRoutingWorklist } from '../../api/routing.api.js';
+import usePublicConfig from '../../hooks/usePublicConfig.js';
+import AssistHint from '../../components/ui/AssistHint.jsx';
 import PriorityChip from '../../components/common/PriorityChip.jsx';
 import ExpiryCountdown from '../../components/common/ExpiryCountdown.jsx';
 import PriorityFilterChips from '../../components/common/PriorityFilterChips.jsx';
@@ -57,7 +60,10 @@ export default function AdminExpiry() {
   const [loading, setLoading] = useState(true);
   const [itemsLoading, setItemsLoading] = useState(true);
   const [jobHealth, setJobHealth] = useState(null);
+  const [routingWorklist, setRoutingWorklist] = useState(null);
   const [searchInput, setSearchInput] = useState(searchParam);
+  const { config } = usePublicConfig();
+  const routingEnabled = config?.features?.routingSuggestions !== false;
 
   // Modal State for Manual Run
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -133,6 +139,16 @@ export default function AdminExpiry() {
     loadOverview();
     loadJobHealth();
   }, [loadOverview, loadJobHealth]);
+
+  useEffect(() => {
+    if (!routingEnabled) {
+      setRoutingWorklist(null);
+      return;
+    }
+    getAdminRoutingWorklist({ limit: 20 })
+      .then((res) => setRoutingWorklist(res?.data || null))
+      .catch(() => setRoutingWorklist(null));
+  }, [routingEnabled]);
 
   useEffect(() => {
     loadItems();
@@ -707,6 +723,93 @@ export default function AdminExpiry() {
           </div>
         )}
       </div>
+
+      {/* Part 6: Admin Read-Only "Expiring unmatched donations" Worklist */}
+      {routingEnabled && (
+        <div
+          id="routing-worklist"
+          data-testid="admin-routing-worklist"
+          className="bg-white rounded-2xl border border-amber-200/80 p-5 shadow-xs space-y-4"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-semibold text-slate-900">
+                  {t('admin:expiry.routingWorklist.title')}
+                </h3>
+                <AssistHint variant="hint" />
+              </div>
+              <p className="text-xs text-text-muted mt-0.5">
+                {t('admin:expiry.routingWorklist.subtitle', {
+                  days: routingWorklist?.urgentWindowDays ?? 45,
+                })}
+              </p>
+            </div>
+            {routingWorklist && (
+              <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+                <span className="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-800 font-semibold">
+                  {t('admin:expiry.routingWorklist.bracket7', {
+                    count: routingWorklist.summaryByBracket?.critical7 ?? 0,
+                  })}
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-semibold">
+                  {t('admin:expiry.routingWorklist.bracket15', {
+                    count: routingWorklist.summaryByBracket?.urgent15 ?? 0,
+                  })}
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-semibold">
+                  {t('admin:expiry.routingWorklist.totalSummary', {
+                    items: routingWorklist.totalItems ?? 0,
+                    donations: routingWorklist.totalDonations ?? 0,
+                  })}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {!routingWorklist || (routingWorklist.items || []).length === 0 ? (
+            <p className="text-xs text-text-muted py-4 text-center">
+              {t('admin:expiry.routingWorklist.empty')}
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-100 text-slate-600 font-semibold">
+                  <tr>
+                    <th className="py-2 px-3">{t('admin:expiry.routingWorklist.colDonation')}</th>
+                    <th className="py-2 px-3">{t('admin:expiry.routingWorklist.colMedicine')}</th>
+                    <th className="py-2 px-3">{t('admin:expiry.routingWorklist.colQty')}</th>
+                    <th className="py-2 px-3">{t('admin:expiry.routingWorklist.colCity')}</th>
+                    <th className="py-2 px-3">{t('admin:expiry.routingWorklist.colDaysLeft')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {routingWorklist.items.map((row) => (
+                    <tr key={row.medicineId} className="hover:bg-slate-50/60">
+                      <td className="py-2 px-3 font-mono font-semibold text-slate-800">
+                        {row.donationCode}
+                      </td>
+                      <td className="py-2 px-3">
+                        <span className="font-medium text-slate-900">{row.name}</span>
+                        <span className="ml-2 font-mono text-[11px] text-slate-500">
+                          {row.medicineCode}
+                        </span>
+                      </td>
+                      <td className="py-2 px-3 tabular-nums text-slate-700">
+                        {row.quantity} {row.unit}
+                      </td>
+                      <td className="py-2 px-3 text-slate-600">{row.city}</td>
+                      <td className="py-2 px-3 font-semibold tabular-nums text-amber-800">
+                        {t('admin:expiry.routingWorklist.daysLeftValue', { days: row.daysLeft })}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Recent Expiry Job Runs History Table */}
       {jobHealth?.runs && jobHealth.runs.length > 0 && (

@@ -247,6 +247,9 @@ const envSchema = z.object({
   MATCH_RESPONSIVENESS_MIN_SAMPLE: z.string().optional().default('5').transform(Number),
   MATCH_STATS_WINDOW_DAYS: z.string().optional().default('180').transform(Number),
   MATCH_STATS_STALE_HOURS: z.string().optional().default('6').transform(Number),
+  // Part 6: Expiry-aware routing suggestions
+  ROUTING_URGENT_DAYS: z.string().optional().default('45').transform(Number),
+  ROUTING_PICKUP_MARGIN_HOURS: z.string().optional().default('24').transform(Number),
   FEATURE_NAME_NORMALIZATION: z
     .string()
     .optional()

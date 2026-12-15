@@ -38,7 +38,7 @@ import { claimCancelSchema } from '../validators/matching.validator.js';
 import { adminDonationsQuerySchema, adminListQuerySchema } from '../validators/listQuery.validator.js';
 import { adminRiskListQuerySchema, adminRiskReviewSchema } from '../validators/risk.validator.js';
 import { getAdminJobRuns, runAdminExpiryCheck } from '../controllers/expiry.controller.js';
-import { riskLimiter, riskActionLimiter, forecastLimiter } from '../config/rateLimits.js';
+import { riskLimiter, riskActionLimiter, forecastLimiter, analyticsLimiter } from '../config/rateLimits.js';
 import {
   adminForecastMedicinesQuerySchema,
   ngoForecastDetailQuerySchema,
@@ -105,6 +105,8 @@ import {
   postAdminDisposalPoint,
   removeAdminDisposalPoint,
 } from '../controllers/disposal.controller.js';
+import { adminRoutingWorklistQuerySchema } from '../validators/routing.validator.js';
+import { getRoutingWorklist } from '../controllers/routing.controller.js';
 
 const router = Router();
 
@@ -311,6 +313,15 @@ router.patch(
   requireFeature('nameNormalization'),
   validate(toggleNameAliasStatusSchema),
   patchAdminNameAliasStatus
+);
+
+// AI Assist Pack Part 6 — Expiry-Aware Routing Suggestions Worklist (read-only, codes/counts only)
+router.get(
+  '/routing/worklist',
+  requireFeature('routingSuggestions'),
+  analyticsLimiter,
+  validate(adminRoutingWorklistQuerySchema, 'query'),
+  getRoutingWorklist
 );
 
 export default router;

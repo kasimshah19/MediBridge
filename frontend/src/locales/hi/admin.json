@@ -497,6 +497,20 @@
       "dryRunFailed": "ड्राई रन निष्पादित करने में विफल",
       "completed": "समाप्ति जांच पूर्ण! नए समाप्त: {{newlyExpired}}, प्राथमिकता अपडेट: {{priorityChanged}}",
       "execFailed": "समाप्ति निष्पादन विफल"
+    },
+    "routingWorklist": {
+      "title": "जल्द समाप्त होने वाले बिना दावा दान",
+      "subtitle": "{{days}} दिनों के भीतर समाप्त होने वाली स्वीकृत व अनारक्षित दवाइयाँ जिन पर कोई सक्रिय दावा नहीं है (केवल संख्या व कोड)।",
+      "bracket7": "≤ 7 दिन: {{count}}",
+      "bracket15": "8–15 दिन: {{count}}",
+      "totalSummary": "{{donations}} दान में {{items}} दवाइयाँ",
+      "empty": "अभी समाप्ति के करीब कोई बिना दावा वाला स्वीकृत दान नहीं है।",
+      "colDonation": "दान",
+      "colMedicine": "दवा",
+      "colQty": "मात्रा",
+      "colCity": "शहर",
+      "colDaysLeft": "शेष दिन",
+      "daysLeftValue": "{{days}} दिन"
     }
   },
   "matching": {

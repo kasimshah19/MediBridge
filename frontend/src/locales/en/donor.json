@@ -833,5 +833,15 @@
       "low_resolution": "Low resolution image. Move closer so the print fills the frame.",
       "no_text_detected": "No clear medicine label edges detected. Center the pack inside the frame."
     }
+  },
+  "routing": {
+    "title": "Expiring soon",
+    "orgDistanceItem": "{{name}} ({{km}} km)",
+    "summaryWithMatches": "These items expire in {{days}} days. Organizations that match best: {{orgs}}",
+    "summaryNoMatches": "These items expire in {{days}} days. No verified partner organizations are listed within range yet.",
+    "typicalResponse": "Typical response about {{hours}} hours",
+    "mayNotReachWarning": "May not respond and complete pickup before expiry",
+    "offerBtn": "Offer to this organization",
+    "alreadyClaimed": "Already requested"
   }
 }

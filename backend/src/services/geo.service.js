@@ -267,6 +267,7 @@ export const findAvailableMedicinesNear = async (
     type = null,
     priority = null,
     matchOnly = false,
+    expiringSoon = false,
     sort = 'best_match',
     page = 1,
     limit = 10,
@@ -383,6 +384,13 @@ export const findAvailableMedicinesNear = async (
       // Filters
       if (type && item.medicineType !== type) continue;
       if (priority && item.effectivePriority !== priority) continue;
+      if (
+        expiringSoon &&
+        env.FEATURE_ROUTING_SUGGESTIONS &&
+        (item.daysLeft < 0 || item.daysLeft > (env.ROUTING_URGENT_DAYS || 45))
+      ) {
+        continue;
+      }
 
       if (search && search.trim()) {
         const sRegex = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
@@ -472,7 +480,7 @@ export const findAvailableMedicinesNear = async (
     groups.sort((a, b) => {
       const minA = Math.min(...a.itemsAvailable.map((i) => i.daysLeft));
       const minB = Math.min(...b.itemsAvailable.map((i) => i.daysLeft));
-      return minA - minB;
+      return minA - minB || a.distanceKm - b.distanceKm || b.bestMatchScore - a.bestMatchScore;
     });
   } else if (sort === 'newest') {
     // Keep insertion order (or code)

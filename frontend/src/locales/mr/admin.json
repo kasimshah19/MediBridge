@@ -497,6 +497,20 @@
       "dryRunFailed": "ड्राय रन चालवण्यात अयशस्वी",
       "completed": "मुदत तपासणी पूर्ण! नवीन कालबाह्य: {{newlyExpired}}, प्राधान्य बदल: {{priorityChanged}}",
       "execFailed": "मुदत तपासणी अंमलबजावणी अयशस्वी"
+    },
+    "routingWorklist": {
+      "title": "दावा नसलेली कालबाह्य होणारी दाने",
+      "subtitle": "कोणताही सक्रिय दावा नसलेली व {{days}} दिवसांत कालबाह्य होणारी मंजूर औषधे (केवळ संख्या आणि कोड).",
+      "bracket7": "≤ 7 दिवस: {{count}}",
+      "bracket15": "8–15 दिवस: {{count}}",
+      "totalSummary": "{{donations}} दानांमध्ये {{items}} औषधे",
+      "empty": "सध्या कालबाह्यतेजवळ असलेले दावा नसलेले मंजूर दान नाही.",
+      "colDonation": "दान",
+      "colMedicine": "औषध",
+      "colQty": "प्रमाण",
+      "colCity": "शहर",
+      "colDaysLeft": "उरलेले दिवस",
+      "daysLeftValue": "{{days}} दि"
     }
   },
   "matching": {

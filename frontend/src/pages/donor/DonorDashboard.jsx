@@ -25,6 +25,8 @@ import ExpiryCountdown from '../../components/common/ExpiryCountdown';
 import PriorityChip from '../../components/common/PriorityChip';
 import UpcomingPickupsCard from '../../components/handover/UpcomingPickupsCard';
 import PendingRatingsBanner from '../../components/safety/PendingRatingsBanner';
+import ExpiringSoonRoutingCard from '../../components/matching/ExpiringSoonRoutingCard';
+import SelectedNgoDrawer from '../../components/matching/SelectedNgoDrawer';
 import { getMyDonations, getMyDonationsSummary } from '../../api/donation.api';
 import { getExpiryItems } from '../../api/expiry.api';
 import { getMyAuditLogs } from '../../api/user.api';
@@ -46,6 +48,12 @@ export default function DonorDashboard() {
   const [urgentExpiryItems, setUrgentExpiryItems] = useState([]);
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [routingOfferState, setRoutingOfferState] = useState({
+    open: false,
+    org: null,
+    donation: null,
+    prefillIds: null,
+  });
 
   const fetchData = useCallback(async () => {
     try {
@@ -94,6 +102,7 @@ export default function DonorDashboard() {
 
   const acceptedRules = t('dashboard.acceptedRules', { returnObjects: true }) || [];
   const notAcceptedRules = t('dashboard.notAcceptedRules', { returnObjects: true }) || [];
+  const approvedDonations = (recentDonations || []).filter((d) => d.status === 'approved');
 
   return (
     <div className="space-y-6">
@@ -322,6 +331,20 @@ export default function DonorDashboard() {
         </div>
 
         <div className="lg:col-span-4 space-y-6">
+          {approvedDonations.slice(0, 1).map((don) => (
+            <ExpiringSoonRoutingCard
+              key={don._id}
+              donation={don}
+              onOfferOrganization={(org, prefillIds, targetDon) =>
+                setRoutingOfferState({
+                  open: true,
+                  org,
+                  donation: targetDon,
+                  prefillIds,
+                })
+              }
+            />
+          ))}
           <UpcomingPickupsCard role="donor" />
           <Card className="p-6">
             <div className="flex items-center justify-between pb-4 border-b border-neutral-900/8 mb-4">
@@ -421,6 +444,18 @@ export default function DonorDashboard() {
           </Card>
         </div>
       </div>
+
+      <SelectedNgoDrawer
+        isOpen={routingOfferState.open}
+        onClose={() =>
+          setRoutingOfferState({ open: false, org: null, donation: null, prefillIds: null })
+        }
+        organization={routingOfferState.org}
+        fixedDonation={routingOfferState.donation}
+        initialSelectedMedicineIds={routingOfferState.prefillIds}
+        initialOpenModal={true}
+        onOfferSuccess={() => fetchData()}
+      />
     </div>
   );
 }

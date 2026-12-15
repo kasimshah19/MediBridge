@@ -204,7 +204,8 @@
     "charCount": "{{count}}/300 characters",
     "cancel": "Cancel",
     "submittingRequest": "Submitting Request...",
-    "submitRequestBtn": "Submit Claim Request"
+    "submitRequestBtn": "Submit Claim Request",
+    "expiringSoonChip": "Expiring soon"
   },
   "matches": {
     "pageTitle": "NGO Matches & Claims",

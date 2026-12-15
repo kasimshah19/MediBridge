@@ -129,6 +129,7 @@ export const ngoAvailableQuerySchema = z.object({
   type: optionalStatusEnum(MEDICINE_TYPE_ARRAY),
   priority: optionalStatusEnum(PRIORITY_LEVELS_ARRAY),
   matchOnly: z.preprocess(emptyToUndefined, z.enum(['true', 'false']).optional()),
+  expiringSoon: z.preprocess(emptyToUndefined, z.enum(['true', 'false']).optional()),
   sort: z.preprocess(
     emptyToUndefined,
     z.enum(['best_match', 'nearest', 'expiry_soonest', 'newest']).optional().default('best_match')

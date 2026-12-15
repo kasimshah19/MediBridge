@@ -228,6 +228,11 @@ const medicineSchema = new mongoose.Schema(
       d7At: { type: Date, default: null },
       expiredAt: { type: Date, default: null },
     },
+    routingAlerts: {
+      d45At: { type: Date, default: null },
+      d15At: { type: Date, default: null },
+      d7At: { type: Date, default: null },
+    },
     statusHistory: [
       {
         status: { type: String, required: true },
