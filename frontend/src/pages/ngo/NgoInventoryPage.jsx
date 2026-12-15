@@ -91,6 +91,8 @@ export default function NgoInventoryPage() {
   const [writeOffQty, setWriteOffQty] = useState(1);
   const [writeOffReason, setWriteOffReason] = useState('expired');
   const [writeOffNote, setWriteOffNote] = useState('');
+  const [writeOffCreateDisposal, setWriteOffCreateDisposal] = useState(false);
+  const [writeOffDisposalMethod, setWriteOffDisposalMethod] = useState('municipal_collection');
   const [submittingWriteOff, setSubmittingWriteOff] = useState(false);
 
   // Reversal modal
@@ -202,6 +204,8 @@ export default function NgoInventoryPage() {
     setWriteOffQty(lot.qtyRemaining || 1);
     setWriteOffReason(lot.isExpired || lot.status === 'expired_stock' ? 'expired' : 'damaged');
     setWriteOffNote('');
+    setWriteOffCreateDisposal(false);
+    setWriteOffDisposalMethod('municipal_collection');
   };
 
   const handleWriteOffSubmit = async (e) => {
@@ -219,6 +223,9 @@ export default function NgoInventoryPage() {
         quantity: qty,
         reasonCode: writeOffReason,
         note: writeOffNote.trim(),
+        ...(writeOffCreateDisposal
+          ? { createDisposalRecord: true, disposalMethod: writeOffDisposalMethod }
+          : {}),
       });
       toast.success(t('ngo:inventory.toasts.writeOffSuccess'));
       const inspectedId = selectedLot?._id === writeOffTarget._id ? writeOffTarget._id : null;
@@ -1172,6 +1179,43 @@ export default function NgoInventoryPage() {
               <p className="text-[11px] text-[#0F766E] mt-1">
                 {t('ngo:inventory.writeOffModal.privacyHint')}
               </p>
+            </div>
+
+            <div className="rounded-lg bg-[#FAFAFA] border border-neutral-900/10 p-3 space-y-2">
+              <label className="flex items-start gap-2 text-xs text-[#171717] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={writeOffCreateDisposal}
+                  onChange={(e) => setWriteOffCreateDisposal(e.target.checked)}
+                  className="mt-0.5 rounded border-slate-300 text-[#0F766E]"
+                />
+                <span>{t('ngo:inventory.writeOffModal.linkDisposalLabel')}</span>
+              </label>
+              {writeOffCreateDisposal && (
+                <div>
+                  <label
+                    htmlFor="writeoff-disposal-method"
+                    className="block text-[11px] font-medium text-[#525252] mb-1"
+                  >
+                    {t('common:disposal.selfDeclare.methodLabel')}
+                  </label>
+                  <select
+                    id="writeoff-disposal-method"
+                    aria-label={t('common:disposal.selfDeclare.methodLabel')}
+                    value={writeOffDisposalMethod}
+                    onChange={(e) => setWriteOffDisposalMethod(e.target.value)}
+                    className="w-full px-2.5 py-1.5 text-xs border border-neutral-900/15 rounded-lg bg-white"
+                  >
+                    {['take_back_point', 'pharmacy', 'hospital', 'municipal_collection', 'other'].map(
+                      (m) => (
+                        <option key={m} value={m}>
+                          {t(`common:disposal.methods.${m}`)}
+                        </option>
+                      )
+                    )}
+                  </select>
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end gap-2 pt-2">

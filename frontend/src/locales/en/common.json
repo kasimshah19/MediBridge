@@ -175,7 +175,9 @@
     "auditLog": "Audit trail",
     "workspaceSection": "Workspace",
     "roleToolsSection": "{{role}} tools",
-    "safetyReports": "Safety reports"
+    "safetyReports": "Safety reports",
+    "safeDisposal": "Safe disposal",
+    "disposalPoints": "Disposal points"
   },
   "footer": {
     "description": "MediBridge connects medicine donors, licensed pharmacists, and non-profit healthcare clinics with documented batch screening and QR custody records.",
@@ -193,7 +195,8 @@
     "regulatoryPrefix": "Regulatory notice:",
     "regulatoryBody": "MediBridge is an academic and technology demonstration platform. Medicines are redistributed only through licensed, verified institutions in line with applicable rules. Open strips, loose tablets, injections, narcotics, and cold-chain items are prohibited.",
     "copyright": "© {{year}} MediBridge",
-    "taglineBottom": "Pharmacist-verified healthcare redistribution"
+    "taglineBottom": "Pharmacist-verified healthcare redistribution",
+    "safeDisposal": "Safe disposal & take-back"
   },
   "banners": {
     "offline": "You are offline. Cached pages remain viewable, while submitting, uploading, approving, and handover actions are disabled.",
@@ -901,6 +904,87 @@
       "privacy_violation": "Privacy or data misuse",
       "misleading_information": "Misleading listing or feedback",
       "other": "Other safety concern"
+    }
+  },
+  "disposal": {
+    "disabledMessage": "Disposal & take-back directory is currently turned off.",
+    "selfDeclaredBadge": "Self-declared",
+    "emptyState": "No disposal points are listed yet in this area. Please ask your local pharmacist or hospital about medicine take-back.",
+    "lastVerifiedLabel": "Last verified on {{date}}",
+    "openInMaps": "Open in maps",
+    "optedInOrgLabel": "Opted-in MediBridge partner: {{name}}",
+    "reportIncorrectBtn": "Report incorrect info",
+    "types": {
+      "pharmacy": "Pharmacy",
+      "hospital": "Hospital",
+      "clinic": "Clinic",
+      "municipal": "Municipal centre",
+      "ngo": "NGO",
+      "other": "Other facility"
+    },
+    "methods": {
+      "take_back_point": "Authorized take-back point",
+      "pharmacy": "Pharmacy drop-off",
+      "hospital": "Hospital take-back counter",
+      "municipal_collection": "Municipal collection drive",
+      "other": "Other local authority method"
+    },
+    "filters": {
+      "type": "Facility type",
+      "allTypes": "All types",
+      "state": "State",
+      "statePlaceholder": "Filter by state...",
+      "city": "City",
+      "cityPlaceholder": "Filter by city..."
+    },
+    "guidance": {
+      "title": "Safe medicine disposal guidance",
+      "disclaimer": "General guidance only. Follow your local authorities' rules.",
+      "rules": {
+        "noShareReuse": "Do not share, sell, or reuse medicines that were rejected or expired.",
+        "keepPackagingSeparate": "Keep them in their original packaging, clearly separated, and away from children and pets until disposal.",
+        "removePersonalInfo": "Remove or black out personal information on pharmacy labels before disposing.",
+        "preferTakeBack": "Prefer an authorized pharmacy, hospital, or take-back point when available; if none is listed, follow your local municipal authority rules.",
+        "doNotFlush": "Do not flush medicines down a toilet or sink unless the product label explicitly instructs it.",
+        "sharpsSpecialHandling": "Sharps, needles, and injectable vials require special puncture-proof handling at a healthcare facility."
+      }
+    },
+    "page": {
+      "pageTitle": "Safe Medicine Disposal & Take-Back Points",
+      "kicker": "Public disposal guidance & curated facilities",
+      "title": "Safe disposal & take-back points",
+      "subtitle": "Find admin-curated medicine take-back facilities and review cautious disposal guidance for expired or rejected medicines.",
+      "declareFromDonationsBtn": "Declare disposal from My Donations",
+      "modeAll": "All curated points",
+      "modeNearby": "Search nearby",
+      "useMyLocationBtn": "Use my location",
+      "pickLocationBtn": "Pick point on map",
+      "mapAria": "Safe medicine disposal points map"
+    },
+    "donorCard": {
+      "title": "Dispose safely",
+      "subtitle": "These items cannot be donated. Record a self-declared disposal once you discard them safely.",
+      "browseDirectoryBtn": "Full disposal directory",
+      "allAlreadyDisposed": "Self-declared disposal has been logged for {{count}} item(s). Note: this status is donor self-declared, not verified.",
+      "nearbyPointsTitle": "Curated disposal & take-back points near donation location"
+    },
+    "selfDeclare": {
+      "selectItemsLabel": "Select rejected or expired items you disposed of",
+      "methodLabel": "Disposal method",
+      "pointOptionalLabel": "Curated disposal point (if used)",
+      "noneListedOption": "Not from listed points / local facility",
+      "noteLabel": "Note (optional, max 300 chars)",
+      "notePlaceholder": "Optional non-personal note (e.g., dropped at pharmacy counter)...",
+      "privacyHint": "Do not enter phone numbers, emails, links, or ID numbers.",
+      "confirmCheckboxLabel": "I have disposed of these medicines safely (self-declared; never verified or certified).",
+      "honestNote": "Recorded strictly as a self-declared donor log — not certified.",
+      "submitBtn": "Confirm self-declared disposal",
+      "selectItemErr": "Select at least one rejected or expired item.",
+      "confirmRequiredErr": "Please tick the self-declaration confirmation checkbox.",
+      "successToast": "Self-declared disposal recorded ({{code}}).",
+      "errorToast": "Could not record self-declared disposal.",
+      "recordedHeading": "Self-declared disposal recorded ({{code}})",
+      "recordedHint": "This log is self-declared for closure and custody transparency and is never verified or certified."
     }
   }
 }

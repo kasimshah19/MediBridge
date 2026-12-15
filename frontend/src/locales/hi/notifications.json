@@ -27,7 +27,9 @@
     "rating_requested": "रेटिंग अनुस्मारक",
     "rating_received": "फ़ीडबैक अपडेट",
     "safety_report_new": "सुरक्षा रिपोर्ट",
-    "safety_report_update": "सुरक्षा समीक्षा अपडेट"
+    "safety_report_update": "सुरक्षा समीक्षा अपडेट",
+    "disposal_recorded": "निपटान घोषणाएं",
+    "disposal_reminder": "सुरक्षित निपटान अनुस्मारक"
   },
   "loadErrorTitle": "सूचनाएँ लोड नहीं हो सकीं",
   "loadErrorFallback": "अनुरोध विफल रहा। कृपया पुनः प्रयास करें।",
@@ -252,5 +254,13 @@
   "safetyReportUpdate": {
     "title": "सुरक्षा रिपोर्ट की समीक्षा हुई",
     "message": "आपकी रिपोर्ट ({{reportCode}}) की समीक्षा कर ली गई। धन्यवाद।"
+  },
+  "disposalRecorded": {
+    "title": "स्व-घोषित निपटान दर्ज हुआ",
+    "message": "निपटान घोषणा {{recordCode}} सफलतापूर्वक दर्ज की गई।"
+  },
+  "disposalReminder": {
+    "title": "सुरक्षित दवा निपटान अनुस्मारक",
+    "message": "आपके {{count}} एक्सपायर या अस्वीकृत आइटम ({{days}}+ दिन) सुरक्षित निपटान के लिए शेष हैं। मार्गदर्शन और केंद्र देखें।"
   }
 }

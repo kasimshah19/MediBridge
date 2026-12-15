@@ -231,6 +231,10 @@ const envSchema = z.object({
   RATING_WINDOW_DAYS: z.string().optional().default('14').transform(Number),
   RATING_EDIT_WINDOW_HOURS: z.string().optional().default('24').transform(Number),
   ABUSE_REPORT_DAILY_LIMIT: z.string().optional().default('5').transform(Number),
+
+  // Part 7: Disposal / Take-Back Flow
+  DISPOSAL_POINT_STALE_DAYS: z.string().optional().default('180').transform(Number),
+  DISPOSAL_REMINDER_AFTER_DAYS: z.string().optional().default('14').transform(Number),
 });
 
 const parsed = envSchema.safeParse(process.env);

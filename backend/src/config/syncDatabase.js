@@ -18,6 +18,8 @@ import InventoryLot from '../models/InventoryLot.js';
 import InventoryMovement from '../models/InventoryMovement.js';
 import Rating from '../models/Rating.js';
 import AbuseReport from '../models/AbuseReport.js';
+import DisposalPoint from '../models/DisposalPoint.js';
+import DisposalRecord from '../models/DisposalRecord.js';
 
 const models = [
   User,
@@ -40,6 +42,8 @@ const models = [
   InventoryMovement,
   Rating,
   AbuseReport,
+  DisposalPoint,
+  DisposalRecord,
 ];
 
 /**

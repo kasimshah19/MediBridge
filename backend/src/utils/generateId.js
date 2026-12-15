@@ -75,6 +75,14 @@ export const generateAbuseReportCode = async (session = null) => {
   return generateSequentialId('ABR', session);
 };
 
+/**
+ * Generate a unique disposal record code: DSP-YYYY-000001
+ * @param {import('mongoose').ClientSession} [session]
+ */
+export const generateDisposalRecordCode = async (session = null) => {
+  return generateSequentialId('DSP', session);
+};
+
 export default {
   generateSequentialId,
   generateDonationCode,
@@ -83,4 +91,5 @@ export default {
   generateTransferCode,
   generatePickupCode,
   generateAbuseReportCode,
+  generateDisposalRecordCode,
 };

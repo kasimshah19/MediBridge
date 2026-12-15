@@ -316,6 +316,14 @@ const medicineSchema = new mongoose.Schema(
       },
       default: null,
     },
+    disposedAt: {
+      type: Date,
+      default: null,
+    },
+    disposalReminderSentAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -341,6 +349,7 @@ medicineSchema.index({ priority: 1, status: 1 });
 medicineSchema.index({ 'photos.phashChunks': 1, donorId: 1 });
 medicineSchema.index({ nameLower: 1, batchNumber: 1, expiryDate: 1, createdAt: -1 });
 medicineSchema.index({ status: 1, updatedAt: 1, nameNormalized: 1 });
+medicineSchema.index({ status: 1, disposalReminderSentAt: 1, updatedAt: 1 });
 
 const Medicine = mongoose.models.Medicine || mongoose.model('Medicine', medicineSchema);
 

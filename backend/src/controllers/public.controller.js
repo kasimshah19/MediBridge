@@ -139,6 +139,8 @@ export const getPublicConfig = asyncHandler(async (_req, res) => {
         ratingWindowDays: env.RATING_WINDOW_DAYS ?? 14,
         ratingEditHours: env.RATING_EDIT_WINDOW_HOURS ?? 24,
         abuseReportDailyLimit: env.ABUSE_REPORT_DAILY_LIMIT ?? 5,
+        disposalStaleDays: env.DISPOSAL_POINT_STALE_DAYS ?? 180,
+        disposalReminderDays: env.DISPOSAL_REMINDER_AFTER_DAYS ?? 14,
         forecast: {
           minMonths: env.FORECAST_MIN_MONTHS,
           minWeeks: env.FORECAST_MIN_WEEKS,

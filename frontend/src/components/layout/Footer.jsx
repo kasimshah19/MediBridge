@@ -21,6 +21,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-[#525252]">
               <li><Link to="/#how-it-works" className="hover:text-[#171717] transition-colors">{t('footer.howItWorks')}</Link></li>
               <li><Link to="/verify" className="hover:text-[#171717] transition-colors">{t('footer.verifyQr')}</Link></li>
+              <li><Link to="/disposal" className="hover:text-[#171717] transition-colors">{t('footer.safeDisposal')}</Link></li>
               <li><Link to="/for-ngos" className="hover:text-[#171717] transition-colors">{t('footer.forNgos')}</Link></li>
               <li><Link to="/about" className="hover:text-[#171717] transition-colors">{t('footer.about')}</Link></li>
               <li><Link to="/register" className="hover:text-[#171717] transition-colors">{t('footer.register')}</Link></li>

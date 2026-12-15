@@ -1223,7 +1223,8 @@
       "claim": "दावा",
       "transfer": "हस्तांतरण",
       "pickup": "पिकअप",
-      "rating": "रेटिंग"
+      "rating": "रेटिंग",
+      "disposalpoint": "निपटान केंद्र"
     },
     "visibility": {
       "visible": "दृश्यमान",
@@ -1275,5 +1276,63 @@
     "ratingUnhidden": "रेटिंग बहाल की गई और संगठन औसत पुनः गणना की गई।",
     "moderationError": "रेटिंग दृश्यता अपडेट नहीं हो सकी।",
     "hiddenReasonLabel": "छिपाने का कारण: {{reason}}"
+  },
+  "disposal": {
+    "pageTitle": "निपटान केंद्र और स्व-घोषित रिकॉर्ड",
+    "title": "निपटान केंद्र और स्व-घोषित लॉग",
+    "subtitle": "स्पष्ट सत्यापन तिथि के साथ वास्तविक टेक-बैक केंद्र प्रबंधित करें और गुमनाम स्व-घोषित निपटान लॉग देखें।",
+    "addPointBtn": "निपटान केंद्र जोड़ें",
+    "loadPointsErr": "निपटान केंद्र लोड नहीं हो सके।",
+    "loadSummaryErr": "निपटान सारांश लोड नहीं हो सका।",
+    "pointCreated": "निपटान केंद्र जोड़ा गया।",
+    "pointUpdated": "निपटान केंद्र अपडेट किया गया।",
+    "pointDeleted": "निपटान केंद्र हटाया गया।",
+    "savePointErr": "निपटान केंद्र सहेजा नहीं जा सका।",
+    "deletePointErr": "निपटान केंद्र हटाया नहीं जा सका।",
+    "verifiedTodayToast": "अंतिम सत्यापन तिथि आज पर अपडेट हुई।",
+    "verifiedHowLabel": "सत्यापन स्रोत",
+    "reverifyBadge": "पुनः जांच आवश्यक ({{days}} दिन पुराने)",
+    "markVerifiedTodayBtn": "आज सत्यापित चिह्नित करें",
+    "emptyRecords": "अभी तक कोई स्व-घोषित निपटान रिकॉर्ड नहीं है।",
+    "itemsCountLabel": "{{count}} वस्तु(एं)",
+    "modalCreateTitle": "क्यूरेटेड निपटान केंद्र जोड़ें",
+    "modalEditTitle": "निपटान केंद्र संपादित करें",
+    "tabs": {
+      "points": "निपटान केंद्र",
+      "records": "स्व-घोषित रिकॉर्ड"
+    },
+    "stats": {
+      "totalPoints": "कुल सूचीबद्ध केंद्र",
+      "activePoints": "सक्रिय केंद्र",
+      "stalePoints": "जांच शेष (>{{days}} दिन)",
+      "totalRecords": "स्व-घोषित लॉग",
+      "donorRecords": "दाता लॉग",
+      "orgRecords": "NGO लॉग",
+      "pendingEligible": "लंबित आइटम"
+    },
+    "filters": {
+      "status": "स्थिति",
+      "type": "केंद्र प्रकार",
+      "staleOnly": "केवल 180 दिन से पुराने",
+      "actorType": "घोषणाकर्ता"
+    },
+    "form": {
+      "name": "केंद्र का नाम",
+      "type": "केंद्र का प्रकार",
+      "address": "पता",
+      "city": "शहर",
+      "state": "राज्य",
+      "pincode": "पिनकोड (6 अंक)",
+      "openingHours": "खुलने का समय",
+      "contact": "सार्वजनिक फ़ोन (वैकल्पिक)",
+      "status": "स्थिति",
+      "lastVerifiedAt": "अंतिम सत्यापन दिनांक",
+      "optedInOrg": "सहमति प्राप्त MediBridge संगठन (वैकल्पिक)",
+      "noOptedOrg": "कोई नहीं (बाहरी सुविधा)",
+      "acceptedNotes": "स्वीकार्य दवाएं / विवरण",
+      "verificationNotes": "यह केंद्र कैसे सत्यापित किया गया",
+      "verificationNotesPlaceholder": "उदा., नगरपालिका वार्ड कार्यालय से फ़ोन पर पुष्टि",
+      "openingHoursPlaceholder": "उदा., 09:00 - 18:00 सोम-शनि"
+    }
   }
 }

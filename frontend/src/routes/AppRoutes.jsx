@@ -45,6 +45,7 @@ const About = lazyWithRetry(() => import('../pages/public/About'));
 const Terms = lazyWithRetry(() => import('../pages/public/Terms'));
 const Privacy = lazyWithRetry(() => import('../pages/public/Privacy'));
 const VerifyPage = lazyWithRetry(() => import('../pages/public/VerifyPage'));
+const DisposalPage = lazyWithRetry(() => import('../pages/public/DisposalPage'));
 
 const Login = lazyWithRetry(() => import('../pages/auth/Login'));
 const Register = lazyWithRetry(() => import('../pages/auth/Register'));
@@ -92,6 +93,7 @@ const AdminAnalyticsPage = lazyWithRetry(() => import('../pages/admin/AdminAnaly
 const AdminForecastPage = lazyWithRetry(() => import('../pages/admin/AdminForecastPage'));
 const AdminRiskPage = lazyWithRetry(() => import('../pages/admin/AdminRiskPage'));
 const AdminSafetyPage = lazyWithRetry(() => import('../pages/admin/AdminSafetyPage'));
+const AdminDisposalPage = lazyWithRetry(() => import('../pages/admin/AdminDisposalPage'));
 const AdminReportsPage = lazyWithRetry(() => import('../pages/admin/AdminReportsPage'));
 const AdminUsersPage = lazyWithRetry(() => import('../pages/admin/AdminUsersPage'));
 const AdminOrganizations = lazyWithRetry(() => import('../pages/admin/AdminOrganizations'));
@@ -139,6 +141,7 @@ export default function AppRoutes() {
           <Route path="/unauthorized" element={<Unauthorized />} />
           <Route path="/verify" element={<VerifyPage />} />
           <Route path="/verify/:medicineId" element={<VerifyPage />} />
+          <Route path="/disposal" element={<DisposalPage />} />
         </Route>
 
         {/* 2. Public-Only Auth Routes (Redirects to dashboard if signed in) */}
@@ -210,6 +213,8 @@ export default function AppRoutes() {
               <Route path="/admin/expiry" element={<AdminExpiry />} />
               <Route path="/admin/matching" element={<AdminMatching />} />
               <Route path="/admin/handovers" element={<AdminHandoversPage />} />
+              <Route path="/admin/disposal-points" element={<AdminDisposalPage />} />
+              <Route path="/admin/disposal" element={<AdminDisposalPage />} />
               <Route path="/admin/inventory" element={<AdminInventoryPage />} />
               <Route path="/admin/audit" element={<AdminAuditPage />} />
             </Route>

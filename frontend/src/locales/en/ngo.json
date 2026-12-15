@@ -654,7 +654,8 @@
         "recalled": "Manufacturer recalled",
         "returned": "Returned",
         "other": "Other"
-      }
+      },
+      "linkDisposalLabel": "Also create a self-declared disposal record (linked to write-off)"
     },
     "reverseModal": {
       "title": "Reverse Movement Entry",

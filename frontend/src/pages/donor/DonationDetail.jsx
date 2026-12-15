@@ -60,6 +60,7 @@ import DistanceBadge from '../../components/matching/DistanceBadge';
 import SelectedNgoDrawer from '../../components/matching/SelectedNgoDrawer';
 import OrgRatingBadge from '../../components/safety/OrgRatingBadge';
 import ReportProblemButton from '../../components/safety/ReportProblemButton';
+import SafeDisposalCard from '../../components/disposal/SafeDisposalCard';
 import usePublicConfig from '../../hooks/usePublicConfig';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -704,6 +705,8 @@ export default function DonationDetail() {
               )}
             </div>
           )}
+
+          <SafeDisposalCard donation={donation} onDisposed={fetchDetails} />
 
           {/* Medicines List */}
           <Card className="p-6 bg-white border border-slate-200 shadow-soft space-y-4">

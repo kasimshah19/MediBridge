@@ -201,6 +201,14 @@ const FALLBACK_TEMPLATES = {
     title: 'Safety report update',
     message: 'Your report was reviewed. Thank you.',
   }),
+  'notifications.disposalRecorded': ({ recordCode }) => ({
+    title: 'Self-declared disposal recorded',
+    message: `Disposal declaration ${recordCode || ''} has been logged.`,
+  }),
+  'notifications.disposalReminder': ({ count, days }) => ({
+    title: 'Safe medicine disposal reminder',
+    message: `You have ${count || 1} expired or rejected item(s) eligible for safe disposal (${days || 14}+ days). See local guidance and take-back points.`,
+  }),
 };
 
 function resolveEnglishFallback({ i18nKey, params, title, message }) {

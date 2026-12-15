@@ -5,6 +5,7 @@ import {
   INVENTORY_DISPENSE_PURPOSES_ARRAY,
   INVENTORY_LOT_STATUS_ARRAY,
   INVENTORY_WRITE_OFF_REASONS_ARRAY,
+  DISPOSAL_METHODS_ARRAY,
   PRIORITY_LEVELS_ARRAY,
 } from '../config/constants.js';
 
@@ -46,6 +47,12 @@ export const writeOffSchema = z.object({
       .string()
       .regex(/^[0-9a-fA-F]{24}$/, 'Invalid disposalRecordId')
       .nullable()
+  ),
+  createDisposalRecord: z.boolean().optional().default(false),
+  disposalMethod: z.enum(DISPOSAL_METHODS_ARRAY).optional(),
+  disposalPointId: z.preprocess(
+    (v) => (v === '' || v === null || v === undefined ? undefined : v),
+    z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid disposalPointId').optional()
   ),
   writtenOffAt: z.preprocess(
     (v) => (v === '' || v === null || v === undefined ? undefined : v),

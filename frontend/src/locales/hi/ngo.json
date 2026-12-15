@@ -654,7 +654,8 @@
         "recalled": "वापस मंगाई गई (Recall)",
         "returned": "लौटाई गई",
         "other": "अन्य"
-      }
+      },
+      "linkDisposalLabel": "साथ ही एक स्व-घोषित निपटान रिकॉर्ड भी बनाएं"
     },
     "reverseModal": {
       "title": "प्रविष्टि रिवर्स करें",

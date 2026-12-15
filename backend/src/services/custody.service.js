@@ -111,6 +111,10 @@ export const recordEvent = async ({
       quantity: Number(cleanMeta.quantity ?? 0),
       remaining: Number(cleanMeta.remaining ?? 0),
     };
+  } else if (effectiveType === CUSTODY_EVENT_TYPES.DISPOSED) {
+    cleanMeta = {
+      method: String(cleanMeta.method || 'other'),
+    };
   }
   const maxRetries = 12;
 

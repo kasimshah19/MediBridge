@@ -76,6 +76,19 @@ import {
   getAdminSafetyReports,
   patchAdminSafetyReport,
 } from '../controllers/abuseReport.controller.js';
+import {
+  adminCreateDisposalPointSchema,
+  adminDisposalPointsQuerySchema,
+  adminDisposalSummaryQuerySchema,
+  adminUpdateDisposalPointSchema,
+} from '../validators/disposal.validator.js';
+import {
+  getAdminDisposalPoints,
+  getDisposalSummary,
+  patchAdminDisposalPoint,
+  postAdminDisposalPoint,
+  removeAdminDisposalPoint,
+} from '../controllers/disposal.controller.js';
 
 const router = Router();
 
@@ -176,6 +189,37 @@ router.patch(
   requireFeature('abuseReports'),
   validate(adminUpdateAbuseReportSchema),
   patchAdminSafetyReport
+);
+
+// Part 7: Safe Disposal / Take-Back Admin Points & Summary
+router.get(
+  '/disposal-points',
+  requireFeature('disposal'),
+  validate(adminDisposalPointsQuerySchema, 'query'),
+  getAdminDisposalPoints
+);
+router.post(
+  '/disposal-points',
+  requireFeature('disposal'),
+  validate(adminCreateDisposalPointSchema),
+  postAdminDisposalPoint
+);
+router.patch(
+  '/disposal-points/:id',
+  requireFeature('disposal'),
+  validate(adminUpdateDisposalPointSchema),
+  patchAdminDisposalPoint
+);
+router.delete(
+  '/disposal-points/:id',
+  requireFeature('disposal'),
+  removeAdminDisposalPoint
+);
+router.get(
+  '/disposal/summary',
+  requireFeature('disposal'),
+  validate(adminDisposalSummaryQuerySchema, 'query'),
+  getDisposalSummary
 );
 router.get('/custody/:medicineId', getAdminCustodyTrace);
 router.post('/custody/verify', verifyAllCustodyChains);

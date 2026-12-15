@@ -6,6 +6,11 @@ import {
   verifyMedicinePublic,
   unsubscribeDailyDigest,
 } from '../controllers/public.controller.js';
+import { getPublicDisposalPoints } from '../controllers/disposal.controller.js';
+import { validate } from '../middleware/validate.middleware.js';
+import { requireFeature } from '../middleware/featureFlag.middleware.js';
+import { publicVerifyLimiter } from '../config/rateLimits.js';
+import { publicDisposalQuerySchema } from '../validators/disposal.validator.js';
 
 const router = Router();
 
@@ -13,6 +18,13 @@ const router = Router();
 router.get('/stats', getPublicStats);
 router.get('/organizations', getPublicOrganizations);
 router.get('/config', getPublicConfig);
+router.get(
+  '/disposal-points',
+  requireFeature('disposal'),
+  publicVerifyLimiter,
+  validate(publicDisposalQuerySchema, 'query'),
+  getPublicDisposalPoints
+);
 router.get('/verify/:medicineId', verifyMedicinePublic);
 router.get('/digest/unsubscribe', unsubscribeDailyDigest);
 router.post('/digest/unsubscribe', unsubscribeDailyDigest);

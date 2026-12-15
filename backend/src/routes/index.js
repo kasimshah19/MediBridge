@@ -26,6 +26,7 @@ import forecastRoutes from './forecast.routes.js';
 import inventoryRoutes from './inventory.routes.js';
 import ratingRoutes from './rating.routes.js';
 import abuseReportRoutes from './abuseReport.routes.js';
+import disposalRoutes from './disposal.routes.js';
 import internalRoutes from './internal.routes.js';
 
 const router = Router();
@@ -60,6 +61,7 @@ router.use('/inventory', inventoryRoutes);
 router.use('/ratings', ratingRoutes);
 router.use('/abuse-reports', abuseReportRoutes);
 router.use('/safety-reports', abuseReportRoutes);
+router.use('/disposal', disposalRoutes);
 router.use('/internal', internalRoutes);
 
 export default router;

@@ -50,6 +50,7 @@ const REPORT_TARGETS = [
   'transfer',
   'pickup',
   'rating',
+  'disposalpoint',
 ];
 
 const statusBadgeColor = (status) => {

@@ -1223,7 +1223,8 @@
       "claim": "दावा",
       "transfer": "हस्तांतरण",
       "pickup": "पिकअप",
-      "rating": "रेटिंग"
+      "rating": "रेटिंग",
+      "disposalpoint": "विल्हेवाट केंद्र"
     },
     "visibility": {
       "visible": "दृश्यमान",
@@ -1275,5 +1276,63 @@
     "ratingUnhidden": "रेटिंग पूर्ववत केली गेली आणि संस्थेची सरासरी पुन्हा मोजली गेली.",
     "moderationError": "रेटिंग दृश्यता अद्यतनित करता आली नाही.",
     "hiddenReasonLabel": "लपवण्याचे कारण: {{reason}}"
+  },
+  "disposal": {
+    "pageTitle": "विल्हेवाट केंद्रे आणि स्वयं-घोषित नोंदी",
+    "title": "विल्हेवाट केंद्रे आणि स्वयं-घोषित नोंदी",
+    "subtitle": "स्पष्ट तपासणी तारखेसह वास्तविक टेक-बॅक केंद्रे व्यवस्थापित करा आणि निनावी स्वयं-घोषित विल्हेवाट नोंदी पहा.",
+    "addPointBtn": "विल्हेवाट केंद्र जोडा",
+    "loadPointsErr": "विल्हेवाट केंद्रे लोड करता आली नाहीत.",
+    "loadSummaryErr": "विल्हेवाट सारांश लोड करता आला नाही.",
+    "pointCreated": "विल्हेवाट केंद्र जोडले.",
+    "pointUpdated": "विल्हेवाट केंद्र अद्यतनित केले.",
+    "pointDeleted": "विल्हेवाट केंद्र काढले.",
+    "savePointErr": "विल्हेवाट केंद्र जतन करता आले नाही.",
+    "deletePointErr": "विल्हेवाट केंद्र काढता आले नाही.",
+    "verifiedTodayToast": "शेवटची तपासणी तारीख आजची केली.",
+    "verifiedHowLabel": "कसे तपासले",
+    "reverifyBadge": "पुन्हा तपासणी आवश्यक ({{days}} दिवस जुने)",
+    "markVerifiedTodayBtn": "आज तपासलेले चिन्हांकित करा",
+    "emptyRecords": "अद्याप कोणतीही स्वयं-घोषित विल्हेवाट नोंद नाही.",
+    "itemsCountLabel": "{{count}} वस्तू",
+    "modalCreateTitle": "क्युरेटेड विल्हेवाट केंद्र जोडा",
+    "modalEditTitle": "विल्हेवाट केंद्र संपादित करा",
+    "tabs": {
+      "points": "विल्हेवाट केंद्रे",
+      "records": "स्वयं-घोषित नोंदी"
+    },
+    "stats": {
+      "totalPoints": "एकूण केंद्रे",
+      "activePoints": "सक्रिय केंद्रे",
+      "stalePoints": "तपासणी बाकी (>{{days}} दिवस)",
+      "totalRecords": "स्वयं-घोषित नोंदी",
+      "donorRecords": "दाता नोंदी",
+      "orgRecords": "NGO नोंदी",
+      "pendingEligible": "प्रलंबित वस्तू"
+    },
+    "filters": {
+      "status": "स्थिती",
+      "type": "केंद्र प्रकार",
+      "staleOnly": "फक्त 180 दिवसांपेक्षा जुने",
+      "actorType": "नोंदकर्ता प्रकार"
+    },
+    "form": {
+      "name": "केंद्राचे नाव",
+      "type": "केंद्र प्रकार",
+      "address": "पत्ता",
+      "city": "शहर",
+      "state": "राज्य",
+      "pincode": "पिनकोड (6 अंक)",
+      "openingHours": "वेळ",
+      "contact": "सार्वजनिक फोन (ऐच्छिक)",
+      "status": "स्थिती",
+      "lastVerifiedAt": "शेवटची तपासणी तारीख",
+      "optedInOrg": "सहभागी MediBridge संस्था (ऐच्छिक)",
+      "noOptedOrg": "काहीही नाही (बाह्य सुविधा)",
+      "acceptedNotes": "स्वीकारली जाणारी औषधे / टीप",
+      "verificationNotes": "हे केंद्र कसे तपासले गेले",
+      "verificationNotesPlaceholder": "उदा., महापालिका विभागाशी फोनवरून खात्री केली",
+      "openingHoursPlaceholder": "उदा., 09:00 - 18:00 सोम-शनि"
+    }
   }
 }

@@ -27,7 +27,9 @@
     "rating_requested": "Rating reminders",
     "rating_received": "Feedback updates",
     "safety_report_new": "Safety reports",
-    "safety_report_update": "Safety review updates"
+    "safety_report_update": "Safety review updates",
+    "disposal_recorded": "Disposal declarations",
+    "disposal_reminder": "Safe disposal reminders"
   },
   "loadErrorTitle": "Unable to load notifications",
   "loadErrorFallback": "The request failed. Please try again.",
@@ -252,5 +254,13 @@
   "safetyReportUpdate": {
     "title": "Safety Report Reviewed",
     "message": "Your report ({{reportCode}}) was reviewed. Thank you."
+  },
+  "disposalRecorded": {
+    "title": "Self-declared disposal recorded",
+    "message": "Disposal declaration {{recordCode}} has been logged."
+  },
+  "disposalReminder": {
+    "title": "Safe medicine disposal reminder",
+    "message": "You have {{count}} expired or rejected item(s) eligible for safe disposal ({{days}}+ days). Check local guidance and take-back points."
   }
 }

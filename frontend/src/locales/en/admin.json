@@ -1223,7 +1223,8 @@
       "claim": "Claim",
       "transfer": "Transfer",
       "pickup": "Pickup",
-      "rating": "Rating"
+      "rating": "Rating",
+      "disposalpoint": "Disposal point"
     },
     "visibility": {
       "visible": "Visible",
@@ -1275,5 +1276,63 @@
     "ratingUnhidden": "Rating restored and organization average recomputed.",
     "moderationError": "Could not update rating visibility.",
     "hiddenReasonLabel": "Hidden reason: {{reason}}"
+  },
+  "disposal": {
+    "pageTitle": "Disposal Points & Self-Declared Records",
+    "title": "Disposal points & self-declared logs",
+    "subtitle": "Curate real take-back points with explicit verification dates and inspect anonymized self-declared disposal logs.",
+    "addPointBtn": "Add disposal point",
+    "loadPointsErr": "Could not load disposal points.",
+    "loadSummaryErr": "Could not load disposal summary.",
+    "pointCreated": "Disposal point added.",
+    "pointUpdated": "Disposal point updated.",
+    "pointDeleted": "Disposal point removed.",
+    "savePointErr": "Could not save disposal point.",
+    "deletePointErr": "Could not delete disposal point.",
+    "verifiedTodayToast": "Last verified date updated to today.",
+    "verifiedHowLabel": "How verified",
+    "reverifyBadge": "Verify check needed ({{days}}d old)",
+    "markVerifiedTodayBtn": "Mark verified today",
+    "emptyRecords": "No self-declared disposal records yet.",
+    "itemsCountLabel": "{{count}} item(s)",
+    "modalCreateTitle": "Add curated disposal point",
+    "modalEditTitle": "Edit disposal point",
+    "tabs": {
+      "points": "Disposal points",
+      "records": "Self-declared records"
+    },
+    "stats": {
+      "totalPoints": "Total curated points",
+      "activePoints": "Active points",
+      "stalePoints": "Needs check (>{{days}}d)",
+      "totalRecords": "Self-declared logs",
+      "donorRecords": "Donor logs",
+      "orgRecords": "NGO logs",
+      "pendingEligible": "Pending items"
+    },
+    "filters": {
+      "status": "Status",
+      "type": "Facility type",
+      "staleOnly": "Older than 180 days only",
+      "actorType": "Actor type"
+    },
+    "form": {
+      "name": "Facility name",
+      "type": "Facility type",
+      "address": "Street address",
+      "city": "City",
+      "state": "State",
+      "pincode": "Pincode (6 digits)",
+      "openingHours": "Opening hours",
+      "contact": "Public facility phone (optional)",
+      "status": "Status",
+      "lastVerifiedAt": "Last verified on",
+      "optedInOrg": "Opted-in MediBridge organization (optional)",
+      "noOptedOrg": "None (external facility)",
+      "acceptedNotes": "What they accept / notes",
+      "verificationNotes": "How this point was verified",
+      "verificationNotesPlaceholder": "e.g., Confirmed desk phone call with municipal ward officer",
+      "openingHoursPlaceholder": "e.g., 09:00 - 18:00 Mon-Sat"
+    }
   }
 }

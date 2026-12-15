@@ -68,6 +68,8 @@ async function boot() {
   const { default: InventoryMovement } = await import('../../backend/src/models/InventoryMovement.js');
   const { default: Rating } = await import('../../backend/src/models/Rating.js');
   const { default: AbuseReport } = await import('../../backend/src/models/AbuseReport.js');
+  const { default: DisposalPoint } = await import('../../backend/src/models/DisposalPoint.js');
+  const { default: DisposalRecord } = await import('../../backend/src/models/DisposalRecord.js');
 
   await Promise.all([
     Organization.syncIndexes().catch(() => {}),
@@ -78,6 +80,8 @@ async function boot() {
     InventoryMovement.syncIndexes().catch(() => {}),
     Rating.syncIndexes().catch(() => {}),
     AbuseReport.syncIndexes().catch(() => {}),
+    DisposalPoint.syncIndexes().catch(() => {}),
+    DisposalRecord.syncIndexes().catch(() => {}),
   ]);
 
   const adminEmail = (process.env.E2E_ADMIN_EMAIL || 'admin@medibridge.local').toLowerCase();

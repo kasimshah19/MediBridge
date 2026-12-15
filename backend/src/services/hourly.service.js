@@ -2,6 +2,7 @@ import JobRun from '../models/JobRun.js';
 import { processDuePushDeliveries } from './push.service.js';
 import { processHourlyPickupTasks } from './pickup.service.js';
 import { processHourlyInventoryAlerts } from './inventory.service.js';
+import { processDisposalReminders } from './disposal.service.js';
 
 const HOURLY_LOCK_WINDOW_MS = 10 * 60 * 1000;
 
@@ -50,6 +51,11 @@ export async function runHourlyMaintenanceJob({
       dryRun: Boolean(dryRun),
     });
 
+    const disposalReminders = await processDisposalReminders({
+      now,
+      dryRun: Boolean(dryRun),
+    });
+
     const durationMs = Date.now() - startTime;
     jobRun.status = 'success';
     jobRun.finishedAt = new Date();
@@ -59,12 +65,14 @@ export async function runHourlyMaintenanceJob({
         (pushStats.due || 0) +
         (pickupReminders.sent || 0) +
         (noShowPrompts.flagged || 0) +
-        (inventoryAlerts.scannedLots || 0),
+        (inventoryAlerts.scannedLots || 0) +
+        (disposalReminders.scanned || 0),
       notificationsCreated:
         (pushStats.sent || 0) +
         (pickupReminders.sent || 0) +
         (noShowPrompts.flagged || 0) +
-        (inventoryAlerts.notified || 0),
+        (inventoryAlerts.notified || 0) +
+        (disposalReminders.notifiedDonors || 0),
     };
     await jobRun.save();
 
@@ -77,6 +85,7 @@ export async function runHourlyMaintenanceJob({
         pickupReminders,
         noShowPrompts,
         inventoryAlerts,
+        disposalReminders,
       },
       durationMs,
     };

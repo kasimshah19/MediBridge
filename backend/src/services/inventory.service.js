@@ -33,6 +33,7 @@ import {
 import { recordEvent } from './custody.service.js';
 import recordAuditLog from './audit.service.js';
 import { notify } from './notification.service.js';
+import { createOrgWriteOffDisposalRecord } from './disposal.service.js';
 import { sanitizeCsvCell } from './report.service.js';
 import { normalizeMedicineName } from '../utils/geo.js';
 import logger from '../utils/logger.js';
@@ -771,6 +772,22 @@ export async function writeOffLot({
     );
   }
 
+  let linkedDisposalRecordId = payload.disposalRecordId || null;
+  let disposalRecord = null;
+  if (payload.createDisposalRecord) {
+    disposalRecord = await createOrgWriteOffDisposalRecord({
+      organizationId,
+      user,
+      lot: updatedLot,
+      quantity: qty,
+      method: payload.disposalMethod || 'other',
+      disposalPointId: payload.disposalPointId || null,
+      note: payload.note || '',
+      declaredAt: writeOffTime,
+    });
+    linkedDisposalRecordId = disposalRecord._id;
+  }
+
   const movement = await InventoryMovement.create({
     lotId: updatedLot._id,
     organizationId,
@@ -778,7 +795,7 @@ export async function writeOffLot({
     quantity: qty,
     balanceAfter: updatedLot.qtyRemaining,
     reasonCode: payload.reasonCode,
-    disposalRecordId: payload.disposalRecordId || null,
+    disposalRecordId: linkedDisposalRecordId,
     note: payload.note || '',
     practitionerConfirmed: false,
     actorUserId: user._id,
@@ -806,13 +823,14 @@ export async function writeOffLot({
       quantity: qty,
       balanceAfter: updatedLot.qtyRemaining,
       reasonCode: payload.reasonCode,
-      hasDisposalRecord: Boolean(payload.disposalRecordId),
+      hasDisposalRecord: Boolean(linkedDisposalRecordId),
     },
   });
 
   return {
     lot: decorateInventoryLot(updatedLot, now),
     movement,
+    disposalRecord,
   };
 }
 

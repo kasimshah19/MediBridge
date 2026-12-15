@@ -25,6 +25,7 @@ import {
   Bell,
   Boxes,
   Flag,
+  Recycle,
 } from 'lucide-react';
 import { useAuth, getDashboardPathForUser } from '../../context/AuthContext';
 import { useFeatureEnabled } from '../../hooks/usePublicConfig';
@@ -81,6 +82,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
       { name: t('nav.verificationLog'), path: '/admin/verification', icon: ClipboardCheck, active: location.pathname.startsWith('/admin/verification') },
       { name: t('nav.donations'), path: '/admin/donations', icon: Heart, active: location.pathname.startsWith('/admin/donations') },
       { name: t('nav.handoversAndCustody'), path: '/admin/handovers', icon: ShieldCheck, active: location.pathname.startsWith('/admin/handovers') },
+      { name: t('nav.disposalPoints'), path: '/admin/disposal-points', icon: Recycle, active: location.pathname.startsWith('/admin/disposal') },
       ...(inventoryEnabled
         ? [{ name: t('nav.inventoryOverview'), path: '/admin/inventory', icon: Boxes, active: location.pathname.startsWith('/admin/inventory') }]
         : []),
@@ -118,7 +120,8 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
       { name: t('nav.nearbyOrganizations'), path: '/donor/nearby', icon: MapPin, active: location.pathname.startsWith('/donor/nearby') },
       { name: t('nav.matching'), path: '/donor/matches', icon: HeartHandshake, active: location.pathname.startsWith('/donor/matches') },
       { name: t('nav.handovers'), path: '/donor/handovers', icon: Package, active: location.pathname.startsWith('/donor/handovers') },
-      { name: t('nav.expiryTracker'), path: '/donor/expiry', icon: Clock, active: location.pathname.startsWith('/donor/expiry') }
+      { name: t('nav.expiryTracker'), path: '/donor/expiry', icon: Clock, active: location.pathname.startsWith('/donor/expiry') },
+      { name: t('nav.safeDisposal'), path: '/disposal', icon: Recycle, active: location.pathname.startsWith('/disposal') }
     );
   }
 

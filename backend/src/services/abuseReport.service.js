@@ -8,6 +8,7 @@ import Transfer from '../models/Transfer.js';
 import Pickup from '../models/Pickup.js';
 import Rating from '../models/Rating.js';
 import Verification from '../models/Verification.js';
+import DisposalPoint from '../models/DisposalPoint.js';
 import ApiError from '../utils/ApiError.js';
 import env from '../config/env.js';
 import {
@@ -270,6 +271,23 @@ async function resolveVisibleReportTarget({ user, targetType, targetId }) {
       targetSummary: `Feedback rating (${rating.stars}/5 stars)`,
       targetOwnerUserId: null,
       targetOrganizationId: rating.targetOrganizationId || null,
+    };
+  }
+
+  if (targetType === ABUSE_REPORT_TARGET_TYPES.DISPOSALPOINT) {
+    const point = await DisposalPoint.findById(targetId)
+      .select('_id name city status optedInOrganizationId')
+      .lean();
+    if (!point) {
+      throw new ApiError(404, 'Target record not found.');
+    }
+    if (!isAdmin && point.status !== 'active') {
+      throw new ApiError(404, 'Target record not found.');
+    }
+    return {
+      targetSummary: `Disposal point: ${point.name}${point.city ? ` (${point.city})` : ''}`,
+      targetOwnerUserId: null,
+      targetOrganizationId: point.optedInOrganizationId || null,
     };
   }
 
