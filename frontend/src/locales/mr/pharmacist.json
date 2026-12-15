@@ -243,6 +243,7 @@
       "expiryLabel": "कालबाह्यता: {{date}}",
       "istReference": "Asia/Kolkata संदर्भावरून शिल्लक कालावधीची गणना",
       "dosageForm": "औषधाचा प्रकार",
+      "categoryLabel": "वर्ग",
       "tabletDefault": "गोळी",
       "manufacturer": "निर्माता",
       "notDeclared": "घोषित नाही",

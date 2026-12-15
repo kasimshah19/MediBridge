@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { protect } from '../middleware/auth.middleware.js';
 import { authorize } from '../middleware/role.middleware.js';
+import { requireFeature } from '../middleware/featureFlag.middleware.js';
 import { ROLES } from '../config/constants.js';
 import { analyticsLimiter } from '../config/rateLimits.js';
 import {
@@ -14,6 +15,7 @@ import {
   getPharmacists,
   getGeo,
   getSystem,
+  getCategories,
 } from '../controllers/analytics.controller.js';
 
 const router = Router();
@@ -33,5 +35,6 @@ router.get('/organizations', getOrganizations);
 router.get('/pharmacists', getPharmacists);
 router.get('/geo', getGeo);
 router.get('/system', getSystem);
+router.get('/categories', requireFeature('categories'), getCategories);
 
 export default router;

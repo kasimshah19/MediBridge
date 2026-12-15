@@ -1013,5 +1013,17 @@
     "includingSimilarNames": "Including similar names",
     "sameActiveIngredient": "Same active ingredient: {{generic}}",
     "didYouMean": "Did you mean \"{{name}}\"?"
+  },
+  "categories": {
+    "analgesic_antipyretic": "Analgesic / Antipyretic",
+    "antibiotic": "Antibiotic",
+    "antacid_gastro": "Antacid / Gastro",
+    "antihistamine_allergy": "Antihistamine / Allergy",
+    "antidiabetic": "Antidiabetic",
+    "antihypertensive": "Antihypertensive",
+    "vitamin_supplement": "Vitamin / Supplement",
+    "other": "Other",
+    "suggestedSource": "Suggested",
+    "manualSource": "Manual"
   }
 }

@@ -308,4 +308,9 @@ flowchart LR
 
 1. **Lazy Label Language Selector (`/donate`):** Open the on-device Medicine Scanner -> verify `"Label language"` defaults to **English (default)** (`eng`) with zero Hindi/Marathi download -> switch to **English + Hindi** (`eng+hin`) or **English + Marathi** (`eng+mar`), inspect the one-time download size & metered-connection notice, scan a bilingual/Devanagari medicine label, and confirm Devanagari digits (`१२/२०२८`) normalize cleanly while every result shows the `"Low/Medium — please verify"` badge and honesty banner.
 
+## Demo 25 — AI Assist Pack Part 9 (Auto-Categorization)
+
+1. **Donor Suggestion Chip & Unticked OCR Row (`/donate`):** Enter a known medicine (e.g., `Dolo 650`) to see `"Suggested category: Analgesic / Antipyretic"` -> click **Apply suggestion** (`categorySource: suggested`) or override via dropdown (`manual`), or scan a label and inspect the unticked-by-default `"Suggested Category"` row in `OcrResultCard`. Unknown compounds display no suggestion.
+2. **Pharmacist, NGO Filter & Admin Analytics:** Inspect the read-only category pill in **Pharmacist Verification**, filter by class (`Antibiotic`, etc.) on **Find Medicines** (`/ngo/find`), and view counts-only category totals with `< 3` small-cell privacy suppression on **Admin → Analytics** (`/admin/analytics`).
+
 AI assists, human decides.

@@ -1044,3 +1044,26 @@ export const ANOMALY_DETECTOR_THRESHOLDS = {
   FAILED_LOGIN_MIN_TODAY: 10,
   RESOLVED_TTL_SECONDS: 180 * 86400,
 };
+
+// AI Assist Pack Part 9: Broad Therapeutic Categories (strictly advisory, zero indications/doses)
+export const THERAPEUTIC_CATEGORIES = {
+  ANALGESIC_ANTIPYRETIC: 'analgesic_antipyretic',
+  ANTIBIOTIC: 'antibiotic',
+  ANTACID_GASTRO: 'antacid_gastro',
+  ANTIHISTAMINE_ALLERGY: 'antihistamine_allergy',
+  ANTIDIABETIC: 'antidiabetic',
+  ANTIHYPERTENSIVE: 'antihypertensive',
+  VITAMIN_SUPPLEMENT: 'vitamin_supplement',
+  OTHER: 'other',
+};
+
+export const THERAPEUTIC_CATEGORY_ARRAY = Object.values(THERAPEUTIC_CATEGORIES);
+
+export const CATEGORY_SOURCES = {
+  SUGGESTED: 'suggested',
+  MANUAL: 'manual',
+};
+
+export const CATEGORY_SOURCE_ARRAY = Object.values(CATEGORY_SOURCES);
+
+export const ANALYTICS_CATEGORY_MIN_CELL = 3;

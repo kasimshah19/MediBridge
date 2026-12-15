@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "categories": [
+    "analgesic_antipyretic",
+    "antibiotic",
+    "antacid_gastro",
+    "antihistamine_allergy",
+    "antidiabetic",
+    "antihypertensive",
+    "vitamin_supplement",
+    "other"
+  ],
+  "generics": {
+    "paracetamol": "analgesic_antipyretic",
+    "ibuprofen": "analgesic_antipyretic",
+    "aspirin": "analgesic_antipyretic",
+    "diclofenac": "analgesic_antipyretic",
+    "azithromycin": "antibiotic",
+    "ciprofloxacin": "antibiotic",
+    "cefixime": "antibiotic",
+    "amoxicillin": "antibiotic",
+    "pantoprazole": "antacid_gastro",
+    "omeprazole": "antacid_gastro",
+    "rabeprazole": "antacid_gastro",
+    "domperidone": "antacid_gastro",
+    "cetirizine": "antihistamine_allergy",
+    "levocetirizine": "antihistamine_allergy",
+    "fexofenadine": "antihistamine_allergy",
+    "loratadine": "antihistamine_allergy",
+    "metformin": "antidiabetic",
+    "glimepiride": "antidiabetic",
+    "amlodipine": "antihypertensive",
+    "telmisartan": "antihypertensive",
+    "losartan": "antihypertensive",
+    "atenolol": "antihypertensive",
+    "ascorbic acid": "vitamin_supplement",
+    "cholecalciferol": "vitamin_supplement",
+    "folic acid": "vitamin_supplement",
+    "cyanocobalamin": "vitamin_supplement",
+    "vitamin c": "vitamin_supplement",
+    "vitamin d3": "vitamin_supplement"
+  }
+}

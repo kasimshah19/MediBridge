@@ -62,6 +62,10 @@ import {
 import { getPublicConfig } from '../../api/public.api';
 import { suggestMedicines } from '../../api/medicine.api';
 import { useFeatureEnabled } from '../../hooks/usePublicConfig';
+import {
+  suggestCategoryClient,
+  THERAPEUTIC_CATEGORY_ARRAY,
+} from '../../utils/categorySuggestions';
 import AssistHint from '../../components/ui/AssistHint';
 import DuplicateWarningNotice, {
   findLocalDraftDuplicates,
@@ -179,6 +183,8 @@ function createDefaultItem() {
     unit: 'strip',
     unitsPerPack: '',
     medicineType: 'tablet',
+    category: '',
+    categorySource: null,
     packagingCondition: 'sealed',
     storageCondition: 'room_temperature',
     storageHistory: '',
@@ -250,6 +256,7 @@ export default function DonateWizard() {
   });
   const { enabled: nameNormEnabled } = useFeatureEnabled('nameNormalization');
   const { enabled: dupWarningEnabled } = useFeatureEnabled('dupWarning');
+  const { enabled: categoriesEnabled } = useFeatureEnabled('categories');
   const [serverDupWarnings, setServerDupWarnings] = useState({});
   const [dismissedDupSigs, setDismissedDupSigs] = useState({});
 
@@ -322,7 +329,13 @@ export default function DonateWizard() {
           if (donation) {
             setDraftId(donation._id);
             if (donation.items && donation.items.length > 0) {
-              setItems(donation.items);
+              setItems(
+                donation.items.map((it) => ({
+                  ...it,
+                  category: it.category || '',
+                  categorySource: it.categorySource || null,
+                }))
+              );
             }
             if (donation.pickupAddress) {
               const pa = donation.pickupAddress;
@@ -614,6 +627,8 @@ export default function DonateWizard() {
                   didYouMean: autocompleteState.field === 'name' ? payload.didYouMean || null : null,
                   canonicalSuggestion:
                     autocompleteState.field === 'name' ? payload.canonicalSuggestion || null : null,
+                  suggestedCategory:
+                    autocompleteState.field === 'name' ? payload.suggestedCategory || null : null,
                 }
               : prev
           );
@@ -768,6 +783,8 @@ export default function DonateWizard() {
     expiryDate,
     manufacturingDate,
     batchNumber,
+    category,
+    categorySource,
     attachFile,
     attachFiles,
   }) => {
@@ -846,6 +863,10 @@ export default function DonateWizard() {
         updates.manufacturingDate = manufacturingDate;
         nextSources.manufacturing = scanSource;
         filledCount += 1;
+      }
+      if (categoriesEnabled && category) {
+        updates.category = category;
+        updates.categorySource = categorySource === 'manual' ? 'manual' : 'suggested';
       }
 
       // Never auto-fill quantity or packaging condition; clear untouched defaults after scan so donor confirms them
@@ -1003,6 +1024,12 @@ export default function DonateWizard() {
           unit: i.unit,
           unitsPerPack: i.unitsPerPack ? Number(i.unitsPerPack) : null,
           medicineType: i.medicineType,
+          ...(categoriesEnabled
+            ? {
+                category: i.category || null,
+                categorySource: i.category ? i.categorySource || 'manual' : null,
+              }
+            : {}),
           packagingCondition: i.packagingCondition,
           storageCondition: i.storageCondition,
           storageHistory: i.storageHistory?.trim() || '',
@@ -1990,6 +2017,109 @@ export default function DonateWizard() {
                           ))}
                         </div>
                       </div>
+
+                      {/* Optional Therapeutic Category (broad advisory class, editable) */}
+                      {categoriesEnabled && (() => {
+                        const serverMatch =
+                          autocompleteState.itemIndex === index &&
+                          autocompleteState.suggestedCategory?.category
+                            ? autocompleteState.suggestedCategory
+                            : null;
+                        const localMatch = suggestCategoryClient({
+                          name: item.name,
+                          genericName: item.genericName,
+                        });
+                        const suggestedCat = localMatch?.category || serverMatch?.category || null;
+
+                        return (
+                          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <label
+                                htmlFor={`item-category-select-${index}`}
+                                className="text-xs font-semibold text-text-heading"
+                              >
+                                {t('wizard.step1.categoryLabel')}
+                              </label>
+                              {item.category && (
+                                <span
+                                  data-testid={`item-category-source-${index}`}
+                                  className="text-[11px] text-slate-600 font-medium"
+                                >
+                                  {item.categorySource === 'suggested'
+                                    ? t('wizard.step1.categorySourceSuggested')
+                                    : t('wizard.step1.categorySourceManual')}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                              <select
+                                id={`item-category-select-${index}`}
+                                data-testid={`item-category-select-${index}`}
+                                value={item.category || ''}
+                                onChange={(e) => {
+                                  const nextVal = e.target.value;
+                                  setItems((prev) => {
+                                    const copy = [...prev];
+                                    const current = copy[index];
+                                    if (!current) return prev;
+                                    copy[index] = {
+                                      ...current,
+                                      category: nextVal,
+                                      categorySource: nextVal ? 'manual' : null,
+                                    };
+                                    return copy;
+                                  });
+                                }}
+                                className="flex-1 min-w-[200px] px-3 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-teal-600 outline-none"
+                              >
+                                <option value="">{t('wizard.step1.categoryNone')}</option>
+                                {THERAPEUTIC_CATEGORY_ARRAY.map((catId) => (
+                                  <option key={catId} value={catId}>
+                                    {t(`common:categories.${catId}`)}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            {suggestedCat && (
+                              <div
+                                data-testid={`item-category-suggestion-${index}`}
+                                className="flex flex-wrap items-center gap-2 pt-0.5 text-xs"
+                              >
+                                <AssistHint
+                                  variant="suggestion"
+                                  label={t('wizard.step1.categorySuggestedChip', {
+                                    category: t(`common:categories.${suggestedCat}`),
+                                  })}
+                                />
+                                {item.category !== suggestedCat && (
+                                  <button
+                                    type="button"
+                                    data-testid={`item-category-apply-${index}`}
+                                    onClick={() => {
+                                      setItems((prev) => {
+                                        const copy = [...prev];
+                                        const current = copy[index];
+                                        if (!current) return prev;
+                                        copy[index] = {
+                                          ...current,
+                                          category: suggestedCat,
+                                          categorySource: 'suggested',
+                                        };
+                                        return copy;
+                                      });
+                                    }}
+                                    className="px-2.5 py-1 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-semibold transition-colors"
+                                  >
+                                    {t('wizard.step1.useSuggestedCategory')}
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       {/* Packaging Condition Selection Cards */}
                       <div

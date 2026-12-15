@@ -9,6 +9,8 @@ import { decorateMedicine } from '../services/expiry.service.js';
 import env from '../config/env.js';
 import { getMergedAliasMap, resolveMedicineWithAliases } from '../services/nameAlias.service.js';
 import { normalizeName, similarity } from '../utils/medicineNames.js';
+import { suggestCategoryForItem } from '../services/therapeuticCategory.service.js';
+import { runAssistiveHint } from '../utils/assistFailSafe.js';
 
 /**
  * GET /api/medicines/suggest?q=
@@ -105,9 +107,11 @@ export const suggestMedicines = async (req, res, next) => {
     const directNames = nameAgg.map((entry) => entry.value).filter(Boolean).slice(0, 8);
     let didYouMean = null;
     let canonicalSuggestion = null;
+    let suggestedCategory = null;
+
+    const aliasMap = normEnabled || env.FEATURE_CATEGORIES ? await getMergedAliasMap() : null;
 
     if (normEnabled) {
-      const aliasMap = await getMergedAliasMap();
       const knownEntries = candidateAgg.map((c) => ({
         canonicalKey: c._id,
         displayName: c.label,
@@ -163,6 +167,20 @@ export const suggestMedicines = async (req, res, next) => {
       }
     }
 
+    if (env.FEATURE_CATEGORIES) {
+      suggestedCategory = await runAssistiveHint(
+        () =>
+          suggestCategoryForItem(
+            {
+              name: rawQ,
+              genericKey: canonicalSuggestion?.genericKey || null,
+            },
+            aliasMap
+          ),
+        { label: 'medicine_suggest_category', fallback: null }
+      );
+    }
+
     return res.status(200).json(
       new ApiResponse(
         200,
@@ -170,9 +188,36 @@ export const suggestMedicines = async (req, res, next) => {
           names: directNames.slice(0, 8),
           manufacturers: mfrAgg.map((entry) => entry.value).filter(Boolean).slice(0, 8),
           ...(normEnabled ? { didYouMean, canonicalSuggestion } : {}),
+          ...(env.FEATURE_CATEGORIES ? { suggestedCategory } : {}),
         },
         'Suggestions loaded.'
       )
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/medicines/category-suggest?name=&genericName=&genericKey=
+ * Advisory therapeutic category lookup for a medicine name or generic name.
+ * Unknown medicines return { suggestion: null }.
+ */
+export const suggestMedicineCategory = async (req, res, next) => {
+  try {
+    const query = req.validatedQuery || req.query || {};
+    const suggestion = await runAssistiveHint(
+      () =>
+        suggestCategoryForItem({
+          name: query.name || '',
+          genericName: query.genericName || '',
+          genericKey: query.genericKey || '',
+        }),
+      { label: 'category_suggest_lookup', fallback: null }
+    );
+
+    return res.status(200).json(
+      new ApiResponse(200, { suggestion: suggestion || null }, 'Category suggestion resolved.')
     );
   } catch (error) {
     next(error);

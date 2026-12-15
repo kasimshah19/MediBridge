@@ -9,6 +9,7 @@ import {
   ORG_STATUS_ARRAY,
   PRIORITY_LEVELS_ARRAY,
   REQUEST_STATUS_ARRAY,
+  THERAPEUTIC_CATEGORY_ARRAY,
   TRANSFER_STATUS_ARRAY,
   VERIFICATION_DECISION_ARRAY,
 } from '../config/constants.js';
@@ -128,6 +129,7 @@ export const ngoAvailableQuerySchema = z.object({
   search: optionalSearch(80),
   type: optionalStatusEnum(MEDICINE_TYPE_ARRAY),
   priority: optionalStatusEnum(PRIORITY_LEVELS_ARRAY),
+  category: optionalStatusEnum(THERAPEUTIC_CATEGORY_ARRAY),
   matchOnly: z.preprocess(emptyToUndefined, z.enum(['true', 'false']).optional()),
   expiringSoon: z.preprocess(emptyToUndefined, z.enum(['true', 'false']).optional()),
   sort: z.preprocess(

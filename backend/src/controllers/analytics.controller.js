@@ -143,6 +143,24 @@ export const getSystem = asyncHandler(async (_req, res) => {
   return ApiResponse.success(res, 200, 'System platform metrics retrieved successfully', data);
 });
 
+/**
+ * GET /api/admin/analytics/categories
+ * Counts-only breakdown by broad therapeutic category with < 3 small-cell suppression.
+ */
+export const getCategories = asyncHandler(async (req, res) => {
+  const hasRange = Boolean(req.query.from || req.query.to);
+  const range = hasRange ? analyticsService.parseDateRange(req.query.from, req.query.to) : null;
+  const cacheKey = hasRange
+    ? `categories:${range.fromDate.toISOString()}:${range.toDate.toISOString()}`
+    : 'categories:all';
+
+  const data = await analyticsService.getCachedOrFetch(cacheKey, () =>
+    analyticsService.getCategoryAnalytics({ range })
+  );
+
+  return ApiResponse.success(res, 200, 'Category analytics retrieved successfully', data);
+});
+
 export default {
   getOverview,
   getTimeSeries,
@@ -154,4 +172,5 @@ export default {
   getPharmacists,
   getGeo,
   getSystem,
+  getCategories,
 };

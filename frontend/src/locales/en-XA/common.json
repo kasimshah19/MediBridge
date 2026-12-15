@@ -1013,5 +1013,17 @@
     "includingSimilarNames": "[Îñçļüðîñĝ šîɱîļàŕ ñàɱéš ·····]",
     "sameActiveIngredient": "[Šàɱé àçţîṽé îñĝŕéðîéñţ: {{generic}} ·····]",
     "didYouMean": "[Ðîð ýöü ɱéàñ \"{{name}}\"? ···]"
+  },
+  "categories": {
+    "analgesic_antipyretic": "[Àñàļĝéšîç / Àñţîþýŕéţîç ·····]",
+    "antibiotic": "[Àñţîƀîöţîç ··]",
+    "antacid_gastro": "[Àñţàçîð / Ĝàšţŕö ···]",
+    "antihistamine_allergy": "[Àñţîĥîšţàɱîñé / Àļļéŕĝý ·····]",
+    "antidiabetic": "[Àñţîðîàƀéţîç ··]",
+    "antihypertensive": "[Àñţîĥýþéŕţéñšîṽé ···]",
+    "vitamin_supplement": "[Ṽîţàɱîñ / Šüþþļéɱéñţ ····]",
+    "other": "[Öţĥéŕ ··]",
+    "suggestedSource": "[Šüĝĝéšţéð ··]",
+    "manualSource": "[Màñüàļ ··]"
   }
 }

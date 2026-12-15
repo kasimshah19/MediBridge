@@ -56,6 +56,7 @@ export default function OcrScanPanel({
   const [cameraFallbackNotice, setCameraFallbackNotice] = useState('');
   const { enabled: imageQualityEnabled } = useFeatureEnabled('imageQuality');
   const { enabled: labelLangEnabled } = useFeatureEnabled('labelLang');
+  const { enabled: categoriesEnabled } = useFeatureEnabled('categories');
   const [qualityById, setQualityById] = useState({});
   const [dismissedQualityById, setDismissedQualityById] = useState({});
 
@@ -588,6 +589,7 @@ export default function OcrScanPanel({
           <OcrResultCard
             result={scanResult}
             existingValues={existingValues}
+            categoriesEnabled={categoriesEnabled}
             onApply={handleApplySuggestion}
             onRetry={() => {
               setScanResult(null);

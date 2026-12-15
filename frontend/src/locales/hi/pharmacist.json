@@ -243,6 +243,7 @@
       "expiryLabel": "समाप्ति: {{date}}",
       "istReference": "Asia/Kolkata संदर्भ से शेष अवधि की गणना",
       "dosageForm": "दवा का रूप",
+      "categoryLabel": "श्रेणी",
       "tabletDefault": "टैबलेट",
       "manufacturer": "निर्माता",
       "notDeclared": "घोषित नहीं",

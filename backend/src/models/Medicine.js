@@ -15,6 +15,8 @@ import {
   REJECTION_SOURCES_ARRAY,
   FIELD_SOURCES,
   FIELD_SOURCES_ARRAY,
+  THERAPEUTIC_CATEGORY_ARRAY,
+  CATEGORY_SOURCE_ARRAY,
 } from '../config/constants.js';
 import { normalizeMedicineName } from '../utils/geo.js';
 
@@ -95,6 +97,17 @@ const medicineSchema = new mongoose.Schema(
       lowercase: true,
       default: null,
       index: true,
+    },
+    category: {
+      type: String,
+      enum: [...THERAPEUTIC_CATEGORY_ARRAY, null],
+      default: null,
+      index: true,
+    },
+    categorySource: {
+      type: String,
+      enum: [...CATEGORY_SOURCE_ARRAY, null],
+      default: null,
     },
     manufacturer: {
       type: String,
@@ -379,6 +392,7 @@ medicineSchema.index({ nameLower: 1, batchNumber: 1, expiryDate: 1, createdAt: -
 medicineSchema.index({ status: 1, updatedAt: 1, nameNormalized: 1 });
 medicineSchema.index({ status: 1, medicineKey: 1 });
 medicineSchema.index({ status: 1, genericKey: 1 });
+medicineSchema.index({ status: 1, category: 1 });
 medicineSchema.index({ status: 1, disposalReminderSentAt: 1, updatedAt: 1 });
 
 const Medicine = mongoose.models.Medicine || mongoose.model('Medicine', medicineSchema);

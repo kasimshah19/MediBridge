@@ -243,6 +243,7 @@
       "expiryLabel": "Expiry: {{date}}",
       "istReference": "Calculated shelf life remaining from Asia/Kolkata reference",
       "dosageForm": "Dosage Form",
+      "categoryLabel": "Category",
       "tabletDefault": "Tablet",
       "manufacturer": "Manufacturer",
       "notDeclared": "Not declared",

@@ -205,7 +205,9 @@
     "cancel": "रद्द करा",
     "submittingRequest": "विनंती पाठवत आहे...",
     "submitRequestBtn": "क्लेम विनंती पाठवा",
-    "expiringSoonChip": "लवकर कालबाह्य होणारी"
+    "expiringSoonChip": "लवकर कालबाह्य होणारी",
+    "categoryFilterAria": "वर्गानुसार औषधे फिल्टर करा",
+    "categoryFilterAll": "सर्व वर्ग"
   },
   "matches": {
     "pageTitle": "NGO मॅच आणि क्लेम",

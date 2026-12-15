@@ -50,6 +50,11 @@ export const getSystem = async () => {
   return response.data;
 };
 
+export const getCategories = async (params = {}) => {
+  const response = await api.get('/admin/analytics/categories', { params });
+  return response.data;
+};
+
 export default {
   getOverview,
   getTimeSeries,
@@ -61,4 +66,5 @@ export default {
   getPharmacists,
   getGeo,
   getSystem,
+  getCategories,
 };

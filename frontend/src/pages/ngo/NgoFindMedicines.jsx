@@ -23,6 +23,7 @@ import MatchBadge from '../../components/matching/MatchBadge';
 import ExpiryCountdown from '../../components/common/ExpiryCountdown';
 import ItemSelectList from '../../components/matching/ItemSelectList';
 import usePublicConfig from '../../hooks/usePublicConfig';
+import { THERAPEUTIC_CATEGORY_ARRAY } from '../../utils/categorySuggestions';
 import SearchAssistChip from '../../components/ui/SearchAssistChip';
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
@@ -30,7 +31,7 @@ import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
 
 export default function NgoFindMedicines() {
-  const { t } = useTranslation('ngo');
+  const { t } = useTranslation(['ngo', 'common']);
   usePageMeta({ title: t('find.pageTitle') });
   const { user } = useAuth();
   const { config } = usePublicConfig();
@@ -46,8 +47,10 @@ export default function NgoFindMedicines() {
     configuredRadii.length > 0 ? Math.max(...configuredRadii) : (config?.maxRadiusKm || 500);
   const setRadiusKm = setSelectedRadiusKm;
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
   const [expiringSoonOnly, setExpiringSoonOnly] = useState(false);
   const routingEnabled = config?.features?.routingSuggestions !== false;
+  const categoriesEnabled = config?.features?.categories !== false;
   const requestSequence = useRef(0);
   useEffect(() => () => { requestSequence.current += 1; }, []);
   const [error, setError] = useState(null);
@@ -76,7 +79,7 @@ export default function NgoFindMedicines() {
 
   useEffect(() => {
     fetchAvailable();
-  }, [radiusKm, search, expiringSoonOnly]);
+  }, [radiusKm, search, categoryFilter, expiringSoonOnly]);
 
   const fetchAvailable = async () => {
     const request = ++requestSequence.current;
@@ -88,6 +91,9 @@ export default function NgoFindMedicines() {
         search: search.trim() || undefined,
         limit: 20,
       };
+      if (categoriesEnabled && categoryFilter) {
+        params.category = categoryFilter;
+      }
       if (routingEnabled && expiringSoonOnly) {
         params.sort = 'expiry_soonest';
         params.expiringSoon = 'true';
@@ -208,6 +214,22 @@ export default function NgoFindMedicines() {
           />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 w-full sm:w-auto justify-end px-2">
+          {categoriesEnabled && (
+            <select
+              data-testid="ngo-category-filter"
+              aria-label={t('find.categoryFilterAria')}
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="min-h-[34px] rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 focus:outline-none focus:border-teal-500"
+            >
+              <option value="">{t('find.categoryFilterAll')}</option>
+              {THERAPEUTIC_CATEGORY_ARRAY.map((catId) => (
+                <option key={catId} value={catId}>
+                  {t(`common:categories.${catId}`)}
+                </option>
+              ))}
+            </select>
+          )}
           {routingEnabled && (
             <button
               type="button"
@@ -407,7 +429,17 @@ export default function NgoFindMedicines() {
                     {d.items?.map((item) => (
                       <div key={item._id} className="pt-2 flex items-center justify-between text-xs">
                         <div className="min-w-0 pr-2">
-                          <h4 className="font-semibold text-slate-900 truncate">{item.name}</h4>
+                          <h4 className="font-semibold text-slate-900 truncate flex items-center gap-1.5">
+                            <span className="truncate">{item.name}</span>
+                            {categoriesEnabled && item.category && (
+                              <span
+                                data-testid="ngo-item-category-chip"
+                                className="shrink-0 text-[10px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200"
+                              >
+                                {t(`common:categories.${item.category}`)}
+                              </span>
+                            )}
+                          </h4>
                           {item.genericName && (
                             <p className="text-xs text-slate-500 truncate">{item.genericName}</p>
                           )}

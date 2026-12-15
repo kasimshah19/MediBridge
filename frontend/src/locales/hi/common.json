@@ -1013,5 +1013,17 @@
     "includingSimilarNames": "मिलते-जुलते नाम भी शामिल हैं",
     "sameActiveIngredient": "समान सक्रिय घटक: {{generic}}",
     "didYouMean": "क्या आपका मतलब \"{{name}}\" था?"
+  },
+  "categories": {
+    "analgesic_antipyretic": "दर्द निवारक / ज्वरनाशक",
+    "antibiotic": "एंटीबायोटिक",
+    "antacid_gastro": "एंटासिड / पाचन",
+    "antihistamine_allergy": "एंटीहिस्टामाइन / एलर्जी",
+    "antidiabetic": "मधुमेह-रोधी",
+    "antihypertensive": "रक्तचाप नियंत्रक",
+    "vitamin_supplement": "विटामिन / सप्लीमेंट",
+    "other": "अन्य",
+    "suggestedSource": "सुझावित",
+    "manualSource": "मैन्युअल"
   }
 }

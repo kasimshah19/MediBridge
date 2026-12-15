@@ -1334,6 +1334,12 @@ export const getVerificationDonationDetail = async ({ donationId, pharmacistId }
       unit: item.unit,
       unitsPerPack: item.unitsPerPack,
       medicineType: item.medicineType,
+      ...(env.FEATURE_CATEGORIES
+        ? {
+            category: item.category || null,
+            categorySource: item.categorySource || null,
+          }
+        : {}),
       packagingCondition: item.packagingCondition,
       storageCondition: item.storageCondition,
       storageHistory: item.storageHistory,

@@ -205,7 +205,9 @@
     "cancel": "रद्द करें",
     "submittingRequest": "अनुरोध भेजा जा रहा है...",
     "submitRequestBtn": "क्लेम अनुरोध भेजें",
-    "expiringSoonChip": "जल्द समाप्त होने वाली"
+    "expiringSoonChip": "जल्द समाप्त होने वाली",
+    "categoryFilterAria": "श्रेणी के अनुसार दवाइयाँ फ़िल्टर करें",
+    "categoryFilterAll": "सभी श्रेणियाँ"
   },
   "matches": {
     "pageTitle": "NGO मैच और क्लेम",

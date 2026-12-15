@@ -44,7 +44,7 @@ export default function ItemReviewCard({
   onSelect,
   isClaimedByMe = false,
 }) {
-  const { t, i18n } = useTranslation('pharmacist');
+  const { t, i18n } = useTranslation(['pharmacist', 'common']);
   const intlLocale = getIntlLocale(i18n.language);
   const prefilledLabel = t('verification.itemCard.prefilledBadge');
   const prefilledTitle = t('verification.itemCard.prefilledTitle');
@@ -52,6 +52,7 @@ export default function ItemReviewCard({
   const [photoUrls, setPhotoUrls] = useState({});
   const [activeLightboxSrc, setActiveLightboxSrc] = useState(null);
   const { enabled: imageQualityEnabled } = useFeatureEnabled('imageQuality');
+  const { enabled: categoriesEnabled } = useFeatureEnabled('categories');
 
   // Fetch photos on mount/when item.photos changes
   useEffect(() => {
@@ -139,6 +140,14 @@ export default function ItemReviewCard({
                 {item.isPrescriptionOnly && (
                   <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 ">
                     {t('verification.itemCard.rxOnly')}
+                  </span>
+                )}
+                {categoriesEnabled && item.category && (
+                  <span
+                    data-testid="pharmacist-item-category"
+                    className="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200"
+                  >
+                    {t(`common:categories.${item.category}`)}
                   </span>
                 )}
                 {item.fieldSources?.isPrescriptionOnly === 'scan_device' && (
@@ -267,6 +276,22 @@ export default function ItemReviewCard({
                   <ScanPrefilledBadge label={prefilledLabel} title={prefilledTitle} />
                 )}
               </div>
+
+              {categoriesEnabled && item.category && (
+                <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
+                  <span className="text-text-muted block text-xs">
+                    {t('verification.itemCard.categoryLabel')}
+                  </span>
+                  <span className="font-semibold text-slate-800 block">
+                    {t(`common:categories.${item.category}`)}
+                  </span>
+                  <span className="text-[11px] text-slate-500 block">
+                    {item.categorySource === 'suggested'
+                      ? t('common:categories.suggestedSource')
+                      : t('common:categories.manualSource')}
+                  </span>
+                </div>
+              )}
 
               <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
                 <span className="text-text-muted block text-xs">

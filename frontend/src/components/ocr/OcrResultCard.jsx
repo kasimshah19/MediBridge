@@ -12,7 +12,13 @@ import {
   Image as ImageIcon,
 } from 'lucide-react';
 import Button from '../ui/Button';
+import AssistHint from '../ui/AssistHint';
 import OcrConfidenceChip from './OcrConfidenceChip';
+import { useFeatureEnabled } from '../../hooks/usePublicConfig';
+import {
+  suggestCategoryClient,
+  THERAPEUTIC_CATEGORY_ARRAY,
+} from '../../utils/categorySuggestions';
 import {
   formatMonthYearDisplay,
   getConfidenceBand,
@@ -41,10 +47,35 @@ const DEFAULT_EXISTING_DEFAULTS = {
   isPrescriptionOnly: false,
 };
 
-function normalizeFieldsFromResult(result) {
+function normalizeFieldsFromResult(result, { categoriesEnabled = true } = {}) {
   if (!result) return {};
   if (result.fields && typeof result.fields === 'object') {
-    return result.fields;
+    const base = { ...result.fields };
+    if (categoriesEnabled && !base.suggestedCategory) {
+      const catHint = suggestCategoryClient({
+        name: base.name?.best?.value || '',
+        genericName: base.genericName?.best?.value || '',
+      });
+      if (catHint?.category) {
+        base.suggestedCategory = {
+          candidates: [
+            {
+              value: catHint.category,
+              confidence: 0.68,
+              band: 'medium',
+              suggestedFromCategoryLookup: true,
+            },
+          ],
+          best: {
+            value: catHint.category,
+            confidence: 0.68,
+            band: 'medium',
+            suggestedFromCategoryLookup: true,
+          },
+        };
+      }
+    }
+    return base;
   }
   // Support legacy flat shapes returned by older mocks
   const makeField = (val, conf, extraCands = []) => {
@@ -107,6 +138,10 @@ function getReviewFieldDefs(t) {
   const storageOptions = STORAGE_IDS.map((id) => ({
     value: id,
     label: t(`wizard.storage.${id}`),
+  }));
+  const categoryOptions = THERAPEUTIC_CATEGORY_ARRAY.map((id) => ({
+    value: id,
+    label: t(`common:categories.${id}`),
   }));
 
   return [
@@ -177,6 +212,13 @@ function getReviewFieldDefs(t) {
       kind: 'date',
       placeholder: t('ocr.resultCard.fields.manufacturingPlaceholder'),
     },
+    {
+      key: 'suggestedCategory',
+      label: t('ocr.resultCard.fields.suggestedCategory'),
+      kind: 'select',
+      options: categoryOptions,
+      isCategorySuggestion: true,
+    },
   ];
 }
 
@@ -207,18 +249,26 @@ function combineNameAndStrength(nameVal, strengthVal) {
 export default function OcrResultCard({
   result,
   existingValues = {},
+  categoriesEnabled: categoriesEnabledProp,
   onApply,
   onRetry,
   onAddAnotherSide,
   canAddAnotherSide = false,
   onEnterManually,
 }) {
-  const { t } = useTranslation('donor');
-  const fieldsMap = useMemo(() => normalizeFieldsFromResult(result), [result]);
+  const { t } = useTranslation(['donor', 'common']);
+  const { enabled: flagCategoriesEnabled } = useFeatureEnabled('categories');
+  const categoriesEnabled =
+    categoriesEnabledProp !== undefined ? Boolean(categoriesEnabledProp) : flagCategoriesEnabled;
+  const fieldsMap = useMemo(
+    () => normalizeFieldsFromResult(result, { categoriesEnabled }),
+    [result, categoriesEnabled]
+  );
   const reviewFieldDefs = useMemo(() => getReviewFieldDefs(t), [t]);
 
   const [rowValues, setRowValues] = useState({});
   const [applyFlags, setApplyFlags] = useState({});
+  const [categoryEditedByUser, setCategoryEditedByUser] = useState(false);
   const [showRawText, setShowRawText] = useState(false);
   const [confirmOverwriteOpen, setConfirmOverwriteOpen] = useState(false);
   const [conflictChoices, setConflictChoices] = useState({});
@@ -231,6 +281,10 @@ export default function OcrResultCard({
     const initValues = {};
     const initFlags = {};
     for (const def of reviewFieldDefs) {
+      if (def.key === 'suggestedCategory' && !categoriesEnabled) {
+        initFlags[def.key] = false;
+        continue;
+      }
       const f = fieldsMap[def.key];
       const best = f?.best;
       if (best && best.value !== null && best.value !== undefined && best.value !== '') {
@@ -242,23 +296,30 @@ export default function OcrResultCard({
           val = String(val).trim().toUpperCase();
         }
         initValues[def.key] = val;
-        const rawBand = best.band || getConfidenceBand(best.confidence ?? 0);
-        const band = isDevanagariMode && rawBand === 'high' ? 'medium' : rawBand;
-        // Tick rows only up to MEDIUM confidence (leave LOW unticked; cap Hindi/Marathi to medium)
-        initFlags[def.key] = band === 'high' || band === 'medium';
+        if (def.key === 'suggestedCategory') {
+          // Part 9 requirement: suggested category in OCR apply step is NEVER auto-ticked by default
+          initFlags[def.key] = false;
+        } else {
+          const rawBand = best.band || getConfidenceBand(best.confidence ?? 0);
+          const band = isDevanagariMode && rawBand === 'high' ? 'medium' : rawBand;
+          // Tick rows only up to MEDIUM confidence (leave LOW unticked; cap Hindi/Marathi to medium)
+          initFlags[def.key] = band === 'high' || band === 'medium';
+        }
       } else {
         initFlags[def.key] = false;
       }
     }
     setRowValues(initValues);
     setApplyFlags(initFlags);
+    setCategoryEditedByUser(false);
     setConfirmOverwriteOpen(false);
     setConflictChoices({});
-  }, [result, fieldsMap, reviewFieldDefs]);
+  }, [result, fieldsMap, reviewFieldDefs, categoriesEnabled]);
 
   if (!result) return null;
 
   const detectedRows = reviewFieldDefs.filter((def) => {
+    if (def.key === 'suggestedCategory' && !categoriesEnabled) return false;
     const f = fieldsMap[def.key];
     return Boolean(f?.best && f.best.value !== null && f.best.value !== undefined && f.best.value !== '');
   });
@@ -412,6 +473,10 @@ export default function OcrResultCard({
     } else {
       payload.manufacturingDate = null;
     }
+    if (categoriesEnabled && allowField('suggestedCategory') && rowValues.suggestedCategory) {
+      payload.category = String(rowValues.suggestedCategory).trim();
+      payload.categorySource = categoryEditedByUser ? 'manual' : 'suggested';
+    }
 
     onApply(payload);
   };
@@ -524,6 +589,9 @@ export default function OcrResultCard({
                         >
                           {def.label}
                         </label>
+                        {def.isCategorySuggestion && (
+                          <AssistHint variant="suggestion" />
+                        )}
                         {best?.correctedFromList && (
                           <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-medium">
                             <Sparkles size={10} />
@@ -552,9 +620,12 @@ export default function OcrResultCard({
                           id={`ocr-val-${def.key}`}
                           aria-label={def.label}
                           value={String(val)}
-                          onChange={(e) =>
-                            setRowValues((prev) => ({ ...prev, [def.key]: e.target.value }))
-                          }
+                          onChange={(e) => {
+                            if (def.key === 'suggestedCategory') {
+                              setCategoryEditedByUser(true);
+                            }
+                            setRowValues((prev) => ({ ...prev, [def.key]: e.target.value }));
+                          }}
                           className="w-full px-2.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-teal-600 outline-none"
                         >
                           {def.options.map((opt) => (

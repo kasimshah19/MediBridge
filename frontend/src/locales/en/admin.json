@@ -865,6 +865,15 @@
       "unitsCount": "{{count}} units",
       "reqCount": "{{count}} req"
     },
+    "categories": {
+      "title": "Donations by Therapeutic Category",
+      "subtitle": "Counts-only breakdown for optional donor/suggested tags; categories with fewer than {{minCell}} items are suppressed",
+      "itemsCount": "{{count}} items",
+      "unitsQty": "{{qty}} units",
+      "suppressedNote": "{{count}} low-volume category group(s) ({{items}} items) suppressed under the <{{minCell}} privacy rule.",
+      "uncategorizedRow": "Uncategorized",
+      "empty": "No category counts meet the minimum threshold yet."
+    },
     "orgs": {
       "title": "Verified Organizations Activity",
       "subtitle": "Claim turnaround, acceptance rate, and items received",

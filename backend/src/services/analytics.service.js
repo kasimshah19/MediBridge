@@ -14,6 +14,7 @@ import {
   AUTO_SCREENING_REJECTION_REASONS,
   PRIORITY_LEVELS,
   TRACKED_STATUSES,
+  ANALYTICS_CATEGORY_MIN_CELL,
 } from '../config/constants.js';
 import Donation from '../models/Donation.js';
 import Medicine from '../models/Medicine.js';
@@ -1180,6 +1181,69 @@ export const getSystemHealth = async () => {
   };
 };
 
+// ====================================================
+// 11. THERAPEUTIC CATEGORY BREAKDOWN (Privacy-Safe, < 3 suppressed)
+// ====================================================
+export const getCategoryAnalytics = async ({ range } = {}) => {
+  const match = {};
+  if (range?.fromDate || range?.toDate) {
+    match.createdAt = {};
+    if (range.fromDate) match.createdAt.$gte = range.fromDate;
+    if (range.toDate) match.createdAt.$lte = range.toDate;
+  }
+
+  const rows = await Medicine.aggregate([
+    ...(Object.keys(match).length > 0 ? [{ $match: match }] : []),
+    {
+      $group: {
+        _id: { $ifNull: ['$category', '__uncategorized__'] },
+        count: { $sum: 1 },
+        totalQuantity: { $sum: '$quantity' },
+      },
+    },
+    { $sort: { count: -1, _id: 1 } },
+  ]);
+
+  const minCell = ANALYTICS_CATEGORY_MIN_CELL || 3;
+  const categories = [];
+  let suppressedCategoriesCount = 0;
+  let suppressedItemsCount = 0;
+  let uncategorizedRaw = 0;
+  let totalCategorized = 0;
+
+  for (const row of rows) {
+    if (row._id === '__uncategorized__') {
+      uncategorizedRaw = row.count || 0;
+      continue;
+    }
+    const count = row.count || 0;
+    totalCategorized += count;
+    if (count < minCell) {
+      suppressedCategoriesCount += 1;
+      suppressedItemsCount += count;
+    } else {
+      categories.push({
+        category: row._id,
+        count,
+        totalQuantity: row.totalQuantity || 0,
+      });
+    }
+  }
+
+  const uncategorizedSuppressed = uncategorizedRaw > 0 && uncategorizedRaw < minCell;
+  const uncategorizedCount = uncategorizedRaw >= minCell ? uncategorizedRaw : uncategorizedRaw === 0 ? 0 : null;
+
+  return {
+    categories,
+    minCellThreshold: minCell,
+    suppressedCategoriesCount,
+    suppressedItemsCount,
+    uncategorizedCount,
+    uncategorizedSuppressed,
+    totalCategorized,
+  };
+};
+
 export default {
   getCachedOrFetch,
   clearAnalyticsCache,
@@ -1196,4 +1260,5 @@ export default {
   getPharmacistPerformance,
   getGeoAnalytics,
   getSystemHealth,
+  getCategoryAnalytics,
 };

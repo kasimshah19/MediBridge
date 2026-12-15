@@ -37,7 +37,7 @@ import {
 import analyticsApi from '../../api/analytics.api';
 import reportApi from '../../api/report.api';
 import usePageMeta from '../../hooks/usePageMeta';
-import usePublicConfig from '../../hooks/usePublicConfig';
+import usePublicConfig, { useFeatureEnabled } from '../../hooks/usePublicConfig';
 import toast from 'react-hot-toast';
 import { formatNumberIndian, formatDateIST } from '../../utils/format';
 import Spinner from '../../components/ui/Spinner';
@@ -63,6 +63,7 @@ export default function AdminAnalyticsPage() {
   usePageMeta({ title: t('admin:analytics.pageTitle'), noIndex: true });
   const { config } = usePublicConfig();
   const matchRankingEnabled = config?.features?.matchRanking !== false;
+  const { enabled: categoriesEnabled } = useFeatureEnabled('categories');
 
   const [controlsOpen, setControlsOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -99,6 +100,7 @@ export default function AdminAnalyticsPage() {
   const [pharmacists, setPharmacists] = useState([]);
   const [geoData, setGeoData] = useState({ donationCities: [], mapPoints: [] });
   const [systemHealth, setSystemHealth] = useState(null);
+  const [categoryAnalytics, setCategoryAnalytics] = useState(null);
 
   // Active query range
   const queryParams = useMemo(() => {
@@ -162,6 +164,7 @@ export default function AdminAnalyticsPage() {
         pharmaRes,
         geoRes,
         systemRes,
+        categoriesRes,
       ] = await Promise.all([
         analyticsApi.getOverview(queryParams),
         analyticsApi.getTimeSeries({ ...queryParams, metric: tsMetric, interval: tsInterval }),
@@ -173,6 +176,9 @@ export default function AdminAnalyticsPage() {
         analyticsApi.getPharmacists(queryParams),
         analyticsApi.getGeo(queryParams),
         analyticsApi.getSystem(),
+        categoriesEnabled && typeof analyticsApi.getCategories === 'function'
+          ? analyticsApi.getCategories(queryParams).catch(() => null)
+          : Promise.resolve(null),
       ]);
 
       setOverview(overviewRes.data);
@@ -185,6 +191,7 @@ export default function AdminAnalyticsPage() {
       setPharmacists(pharmaRes.data.pharmacists || []);
       setGeoData(geoRes.data);
       setSystemHealth(systemRes.data);
+      setCategoryAnalytics(categoriesRes?.data || null);
     } catch (err) {
       console.error('Failed to load analytics:', err);
       setError(getApiErrorMessage(err, t('admin:analytics.toasts.loadFailed')));
@@ -196,7 +203,7 @@ export default function AdminAnalyticsPage() {
 
   useEffect(() => {
     loadAllAnalytics();
-  }, [queryParams]);
+  }, [queryParams, categoriesEnabled]);
 
   const handleMetricOrIntervalChange = async (metric, interval) => {
     try {
@@ -776,6 +783,81 @@ export default function AdminAnalyticsPage() {
           </div>
         </div>
       </div>
+
+      {/* Donations by Therapeutic Category (Counts only; < 3 suppressed) */}
+      {categoriesEnabled && (
+        <div
+          data-testid="admin-category-analytics"
+          className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4"
+        >
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">
+              {t('admin:analytics.categories.title')}
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {t('admin:analytics.categories.subtitle', {
+                minCell: categoryAnalytics?.minCellThreshold || 3,
+              })}
+            </p>
+          </div>
+
+          {(!categoryAnalytics?.categories || categoryAnalytics.categories.length === 0) &&
+          !categoryAnalytics?.uncategorizedCount ? (
+            <p className="text-xs text-slate-500">{t('admin:analytics.categories.empty')}</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {(categoryAnalytics?.categories || []).map((row) => (
+                <div
+                  key={row.category}
+                  className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs"
+                >
+                  <span className="font-semibold text-slate-800 truncate">
+                    {t(`common:categories.${row.category}`, { defaultValue: row.category })}
+                  </span>
+                  <div className="text-right shrink-0">
+                    <span className="font-semibold text-primary-700 block">
+                      {t('admin:analytics.categories.itemsCount', {
+                        count: formatNumberIndian(row.count),
+                      })}
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      {t('admin:analytics.categories.unitsQty', {
+                        qty: formatNumberIndian(row.totalQuantity || 0),
+                      })}
+                    </span>
+                  </div>
+                </div>
+              ))}
+              {Number(categoryAnalytics?.uncategorizedCount) >= 3 && (
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs">
+                  <span className="font-medium text-slate-600">
+                    {t('admin:analytics.categories.uncategorizedRow')}
+                  </span>
+                  <span className="font-semibold text-slate-700 shrink-0">
+                    {t('admin:analytics.categories.itemsCount', {
+                      count: formatNumberIndian(categoryAnalytics.uncategorizedCount),
+                    })}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {(Number(categoryAnalytics?.suppressedCategoriesCount) > 0 ||
+            categoryAnalytics?.uncategorizedSuppressed) && (
+            <p
+              data-testid="admin-category-suppressed-note"
+              className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5"
+            >
+              {t('admin:analytics.categories.suppressedNote', {
+                count: categoryAnalytics?.suppressedCategoriesCount || 0,
+                items: categoryAnalytics?.suppressedItemsCount || 0,
+                minCell: categoryAnalytics?.minCellThreshold || 3,
+              })}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Row: Performance Tables */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

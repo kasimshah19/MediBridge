@@ -1013,5 +1013,17 @@
     "includingSimilarNames": "सारखी नावेही समाविष्ट आहेत",
     "sameActiveIngredient": "समान सक्रिय घटक: {{generic}}",
     "didYouMean": "तुम्हाला \"{{name}}\" म्हणायचे होते का?"
+  },
+  "categories": {
+    "analgesic_antipyretic": "वेदनाशामक / ताप कमी करणारे",
+    "antibiotic": "प्रतिजैविक (अँटिबायोटिक)",
+    "antacid_gastro": "अँटासिड / पचन",
+    "antihistamine_allergy": "अँटीहिस्टामाइन / अ‍ॅलर्जी",
+    "antidiabetic": "मधुमेह-विरोधी",
+    "antihypertensive": "रक्तदाब नियंत्रक",
+    "vitamin_supplement": "जीवनसत्त्वे / पूरक",
+    "other": "इतर",
+    "suggestedSource": "सुचवलेले",
+    "manualSource": "स्वतः निवडलेले"
   }
 }

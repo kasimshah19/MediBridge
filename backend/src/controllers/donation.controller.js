@@ -17,7 +17,9 @@ import {
   CLAIM_INITIATOR,
   CUSTODY_EVENT_TYPES,
   NOTIFICATION_TYPES,
+  CATEGORY_SOURCES,
 } from '../config/constants.js';
+import { normalizeTherapeuticCategory } from '../utils/therapeuticCategories.js';
 import env from '../config/env.js';
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
@@ -111,6 +113,29 @@ const attachDonorSafeVerification = async (items = []) => {
 };
 
 /**
+ * Resolves optional broad therapeutic category fields without ever touching screening or approvals.
+ */
+function buildItemCategoryFields(item) {
+  if (!env.FEATURE_CATEGORIES) {
+    return {};
+  }
+  if (item.category === null || item.category === '') {
+    return { category: null, categorySource: null };
+  }
+  const normalizedCat = normalizeTherapeuticCategory(item.category);
+  if (!normalizedCat) {
+    return {};
+  }
+  return {
+    category: normalizedCat,
+    categorySource:
+      item.categorySource === CATEGORY_SOURCES.SUGGESTED
+        ? CATEGORY_SOURCES.SUGGESTED
+        : CATEGORY_SOURCES.MANUAL,
+  };
+}
+
+/**
  * 1. POST /api/donations - Create a DRAFT donation with items.
  */
 export const createDraftDonation = async (req, res, next) => {
@@ -187,6 +212,7 @@ export const createDraftDonation = async (req, res, next) => {
         storageCondition: item.storageCondition,
         storageHistory: item.storageHistory || '',
         isPrescriptionOnly: Boolean(item.isPrescriptionOnly),
+        ...buildItemCategoryFields(item),
         ...(item.fieldSources ? { fieldSources: item.fieldSources } : {}),
         priority,
         status: MEDICINE_STATUS.PENDING,
@@ -678,6 +704,7 @@ export const updateDraftDonation = async (req, res, next) => {
               storageCondition: item.storageCondition,
               storageHistory: item.storageHistory || '',
               isPrescriptionOnly: Boolean(item.isPrescriptionOnly),
+              ...buildItemCategoryFields(item),
               ...(item.fieldSources ? { fieldSources: item.fieldSources } : {}),
               priority,
             },
@@ -705,6 +732,7 @@ export const updateDraftDonation = async (req, res, next) => {
             storageCondition: item.storageCondition,
             storageHistory: item.storageHistory || '',
             isPrescriptionOnly: Boolean(item.isPrescriptionOnly),
+            ...buildItemCategoryFields(item),
             ...(item.fieldSources ? { fieldSources: item.fieldSources } : {}),
             priority,
             status: MEDICINE_STATUS.PENDING,

@@ -205,7 +205,9 @@
     "cancel": "[Çàñçéļ ··]",
     "submittingRequest": "[Šüƀɱîţţîñĝ Ŕéqüéšţ... ····]",
     "submitRequestBtn": "[Šüƀɱîţ Çļàîɱ Ŕéqüéšţ ····]",
-    "expiringSoonChip": "[Éẋþîŕîñĝ šööñ ···]"
+    "expiringSoonChip": "[Éẋþîŕîñĝ šööñ ···]",
+    "categoryFilterAria": "[Ƒîļţéŕ ɱéðîçîñéš ƀý ţĥéŕàþéüţîç çàţéĝöŕý ········]",
+    "categoryFilterAll": "[Àļļ çàţéĝöŕîéš ···]"
   },
   "matches": {
     "pageTitle": "[ÑĜÖ Màţçĥéš & Çļàîɱš ····]",

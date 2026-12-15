@@ -16,6 +16,21 @@ const pairs = [
     dest: path.resolve(__dirname, '../src/utils/imageQualityCore.js'),
     banner: '// AUTO-GENERATED MIRROR from backend/src/utils/imageQualityCore.js — DO NOT EDIT DIRECTLY\n',
   },
+  {
+    src: path.resolve(__dirname, '../../backend/src/utils/therapeuticCategories.js'),
+    dest: path.resolve(__dirname, '../src/utils/therapeuticCategories.js'),
+    banner: '// AUTO-GENERATED MIRROR from backend/src/utils/therapeuticCategories.js — DO NOT EDIT DIRECTLY\n',
+  },
+  {
+    src: path.resolve(__dirname, '../../backend/src/data/therapeuticClasses.json'),
+    dest: path.resolve(__dirname, '../src/data/therapeuticClasses.json'),
+    banner: '',
+  },
+  {
+    src: path.resolve(__dirname, '../../backend/src/data/brandGenericMap.json'),
+    dest: path.resolve(__dirname, '../src/data/brandGenericMap.json'),
+    banner: '',
+  },
 ];
 
 for (const { src, dest, banner } of pairs) {

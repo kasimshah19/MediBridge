@@ -1,0 +1,170 @@
+[
+  {
+    "aliasKey": "dolo",
+    "canonicalKey": "dolo",
+    "genericKey": "paracetamol",
+    "displayName": "Paracetamol (Dolo)"
+  },
+  {
+    "aliasKey": "dolo 650",
+    "canonicalKey": "dolo",
+    "genericKey": "paracetamol",
+    "displayName": "Paracetamol (Dolo)"
+  },
+  {
+    "aliasKey": "crocin",
+    "canonicalKey": "crocin",
+    "genericKey": "paracetamol",
+    "displayName": "Paracetamol (Crocin)"
+  },
+  {
+    "aliasKey": "calpol",
+    "canonicalKey": "calpol",
+    "genericKey": "paracetamol",
+    "displayName": "Paracetamol (Calpol)"
+  },
+  {
+    "aliasKey": "paracetamol",
+    "canonicalKey": "paracetamol",
+    "genericKey": "paracetamol",
+    "displayName": "Paracetamol"
+  },
+  {
+    "aliasKey": "glycomet",
+    "canonicalKey": "glycomet",
+    "genericKey": "metformin",
+    "displayName": "Metformin (Glycomet)"
+  },
+  {
+    "aliasKey": "glucophage",
+    "canonicalKey": "glucophage",
+    "genericKey": "metformin",
+    "displayName": "Metformin (Glucophage)"
+  },
+  {
+    "aliasKey": "metformin",
+    "canonicalKey": "metformin",
+    "genericKey": "metformin",
+    "displayName": "Metformin"
+  },
+  {
+    "aliasKey": "atorva",
+    "canonicalKey": "atorva",
+    "genericKey": "atorvastatin",
+    "displayName": "Atorvastatin (Atorva)"
+  },
+  {
+    "aliasKey": "lipitor",
+    "canonicalKey": "lipitor",
+    "genericKey": "atorvastatin",
+    "displayName": "Atorvastatin (Lipitor)"
+  },
+  {
+    "aliasKey": "atorvastatin",
+    "canonicalKey": "atorvastatin",
+    "genericKey": "atorvastatin",
+    "displayName": "Atorvastatin"
+  },
+  {
+    "aliasKey": "ecosprin",
+    "canonicalKey": "ecosprin",
+    "genericKey": "aspirin",
+    "displayName": "Aspirin (Ecosprin)"
+  },
+  {
+    "aliasKey": "disprin",
+    "canonicalKey": "disprin",
+    "genericKey": "aspirin",
+    "displayName": "Aspirin (Disprin)"
+  },
+  {
+    "aliasKey": "pantocid",
+    "canonicalKey": "pantocid",
+    "genericKey": "pantoprazole",
+    "displayName": "Pantoprazole (Pantocid)"
+  },
+  {
+    "aliasKey": "pantop",
+    "canonicalKey": "pantop",
+    "genericKey": "pantoprazole",
+    "displayName": "Pantoprazole (Pantop)"
+  },
+  {
+    "aliasKey": "omez",
+    "canonicalKey": "omez",
+    "genericKey": "omeprazole",
+    "displayName": "Omeprazole (Omez)"
+  },
+  {
+    "aliasKey": "azithral",
+    "canonicalKey": "azithral",
+    "genericKey": "azithromycin",
+    "displayName": "Azithromycin (Azithral)"
+  },
+  {
+    "aliasKey": "azee",
+    "canonicalKey": "azee",
+    "genericKey": "azithromycin",
+    "displayName": "Azithromycin (Azee)"
+  },
+  {
+    "aliasKey": "ciplox",
+    "canonicalKey": "ciplox",
+    "genericKey": "ciprofloxacin",
+    "displayName": "Ciprofloxacin (Ciplox)"
+  },
+  {
+    "aliasKey": "zifi",
+    "canonicalKey": "zifi",
+    "genericKey": "cefixime",
+    "displayName": "Cefixime (Zifi)"
+  },
+  {
+    "aliasKey": "allegra",
+    "canonicalKey": "allegra",
+    "genericKey": "fexofenadine",
+    "displayName": "Fexofenadine (Allegra)"
+  },
+  {
+    "aliasKey": "cetzine",
+    "canonicalKey": "cetzine",
+    "genericKey": "cetirizine",
+    "displayName": "Cetirizine (Cetzine)"
+  },
+  {
+    "aliasKey": "okacet",
+    "canonicalKey": "okacet",
+    "genericKey": "cetirizine",
+    "displayName": "Cetirizine (Okacet)"
+  },
+  {
+    "aliasKey": "montair",
+    "canonicalKey": "montair",
+    "genericKey": "montelukast",
+    "displayName": "Montelukast (Montair)"
+  },
+  {
+    "aliasKey": "amlovas",
+    "canonicalKey": "amlovas",
+    "genericKey": "amlodipine",
+    "displayName": "Amlodipine (Amlovas)"
+  },
+  {
+    "aliasKey": "telma",
+    "canonicalKey": "telma",
+    "genericKey": "telmisartan",
+    "displayName": "Telmisartan (Telma)"
+  },
+  {
+    "aliasKey": "thyronorm",
+    "canonicalKey": "thyronorm",
+    "genericKey": "levothyroxine",
+    "displayName": "Levothyroxine (Thyronorm)"
+  },
+  {
+    "aliasKey": "lasix",
+    "canonicalKey": "lasix",
+    "genericKey": "furosemide",
+    "displayName": "Furosemide (Lasix)"
+  }
+]
