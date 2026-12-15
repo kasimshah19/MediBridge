@@ -8,6 +8,12 @@ import Claim from '../src/models/Claim.js';
 import Transfer from '../src/models/Transfer.js';
 import Organization from '../src/models/Organization.js';
 import CustodyEvent from '../src/models/CustodyEvent.js';
+import InventoryLot from '../src/models/InventoryLot.js';
+import InventoryMovement from '../src/models/InventoryMovement.js';
+import Pickup from '../src/models/Pickup.js';
+import DisposalRecord from '../src/models/DisposalRecord.js';
+import PushSubscription from '../src/models/PushSubscription.js';
+import User from '../src/models/User.js';
 import { verifyChain } from '../src/services/custody.service.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -136,6 +142,125 @@ export async function runConsistencyCheck({ uri } = {}) {
       }
     }
 
+    // 8 & 9. Inventory lots with negative/exceeding stock and movements not matching balances
+    const lots = await InventoryLot.find().lean();
+    const movementsByLot = new Map();
+    const allMovements = await InventoryMovement.find().sort({ at: 1, _id: 1 }).lean();
+    const mvById = new Map(allMovements.map((m) => [String(m._id), m]));
+
+    for (const mv of allMovements) {
+      const key = String(mv.lotId);
+      if (!movementsByLot.has(key)) movementsByLot.set(key, []);
+      movementsByLot.get(key).push(mv);
+    }
+
+    for (const lot of lots) {
+      if (lot.qtyRemaining < 0 || lot.qtyRemaining > lot.qtyReceived) {
+        anomalies.push({
+          rule: 'NEGATIVE_INVENTORY_LOT_STOCK',
+          entity: `InventoryLot:${lot.medicineCode || lot._id}`,
+          detail: `qtyRemaining=${lot.qtyRemaining} outside valid [0, ${lot.qtyReceived}] bounds.`,
+        });
+      }
+
+      const lotMvs = movementsByLot.get(String(lot._id)) || [];
+      let runningBalance = 0;
+      for (const mv of lotMvs) {
+        if (mv.type === 'received') {
+          runningBalance += Number(mv.quantity || 0);
+        } else if (mv.type === 'dispensed' || mv.type === 'written_off') {
+          runningBalance -= Number(mv.quantity || 0);
+        } else if (mv.type === 'reversal') {
+          const orig = mv.reversalOfId ? mvById.get(String(mv.reversalOfId)) : null;
+          if (!orig) {
+            anomalies.push({
+              rule: 'INVENTORY_MOVEMENT_BALANCE_MISMATCH',
+              entity: `InventoryMovement:${mv._id}`,
+              detail: `Reversal movement references missing original movement ${mv.reversalOfId}.`,
+            });
+          } else if (orig.type === 'dispensed' || orig.type === 'written_off') {
+            runningBalance += Number(orig.quantity || 0);
+          } else if (orig.type === 'received') {
+            runningBalance -= Number(orig.quantity || 0);
+          }
+        }
+        if (mv.balanceAfter !== runningBalance) {
+          anomalies.push({
+            rule: 'INVENTORY_MOVEMENT_BALANCE_MISMATCH',
+            entity: `InventoryLot:${lot.medicineCode || lot._id}`,
+            detail: `Movement ${mv._id} (${mv.type}) balanceAfter=${mv.balanceAfter} !== expected ${runningBalance}.`,
+          });
+        }
+      }
+
+      if (lotMvs.length > 0 && runningBalance !== lot.qtyRemaining) {
+        anomalies.push({
+          rule: 'INVENTORY_MOVEMENT_BALANCE_MISMATCH',
+          entity: `InventoryLot:${lot.medicineCode || lot._id}`,
+          detail: `Lot qtyRemaining=${lot.qtyRemaining} !== net movements balance=${runningBalance}.`,
+        });
+      }
+    }
+
+    // 10. Pickups still active for cancelled or missing transfers
+    const pickups = await Pickup.find().lean();
+    const transferMap = new Map(
+      (await Transfer.find().select('_id transferCode status').lean()).map((t) => [
+        String(t._id),
+        t,
+      ])
+    );
+    const terminalPickupStatuses = new Set(['cancelled', 'completed', 'expired']);
+    for (const pkp of pickups) {
+      const tr = transferMap.get(String(pkp.transferId));
+      if (!terminalPickupStatuses.has(pkp.status) && (!tr || tr.status === 'cancelled')) {
+        anomalies.push({
+          rule: 'ACTIVE_PICKUP_FOR_CANCELLED_TRANSFER',
+          entity: `Pickup:${pkp.pickupCode || pkp._id}`,
+          detail: `Pickup status=${pkp.status} while Transfer=${tr ? tr.status : 'missing'}.`,
+        });
+      }
+    }
+
+    // 11. Disposed medicines without an append-only DisposalRecord
+    const disposedMeds = await Medicine.find({ status: 'disposed' })
+      .select('_id medicineId')
+      .lean();
+    const disposalRecords = await DisposalRecord.find().select('_id recordCode medicineIds').lean();
+    const recordedMedIds = new Set();
+    for (const dr of disposalRecords) {
+      for (const mId of dr.medicineIds || []) {
+        recordedMedIds.add(String(mId));
+      }
+    }
+    for (const med of disposedMeds) {
+      if (!recordedMedIds.has(String(med._id))) {
+        anomalies.push({
+          rule: 'DISPOSED_MEDICINE_WITHOUT_RECORD',
+          entity: `Medicine:${med.medicineId || med._id}`,
+          detail: 'Medicine status=disposed has no linked DisposalRecord.',
+        });
+      }
+    }
+
+    // 12. Orphan or blocked-user push subscriptions
+    const pushSubs = await PushSubscription.find().select('_id userId endpointHash').lean();
+    const usersById = new Map(
+      (await User.find().select('_id accountStatus').lean()).map((u) => [String(u._id), u])
+    );
+    for (const sub of pushSubs) {
+      const owner = usersById.get(String(sub.userId));
+      if (!owner || ['suspended', 'blocked'].includes(owner.accountStatus)) {
+        anomalies.push({
+          rule: 'ORPHAN_PUSH_SUBSCRIPTION',
+          entity: `PushSubscription:${sub.endpointHash?.slice(0, 12) || sub._id}`,
+          detail: owner
+            ? `Subscription belongs to ${owner.accountStatus} user ${sub.userId}.`
+            : `Subscription references missing user ${sub.userId}.`,
+        });
+      }
+    }
+
     return {
       ok: anomalies.length === 0,
       checked: {
@@ -144,6 +269,11 @@ export async function runConsistencyCheck({ uri } = {}) {
         claims: claims.length,
         transfers: await Transfer.countDocuments(),
         custodyChains: medIdsWithCustody.length,
+        inventoryLots: lots.length,
+        inventoryMovements: allMovements.length,
+        pickups: pickups.length,
+        disposalRecords: disposalRecords.length,
+        pushSubscriptions: pushSubs.length,
       },
       anomalies,
     };

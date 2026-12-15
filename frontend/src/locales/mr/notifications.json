@@ -172,6 +172,10 @@
     "title": "हस्तांतरण पूर्ण झाले",
     "message": "हस्तांतरण {{transferCode}} हे {{orgName}} द्वारे पूर्ण झाले आहे. तुमची पावती तयार आहे."
   },
+  "handoverCancelled": {
+    "title": "पिकअप रद्द केले",
+    "message": "ठरवलेले पिकअप {{pickupCode}} हस्तांतरण जुळवणीसह रद्द करण्यात आले."
+  },
   "verificationMoreInfo": {
     "title": "स्पष्टीकरण आवश्यक",
     "message": "फार्मासिस्टने {{medicineName}} साठी अधिक माहिती मागवली आहे."

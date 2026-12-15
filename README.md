@@ -207,6 +207,13 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | `FEATURE_IMPACT_PUBLIC` | No | Enable/disable public live platform impact & trust counters (`true`) |
 | `SMTP_USER`    | No       | SMTP username                           |
 | `SMTP_PASS`    | No       | SMTP password                           |
+| `EMAIL_DAILY_LIMIT` / `DIGEST_SEND_HOUR_IST` | No | Daily email digest cap (`250`) and preferred IST hour (`8`) |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | No | Self-hosted Web Push VAPID keys (`npm run push:keys`; leave blank to keep push disabled) |
+| `VAPID_SUBJECT` / `PUSH_MAX_DEVICES_PER_USER` | No | VAPID mailto URI (`mailto:support@medibridge.org`) and max saved browsers per user (`5`) |
+| `HANDOVER_SCAN_HOLD_MINUTES` | No | Verification hold duration after QR lookup (`10`) |
+| `RATING_MIN_PUBLIC` / `RATING_WINDOW_DAYS` / `RATING_EDIT_WINDOW_HOURS` | No | Public rating reveal threshold (`3`), post-handover rating window (`14`), and edit window (`24`) |
+| `ABUSE_REPORT_DAILY_LIMIT` | No | Daily safety reports allowed per user (`5`) |
+| `DISPOSAL_POINT_STALE_DAYS` / `DISPOSAL_REMINDER_AFTER_DAYS` | No | Take-back verification staleness threshold (`180`) and donor disposal reminder delay (`14`) |
 
 ### Frontend (`frontend/.env`)
 
@@ -356,6 +363,24 @@ MediBridge issues signed JWTs stored in the `httpOnly` `mb_token` cookie (with `
 - **Admin-Curated Take-Back Directory (`DisposalPoint`, `/disposal`, `/admin/disposal-points`):** Stores zero seeded or invented entries — collections start empty (`"No disposal points are listed yet in this area. Please ask your local pharmacist or hospital about medicine take-back."`). Admins curate points via the existing Leaflet/Google map picker with explicit `lastVerifiedAt` dates and automated 180-day re-verification reminders (`DISPOSAL_POINT_STALE_DAYS=180`). Public geo search (`GET /api/public/disposal-points`) places `$geoNear` first, validates `GEO_RADII_KM`, caps results at `50`, hides inactive points, strips internal admin notes, and lets logged-in users report incorrect entries (`targetType: 'disposalpoint'`).
 - **Non-Prescriptive Multi-Language Guidance (`DisposalGuidanceCard`, `docs/REVIEW_NEEDED_DISPOSAL.md`):** Displays conservative localized guidance (`en`/`hi`/`mr`) headed `"General guidance only. Follow your local authorities' rules."` without inventing statutory citations, paired with `docs/REVIEW_NEEDED_DISPOSAL.md` for clinical review before public rollout.
 - **Self-Declared Disposal Records (`DisposalRecord`, `DSP-YYYY-XXXXXX`):** Strictly append-only ledger blocking all schema updates/deletes (`SECURITY_VIOLATION`). Donors declare disposal for `rejected` (including auto-screened or donor-cancelled) and `expired` items directly on `DonationDetail` (setting status -> `disposed` atomically with `CUSTODY_EVENT_TYPES.DISPOSED` `{ method }` metadata; `409` on approved/reserved/transferred items). NGO inventory write-offs (Part 5) can create/link a matching self-declared record, Admin reviews anonymized summaries on `/admin/disposal`, and `hourly.service.js` dispatches one gentle `DISPOSAL_REMINDER` after `14` undisposed days with zero penalty.
+
+### Public Impact Dashboard (Part 8)
+
+- **Real, Privacy-Safe Public Aggregates (`/impact`, `GET /api/public/impact`):** Publishes verified completed handovers, donor-declared transferred units, verified organizations, cities covered (`>= 3` contributors only), items safety-screened out (`auto_screening` + `pharmacist` + `receiving_org` without double counting), pharmacist verifications, average submit-to-handover days (`null` until `>= 5` completed handovers), self-reported clinic dispensing (net of reversals), self-declared disposals, and zero-filled `IST` monthly trends cached for 10 minutes with formula-safe CSV export.
+
+### Scheduled Workflows, Free-Tier Limits & Operational Caveats
+
+- **Three Scheduled GitHub Workflows (`.github/workflows/`):**
+  - `expiry-check.yml` (`18:35 UTC` / `00:05 IST`) -> `POST /api/internal/jobs/expiry`
+  - `hourly-jobs.yml` (`7 * * * *`) -> `POST /api/internal/jobs/hourly` (push retries, pickup 24h/2h reminders & post-slot prompts, NGO inventory expiry alerts, disposal reminders)
+  - `daily-digest.yml` (`30 2 * * *` / `08:00 IST`) -> `POST /api/internal/jobs/daily-digest`
+  - All workflows share `BACKEND_URL` and `CRON_SECRET` GitHub repository secrets.
+- **Free-Tier Limits & Caveats:**
+  - **iOS Web Push:** Requires iOS 16.4+ and installing MediBridge to the **Home Screen** (`standalone` mode); regular Safari browser tabs cannot subscribe to push notifications.
+  - **Free SMTP Limits:** Free SMTP relays (e.g., Gmail App Password) enforce strict daily recipient caps; `EMAIL_DAILY_LIMIT=250` protects quota via `DailyEmailQuota` and transactional emails remain enabled.
+  - **GitHub Cron Delay & 60-Day Pause:** GitHub Actions scheduled crons can slip by 5–20+ minutes under load and pause automatically after 60 days without repo commits unless manually re-enabled.
+  - **Render Free Cold Starts:** Services sleep after ~15 minutes idle (`ServerWakingBanner` auto-retries), while `runStartupCatchupIfRequired()` and `runHourlyStartupCatchupIfRequired()` catch up missed expiry and hourly pickup reminder windows non-blockingly at boot.
+  - **PDFs & CSVs English-Only:** Downloadable PDF labels, handover receipts, and admin audit CSVs remain canonical English (`PDFKit` cannot reliably shape complex Devanagari conjuncts/matras), with a clear localized notice shown in Hindi and Marathi UI views.
 
 ---
 

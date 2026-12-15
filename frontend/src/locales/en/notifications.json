@@ -172,6 +172,10 @@
     "title": "Handover Completed",
     "message": "Transfer {{transferCode}} has been finalized by {{orgName}}. Your receipt is ready."
   },
+  "handoverCancelled": {
+    "title": "Pickup Cancelled",
+    "message": "Scheduled pickup {{pickupCode}} was cancelled along with the handover match."
+  },
   "verificationMoreInfo": {
     "title": "Clarification Needed",
     "message": "Pharmacist requested more information for {{medicineName}}."

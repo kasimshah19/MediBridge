@@ -332,8 +332,11 @@ test('Part 8 E2E: Home Live Impact strip links to /impact, real aggregates, char
   await expect(page.getByRole('heading', { name: /Live platform impact/i })).toBeVisible({
     timeout: 15000,
   });
-  await page.getByRole('link', { name: /View public impact/i }).click();
+  await page.getByRole('link', { name: /View public impact/i }).first().click();
   await page.waitForURL((u) => u.pathname === '/impact', { timeout: 15000 });
+
+  // Switch to uncached 6-month window if ?months=12 was cached in zero-state by earlier specs
+  await page.getByRole('button', { name: '6 months' }).click();
 
   // 2. /impact displays hero metrics, donor-declared & safety sections, chart & methodology accordion
   await expect(page.getByRole('heading', { level: 1, name: /Public impact dashboard/i })).toBeVisible({
@@ -361,7 +364,7 @@ test('Part 8 E2E: Home Live Impact strip links to /impact, real aggregates, char
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: /Download impact aggregates as CSV/i }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe('medibridge-impact-12m.csv');
+  expect(download.suggestedFilename()).toBe('medibridge-impact-6m.csv');
 
   // Check direct /impact navigation CLS cleanly before language font-swap interactions
   await page.evaluate(() => {
@@ -371,12 +374,13 @@ test('Part 8 E2E: Home Live Impact strip links to /impact, real aggregates, char
   await expect(page.getByRole('heading', { level: 1, name: /Public impact dashboard/i })).toBeVisible({
     timeout: 15000,
   });
-  await expect(page.locator('.recharts-wrapper').first()).toBeVisible({ timeout: 10000 });
   const directCls = await page.evaluate(() => window.__mbCls || 0);
   expect(directCls).toBeLessThan(0.1);
+  await page.getByRole('button', { name: '6 months' }).click();
+  await expect(page.locator('.recharts-wrapper').first()).toBeVisible({ timeout: 10000 });
 
   // 4. Switch languages en -> hi -> mr -> en
-  const langSelect = page.locator('select[aria-label]').first();
+  const langSelect = page.locator('select[data-testid="language-switcher"] >> visible=true').first();
   await langSelect.selectOption('hi');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'सार्वजनिक प्रभाव डैशबोर्ड'

@@ -1,5 +1,6 @@
 import cron from 'node-cron';
 import env from '../config/env.js';
+import JobRun from '../models/JobRun.js';
 import { runDailyDigestJob } from '../services/digest.service.js';
 import { runHourlyMaintenanceJob } from '../services/hourly.service.js';
 
@@ -51,4 +52,44 @@ export const initNotificationJobs = () => {
 export const stopNotificationJobs = () => {
   hourlyTask?.stop();
   digestTask?.stop();
+};
+
+/**
+ * Startup catch-up for hourly maintenance (pickup reminders, no-show prompts,
+ * push retries, inventory alerts, disposal reminders) after free-tier cold starts.
+ */
+export const runHourlyStartupCatchupIfRequired = async () => {
+  try {
+    const fiftyFiveMinAgo = new Date(Date.now() - 55 * 60 * 1000);
+    const lastSuccess = await JobRun.findOne({
+      name: 'hourly_maintenance',
+      status: 'success',
+      dryRun: false,
+      finishedAt: { $gte: fiftyFiveMinAgo },
+    });
+
+    if (!lastSuccess) {
+      console.log('⚡ [CATCHUP] No successful hourly maintenance in past 55m. Running startup catchup...');
+      runHourlyMaintenanceJob({
+        trigger: 'startup_catchup',
+        dryRun: false,
+      })
+        .then((res) => {
+          if (res.skipped) {
+            console.log(`ℹ️ [CATCHUP] Hourly catchup skipped: ${res.reason}`);
+          } else {
+            console.log(
+              `✅ [CATCHUP] Hourly maintenance finished in ${res.durationMs}ms (notifications=${
+                res.stats?.pickupReminders?.sent || 0
+              } pickup reminders)`
+            );
+          }
+        })
+        .catch((err) => {
+          console.error('❌ [CATCHUP] Hourly maintenance failed:', err.message);
+        });
+    }
+  } catch (err) {
+    console.error('❌ [CATCHUP] Failed checking hourly maintenance status:', err.message);
+  }
 };

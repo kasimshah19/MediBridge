@@ -23,7 +23,7 @@ import {
 
 const router = Router();
 
-router.use(protect, authorizeRoles(ROLES.NGO), requireFeature('inventory'));
+router.use(protect, requireFeature('inventory'), authorizeRoles(ROLES.NGO));
 
 router.get('/summary', getSummary);
 router.get('/report', validate(inventoryReportQuerySchema, 'query'), downloadReport);

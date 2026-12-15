@@ -236,3 +236,18 @@ flowchart LR
 1. **Honest Zero-State Before Activity:** On a clean database, visit `/` or `/impact` and highlight `"We are just getting started. Be among the first to join"` with direct **Register account**, **Learn how NGOs join**, and **Verify a medicine ID** CTAs (zero placeholder numbers).
 2. **Real Platform Aggregates & Safety Rigor:** After completing donations and handovers, show the **Home** Live Impact strip updating from `/api/public/impact`, click **View public impact**, inspect count-up hero totals (`Donor-declared` units, `Self-reported` clinic dispensing, hidden `< 3` city cells), open **Safety rigor** (`"X items were stopped before reaching a patient"`), view the IST monthly bar chart, and expand **How we count** to explain honest measurement boundaries (zero estimated rupee or `"lives saved"` claims).
 3. **Share, Export CSV & Multi-Language:** Switch months (`6m`/`12m`/`24m`), click **Copy link**, click **Download data (CSV)** to save `medibridge-impact-12m.csv`, and toggle `English` / `हिन्दी` / `मराठी`.
+
+---
+
+## Demo 15 — Complete 6-Minute Evaluator Flow (Parts 1–8 End-to-End)
+
+| Minute | Feature & Route | Key Evaluator Proof |
+| :--- | :--- | :--- |
+| **0:00 – 0:45** | **Multi-Language (`en` → `hi` → `mr`)** on `/` | Switch navbar selector without reload; verify Devanagari matras (`Noto Sans Devanagari`) and `<html lang>` change cleanly; check **English prevails** banner on `/terms`. |
+| **0:45 – 1:30** | **Install PWA & Offline Shell** on `/` / DevTools | Show Web App Manifest + `sw.js` icons generated via `sharp`, toggle **Offline** -> verify offline banner disables donate/handover writes safely without queuing fake writes. |
+| **1:30 – 2:15** | **Web Push Opt-In** on `/profile?tab=notifications` | Confirm zero auto-permission prompt on load, subscribe `"This device"`, show 22:00–07:00 IST quiet hours + `Daily email summary` toggle, and verify sign-out removes only this device. |
+| **2:15 – 3:15** | **Pickup Scheduling & QR Handover** on `/donor/handovers/:id` → `/ngo/handovers/:id` | Donor proposes 1–3 IST slots, NGO confirms `PKP-...`, export `.ics` (`MediBridge handover` without address/phone), then complete live QR scan -> `"Verification in progress"` hold -> 4-point receipt. |
+| **3:15 – 4:15** | **NGO Inventory & Anonymized Dispense** on `/ngo/inventory` | Show newly created FEFO lot (`qtyReceived = receivedQuantity`), require practitioner confirmation to log an OPD dispense (`piiFilter` blocks phone/email), inspect append-only log + 48h reversal. |
+| **4:15 – 5:00** | **Rating & Safety Report** on handover & `/admin/safety` | Submit donor -> NGO rating (hidden under `< 3` threshold), open **Report a problem** showing `"If anyone is in immediate danger, call 112."`, inspect Admin triage desk. |
+| **5:00 – 5:30** | **Safe Disposal & Curated Take-Back** on `/donor/donations/:id` & `/disposal` | Declare disposal on a rejected/expired item (`DSP-...`, `DISPOSED` custody event), then browse public curated `/disposal` directory + `"General guidance only"` banner. |
+| **5:30 – 6:00** | **Public Impact Dashboard** on `/` → `/impact` | Click Home Live Impact strip -> `/impact`, show count-up hero totals (`Donor-declared`, `Self-reported`), safety stop count, IST chart, **How we count** accordion, and CSV download. |

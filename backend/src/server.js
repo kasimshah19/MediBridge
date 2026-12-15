@@ -2,7 +2,10 @@ import env from './config/env.js';
 import connectDB from './config/db.js';
 import syncDatabaseCollections from './config/syncDatabase.js';
 import { initExpiryJob, runStartupCatchupIfRequired } from './jobs/expiry.job.js';
-import { initNotificationJobs } from './jobs/notification.job.js';
+import {
+  initNotificationJobs,
+  runHourlyStartupCatchupIfRequired,
+} from './jobs/notification.job.js';
 import app from './app.js';
 
 const PORT = env.PORT;
@@ -23,6 +26,7 @@ const startServer = async () => {
     initExpiryJob();
     initNotificationJobs();
     runStartupCatchupIfRequired();
+    runHourlyStartupCatchupIfRequired();
   }
 
   const server = app.listen(PORT, () => {

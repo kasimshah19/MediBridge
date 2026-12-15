@@ -372,6 +372,14 @@ test.describe('Part 1 E2E: Multi-Language (en, hi, mr, en-XA)', () => {
       await page.waitForURL(/\/admin/, { timeout: 15000 });
       await checkRouteMultiLang({ page, route: '/admin/analytics', slug: 'admin-analytics', loggedIn: true });
     } finally {
+      // Restore seeded admin preferredLanguage to 'en' so subsequent specs start in English
+      try {
+        const restoreAuth = await loginViaApi(adminCtx, ADMIN_EMAIL, ADMIN_PASSWORD);
+        await adminCtx.patch(`${API_URL}/users/me`, {
+          headers: { Authorization: `Bearer ${restoreAuth.token}` },
+          data: { preferredLanguage: 'en' },
+        });
+      } catch {}
       await adminCtx.dispose();
       await donorCtx.dispose();
       await pharmCtx.dispose();

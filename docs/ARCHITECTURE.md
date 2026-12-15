@@ -299,3 +299,62 @@ On donation submission and clarification responses, `assessAndSaveDonationRisk()
 - **Aggregates & Small-Cell Privacy (`backend/src/services/impact.service.js`):** Computes real counts across `Transfer`, `Organization`, `Donation`, `Medicine`, `Verification`, net `InventoryMovement` (dispenses minus reversals), and `DisposalRecord` with zero seeded placeholders, zero rupee/lives-saved estimates, zero names/codes/coordinates, `>= 3` city contributor threshold, `>= 5` completed handovers gate before exposing `averageDaysSubmitToHandover`, and deduplicated safety rejections (`auto_screening` + `pharmacist` + `receiving_org` excluding `donor_cancelled`).
 - **IST Monthly Series, Caching & CSV (`GET /api/public/impact`, `/api/public/impact.csv`):** Zero-fills buckets in `Asia/Kolkata` (IST) strictly between the earliest real activity month and today bounded by `?months=1..36`, caches responses in-memory for 10 minutes (`600s` + `Cache-Control: public, max-age=600`), enforces `publicVerifyLimiter` + `FEATURE_IMPACT_PUBLIC` gating, and exports UTF-8 BOM formula-neutralized CSV.
 - **Public UI (`/impact` & `Home.jsx` Live Strip):** `Home` Live Impact strip and `/impact` (`ImpactPage.jsx`, lazy-loaded with Recharts and `useCountUp` respecting `useReducedMotion`) share `/api/public/impact`, showing `"We are just getting started. Be among the first to join"` in zero state, donor-declared / self-reported disclosures, `"How we count"` accordion, copy-link share, and CSV download across `en`, `hi`, and `mr`.
+
+---
+
+## 18. Expansion Collections & State Machines (Parts 3–8)
+
+### Collections Overview
+
+| Collection | Model File | Immutability / Key Indexes |
+| :--- | :--- | :--- |
+| `pushsubscriptions` | `PushSubscription.js` | Unique `endpointHash`; `endpoint` & `keys` (`select: false`); `(userId, createdAt)` |
+| `deliveries` | `Delivery.js` | Outbox retries (`pending` / `sent` / `failed` / `skipped`) with 14-day TTL |
+| `dailyemailquotas` | `DailyEmailQuota.js` | Unique IST date counter enforcing `EMAIL_DAILY_LIMIT` |
+| `pickups` | `Pickup.js` | Unique `transferId`, sequential `pickupCode` (`PKP-YYYY-000001`), `(donorId, status)`, `(organizationId, status)` |
+| `inventorylots` | `InventoryLot.js` | Unique `(organizationId, medicineCode)`, `qtyRemaining >= 0` |
+| `inventorymovements` | `InventoryMovement.js` | **Append-only** (schema hooks throw `SECURITY_VIOLATION`); partial unique `reversalOfId` |
+| `ratings` | `Rating.js` | Unique `(transferId, raterUserId)`; 14d submit & 24h edit windows |
+| `abusereports` | `AbuseReport.js` | Sequential `reportCode` (`ABR-YYYY-XXXXXX`); append-only `history[]` & admin `internalNotes[]` |
+| `disposalpoints` | `DisposalPoint.js` | `2dsphere` index on `location`; `verificationNotes` (`select: false`); `lastVerifiedAt` |
+| `disposalrecords` | `DisposalRecord.js` | **Append-only** (schema hooks throw `SECURITY_VIOLATION`); `DSP-YYYY-XXXXXX` |
+
+### State Machines
+
+```mermaid
+stateDiagram-v2
+    state "Pickup Scheduling (pickups)" as PKP {
+        [*] --> proposed
+        proposed --> confirmed : counterparty confirms slot
+        proposed --> cancelled : claim or transfer cancelled
+        proposed --> expired : transfer auto-cancelled
+        confirmed --> reschedule_requested : propose reschedule
+        reschedule_requested --> confirmed : slot confirmed
+        confirmed --> completed : handover QR received
+        confirmed --> no_show_donor : slot ended + NGO report
+        confirmed --> no_show_org : slot ended + donor report
+    }
+```
+
+```mermaid
+stateDiagram-v2
+    state "Inventory Movement Ledger (append-only)" as INV {
+        [*] --> received : handover receipt (qtyReceived)
+        received --> dispensed : practitionerConfirmed + unexpired + no PII
+        received --> written_off : reasonCode + optional DisposalRecord
+        dispensed --> reversal : within 48h (single reversal)
+        written_off --> reversal : within 48h (single reversal)
+    }
+```
+
+```mermaid
+stateDiagram-v2
+    state "Abuse & Safety Report Lifecycle" as ABR {
+        [*] --> open : submitted (ABR-YYYY-XXXXXX)
+        open --> in_review : admin note / triage
+        in_review --> resolved : admin action + generic notice
+        in_review --> dismissed : admin closure + generic notice
+        open --> resolved
+        open --> dismissed
+    }
+```

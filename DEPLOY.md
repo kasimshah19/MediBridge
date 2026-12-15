@@ -75,6 +75,15 @@ This document provides a production deployment guide for **MediBridge** across M
 | `GEO_RADII_KM` | `5,10,20,50,100,150,200,300,400,500` | Allowed nearby search radius options in km (max value sets claim distance cap). **Note:** If `GEO_RADII_KM` is already set manually in Render's Environment tab, it overrides defaults and must be updated or removed. |
 | `DEFAULT_RADIUS_KM` | `10` | Default selected nearby radius in km |
 | `FEATURE_PUSH` / `FEATURE_EMAIL_DIGEST` / `FEATURE_PICKUPS` / `FEATURE_INVENTORY` / `FEATURE_RATINGS` / `FEATURE_ABUSE_REPORTS` / `FEATURE_DISPOSAL` / `FEATURE_IMPACT_PUBLIC` | `true` | Optional boolean feature toggles exposed under `/api/public/config` (`features`) and enforced via `404` when `false` |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | *(generated via `npm run push:keys`)* | Self-hosted Web Push keypair (leave unset to disable browser push cleanly; never commit keys) |
+| `VAPID_SUBJECT` | `mailto:support@medibridge.org` | Contact URI included in VAPID Web Push headers |
+| `PUSH_MAX_DEVICES_PER_USER` | `5` | Maximum concurrent browser subscriptions stored per user |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | *(optional SMTP credentials)* | Free/custom SMTP transport for password resets, urgent alerts, and opt-in daily digest |
+| `EMAIL_DAILY_LIMIT` / `DIGEST_SEND_HOUR_IST` | `250` / `8` | Global daily outbound digest cap and preferred IST morning hour |
+| `HANDOVER_SCAN_HOLD_MINUTES` | `10` | Verification window after NGO scans donor handover QR |
+| `RATING_MIN_PUBLIC` / `RATING_WINDOW_DAYS` / `RATING_EDIT_WINDOW_HOURS` | `3` / `14` / `24` | Minimum public rating threshold, post-handover rating window, and edit window |
+| `ABUSE_REPORT_DAILY_LIMIT` | `5` | Maximum safety reports per user per IST day |
+| `DISPOSAL_POINT_STALE_DAYS` / `DISPOSAL_REMINDER_AFTER_DAYS` | `180` / `14` | Disposal point re-verification interval and donor reminder threshold |
 
 ---
 
@@ -123,17 +132,32 @@ This document provides a production deployment guide for **MediBridge** across M
    ```bash
    npm run custody:verify
    ```
+5. **Backfill Historical Inventory & Analytics Keys (Upgrade from Earlier Releases)**:
+   When deploying updates onto an existing MongoDB Atlas database from your local machine (or Render Shell):
+   ```bash
+   # Idempotently create NGO inventory lots & initial received movements for past handovers
+   MONGODB_URI="mongodb+srv://..." npm --prefix backend run backfill:inventory
+
+   # Optional historical key / photo hash backfills (idempotent)
+   MONGODB_URI="mongodb+srv://..." npm --prefix backend run backfill:forecast
+   MONGODB_URI="mongodb+srv://..." npm --prefix backend run backfill:phash
+   ```
+6. **Database Consistency Audit (`qa:consistency`)**:
+   ```bash
+   MONGODB_URI="mongodb+srv://..." npm --prefix backend run qa:consistency
+   ```
 
 ---
 
 ## 6. Automated Scheduled Jobs (Cron & GitHub Actions)
 
-Render free/starter web services sleep if inactive. MediBridge includes three scheduled internal job workflows under `.github/workflows/` (authenticated via `x-cron-secret` -> `CRON_SECRET`):
-- **`POST /api/internal/jobs/expiry`** (`expiry-job.yml`, daily `18:35 UTC` / `00:05 IST`): Expiry priority transitions and retention alerts.
-- **`POST /api/internal/jobs/hourly`** (`hourly-jobs.yml`, `7 * * * *` hourly): Due Web Push retries and post-quiet-hours flush.
-- **`POST /api/internal/jobs/daily-digest`** (`daily-digest.yml`, `30 2 * * *` / `08:00 IST`): Idempotent role-scoped daily summary emails (capped by `EMAIL_DAILY_LIMIT=250`).
+Render free/starter web services sleep if inactive. MediBridge includes three scheduled internal job workflows under `.github/workflows/` (all sharing the **same two GitHub Repository Secrets**: `BACKEND_URL` without trailing slash or `/api`, and `CRON_SECRET` matching Render's `CRON_SECRET`):
+- **`POST /api/internal/jobs/expiry`** (`.github/workflows/expiry-check.yml`, daily `18:35 UTC` / `00:05 IST`): Expiry priority transitions and retention alerts.
+- **`POST /api/internal/jobs/hourly`** (`.github/workflows/hourly-jobs.yml`, `7 * * * *` hourly): Due Web Push retries, pickup 24h/2h reminders & post-slot prompts, NGO inventory expiry alerts, and 14-day disposal reminders.
+- **`POST /api/internal/jobs/daily-digest`** (`.github/workflows/daily-digest.yml`, `30 2 * * *` / `08:00 IST`): Idempotent role-scoped daily summary emails (capped by `EMAIL_DAILY_LIMIT=250`).
 
-> **VAPID Web Push Keys:** Generate a keypair once locally via `npm --prefix backend run push:keys`, then set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (`mailto:...`) in Render Environment Variables. Leave them unset to keep browser push disabled cleanly with zero errors.
+> **Startup Catch-Up After Cold Starts:** Both `runStartupCatchupIfRequired()` (expiry checks) and `runHourlyStartupCatchupIfRequired()` (pickup reminders, overdue prompts, push retries) execute automatically non-blockingly at server boot if a Render free instance woke up after missing a scheduled window.
+> **VAPID Web Push Keys:** Generate a keypair once locally via `npm --prefix backend run push:keys`, then set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (`mailto:...`) in Render Environment Variables. Leave them unset to keep browser push disabled cleanly with zero errors. Notice iOS Web Push requires iOS 16.4+ and opening MediBridge from the iOS **Home Screen** standalone PWA.
 > **GitHub Actions Note:** Free GitHub scheduled crons may experience minor queue delays at the top of the hour and repositories inactive for 60+ days pause scheduled workflows until manually re-enabled. Set `ENABLE_INTERNAL_CRON=true` only on always-on hosts to run matching `node-cron` schedules in-process.
 
 ---
