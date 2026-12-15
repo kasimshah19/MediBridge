@@ -47,7 +47,7 @@ cleanupOutdatedCaches();
 // Precache built app shell and hashed static assets injected by vite-plugin-pwa.
 precacheAndRoute(self.__WB_MANIFEST || []);
 
-// Runtime CacheFirst (bounded + expiring) for self-hosted Tesseract /ocr/* assets.
+// Runtime CacheFirst (bounded + expiring) for self-hosted Tesseract /ocr/* assets (eng, hin, mar).
 registerRoute(
   ({ url, request }) =>
     url.origin === self.location.origin &&
@@ -59,7 +59,7 @@ registerRoute(
       privacySafeCachePlugin,
       new CacheableResponsePlugin({ statuses: [0, 200] }),
       new ExpirationPlugin({
-        maxEntries: 35,
+        maxEntries: 50,
         maxAgeSeconds: 30 * 24 * 60 * 60,
         purgeOnQuotaError: true,
       }),

@@ -225,6 +225,9 @@ export default function OcrResultCard({
 
   useEffect(() => {
     if (!result) return;
+    const isDevanagariMode =
+      result.verifyNotice === 'low_medium_verify' ||
+      (result.labelLanguage && result.labelLanguage !== 'eng');
     const initValues = {};
     const initFlags = {};
     for (const def of reviewFieldDefs) {
@@ -239,8 +242,9 @@ export default function OcrResultCard({
           val = String(val).trim().toUpperCase();
         }
         initValues[def.key] = val;
-        const band = best.band || getConfidenceBand(best.confidence ?? 0);
-        // Tick every row with HIGH or MEDIUM confidence; leave LOW confidence unticked
+        const rawBand = best.band || getConfidenceBand(best.confidence ?? 0);
+        const band = isDevanagariMode && rawBand === 'high' ? 'medium' : rawBand;
+        // Tick rows only up to MEDIUM confidence (leave LOW unticked; cap Hindi/Marathi to medium)
         initFlags[def.key] = band === 'high' || band === 'medium';
       } else {
         initFlags[def.key] = false;
@@ -426,9 +430,13 @@ export default function OcrResultCard({
     commitApply(confirmOverwriteOpen ? conflictChoices : null);
   };
 
+  const isDevanagariMode =
+    result.verifyNotice === 'low_medium_verify' ||
+    (result.labelLanguage && result.labelLanguage !== 'eng');
+
   const topConfidence = detectedRows.reduce((max, def) => {
     const c = fieldsMap[def.key]?.best?.confidence ?? 0;
-    return Math.max(max, c);
+    return Math.max(max, isDevanagariMode ? Math.min(0.74, c) : c);
   }, 0);
 
   const conflicts = confirmOverwriteOpen ? getOverwriteConflicts() : [];
@@ -447,8 +455,20 @@ export default function OcrResultCard({
             {t('ocr.resultCard.accuracyNote')}
           </p>
         </div>
-        <OcrConfidenceChip confidence={topConfidence} />
+        <OcrConfidenceChip
+          confidence={topConfidence}
+          band={isDevanagariMode ? 'low_medium_verify' : null}
+        />
       </div>
+
+      {isDevanagariMode && (
+        <div
+          data-testid="ocr-devanagari-honesty-banner"
+          className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900"
+        >
+          {t('ocr.resultCard.devanagariVerifyNote')}
+        </div>
+      )}
 
       {result.restrictedWarning && (
         <div
@@ -473,7 +493,8 @@ export default function OcrResultCard({
             const best = fieldData?.best;
             const cands = Array.isArray(fieldData?.candidates) ? fieldData.candidates : [];
             const val = rowValues[def.key] ?? '';
-            const band = best?.band || getConfidenceBand(best?.confidence ?? 0);
+            const rawBand = best?.band || getConfidenceBand(best?.confidence ?? 0);
+            const band = isDevanagariMode ? 'low_medium_verify' : rawBand;
             const isChecked = Boolean(applyFlags[def.key]);
 
             return (

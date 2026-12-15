@@ -304,4 +304,8 @@ flowchart LR
 
 1. **Admin Alerts Overview (`/admin/anomalies`):** Open **Alerts** in the Admin sidebar -> verify the baseline data-health banner (`Alerts start after 14 days of data: X of 14 days collected`) or empty state (`No unusual activity detected`), inspect alert cards with baseline-vs-value bars, filter by type/severity/status, follow deep links to Verification/Handovers/Users, and acknowledge or resolve an alert with an operator note.
 
+## Demo 24 — AI Assist Pack Part 8 (Hindi & Marathi OCR Label Support)
+
+1. **Lazy Label Language Selector (`/donate`):** Open the on-device Medicine Scanner -> verify `"Label language"` defaults to **English (default)** (`eng`) with zero Hindi/Marathi download -> switch to **English + Hindi** (`eng+hin`) or **English + Marathi** (`eng+mar`), inspect the one-time download size & metered-connection notice, scan a bilingual/Devanagari medicine label, and confirm Devanagari digits (`१२/२०२८`) normalize cleanly while every result shows the `"Low/Medium — please verify"` badge and honesty banner.
+
 AI assists, human decides.

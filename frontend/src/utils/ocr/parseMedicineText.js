@@ -1,4 +1,83 @@
 import commonGenericNames from '../../data/commonGenericNames.json';
+import devanagariKeywords from '../../data/devanagariLabelKeywords.json';
+
+const DEVANAGARI_SCRIPT_REGEX = /[\u0900-\u097F]/;
+
+/**
+ * Normalizes Devanagari digits (०-९, U+0966..U+096F) to ASCII 0-9 before date/batch parsing.
+ */
+export function normalizeDevanagariDigits(text) {
+  if (!text || typeof text !== 'string') return '';
+  return text.replace(/[\u0966-\u096F]/g, (ch) =>
+    String.fromCharCode(ch.charCodeAt(0) - 0x0966 + 48)
+  );
+}
+
+function escapeRegexLiteral(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildDevanagariPhraseRegex(list = []) {
+  const sorted = [...(Array.isArray(list) ? list : [])]
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRegexLiteral);
+  if (sorted.length === 0) return null;
+  return new RegExp(`(?:${sorted.join('|')})`, 'g');
+}
+
+const DEV_EXPIRY_RE = buildDevanagariPhraseRegex(devanagariKeywords.expiryLabels);
+const DEV_MFG_RE = buildDevanagariPhraseRegex(devanagariKeywords.mfgLabels);
+const DEV_BATCH_RE = buildDevanagariPhraseRegex(devanagariKeywords.batchLabels);
+const DEV_MFR_RE = buildDevanagariPhraseRegex(devanagariKeywords.manufacturerLabels);
+const DEV_PRICE_RE = buildDevanagariPhraseRegex(devanagariKeywords.priceLabels);
+const DEV_DOSAGE_MAP = Object.entries(devanagariKeywords.dosageForms || {}).map(([form, words]) => ({
+  replacement:
+    form === 'tablet'
+      ? ' Tablets '
+      : form === 'capsule'
+        ? ' Capsules '
+        : form === 'syrup'
+          ? ' Syrup '
+          : form === 'ointment'
+            ? ' Ointment '
+            : form === 'drops'
+              ? ' Drops '
+              : form === 'powder'
+                ? ' Powder '
+                : form === 'injection'
+                  ? ' Injection '
+                  : ` ${form} `,
+  re: buildDevanagariPhraseRegex(words),
+}));
+
+/**
+ * Translates verified Hindi/Marathi packaging keywords & Devanagari numerals into canonical parsing tokens
+ * while preserving untouched ASCII/English text cleanly.
+ */
+export function normalizeDevanagariLabelLine(line = '') {
+  const digitsFixed = normalizeDevanagariDigits(line);
+  if (!DEVANAGARI_SCRIPT_REGEX.test(digitsFixed)) {
+    return digitsFixed;
+  }
+
+  let out = digitsFixed;
+  if (DEV_PRICE_RE) out = out.replace(DEV_PRICE_RE, ' MRP ');
+  if (DEV_EXPIRY_RE) out = out.replace(DEV_EXPIRY_RE, ' EXP. DATE: ');
+  if (DEV_MFG_RE) out = out.replace(DEV_MFG_RE, ' MFG. DATE: ');
+  if (DEV_BATCH_RE) out = out.replace(DEV_BATCH_RE, ' BATCH NO.: ');
+  if (DEV_MFR_RE) out = out.replace(DEV_MFR_RE, ' Manufactured by: ');
+  for (const entry of DEV_DOSAGE_MAP) {
+    if (entry.re) out = out.replace(entry.re, entry.replacement);
+  }
+  out = out
+    .replace(/(?:मिलीग्राम|मि\.?\s*ग्रा\.?)/g, ' mg ')
+    .replace(/(?:मि\.?\s*ली\.?|मिलीलीटर|मिली)/g, ' ml ')
+    .replace(/:\s*[:.]+/g, ': ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return out;
+}
 
 const MONTHS_SHORT = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -384,25 +463,29 @@ function createFieldAccumulator() {
   return [];
 }
 
-function buildFieldOutput(list, { valueNormalizer } = {}) {
+function buildFieldOutput(list, { valueNormalizer, maxConfidence = 0.99 } = {}) {
   const map = new Map();
   for (const item of list) {
     if (item === null || item === undefined || item.value === null || item.value === undefined || item.value === '') {
       continue;
     }
+    const cappedItem =
+      typeof item.confidence === 'number' && item.confidence > maxConfidence
+        ? { ...item, confidence: maxConfidence }
+        : item;
     const key = valueNormalizer
-      ? valueNormalizer(item.value)
-      : typeof item.value === 'object'
-        ? JSON.stringify(item.value)
-        : String(item.value).trim().toLowerCase();
+      ? valueNormalizer(cappedItem.value)
+      : typeof cappedItem.value === 'object'
+        ? JSON.stringify(cappedItem.value)
+        : String(cappedItem.value).trim().toLowerCase();
 
     const existing = map.get(key);
     if (
       !existing ||
-      item.confidence > existing.confidence ||
-      (item.confidence === existing.confidence && item.source === 'label' && existing.source !== 'label')
+      cappedItem.confidence > existing.confidence ||
+      (cappedItem.confidence === existing.confidence && cappedItem.source === 'label' && existing.source !== 'label')
     ) {
-      map.set(key, item);
+      map.set(key, cappedItem);
     }
   }
   const sorted = Array.from(map.values())
@@ -623,6 +706,7 @@ function splitNameAndStrength(rawLine) {
  */
 export function parseMedicineText(input, options = {}) {
   const referenceYear = options.referenceYear || new Date().getFullYear();
+  const labelLanguage = options.labelLanguage || 'eng';
 
   const emptyResult = () => ({
     name: { candidates: [], best: null },
@@ -642,11 +726,15 @@ export function parseMedicineText(input, options = {}) {
 
   try {
     const { rawText, lines } = normalizeInput(input);
+    const hasDevanagariInput =
+      DEVANAGARI_SCRIPT_REGEX.test(rawText) || (labelLanguage && labelLanguage !== 'eng');
+    const maxConfCap = hasDevanagariInput ? 0.74 : 0.99;
     const cleanedLines = lines.map((l) => {
       const collapsed = (l.text || '').replace(/\s+/g, ' ').trim();
+      const devNorm = normalizeDevanagariLabelLine(collapsed);
       return {
         text: collapsed,
-        normText: normalizeKnownLabelKeywords(collapsed),
+        normText: normalizeKnownLabelKeywords(devNorm),
         confidence: l.confidence ?? 0.78,
         height: l.height ?? null,
       };
@@ -854,17 +942,17 @@ export function parseMedicineText(input, options = {}) {
       if (!PRICE_LINE_REGEX.test(normText) && !/\b(?:Store|below|refrigerat|°C)\b/i.test(normText)) {
         STRENGTH_REGEX.lastIndex = 0;
         let sm;
-        while ((sm = STRENGTH_REGEX.exec(line)) !== null) {
+        while ((sm = STRENGTH_REGEX.exec(normText)) !== null) {
           // Skip pack weights / volumes that belong strictly to pack size (e.g. "100 ml", "60 ml") when preceded by bottle/pack
           const unitLower = sm[2].toLowerCase();
           const numVal = Number(sm[1]);
           const valStr = normalizeStrengthFormat(sm[1], sm[2], sm[3] || null);
-          const beforeStr = line.slice(0, sm.index).trim();
+          const beforeStr = normText.slice(0, sm.index).trim();
           const isPackVolLine =
             unitLower === 'ml' &&
             !sm[3] &&
             numVal >= 15 &&
-            !/\bcontains\b|\bper\b|\bstrength\b/i.test(line) &&
+            !/\bcontains\b|\bper\b|\bstrength\b/i.test(normText) &&
             /^\s*(?:Net\s+Vol\.?:?|Syrup|Oral\s+Solution|Elixir|Suspension)?\s*$/i.test(beforeStr);
           if (isPackVolLine) continue;
           if (/^\s*each\b/i.test(beforeStr) && sm[1] === '5' && unitLower === 'ml') continue;
@@ -1258,23 +1346,27 @@ export function parseMedicineText(input, options = {}) {
       unlabeledDates.length > 0;
 
     const nameField = hasAnyMedicineSignal
-      ? buildFieldOutput(nameCandidates)
+      ? buildFieldOutput(nameCandidates, { maxConfidence: maxConfCap })
       : { candidates: [], best: null };
-    const strengthField = buildFieldOutput(strengthCandidates);
-    const genericField = buildFieldOutput(genericCandidates);
-    const manufacturerField = buildFieldOutput(manufacturerCandidates);
-    const medicineTypeField = buildFieldOutput(typeCandidates);
+    const strengthField = buildFieldOutput(strengthCandidates, { maxConfidence: maxConfCap });
+    const genericField = buildFieldOutput(genericCandidates, { maxConfidence: maxConfCap });
+    const manufacturerField = buildFieldOutput(manufacturerCandidates, { maxConfidence: maxConfCap });
+    const medicineTypeField = buildFieldOutput(typeCandidates, { maxConfidence: maxConfCap });
     const unitsPerPackField = buildFieldOutput(unitsPerPackCandidates, {
       valueNormalizer: (v) => String(v),
+      maxConfidence: maxConfCap,
     });
-    const storageField = buildFieldOutput(storageCandidates);
+    const storageField = buildFieldOutput(storageCandidates, { maxConfidence: maxConfCap });
     const rxField = {
-      ...buildFieldOutput(rxCandidates, { valueNormalizer: (v) => String(v) }),
+      ...buildFieldOutput(rxCandidates, {
+        valueNormalizer: (v) => String(v),
+        maxConfidence: maxConfCap,
+      }),
       restrictedWarning,
     };
-    const expiryField = buildFieldOutput(expiryCandidates);
-    const mfgField = buildFieldOutput(mfgCandidates);
-    const batchField = buildFieldOutput(batchCandidates);
+    const expiryField = buildFieldOutput(expiryCandidates, { maxConfidence: maxConfCap });
+    const mfgField = buildFieldOutput(mfgCandidates, { maxConfidence: maxConfCap });
+    const batchField = buildFieldOutput(batchCandidates, { maxConfidence: maxConfCap });
 
     // Derive suggestedUnit (medium confidence suggestion only) from medicineType + unitsPerPack
     const suggestedUnitCandidates = [];
@@ -1309,9 +1401,16 @@ export function parseMedicineText(input, options = {}) {
         source: 'derived',
       });
     }
-    const suggestedUnitField = buildFieldOutput(suggestedUnitCandidates);
+    const suggestedUnitField = buildFieldOutput(suggestedUnitCandidates, {
+      maxConfidence: maxConfCap,
+    });
 
     const warnings = [];
+    if (hasDevanagariInput) {
+      warnings.push(
+        'Hindi/Marathi OCR reading (low/medium confidence — please verify every field against the label).'
+      );
+    }
     if (!rawText.trim() || (expiryField.candidates.length === 0 && batchField.candidates.length === 0 && nameField.candidates.length === 0)) {
       warnings.push('No date or batch found');
     } else {
@@ -1339,6 +1438,9 @@ export function parseMedicineText(input, options = {}) {
       manufacturing: mfgField,
       batch: batchField,
       warnings,
+      ...(hasDevanagariInput
+        ? { labelLanguage, verifyNotice: 'low_medium_verify' }
+        : { labelLanguage }),
     };
   } catch {
     return emptyResult();
@@ -1370,10 +1472,14 @@ export function mergeParsedMedicineResults(entries = []) {
   const rawChunks = [];
   const allWarnings = new Set();
   let restrictedWarning = null;
+  let verifyNotice = null;
+  let mergedLabelLang = 'eng';
 
   (Array.isArray(entries) ? entries : []).forEach((entry, idx) => {
     const parsed = entry?.parsed || entry;
     if (!parsed || typeof parsed !== 'object') return;
+    if (parsed.verifyNotice === 'low_medium_verify') verifyNotice = 'low_medium_verify';
+    if (parsed.labelLanguage && parsed.labelLanguage !== 'eng') mergedLabelLang = parsed.labelLanguage;
     const photoIdx = entry?.photoIndex ?? idx;
     const photoLabel = entry?.photoLabel || `Photo ${photoIdx + 1}`;
     const photoThumb = entry?.thumbnailUrl || null;
@@ -1445,7 +1551,9 @@ export function mergeParsedMedicineResults(entries = []) {
       }
     }
 
+    const maxAllowed = verifyNotice === 'low_medium_verify' ? 0.74 : 0.99;
     const sorted = Array.from(map.values())
+      .map((c) => ({ ...c, confidence: Math.min(maxAllowed, c.confidence) }))
       .sort((a, b) => b.confidence - a.confidence)
       .map((c) => ({ ...c, band: getConfidenceBand(c.confidence) }));
 
@@ -1468,6 +1576,8 @@ export function mergeParsedMedicineResults(entries = []) {
     if (mergedParsed.batch.candidates.length === 0) finalWarnings.push('Batch number not detected');
   }
   mergedParsed.warnings = finalWarnings;
+  mergedParsed.labelLanguage = mergedLabelLang;
+  if (verifyNotice) mergedParsed.verifyNotice = verifyNotice;
 
   return {
     rawText: Array.from(new Set(rawChunks)).join('\n---\n'),
@@ -1481,6 +1591,8 @@ export default {
   matchGenericFromList,
   levenshteinDistance,
   normalizeKnownLabelKeywords,
+  normalizeDevanagariDigits,
+  normalizeDevanagariLabelLine,
   getConfidenceBand,
   formatMonthYearDisplay,
   normalizeNumericDateFragment,

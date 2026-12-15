@@ -23,6 +23,11 @@ import { useFeatureEnabled } from '../../hooks/usePublicConfig';
 import { useOcrEngine } from '../../hooks/useOcrEngine';
 
 const MAX_SCAN_PHOTOS = 3;
+const OCR_LANGUAGE_PACK_INFO = {
+  eng: { code: 'eng', extraMb: '0 MB', totalMb: '2.8 MB' },
+  'eng+hin': { code: 'eng+hin', extraMb: '1.3 MB', totalMb: '4.1 MB' },
+  'eng+mar': { code: 'eng+mar', extraMb: '1.9 MB', totalMb: '4.7 MB' },
+};
 
 /**
  * On-device packaging photo scanner modal powered strictly by Tesseract.js Web Worker OCR.
@@ -50,6 +55,7 @@ export default function OcrScanPanel({
   const [useAsMedicinePhoto, setUseAsMedicinePhoto] = useState(allowAttachAsMedicinePhoto);
   const [cameraFallbackNotice, setCameraFallbackNotice] = useState('');
   const { enabled: imageQualityEnabled } = useFeatureEnabled('imageQuality');
+  const { enabled: labelLangEnabled } = useFeatureEnabled('labelLang');
   const [qualityById, setQualityById] = useState({});
   const [dismissedQualityById, setDismissedQualityById] = useState({});
 
@@ -79,6 +85,8 @@ export default function OcrScanPanel({
     availableEngines,
     selectedEngineId,
     setSelectedEngineId,
+    labelLanguage,
+    setLabelLanguage,
     scanning,
     progressInfo,
     errorMessage,
@@ -254,6 +262,9 @@ export default function OcrScanPanel({
     cameraInputRef.current?.click();
   };
 
+  const effectiveLabelLanguage = labelLangEnabled ? labelLanguage : 'eng';
+  const langPack = OCR_LANGUAGE_PACK_INFO[effectiveLabelLanguage] || OCR_LANGUAGE_PACK_INFO.eng;
+
   const handleRunScan = () => {
     if (photoQueue.length === 0) return;
     runScan(
@@ -262,7 +273,8 @@ export default function OcrScanPanel({
         crop: p.crop,
         label: p.label,
         thumbnailUrl: p.url,
-      }))
+      })),
+      { labelLanguage: effectiveLabelLanguage }
     );
   };
 
@@ -294,6 +306,48 @@ export default function OcrScanPanel({
           selectedEngineId={selectedEngineId}
           onSelectEngine={setSelectedEngineId}
         />
+
+        {labelLangEnabled && (
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="ocr-label-language-select"
+                className="text-xs font-semibold text-slate-700"
+              >
+                {t('ocr.scanPanel.labelLanguageTitle')}
+              </label>
+              <select
+                id="ocr-label-language-select"
+                data-testid="ocr-label-language-select"
+                value={effectiveLabelLanguage}
+                onChange={(e) => setLabelLanguage(e.target.value)}
+                disabled={scanning}
+                className="text-xs rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800"
+              >
+                <option value="eng">{t('ocr.scanPanel.langOptions.eng')}</option>
+                <option value="eng+hin">{t('ocr.scanPanel.langOptions.eng+hin')}</option>
+                <option value="eng+mar">{t('ocr.scanPanel.langOptions.eng+mar')}</option>
+              </select>
+            </div>
+            {effectiveLabelLanguage !== 'eng' && (
+              <div
+                data-testid="ocr-lang-download-notice"
+                className="rounded-lg bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-950 space-y-1 leading-relaxed"
+              >
+                <p>
+                  {t('ocr.scanPanel.langDownloadNotice', {
+                    extraSize: langPack.extraMb,
+                    totalSize: langPack.totalMb,
+                  })}
+                </p>
+                <p className="font-medium text-amber-900">
+                  {t('ocr.scanPanel.langMeteredWarning')}
+                </p>
+                <p className="text-amber-800">{t('ocr.scanPanel.langHonestyNote')}</p>
+              </div>
+            )}
+          </div>
+        )}
 
         {(saveData || isSlowConnection) && (
           <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">

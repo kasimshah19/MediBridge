@@ -9,6 +9,19 @@ export default function OcrConfidenceChip({ confidence = 0, band: explicitBand =
   const { t } = useTranslation('donor');
   const band = explicitBand || getConfidenceBand(confidence);
 
+  if (band === 'low_medium_verify') {
+    return (
+      <span
+        data-testid="ocr-confidence-low-medium-verify"
+        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200"
+        title={t('ocr.confidence.lowMediumVerifyTitle')}
+      >
+        <AlertTriangle size={12} />
+        {t('ocr.confidence.lowMediumVerify')}
+      </span>
+    );
+  }
+
   if (band === 'high') {
     return (
       <span

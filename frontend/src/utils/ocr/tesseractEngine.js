@@ -7,7 +7,15 @@ import {
 const OCR_TIMEOUT_MS = 40000;
 const CHAR_WHITELIST = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789./:- ';
 
+export const SUPPORTED_OCR_LABEL_LANGUAGES = ['eng', 'eng+hin', 'eng+mar'];
+export const OCR_LANGUAGE_PACKS = {
+  eng: { code: 'eng', extraLang: null, extraMb: '0 MB', totalMb: '2.8 MB' },
+  'eng+hin': { code: 'eng+hin', extraLang: 'hin', extraMb: '1.3 MB', totalMb: '4.1 MB' },
+  'eng+mar': { code: 'eng+mar', extraLang: 'mar', extraMb: '1.9 MB', totalMb: '4.7 MB' },
+};
+
 let sharedWorker = null;
+let sharedWorkerLang = 'eng';
 let sharedProgressCb = null;
 
 function formatWorkerStatus(msg) {
@@ -42,6 +50,7 @@ export async function terminateOcrWorker() {
       // Ignore cleanup errors
     }
     sharedWorker = null;
+    sharedWorkerLang = 'eng';
   }
 }
 
@@ -92,9 +101,15 @@ async function ensureOcrServiceWorker() {
   await swRegistrationPromise;
 }
 
-async function getOrCreateWorker(onProgress) {
+async function getOrCreateWorker(onProgress, labelLanguage = 'eng') {
+  const resolvedLang = SUPPORTED_OCR_LABEL_LANGUAGES.includes(labelLanguage)
+    ? labelLanguage
+    : 'eng';
   sharedProgressCb = onProgress || null;
-  if (sharedWorker) return sharedWorker;
+  if (sharedWorker && sharedWorkerLang === resolvedLang) return sharedWorker;
+  if (sharedWorker && sharedWorkerLang !== resolvedLang) {
+    await terminateOcrWorker();
+  }
 
   await ensureOcrServiceWorker();
 
@@ -104,7 +119,7 @@ async function getOrCreateWorker(onProgress) {
       ? window.location.origin
       : 'http://localhost';
 
-  sharedWorker = await createWorker('eng', 1, {
+  sharedWorker = await createWorker(resolvedLang, 1, {
     workerPath: `${origin}/ocr/worker.min.js`,
     corePath: `${origin}/ocr`,
     langPath: `${origin}/ocr`,
@@ -116,6 +131,7 @@ async function getOrCreateWorker(onProgress) {
       }
     },
   });
+  sharedWorkerLang = resolvedLang;
 
   return sharedWorker;
 }
@@ -160,7 +176,16 @@ function extractLinesFromTesseractResult(data) {
  * Runs sequential multi-pass on-device OCR with timeout, cancel support, and single reusable worker.
  */
 export async function runOnDeviceOcr(file, options = {}) {
-  const { crop = null, onProgress = null, signal = null, timeoutMs = OCR_TIMEOUT_MS } = options;
+  const {
+    crop = null,
+    onProgress = null,
+    signal = null,
+    timeoutMs = OCR_TIMEOUT_MS,
+    labelLanguage = 'eng',
+  } = options;
+  const resolvedLang = SUPPORTED_OCR_LABEL_LANGUAGES.includes(labelLanguage)
+    ? labelLanguage
+    : 'eng';
 
   let cancelled = false;
   let timedOut = false;
@@ -185,7 +210,7 @@ export async function runOnDeviceOcr(file, options = {}) {
     const variants = await prepareOcrVariants(file, { crop });
     if (cancelled) throw Object.assign(new Error('Scan cancelled.'), { code: 'OCR_CANCELLED' });
 
-    const worker = await getOrCreateWorker(onProgress);
+    const worker = await getOrCreateWorker(onProgress, resolvedLang);
     if (cancelled) throw Object.assign(new Error('Scan cancelled.'), { code: 'OCR_CANCELLED' });
 
     const passOutputs = [];
@@ -197,7 +222,7 @@ export async function runOnDeviceOcr(file, options = {}) {
       });
       const res = await worker.recognize(canvas, {}, { blocks: true });
       const normalized = extractLinesFromTesseractResult(res?.data);
-      const parsed = parseMedicineText(normalized);
+      const parsed = parseMedicineText(normalized, { labelLanguage: resolvedLang });
       passOutputs.push({ rawText: normalized.text, parsed });
       return parsed;
     };
@@ -251,6 +276,7 @@ export async function runOnDeviceOcr(file, options = {}) {
     const merged = mergeParsedResults(passOutputs);
     return {
       engine: 'device',
+      labelLanguage: resolvedLang,
       rawText: merged.rawText,
       parsed: merged.parsed,
       passesRun: passOutputs.length,
@@ -285,7 +311,15 @@ export async function runOnDeviceOcr(file, options = {}) {
 export async function runMultiPhotoOnDeviceOcr(photoItems = [], options = {}) {
   const list = Array.isArray(photoItems) ? photoItems.slice(0, 3) : [];
   if (list.length === 0) return null;
-  const { onProgress = null, signal = null, timeoutMs = OCR_TIMEOUT_MS } = options;
+  const {
+    onProgress = null,
+    signal = null,
+    timeoutMs = OCR_TIMEOUT_MS,
+    labelLanguage = 'eng',
+  } = options;
+  const resolvedLang = SUPPORTED_OCR_LABEL_LANGUAGES.includes(labelLanguage)
+    ? labelLanguage
+    : 'eng';
 
   const perPhotoOutputs = [];
   for (let i = 0; i < list.length; i++) {
@@ -302,6 +336,7 @@ export async function runMultiPhotoOnDeviceOcr(photoItems = [], options = {}) {
       crop,
       signal,
       timeoutMs,
+      labelLanguage: resolvedLang,
       onProgress: (info) => {
         if (!onProgress) return;
         const innerPct = Number(info?.progress ?? 0);
@@ -328,6 +363,7 @@ export async function runMultiPhotoOnDeviceOcr(photoItems = [], options = {}) {
   const merged = mergeParsedMedicineResults(perPhotoOutputs);
   return {
     engine: 'device',
+    labelLanguage: resolvedLang,
     rawText: merged.rawText,
     parsed: merged.parsed,
     photoCount: perPhotoOutputs.length,

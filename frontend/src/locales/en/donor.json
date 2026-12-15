@@ -686,7 +686,9 @@
       "medium": "Medium confidence",
       "mediumTitle": "Moderate match; double-check letters and numbers",
       "low": "Possible match, please verify",
-      "lowTitle": "Low confidence; inspect printed packaging carefully"
+      "lowTitle": "Low confidence; inspect printed packaging carefully",
+      "lowMediumVerify": "Low/medium, please verify",
+      "lowMediumVerifyTitle": "Hindi/Marathi OCR output is always treated as low/medium confidence — please verify before confirming."
     },
     "engineNote": {
       "downloadNotice": "The reader downloads a small one-time file (a few MB) and is then cached on your device.",
@@ -721,7 +723,16 @@
       "readText": "Read text",
       "readingDefault": "Reading text...",
       "cancelScan": "Cancel scan",
-      "photoLabel": "Photo {{num}}"
+      "photoLabel": "Photo {{num}}",
+      "labelLanguageTitle": "Label language",
+      "langOptions": {
+        "eng": "English (default)",
+        "eng+hin": "English + Hindi",
+        "eng+mar": "English + Marathi"
+      },
+      "langDownloadNotice": "First use downloads a one-time language pack (+{{extraSize}}, total {{totalSize}}) from MediBridge and caches it locally in your browser (IndexedDB).",
+      "langMeteredWarning": "Larger one-time download: on mobile data or metered connections, wait for Wi-Fi if possible.",
+      "langHonestyNote": "Accuracy note: Hindi and Marathi packaging scans are suggested at low/medium confidence only — always verify every number against the medicine strip."
     },
     "resultCard": {
       "reviewTitle": "Review detected packaging details",
@@ -771,7 +782,8 @@
         "expiryPlaceholder": "2027-07",
         "manufacturing": "Mfg Date (YYYY-MM)",
         "manufacturingPlaceholder": "2025-08"
-      }
+      },
+      "devanagariVerifyNote": "Hindi/Marathi label mode: suggestions are capped at low/medium confidence — please verify dates, batch number, and quantities carefully before applying."
     }
   },
   "handoverPass": {

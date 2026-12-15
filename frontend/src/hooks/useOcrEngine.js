@@ -57,6 +57,12 @@ export function formatOcrEngineResult(ocrOutput, engineId = 'device', photoThumb
     rawText: ocrOutput?.rawText || '',
     photoThumbs,
     engine: engineId,
+    labelLanguage: parsed.labelLanguage || ocrOutput?.labelLanguage || 'eng',
+    verifyNotice:
+      parsed.verifyNotice ||
+      ((parsed.labelLanguage || ocrOutput?.labelLanguage || 'eng') !== 'eng'
+        ? 'low_medium_verify'
+        : null),
   };
 }
 
@@ -70,6 +76,7 @@ export function useOcrEngine(config = {}) {
   const [selectedEngineId, setSelectedEngineId] = useState(
     availableEngines[0]?.id || 'device'
   );
+  const [labelLanguage, setLabelLanguage] = useState('eng');
   const [scanning, setScanning] = useState(false);
   const [progressInfo, setProgressInfo] = useState({ pct: 0, label: '' });
   const [errorMessage, setErrorMessage] = useState('');
@@ -97,7 +104,8 @@ export function useOcrEngine(config = {}) {
   }, [cancelScan]);
 
   const runScan = useCallback(
-    async (fileOrItems, { crop = null, maxPhotos = 3 } = {}) => {
+    async (fileOrItems, { crop = null, maxPhotos = 3, labelLanguage: overrideLang = null } = {}) => {
+      const effectiveLabelLang = overrideLang || labelLanguage || 'eng';
       const limit = Math.max(1, Math.min(6, Number(maxPhotos) || 3));
       const items = Array.isArray(fileOrItems)
         ? fileOrItems.filter((x) => Boolean(x?.file || x)).slice(0, limit)
@@ -126,6 +134,7 @@ export function useOcrEngine(config = {}) {
           const res = await engine.run(single.file || single, {
             crop: single.crop ?? crop,
             signal: controller.signal,
+            labelLanguage: effectiveLabelLang,
             onProgress: ({ progress, label }) => {
               const pct = Math.max(5, Math.min(99, Math.round(progress || 0)));
               setProgressInfo({
@@ -160,6 +169,7 @@ export function useOcrEngine(config = {}) {
             const res = await engine.run(entry.file || entry, {
               crop: entry.crop || null,
               signal: controller.signal,
+              labelLanguage: effectiveLabelLang,
               onProgress: ({ progress }) => {
                 const inner = Number(progress || 0);
                 const overall = Math.max(5, Math.min(99, Math.round(((i + inner / 100) / total) * 100)));
@@ -201,13 +211,15 @@ export function useOcrEngine(config = {}) {
         abortControllerRef.current = null;
       }
     },
-    [selectedEngineId]
+    [selectedEngineId, labelLanguage]
   );
 
   return {
     availableEngines,
     selectedEngineId,
     setSelectedEngineId,
+    labelLanguage,
+    setLabelLanguage,
     scanning,
     progressInfo,
     errorMessage,
