@@ -1,0 +1,632 @@
+{
+  "version": "1.0.0",
+  "disclaimer": {
+    "en": "This is an automated help guide, not medical advice.",
+    "hi": "यह एक स्वचालित सहायता मार्गदर्शिका है, चिकित्सीय सलाह नहीं।",
+    "mr": "ही एक स्वयंचलित मदत मार्गदर्शिका आहे, वैद्यकीय सल्ला नाही."
+  },
+  "emergencyKeywords": [
+    "emergency",
+    "medical emergency",
+    "ambulance",
+    "unconscious",
+    "not breathing",
+    "difficulty breathing",
+    "cant breathe",
+    "can't breathe",
+    "chest pain",
+    "overdose",
+    "overdosed",
+    "poison",
+    "poisoning",
+    "anaphylaxis",
+    "severe allergic",
+    "suicidal",
+    "suicide",
+    "fainted",
+    "seizure",
+    "heavy bleeding",
+    "call 112",
+    "आपातकाल",
+    "इमरजेंसी",
+    "बेहोश",
+    "बहोश",
+    "ओवरडोज",
+    "जहर",
+    "सांस लेने में दिक्कत",
+    "सीने में दर्द",
+    "तात्काळ",
+    "बेशुद्ध",
+    "ओव्हरडोस",
+    "विषबाधा",
+    "श्वास घेण्यास त्रास"
+  ],
+  "medicalKeywords": [
+    "dosage",
+    "dose",
+    "how many mg",
+    "how many tablets",
+    "how much should i take",
+    "how much to take",
+    "safe to take",
+    "is it safe to take",
+    "is this medicine safe",
+    "can i take",
+    "should i take",
+    "side effect",
+    "side effects",
+    "prescribe",
+    "prescription advice",
+    "diagnose",
+    "diagnosis",
+    "symptom",
+    "symptoms",
+    "treatment",
+    "cure",
+    "pregnant",
+    "pregnancy",
+    "breastfeeding",
+    "child dose",
+    "fever medicine",
+    "headache medicine",
+    "tablet for",
+    "medicine for",
+    "interact with",
+    "drug interaction",
+    "खुराक",
+    "डोज",
+    "कितनी गोली",
+    "दुष्प्रभाव",
+    "साइड इफेक्ट",
+    "दवा सुरक्षित",
+    "खा सकता",
+    "लेना चाहिए",
+    "इलाज",
+    "लक्षण",
+    "गर्भावस्था",
+    "डोस",
+    "किती गोळ्या",
+    "दुष्परिणाम",
+    "घ्यावी का",
+    "सुरक्षित आहे का",
+    "उपचार",
+    "लक्षणे"
+  ],
+  "intents": [
+    {
+      "id": "why_rejected",
+      "kind": "dynamic",
+      "roles": ["donor", "admin"],
+      "keywords": {
+        "en": ["rejected", "reject", "rejection", "why rejected", "declined", "not accepted", "more info", "flagged", "failed screening", "not approved"],
+        "hi": ["अस्वीकृत", "क्यों अस्वीकृत", "रिजेक्ट", "खारिज", "अधिक जानकारी", "पास क्यों नहीं"],
+        "mr": ["नाकारले", "का नाकारले", "रिजेक्ट", "अस्वीकृत", "अधिक माहिती", "मंजूर का नाही"]
+      },
+      "examples": {
+        "en": [
+          "why was my donation rejected",
+          "why was my medicine item rejected",
+          "why did my item fail screening",
+          "why did pharmacist reject my donation",
+          "why rejected",
+          "why is my item more info required",
+          "y was my donatin rejectd"
+        ],
+        "hi": [
+          "मेरा दान अस्वीकृत क्यों हुआ",
+          "मेरी दवा रिजेक्ट क्यों हुई",
+          "फार्मासिस्ट ने क्यों अस्वीकृत किया"
+        ],
+        "mr": [
+          "माझी देणगी का नाकारली गेली",
+          "माझे औषध रिजेक्ट का झाले",
+          "फार्मासिस्टने का नाकारले"
+        ]
+      },
+      "title": {
+        "en": "Why was my donation or item rejected?",
+        "hi": "मेरा दान या दवा अस्वीकृत क्यों हुई?",
+        "mr": "माझी देणगी किंवा औषध का नाकारले गेले?"
+      }
+    },
+    {
+      "id": "status_check",
+      "kind": "dynamic",
+      "roles": ["donor", "admin"],
+      "keywords": {
+        "en": ["status", "track", "where is", "what happens next", "progress", "update", "handover status", "match status", "pending"],
+        "hi": ["स्थिति", "स्टेटस", "कहाँ तक पहुँचा", "आगे क्या होगा", "अपडेट", "हैंडओवर स्थिति"],
+        "mr": ["स्थिती", "स्टेटस", "पुढे काय होईल", "अपडेट", "हस्तांतरण स्थिती"]
+      },
+      "examples": {
+        "en": [
+          "what is the status of my donation",
+          "what is the status of my match",
+          "what is the status of my handover",
+          "where is my donation right now",
+          "what happens next after approval",
+          "check my donation statuz",
+          "track my handover"
+        ],
+        "hi": [
+          "मेरे दान की स्थिति क्या है",
+          "मेरे मैच या हैंडओवर का स्टेटस बताएँ",
+          "आगे क्या होगा"
+        ],
+        "mr": [
+          "माझ्या देणगीची स्थिती काय आहे",
+          "माझ्या मॅच किंवा हस्तांतरणाचे स्टेटस काय आहे",
+          "पुढे काय करायचे"
+        ]
+      },
+      "title": {
+        "en": "What is the status of my donation / match / handover?",
+        "hi": "मेरे दान / मैच / हैंडओवर की स्थिति क्या है?",
+        "mr": "माझ्या देणगी / मॅच / हस्तांतरणाची स्थिती काय आहे?"
+      }
+    },
+    {
+      "id": "faq_donate",
+      "kind": "faq",
+      "roles": ["donor", "admin"],
+      "keywords": {
+        "en": ["how to donate", "donate", "submit donation", "start donation", "new donation", "wizard", "list medicine"],
+        "hi": ["दान कैसे करें", "दवा कैसे दान", "नया दान", "सबमिट"],
+        "mr": ["दान कसे करावे", "औषध कसे दान", "नवीन देणगी"]
+      },
+      "examples": {
+        "en": [
+          "how do i donate medicines",
+          "how to submit a new donation",
+          "how do i start a donation",
+          "how to donate medecine"
+        ],
+        "hi": [
+          "मैं दवाइयाँ कैसे दान करूँ",
+          "नया दान कैसे शुरू करें"
+        ],
+        "mr": [
+          "मी औषधे कशी दान करू",
+          "नवीन देणगी कशी सुरू करावी"
+        ]
+      },
+      "title": {
+        "en": "How do I donate medicines?",
+        "hi": "मैं दवाइयाँ कैसे दान करूँ?",
+        "mr": "मी औषधे कशी दान करू?"
+      },
+      "summary": {
+        "en": "Use Donate Medicine (/donor/donate) to enter sealed, unsealed-free packs with at least 90 days remaining shelf life, attach clear packaging photos, confirm pickup details, and submit for pharmacist review.",
+        "hi": "दवा दान करें (/donor/donate) में सीलबंद पैक और कम से कम 90 दिन की शेष अवधि वाली दवाएँ दर्ज करें, पैकेजिंग की साफ़ फ़ोटो जोड़ें, पिकअप विवरण चुनें और फार्मासिस्ट समीक्षा के लिए सबमिट करें।",
+        "mr": "औषध दान करा (/donor/donate) वापरून किमान 90 दिवस मुदत शिल्लक असलेले सीलबंद पॅक नोंदवा, स्पष्ट फोटो जोडा, पिकअप पत्ता तपासा आणि फार्मासिस्ट पडताळणीसाठी सबमिट करा."
+      },
+      "steps": {
+        "en": [
+          "1. Step 1: Enter medicine name, batch number, expiry month, quantity, and sealed condition.",
+          "2. Step 2: Upload clear, well-lit packaging photos (front and batch/expiry back).",
+          "3. Step 3 & 4: Confirm pickup area and safety declarations, then submit."
+        ],
+        "hi": [
+          "1. चरण 1: दवा का नाम, बैच नंबर, समाप्ति माह, मात्रा और सीलबंद स्थिति दर्ज करें।",
+          "2. चरण 2: पैकेजिंग के साफ़ फोटो अपलोड करें (सामने और बैच/समाप्ति भाग)।",
+          "3. चरण 3 व 4: पिकअप क्षेत्र और घोषणा की पुष्टि करके सबमिट करें।"
+        ],
+        "mr": [
+          "1. टप्पा 1: औषधाचे नाव, बॅच क्रमांक, कालबाह्यता महिना, प्रमाण आणि सीलबंद स्थिती भरा.",
+          "2. टप्पा 2: पॅकेजिंगचे स्पष्ट फोटो अपलोड करा (पुढील बाजू व बॅच/तारीख).",
+          "3. टप्पा 3 व 4: पिकअप ठिकाण आणि घोषणा तपासून सबमिट करा."
+        ]
+      },
+      "actions": [{ "id": "open_donate", "route": "/donor/donate" }]
+    },
+    {
+      "id": "faq_scan",
+      "kind": "faq",
+      "roles": ["donor", "admin"],
+      "keywords": {
+        "en": ["scan", "ocr", "camera", "read label", "photo reader", "hindi label", "marathi label", "scanner"],
+        "hi": ["स्कैन", "कैमरा", "लेबल पढ़ें", "ओसीआर", "हिंदी लेबल", "मराठी लेबल"],
+        "mr": ["स्कॅन", "कॅमेरा", "लेबल वाचा", "ओसीआर", "मराठी लेबल", "हिंदी लेबल"]
+      },
+      "examples": {
+        "en": [
+          "how do i scan a medicine label",
+          "how does the ocr photo reader work",
+          "can i read hindi or marathi medicine labels",
+          "scn medicine box"
+        ],
+        "hi": [
+          "दवा का लेबल कैसे स्कैन करें",
+          "फोटो से विवरण कैसे भरें"
+        ],
+        "mr": [
+          "औषधाचे लेबल कसे स्कॅन करावे",
+          "फोटोवरून माहिती कशी भरावी"
+        ]
+      },
+      "title": {
+        "en": "How do I scan medicine labels?",
+        "hi": "दवा का लेबल कैसे स्कैन करें?",
+        "mr": "औषधाचे लेबल कसे स्कॅन करावे?"
+      },
+      "summary": {
+        "en": "In Step 1 of Donate Medicine, click 'Scan from photo'. Reading runs on your device only; you can optionally choose English + Hindi or Marathi and must verify every prefilled field yourself.",
+        "hi": "दवा दान चरण 1 में 'फ़ोटो से स्कैन करें' चुनें। टेक्स्ट आपके डिवाइस पर ही पढ़ा जाता है; आप वैकल्पिक रूप से हिंदी या मराठी पैक चुन सकते हैं और हर विवरण स्वयं सत्यापित करें।",
+        "mr": "औषध दान टप्पा 1 मध्ये 'फोटोवरून स्कॅन करा' निवडा. वाचन तुमच्याच डिव्हाइसवर होते; हिंदी किंवा मराठी पर्याय निवडता येतो, आणि प्रत्येक माहिती तुम्ही स्वतः तपासावी."
+      },
+      "steps": {
+        "en": [
+          "Hold camera steady in bright lighting with batch and expiry clearly framed.",
+          "Low/medium confidence suggestions must always be checked against the physical strip."
+        ],
+        "hi": [
+          "अच्छी रोशनी में कैमरा स्थिर रखें ताकि बैच और समाप्ति तिथि स्पष्ट दिखें।",
+          "कम/मध्यम विश्वास वाले सुझाव हमेशा असली पट्टी से मिलाएँ।"
+        ],
+        "mr": [
+          "चांगल्या प्रकाशात कॅमेरा स्थिर धरून बॅच व कालबाह्यता तारीख स्पष्ट दिसू द्या.",
+          "कमी/मध्यम खात्रीच्या सूचना नेहमी प्रत्यक्ष स्ट्रीपवरून तपासा."
+        ]
+      },
+      "actions": [{ "id": "open_donate", "route": "/donor/donate" }]
+    },
+    {
+      "id": "faq_offer_ngo",
+      "kind": "faq",
+      "roles": ["donor", "admin"],
+      "keywords": {
+        "en": ["offer", "ngo", "nearby", "find ngo", "clinic", "match", "send offer", "organization"],
+        "hi": ["एनजीओ", "प्रस्ताव भेजें", "नजदीकी एनजीओ", "क्लिनिक", "मैच"],
+        "mr": ["एनजीओ", "प्रस्ताव पाठवा", "जवळचे एनजीओ", "क्लिनिक", "मॅच"]
+      },
+      "examples": {
+        "en": [
+          "how do i offer my donation to an ngo",
+          "how to find nearby ngos",
+          "how does matching with a clinic work",
+          "offer medicines to ngo"
+        ],
+        "hi": [
+          "मैं नजदीकी एनजीओ को दवा कैसे प्रस्तावित करूँ",
+          "एनजीओ से मैच कैसे होता है"
+        ],
+        "mr": [
+          "मी जवळच्या एनजीओला औषध कसे देऊ",
+          "संस्थेशी मॅच कसे होते"
+        ]
+      },
+      "title": {
+        "en": "How do I offer approved medicines to an NGO?",
+        "hi": "स्वीकृत दवाइयाँ एनजीओ को कैसे प्रस्तावित करें?",
+        "mr": "मंजूर औषधे एनजीओला कशी सुपूर्द करावीत?"
+      },
+      "summary": {
+        "en": "Once a pharmacist approves your items, open Nearby NGOs (/donor/nearby) or your donation detail page, compare verified clinics within distance, and send an offer to an organization that needs them.",
+        "hi": "फार्मासिस्ट की स्वीकृति के बाद, 'नज़दीकी एनजीओ' (/donor/nearby) या अपने दान विवरण पेज पर जाकर सत्यापित संगठनों को चुनें और प्रस्ताव भेजें।",
+        "mr": "फार्मासिस्टने मंजुरी दिल्यानंतर, 'जवळचे एनजीओ' (/donor/nearby) किंवा देणगी तपशील पृष्ठावर जाऊन पडताळलेल्या संस्थांना प्रस्ताव पाठवा."
+      },
+      "steps": {
+        "en": [
+          "Verify exact street contact stays masked until the NGO accepts your offer.",
+          "After acceptance, schedule a pickup time or open your Handover QR Pass."
+        ],
+        "hi": [
+          "एनजीओ द्वारा प्रस्ताव स्वीकारने तक आपका पूरा पता छिपा रहता है।",
+          "स्वीकृति के बाद पिकअप समय तय करें या अपना हैंडओवर QR पास खोलें।"
+        ],
+        "mr": [
+          "संस्थेने प्रस्ताव स्वीकारेपर्यंत तुमचा संपूर्ण पत्ता गोपनीय राहतो.",
+          "स्वीकृतीनंतर पिकअप वेळ ठरवा किंवा हस्तांतरण QR पास उघडा."
+        ]
+      },
+      "actions": [{ "id": "find_nearby_ngos", "route": "/donor/nearby" }]
+    },
+    {
+      "id": "faq_qr_handover",
+      "kind": "faq",
+      "roles": ["donor", "admin"],
+      "keywords": {
+        "en": ["qr", "handover", "pass", "qr code", "physical handover", "receive", "pickup time", "schedule pickup"],
+        "hi": ["क्यूआर", "हैंडओवर", "पास", "पिकअप", "सौंपना"],
+        "mr": ["क्यूआर", "हस्तांतरण", "पास", "पिकअप", "देणे"]
+      },
+      "examples": {
+        "en": [
+          "how does qr handover work",
+          "how do i generate a handover qr code",
+          "how to hand over medicines at pickup",
+          "generat qr pass"
+        ],
+        "hi": [
+          "क्यूआर हैंडओवर कैसे काम करता है",
+          "हैंडओवर क्यूआर पास कैसे बनाएँ"
+        ],
+        "mr": [
+          "क्यूआर हस्तांतरण कसे काम करते",
+          "हस्तांतरण क्यूआर पास कसा तयार करावा"
+        ]
+      },
+      "title": {
+        "en": "How does QR handover work?",
+        "hi": "QR हैंडओवर कैसे काम करता है?",
+        "mr": "QR हस्तांतरण कसे काम करते?"
+      },
+      "summary": {
+        "en": "After a match is accepted, open Digital Handover Pass (/donor/handovers), agree a pickup window if needed, and show the time-limited QR code at pickup so the NGO can scan and confirm physical receipt.",
+        "hi": "मैच स्वीकार होने के बाद 'डिजिटल हैंडओवर पास' (/donor/handovers) खोलें, पिकअप समय तय करें और मिलने पर सीमित समय का QR कोड एनजीओ को स्कैन कराएँ।",
+        "mr": "मॅच स्वीकारल्यानंतर 'डिजिटल हस्तांतरण पास' (/donor/handovers) उघडा, पिकअप वेळ निश्चित करा आणि भेटल्यावर मर्यादित वेळेचा QR कोड संस्थेला स्कॅन करायला द्या."
+      },
+      "steps": {
+        "en": [
+          "QR passes expire automatically after a short hold window; you can generate a fresh pass if needed.",
+          "Receiving records log directly into the SHA-256 custody ledger."
+        ],
+        "hi": [
+          "QR पास कुछ समय बाद स्वतः समाप्त हो जाता है; आवश्यकता पड़ने पर आप नया पास बना सकते हैं।",
+          "प्राप्ति का विवरण SHA-256 कस्टडी लेजर में दर्ज होता है।"
+        ],
+        "mr": [
+          "QR पास काही वेळानंतर आपोआप कालबाह्य होतो; गरज असल्यास तुम्ही नवीन पास तयार करू शकता.",
+          "पावतीची नोंद थेट SHA-256 कस्टडी लेजरमध्ये होते."
+        ]
+      },
+      "actions": [{ "id": "open_handovers", "route": "/donor/handovers" }]
+    },
+    {
+      "id": "faq_expiry_rules",
+      "kind": "faq",
+      "roles": ["donor", "ngo", "pharmacist", "admin"],
+      "keywords": {
+        "en": ["expiry", "expired", "shelf life", "minimum days", "90 days", "dispose", "take back", "disposal"],
+        "hi": ["समाप्ति", "एक्सपायर", "शेल्फ लाइफ", "90 दिन", "निपटान", "नष्ट"],
+        "mr": ["कालबाह्यता", "एक्सपायर", "मुदत", "90 दिवस", "विल्हेवाट"]
+      },
+      "examples": {
+        "en": [
+          "what are the expiry rules for donating",
+          "how many days shelf life is required",
+          "what do i do with expired medicines",
+          "expiry policy"
+        ],
+        "hi": [
+          "दवा दान के लिए समाप्ति नियम क्या हैं",
+          "एक्सपायर दवाओं का क्या करें"
+        ],
+        "mr": [
+          "दान करण्यासाठी कालबाह्यता नियम काय आहेत",
+          "कालबाह्य औषधांची विल्हेवाट कशी लावावी"
+        ]
+      },
+      "title": {
+        "en": "What are the expiry and disposal rules?",
+        "hi": "दवा समाप्ति और सुरक्षित निपटान नियम क्या हैं?",
+        "mr": "औषध मुदत व सुरक्षित विल्हेवाट नियम काय आहेत?"
+      },
+      "summary": {
+        "en": "Medicines must remain unexpired with at least 90 days of shelf life at submission. Expired or ineligible medicines cannot be donated and should be discarded via Safe Disposal Points (/disposal).",
+        "hi": "दान की गई दवा सबमिशन के समय कम से कम 90 दिन की शेष अवधि वाली होनी चाहिए। एक्सपायर दवाएँ दान नहीं की जा सकतीं; उन्हें सुरक्षित निपटान केंद्र (/disposal) के माध्यम से नष्ट करें।",
+        "mr": "दान केलेल्या औषधांची मुदत सबमिशनच्या वेळी किमान 90 दिवस शिल्लक असणे आवश्यक आहे. कालबाह्य औषधे दान करता येत नाहीत; त्यासाठी सुरक्षित विल्हेवाट केंद्रे (/disposal) पहा."
+      },
+      "steps": {
+        "en": [
+          "Month-year expiry dates use the last day of that month in IST.",
+          "Never flush or burn unwanted medicines; check curated take-back points."
+        ],
+        "hi": [
+          "माह-वर्ष समाप्ति तिथियाँ IST के उस माह के अंतिम दिन तक मानी जाती हैं।",
+          "अनावश्यक दवाओं को कभी नाली में न बहाएँ या जलाएँ नहीं; सूचीबद्ध केंद्र देखें।"
+        ],
+        "mr": [
+          "महिना-वर्ष कालबाह्यता तारीख IST नुसार त्या महिन्याच्या शेवटच्या दिवसापर्यंत मोजली जाते.",
+          "नको असलेली औषधे कधीही पाण्यात किंवा कचऱ्यात टाकू नका; सूचीबद्ध केंद्रे पहा."
+        ]
+      },
+      "actions": [{ "id": "open_disposal", "route": "/disposal" }]
+    },
+    {
+      "id": "faq_what_accepted",
+      "kind": "faq",
+      "roles": ["donor", "admin"],
+      "keywords": {
+        "en": ["what accepted", "accepted", "allowed", "eligible", "sealed", "injection", "insulin", "cold chain", "loose", "controlled"],
+        "hi": ["क्या स्वीकार", "कौन सी दवा", "इंजेक्शन", "इंसुलिन", "सीलबंद", "पात्र"],
+        "mr": ["काय स्वीकारले", "कोणती औषधे", "इंजेक्शन", "इन्सुलिन", "सीलबंद", "पात्र"]
+      },
+      "examples": {
+        "en": [
+          "what medicines are accepted on medibridge",
+          "can i donate opened strips or loose tablets",
+          "why are injections or insulin not accepted",
+          "what is allowed to donate"
+        ],
+        "hi": [
+          "मेडीब्रिज पर कौन सी दवाएँ स्वीकार की जाती हैं",
+          "क्या खुले पत्ते या इंजेक्शन दान कर सकते हैं"
+        ],
+        "mr": [
+          "मेडीब्रिजवर कोणती औषधे स्वीकारली जातात",
+          "उघड्या गोळ्या किंवा इंजेक्शन दान करता येतात का"
+        ]
+      },
+      "title": {
+        "en": "What medicines are accepted?",
+        "hi": "कौन-सी दवाइयाँ स्वीकार की जाती हैं?",
+        "mr": "कोणती औषधे स्वीकारली जातात?"
+      },
+      "summary": {
+        "en": "MediBridge accepts factory-sealed, unopened room-temperature medicines with readable batch and expiry details (>= 90 days remaining). Injections, vials, cold-chain biologics (insulin/vaccines), loose tablets, and controlled Schedule X substances are excluded.",
+        "hi": "मेडीब्रिज केवल सीलबंद, सामान्य तापमान पर रखी और स्पष्ट बैच/समाप्ति तिथि वाली दवाएँ (>= 90 दिन शेष) स्वीकार करता है। इंजेक्शन, शीशियाँ, कोल्ड-चेन दवाएँ (इंसुलिन/टीके), खुली गोलियाँ और नियंत्रित नारकोटिक दवाएँ स्वीकार नहीं हैं।",
+        "mr": "मेडीब्रिज फक्त फॅक्टरी-सीलबंद, खोलीच्या तापमानावरील आणि स्पष्ट बॅच/तारीख असलेल्या (>= 90 दिवस शिल्लक) गोळ्या/औषधे स्वीकारते. इंजेक्शन, कोल्ड-चेन (इन्सुलिन/लस), सुट्या गोळ्या व नियंत्रित अमली पदार्थ स्वीकारले जात नाहीत."
+      },
+      "steps": {
+        "en": [
+          "If unsure, submit only sealed, room-temperature blister packs or bottles.",
+          "A licensed pharmacist makes the final eligibility decision during review."
+        ],
+        "hi": [
+          "संदेह होने पर केवल सीलबंद व सामान्य तापमान वाले पैक ही सबमिट करें।",
+          "समीक्षा के दौरान लाइसेंस प्राप्त फार्मासिस्ट अंतिम निर्णय लेते हैं।"
+        ],
+        "mr": [
+          "शंका असल्यास फक्त सीलबंद व खोलीच्या तापमानातील पॅकच नोंदवा.",
+          "पडताळणी दरम्यान परवानाधारक फार्मासिस्ट अंतिम निर्णय घेतात."
+        ]
+      },
+      "actions": [
+        { "id": "open_donate", "route": "/donor/donate" },
+        { "id": "open_disposal", "route": "/disposal" }
+      ]
+    },
+    {
+      "id": "faq_ngo_find_claim",
+      "kind": "faq",
+      "roles": ["ngo", "admin"],
+      "keywords": {
+        "en": ["find medicines", "claim", "request medicine", "radius", "category filter", "expiring soon"],
+        "hi": ["दवाइयाँ खोजें", "क्लेम", "अनुरोध", "श्रेणी फिल्टर"],
+        "mr": ["औषधे शोधा", "क्लेम", "विनंती", "वर्ग फिल्टर"]
+      },
+      "examples": {
+        "en": [
+          "how do ngos find and claim medicines",
+          "how to filter available medicines by category or distance",
+          "how to respond to incoming donor offers"
+        ],
+        "hi": [
+          "एनजीओ दवाइयाँ कैसे खोजें और क्लेम करें"
+        ],
+        "mr": [
+          "एनजीओ औषधे कशी शोधावीत आणि क्लेम कशी करावीत"
+        ]
+      },
+      "title": {
+        "en": "How to find, filter, and claim medicines (NGO)",
+        "hi": "दवाइयाँ कैसे खोजें और क्लेम करें (NGO)",
+        "mr": "औषधे कशी शोधावीत आणि क्लेम कशी करावीत (NGO)"
+      },
+      "summary": {
+        "en": "Verified organizations browse approved unreserved listings on Find Medicines (/ngo/find) by radius, urgency, or category, or review donor-initiated offers under NGO Matches (/ngo/matches).",
+        "hi": "सत्यापित संस्थाएँ 'दवाइयाँ खोजें' (/ngo/find) में दूरी, तात्कालिकता या श्रेणी के अनुसार स्वीकृत दवाएँ देख सकती हैं, या 'NGO मैच' (/ngo/matches) में प्रस्ताव स्वीकार कर सकती हैं।",
+        "mr": "पडताळलेल्या संस्था 'औषधे शोधा' (/ngo/find) मध्ये अंतर, तातडी किंवा वर्गानुसार मंजूर औषधे पाहू शकतात, किंवा 'NGO मॅच' (/ngo/matches) मध्ये प्रस्ताव स्वीकारू शकतात."
+      },
+      "actions": [{ "id": "ngo_find", "route": "/ngo/find" }]
+    },
+    {
+      "id": "faq_ngo_handover_scan",
+      "kind": "faq",
+      "roles": ["ngo", "admin"],
+      "keywords": {
+        "en": ["scan handover", "scan qr", "receipt", "complete handover", "checklist"],
+        "hi": ["क्यूआर स्कैन", "प्राप्ति", "हैंडओवर पूरा"],
+        "mr": ["क्यूआर स्कॅन", "पावती", "हस्तांतरण पूर्ण"]
+      },
+      "examples": {
+        "en": [
+          "how does an ngo scan the handover qr",
+          "how to complete physical receipt checklist"
+        ],
+        "hi": ["एनजीओ हैंडओवर क्यूआर कैसे स्कैन करे"],
+        "mr": ["एनजीओने हस्तांतरण क्यूआर कसा स्कॅन करावा"]
+      },
+      "title": {
+        "en": "How to scan handover QR & confirm receipt (NGO)",
+        "hi": "हैंडओवर QR स्कैन और प्राप्ति पुष्टि कैसे करें (NGO)",
+        "mr": "हस्तांतरण QR स्कॅन आणि पावती कशी नोंदवावी (NGO)"
+      },
+      "summary": {
+        "en": "Open Scan Handover QR (/ngo/handover/scan) when meeting the donor, scan or enter the pass token, inspect packaging/batch/expiry/quantity physically, and record Received or Rejected per item.",
+        "hi": "दाता से मिलने पर 'हैंडओवर QR स्कैन' (/ngo/handover/scan) खोलें, पैकेजिंग/बैच/समाप्ति/मात्रा की भौतिक जांच करें और प्रत्येक वस्तु की प्राप्ति या अस्वीकृति दर्ज करें।",
+        "mr": "दात्याला भेटल्यावर 'हस्तांतरण QR स्कॅन' (/ngo/handover/scan) उघडा, पॅकेजिंग/बॅच/तारीख/प्रमाण तपासा आणि प्रत्येक वस्तूची पावती नोंदवा."
+      },
+      "actions": [{ "id": "ngo_scan", "route": "/ngo/handover/scan" }]
+    },
+    {
+      "id": "faq_ngo_inventory",
+      "kind": "faq",
+      "roles": ["ngo", "admin"],
+      "keywords": {
+        "en": ["inventory", "dispense", "dispensing", "write off", "stock", "lot"],
+        "hi": ["इन्वेंटरी", "स्टॉक", "वितरण"],
+        "mr": ["साठा", "इन्व्हेंटरी", "वितरण"]
+      },
+      "examples": {
+        "en": [
+          "how does ngo inventory and dispensing log work",
+          "how to record dispensed stock"
+        ],
+        "hi": ["एनजीओ इन्वेंटरी और वितरण लॉग कैसे काम करता है"],
+        "mr": ["एनजीओ साठा आणि वितरण नोंद कशी काम करते"]
+      },
+      "title": {
+        "en": "How NGO Inventory & Dispensing Log works",
+        "hi": "NGO इन्वेंटरी और वितरण लॉग कैसे काम करता है",
+        "mr": "NGO साठा आणि वितरण नोंद कशी काम करते"
+      },
+      "summary": {
+        "en": "Received medicines automatically create append-only stock lots under Inventory (/ngo/inventory), where authorized practitioners can log outpatient/camp dispensing or write-offs and corrections.",
+        "hi": "प्राप्त दवाओं से 'इन्वेंटरी' (/ngo/inventory) में स्वतः लॉट बनते हैं, जहाँ अधिकृत स्टाफ वितरण या राइट-ऑफ दर्ज कर सकता है।",
+        "mr": "स्वीकारलेल्या औषधांचे लॉट आपोआप 'साठा' (/ngo/inventory) मध्ये तयार होतात, जिथे अधिकृत कर्मचारी वितरण किंवा नोंदी करू शकतात."
+      },
+      "actions": [{ "id": "ngo_inventory", "route": "/ngo/inventory" }]
+    },
+    {
+      "id": "faq_pharmacist_review",
+      "kind": "faq",
+      "roles": ["pharmacist", "admin"],
+      "keywords": {
+        "en": ["verification queue", "claim queue", "approve", "more info", "pharmacist review", "checklist"],
+        "hi": ["सत्यापन कतार", "फार्मासिस्ट समीक्षा", "चेकलिस्ट", "स्पष्टीकरण"],
+        "mr": ["पडताळणी रांग", "फार्मासिस्ट तपासणी", "चेकलिस्ट", "स्पष्टीकरण"]
+      },
+      "examples": {
+        "en": [
+          "how does the pharmacist verification queue work",
+          "how do i use the 6-point checklist and make a decision",
+          "when to request more info from a donor"
+        ],
+        "hi": ["फार्मासिस्ट सत्यापन कतार और 6-बिंदु चेकलिस्ट कैसे काम करती है"],
+        "mr": ["फार्मासिस्ट पडताळणी रांग आणि 6-मुद्द्यांची चेकलिस्ट कशी वापरावी"]
+      },
+      "title": {
+        "en": "Pharmacist verification queue & checklist",
+        "hi": "फार्मासिस्ट सत्यापन कतार और चेकलिस्ट",
+        "mr": "फार्मासिस्ट पडताळणी रांग आणि चेकलिस्ट"
+      },
+      "summary": {
+        "en": "Open Verification Queue (/pharmacist/verification), claim a donation to lock it cleanly, inspect high-res photos against declared fields and the 6-point safety checklist, then record Approve, More Info Required, or Reject with a structured reason code.",
+        "hi": "'सत्यापन कतार' (/pharmacist/verification) से दान क्लेम करें, फोटो और 6-बिंदु सुरक्षा चेकलिस्ट की जांच करें, फिर स्पष्ट कारण कोड के साथ स्वीकृत, अधिक जानकारी या अस्वीकृत चुनें।",
+        "mr": "'पडताळणी रांग' (/pharmacist/verification) मधून देणगी क्लेम करा, फोटो व 6-मुद्द्यांची सुरक्षा तपासणी करा आणि कारण कोडसह निर्णय नोंदवा."
+      },
+      "actions": [{ "id": "pharma_queue", "route": "/pharmacist/verification" }]
+    },
+    {
+      "id": "faq_pharmacist_assist",
+      "kind": "faq",
+      "roles": ["pharmacist", "admin"],
+      "keywords": {
+        "en": ["assist panel", "compare form", "ocr assist", "photo compare", "quality flag"],
+        "hi": ["सहायता पैनल", "फोटो तुलना", "गुणवत्ता चिह्न"],
+        "mr": ["मदत पॅनेल", "फोटो तुलना", "गुणवत्ता चिन्ह"]
+      },
+      "examples": {
+        "en": [
+          "how does the pharmacist ocr assist panel work",
+          "are ocr comparison hints stored anywhere"
+        ],
+        "hi": ["फार्मासिस्ट ऑन-डिवाइस असिस्ट पैनल कैसे काम करता है"],
+        "mr": ["फार्मासिस्ट ऑन-डिव्हाइस मदत पॅनेल कसे काम करते"]
+      },
+      "title": {
+        "en": "Pharmacist on-device Photo Assist Panel",
+        "hi": "फार्मासिस्ट ऑन-डिवाइस सहायता पैनल",
+        "mr": "फार्मासिस्ट ऑन-डिव्हाइस फोटो मदत पॅनेल"
+      },
+      "summary": {
+        "en": "Click 'Read the photos' inside an item's Assist panel to compare donor-entered fields against on-device Tesseract text readings (e.g. O/0 or I/1 confusions). Results are advisory only, ephemeral in memory, and never modify decisions automatically.",
+        "hi": "किसी मद के असिस्ट पैनल में 'फ़ोटो पढ़ें' पर क्लिक करके ऑन-डिवाइस पठन और दाता के विवरण की तुलना देखें। यह केवल सलाहकारी है, कहीं सहेजा नहीं जाता और अंतिम निर्णय हमेशा फार्मासिस्ट का होता है।",
+        "mr": "मदत पॅनेलमध्ये 'फोटो वाचा' वापरून डिव्हाइसवरील OCR व दात्याच्या माहितीची तुलना पहा. हा केवळ तात्पुरता सल्ला आहे; अंतिम निर्णय नेहमी फार्मासिस्टच घेतो."
+      },
+      "actions": [{ "id": "pharma_queue", "route": "/pharmacist/verification" }]
+    }
+  ]
+}

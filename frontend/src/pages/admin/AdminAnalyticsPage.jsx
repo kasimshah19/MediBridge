@@ -35,6 +35,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import analyticsApi from '../../api/analytics.api';
+import helpApi from '../../api/help.api';
 import reportApi from '../../api/report.api';
 import usePageMeta from '../../hooks/usePageMeta';
 import usePublicConfig, { useFeatureEnabled } from '../../hooks/usePublicConfig';
@@ -64,6 +65,7 @@ export default function AdminAnalyticsPage() {
   const { config } = usePublicConfig();
   const matchRankingEnabled = config?.features?.matchRanking !== false;
   const { enabled: categoriesEnabled } = useFeatureEnabled('categories');
+  const { enabled: helpAssistantEnabled } = useFeatureEnabled('helpAssistant');
 
   const [controlsOpen, setControlsOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -101,6 +103,7 @@ export default function AdminAnalyticsPage() {
   const [geoData, setGeoData] = useState({ donationCities: [], mapPoints: [] });
   const [systemHealth, setSystemHealth] = useState(null);
   const [categoryAnalytics, setCategoryAnalytics] = useState(null);
+  const [helpStats, setHelpStats] = useState(null);
 
   // Active query range
   const queryParams = useMemo(() => {
@@ -204,6 +207,25 @@ export default function AdminAnalyticsPage() {
   useEffect(() => {
     loadAllAnalytics();
   }, [queryParams, categoriesEnabled]);
+
+  useEffect(() => {
+    if (!helpAssistantEnabled || typeof helpApi.getAdminHelpStats !== 'function') {
+      setHelpStats(null);
+      return undefined;
+    }
+    let active = true;
+    helpApi
+      .getAdminHelpStats({ days: 30 })
+      .then((res) => {
+        if (active) setHelpStats(res?.data || null);
+      })
+      .catch(() => {
+        if (active) setHelpStats(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [helpAssistantEnabled]);
 
   const handleMetricOrIntervalChange = async (metric, interval) => {
     try {
@@ -855,6 +877,54 @@ export default function AdminAnalyticsPage() {
                 minCell: categoryAnalytics?.minCellThreshold || 3,
               })}
             </p>
+          )}
+        </div>
+      )}
+
+      {/* Rule-Based Help Assistant Counts (no message text stored) */}
+      {helpAssistantEnabled && helpStats && (
+        <div
+          data-testid="admin-help-stats"
+          className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">
+                {t('admin:analytics.helpStats.title')}
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {t('admin:analytics.helpStats.subtitle', { days: helpStats.windowDays || 30 })}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs">
+              <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 font-semibold">
+                {t('admin:analytics.helpStats.totalAsks', { count: formatNumberIndian(helpStats.totalAsks || 0) })}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 font-semibold">
+                {t('admin:analytics.helpStats.unanswered', { count: formatNumberIndian(helpStats.unansweredCount || 0) })}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
+                {helpStats.helpfulRatioPct !== null && helpStats.helpfulRatioPct !== undefined
+                  ? t('admin:analytics.helpStats.helpfulRatio', { pct: helpStats.helpfulRatioPct })
+                  : t('admin:analytics.helpStats.noVotesYet')}
+              </span>
+            </div>
+          </div>
+
+          {Array.isArray(helpStats.topIntents) && helpStats.topIntents.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {helpStats.topIntents.slice(0, 6).map((item) => (
+                <div
+                  key={item.intentId}
+                  className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs"
+                >
+                  <span className="font-mono text-slate-800 truncate">{item.intentId}</span>
+                  <span className="font-semibold text-primary-700 shrink-0">
+                    {formatNumberIndian(item.askCount)}
+                  </span>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       )}

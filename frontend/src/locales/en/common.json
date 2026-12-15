@@ -1025,5 +1025,47 @@
     "other": "Other",
     "suggestedSource": "Suggested",
     "manualSource": "Manual"
+  },
+  "helpAssistant": {
+    "buttonLabel": "Help",
+    "openAria": "Open automated help assistant",
+    "closeAria": "Close help assistant",
+    "clearAria": "Clear help conversation",
+    "title": "MediBridge Help Guide",
+    "disclaimer": "This is an automated help guide, not medical advice.",
+    "quickActionsLabel": "Quick shortcuts",
+    "quickActions": {
+      "latestDonation": "Open my latest donation",
+      "handoverQr": "Generate handover QR page",
+      "findNearbyNgos": "Find nearby NGOs"
+    },
+    "topicsLabel": "Common topics",
+    "prompts": {
+      "whyRejected": "Why was my donation rejected?",
+      "statusCheck": "What is the status of my donation?",
+      "howDonate": "How do I donate?",
+      "howScan": "How do I scan medicine labels?",
+      "howOfferNgo": "How do I offer to an NGO?",
+      "howQr": "How does QR handover work?",
+      "whatAccepted": "What medicines are accepted?",
+      "ngoFindClaim": "How to find and claim medicines?",
+      "ngoHandoverScan": "How to scan handover QR?",
+      "ngoInventory": "How NGO inventory works?",
+      "expiryRules": "What are expiry and disposal rules?",
+      "pharmaQueue": "How verification queue works?",
+      "pharmaAssist": "How Photo Assist panel works?"
+    },
+    "searching": "Looking up your help answer...",
+    "relatedTopics": "Related FAQ topics:",
+    "wasHelpful": "Was this helpful?",
+    "helpfulYes": "Mark answer helpful",
+    "helpfulNo": "Mark answer not helpful",
+    "yes": "Yes",
+    "no": "No",
+    "feedbackThanks": "Thanks for your feedback!",
+    "inputAria": "Ask a MediBridge help question",
+    "inputPlaceholder": "Ask about rejection reasons, status, QR handover...",
+    "sendAria": "Send help question",
+    "askError": "Could not load help response right now."
   }
 }

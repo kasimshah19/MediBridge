@@ -5,6 +5,7 @@ import { Menu, User, LogOut, ChevronDown } from 'lucide-react';
 import Sidebar from '../components/layout/Sidebar';
 import NotificationsBell from '../components/common/NotificationsBell';
 import LanguageSwitcher from '../components/common/LanguageSwitcher';
+import HelpWidget from '../components/help/HelpWidget';
 import { useAuth } from '../context/AuthContext';
 import Badge from '../components/ui/Badge';
 import usePageMeta from '../hooks/usePageMeta';
@@ -46,6 +47,7 @@ export default function DashboardLayout() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <HelpWidget />
             <LanguageSwitcher variant="compact" />
             <NotificationsBell />
 

@@ -874,6 +874,14 @@
       "uncategorizedRow": "Uncategorized",
       "empty": "No category counts meet the minimum threshold yet."
     },
+    "helpStats": {
+      "title": "Help Assistant Topic Counts",
+      "subtitle": "Rolling {{days}}-day anonymous counts by intent (no message text stored)",
+      "totalAsks": "{{count}} asks",
+      "unanswered": "{{count}} unanswered",
+      "helpfulRatio": "{{pct}}% helpful",
+      "noVotesYet": "No feedback votes yet"
+    },
     "orgs": {
       "title": "Verified Organizations Activity",
       "subtitle": "Claim turnaround, acceptance rate, and items received",

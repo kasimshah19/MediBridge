@@ -28,6 +28,7 @@ import ratingRoutes from './rating.routes.js';
 import abuseReportRoutes from './abuseReport.routes.js';
 import disposalRoutes from './disposal.routes.js';
 import routingRoutes from './routing.routes.js';
+import helpRoutes from './help.routes.js';
 import internalRoutes from './internal.routes.js';
 
 const router = Router();
@@ -64,6 +65,7 @@ router.use('/abuse-reports', abuseReportRoutes);
 router.use('/safety-reports', abuseReportRoutes);
 router.use('/disposal', disposalRoutes);
 router.use('/routing', routingRoutes);
+router.use('/help', helpRoutes);
 router.use('/internal', internalRoutes);
 
 export default router;

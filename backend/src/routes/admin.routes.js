@@ -113,6 +113,8 @@ import {
   anomalyUpdateSchema,
 } from '../validators/anomaly.validator.js';
 import { getAdminAnomalies, patchAdminAnomaly } from '../controllers/anomaly.controller.js';
+import { adminHelpStatsQuerySchema } from '../validators/help.validator.js';
+import { getHelpStats } from '../controllers/help.controller.js';
 
 const router = Router();
 
@@ -345,6 +347,15 @@ router.patch(
   validate(anomalyParamsSchema, 'params'),
   validate(anomalyUpdateSchema),
   patchAdminAnomaly
+);
+
+// AI Assist Pack Part 10 — Rule-based Help Assistant counts-only stats (zero text, zero PII)
+router.get(
+  '/help/stats',
+  requireFeature('helpAssistant'),
+  analyticsLimiter,
+  validate(adminHelpStatsQuerySchema, 'query'),
+  getHelpStats
 );
 
 export default router;

@@ -313,4 +313,9 @@ flowchart LR
 1. **Donor Suggestion Chip & Unticked OCR Row (`/donate`):** Enter a known medicine (e.g., `Dolo 650`) to see `"Suggested category: Analgesic / Antipyretic"` -> click **Apply suggestion** (`categorySource: suggested`) or override via dropdown (`manual`), or scan a label and inspect the unticked-by-default `"Suggested Category"` row in `OcrResultCard`. Unknown compounds display no suggestion.
 2. **Pharmacist, NGO Filter & Admin Analytics:** Inspect the read-only category pill in **Pharmacist Verification**, filter by class (`Antibiotic`, etc.) on **Find Medicines** (`/ngo/find`), and view counts-only category totals with `< 3` small-cell privacy suppression on **Admin → Analytics** (`/admin/analytics`).
 
+## Demo 26 — AI Assist Pack Part 10 (Rule-Based Help Assistant)
+
+1. **Dashboard Help Guide (`HelpWidget` in Topbar):** Click **Help** in the topbar -> inspect the `"This is an automated help guide, not medical advice."` notice -> test `"Why was my donation rejected?"` to see your own stored screening/pharmacist/receipt reason codes (`SHELF_LIFE_TOO_SHORT`, etc.) and click **Was this helpful?**.
+2. **Safety Guardrails, Role FAQs & Quick Actions:** Ask a clinical dosage question (`safety_medical_redirect`), an emergency (`"Call 112"`), an unknown phrase (top-3 FAQs + `"Contact admin / Report a problem"`), use donor quick shortcuts (`Open my latest donation`, `Generate handover QR page`, `Find nearby NGOs`), and view Admin counts-only topic breakdown on **Admin → Analytics** (`/admin/analytics`).
+
 AI assists, human decides.

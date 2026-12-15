@@ -162,6 +162,15 @@ export const assistAuditLimiter = createLimiter({
   customMessage: 'Too many verification assist audit requests. Please slow down.',
 });
 
+// Rule-based Help Assistant asks & feedback: 30 per minute per user/IP
+export const helpAskLimiter = createLimiter({
+  windowMs: 60 * 1000,
+  max: isProd ? 30 : 300,
+  keyGenerator: (req) => (req.user?._id ? `user:${req.user._id}` : String(req.ip)),
+  validate: { default: false },
+  customMessage: 'Too many help assistant requests. Please wait a moment before trying again.',
+});
+
 export default {
   globalLimiter,
   authLimiter,
@@ -182,4 +191,5 @@ export default {
   medicineSuggestLimiter,
   duplicateCheckLimiter,
   assistAuditLimiter,
+  helpAskLimiter,
 };
