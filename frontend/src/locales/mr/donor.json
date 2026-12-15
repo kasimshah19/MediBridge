@@ -524,7 +524,22 @@
       "storageLabel": "घरगुती साठवणूक स्थिती",
       "storageHistoryLabel": "साठवणूक इतिहास टीप (पर्यायी)",
       "storageHistoryPlaceholder": "उदा. ओलाव्यापासून दूर औषध कपाटात ठेवले",
-      "rxLabel": "प्रिस्क्रिप्शन औषध (Rx)"
+      "rxLabel": "प्रिस्क्रिप्शन औषध (Rx)",
+      "duplicateWarning": {
+        "badges": {
+          "exact": "अचूक दुबार इशारा",
+          "likely": "संभाव्य दुबार नोंद",
+          "similar": "सारखे औषध इशारा",
+          "inDraft": "या मसुद्यातील दुबार नोंद"
+        },
+        "serverMessageWithCode": "तुम्ही हे औषध आधीच सादर केले आहे ({{code}}, स्थिती {{status}}).",
+        "serverMessageDraft": "तुम्ही हे औषध आधीच सक्रिय मसुद्यात जोडले आहे (स्थिती {{status}}).",
+        "exactSubmitRejectNote": "अचूक दुबार नोंद: तुम्ही ही वस्तू काढून टाकेपर्यंत किंवा आधीची नोंद संपादित करेपर्यंत सर्व्हर सबमिट करताना ती नाकारेल.",
+        "inDraftMessage": "याच मसुद्यातील दुसऱ्या औषध कार्डशी जुळते (वस्तू #{{number}}).",
+        "editExisting": "विद्यमान संपादित करा",
+        "viewOtherCard": "वस्तू #{{number}} पहा",
+        "continueAnyway": "तरीही पुढे जा"
+      }
     },
     "step2": {
       "guidelinesTitle": "फोटो पडताळणी मार्गदर्शक तत्त्वे:",

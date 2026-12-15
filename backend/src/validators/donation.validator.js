@@ -104,9 +104,28 @@ export const cancelDonationSchema = z.object({
   reason: z.string().min(5, 'Cancellation reason must be at least 5 characters').max(300),
 });
 
+export const duplicateCheckSchema = z.object({
+  excludeDonationId: z
+    .string()
+    .regex(/^[0-9a-fA-F]{24}$/, 'Invalid donation id')
+    .optional()
+    .nullable(),
+  items: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1, 'Medicine name is required').max(120),
+        batchNumber: z.string().trim().min(1, 'Batch number is required').max(60),
+        expiry: z.union([z.string().min(4), z.coerce.date()]),
+      })
+    )
+    .min(1, 'At least 1 item is required')
+    .max(10, 'Maximum 10 items allowed per check'),
+});
+
 export default {
   createDonationSchema,
   updateDonationSchema,
   submitDonationSchema,
   cancelDonationSchema,
+  duplicateCheckSchema,
 };

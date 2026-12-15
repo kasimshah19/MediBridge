@@ -524,7 +524,22 @@
       "storageLabel": "Domestic Storage Condition",
       "storageHistoryLabel": "Storage History Notes (Optional)",
       "storageHistoryPlaceholder": "e.g. Stored in medicine cabinet away from moisture",
-      "rxLabel": "Prescription Drug (Rx)"
+      "rxLabel": "Prescription Drug (Rx)",
+      "duplicateWarning": {
+        "badges": {
+          "exact": "Exact duplicate warning",
+          "likely": "Likely duplicate",
+          "similar": "Similar item warning",
+          "inDraft": "Duplicate in this draft"
+        },
+        "serverMessageWithCode": "You already submitted this medicine ({{code}}, status {{status}}).",
+        "serverMessageDraft": "You already listed this medicine in an active draft (status {{status}}).",
+        "exactSubmitRejectNote": "Exact duplicate: the server will reject this medicine at submission unless you remove it or edit the existing entry.",
+        "inDraftMessage": "Matches another medicine card in this same draft (Item #{{number}}).",
+        "editExisting": "Edit existing",
+        "viewOtherCard": "Jump to Item #{{number}}",
+        "continueAnyway": "Continue anyway"
+      }
     },
     "step2": {
       "guidelinesTitle": "Photograph Verification Guidelines:",

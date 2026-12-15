@@ -57,11 +57,15 @@ import {
   deleteItemPhoto,
   getItemPhotoBlob,
   submitDonation,
+  checkDonationDuplicates,
 } from '../../api/donation.api';
 import { getPublicConfig } from '../../api/public.api';
 import { suggestMedicines } from '../../api/medicine.api';
 import { useFeatureEnabled } from '../../hooks/usePublicConfig';
 import AssistHint from '../../components/ui/AssistHint';
+import DuplicateWarningNotice, {
+  findLocalDraftDuplicates,
+} from '../../components/donations/DuplicateWarningNotice';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { getIntlLocale } from '../../i18n';
@@ -243,6 +247,9 @@ export default function DonateWizard() {
     canonicalSuggestion: null,
   });
   const { enabled: nameNormEnabled } = useFeatureEnabled('nameNormalization');
+  const { enabled: dupWarningEnabled } = useFeatureEnabled('dupWarning');
+  const [serverDupWarnings, setServerDupWarnings] = useState({});
+  const [dismissedDupSigs, setDismissedDupSigs] = useState({});
 
   // Step 2: Photos metadata and local blob cache
   // itemPhotosMap: { [itemId]: [{ _id, originalName, size, blobUrl, uploading }] }
@@ -622,6 +629,71 @@ export default function DonateWizard() {
       clearTimeout(timer);
     };
   }, [autoQuery, autocompleteState.field]);
+
+  // Debounced server duplicate check on Step 1 when name + batchNumber + expiryDate are filled (and after scan apply)
+  const dupSignature = items
+    .map((it) => `${String(it.name || '').trim()}|${String(it.batchNumber || '').trim()}|${String(it.expiryDate || '').trim()}`)
+    .join(';;');
+
+  useEffect(() => {
+    if (!dupWarningEnabled || activeStep !== 0) {
+      setServerDupWarnings({});
+      return undefined;
+    }
+
+    const readyPayload = [];
+    const indexMap = [];
+    items.forEach((it, idx) => {
+      const n = String(it.name || '').trim();
+      const b = String(it.batchNumber || '').trim();
+      const e = String(it.expiryDate || '').trim();
+      if (n.length >= 2 && b.length >= 1 && e.length >= 4) {
+        readyPayload.push({ name: n, batchNumber: b, expiry: e });
+        indexMap.push(idx);
+      }
+    });
+
+    if (readyPayload.length === 0) {
+      setServerDupWarnings({});
+      return undefined;
+    }
+
+    let active = true;
+    const timer = setTimeout(() => {
+      try {
+        Promise.resolve(
+          checkDonationDuplicates({
+            excludeDonationId: draftId || undefined,
+            items: readyPayload,
+          })
+        )
+          .then((res) => {
+            if (!active) return;
+            const nextWarnings = {};
+            const matches = res?.data?.matches || [];
+            matches.forEach((m, payloadIdx) => {
+              const origIdx = indexMap[payloadIdx];
+              if (origIdx !== undefined && m?.level) {
+                nextWarnings[origIdx] = m;
+              }
+            });
+            setServerDupWarnings(nextWarnings);
+          })
+          .catch(() => {
+            if (active) setServerDupWarnings({});
+          });
+      } catch (_mockMissingErr) {
+        if (active) setServerDupWarnings({});
+      }
+    }, 350);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [dupSignature, dupWarningEnabled, activeStep, draftId]);
+
+  const localDraftWarnings = dupWarningEnabled ? findLocalDraftDuplicates(items) : {};
 
   const handleOpenOcrForItem = (
     itemIndex,
@@ -1990,6 +2062,26 @@ export default function DonateWizard() {
                           />
                         </div>
                       </div>
+
+                      {dupWarningEnabled && (() => {
+                        const sig = `${index}:${String(item.name || '').trim()}|${String(item.batchNumber || '').trim()}|${String(item.expiryDate || '').trim()}`;
+                        const srv = serverDupWarnings[index] || null;
+                        const loc = localDraftWarnings[index] || null;
+                        const isDismissed = Boolean(dismissedDupSigs[sig]);
+                        const showSrv = srv && (srv.level === 'exact' || !isDismissed);
+                        const showLoc = loc && !isDismissed;
+                        if (!showSrv && !showLoc) return null;
+                        return (
+                          <DuplicateWarningNotice
+                            serverWarning={showSrv ? srv : null}
+                            localWarning={showLoc ? loc : null}
+                            onFocusDraftItem={(otherIdx) => setExpandedIndex(otherIdx)}
+                            onContinueAnyway={() =>
+                              setDismissedDupSigs((prev) => ({ ...prev, [sig]: true }))
+                            }
+                          />
+                        );
+                      })()}
                     </div>
                   )}
                 </Card>

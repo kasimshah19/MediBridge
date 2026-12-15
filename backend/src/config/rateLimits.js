@@ -147,6 +147,13 @@ export const medicineSuggestLimiter = createLimiter({
   customMessage: 'Too many autocomplete lookups. Please slow down your requests.',
 });
 
+// Donor early duplicate check: 60 per minute per user/IP
+export const duplicateCheckLimiter = createLimiter({
+  windowMs: 60 * 1000,
+  max: isProd ? 60 : 300,
+  customMessage: 'Too many duplicate checks. Please slow down your edits.',
+});
+
 export default {
   globalLimiter,
   authLimiter,
@@ -164,4 +171,6 @@ export default {
   riskLimiter,
   riskActionLimiter,
   forecastLimiter,
+  medicineSuggestLimiter,
+  duplicateCheckLimiter,
 };

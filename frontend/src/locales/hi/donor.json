@@ -524,7 +524,22 @@
       "storageLabel": "घरेलू भंडारण स्थिति",
       "storageHistoryLabel": "भंडारण इतिहास टिप्पणी (वैकल्पिक)",
       "storageHistoryPlaceholder": "उदा. नमी से दूर दवा अलमारी में रखा गया",
-      "rxLabel": "प्रिस्क्रिप्शन दवा (Rx)"
+      "rxLabel": "प्रिस्क्रिप्शन दवा (Rx)",
+      "duplicateWarning": {
+        "badges": {
+          "exact": "सटीक दोहराव चेतावनी",
+          "likely": "संभावित दोहराव",
+          "similar": "मिलती-जुलती दवा चेतावनी",
+          "inDraft": "इस ड्राफ़्ट में दोहराव"
+        },
+        "serverMessageWithCode": "आपने यह दवा पहले ही सबमिट की है ({{code}}, स्थिति {{status}})।",
+        "serverMessageDraft": "आपने यह दवा पहले से एक सक्रिय ड्राफ़्ट में जोड़ी है (स्थिति {{status}})।",
+        "exactSubmitRejectNote": "सटीक दोहराव: जब तक आप इसे हटाते नहीं या मौजूदा प्रविष्टि संपादित नहीं करते, सर्वर सबमिट करते समय इसे अस्वीकार कर देगा।",
+        "inDraftMessage": "इस ड्राफ़्ट में एक अन्य दवा कार्ड से मेल खाता है (मद #{{number}})।",
+        "editExisting": "मौजूदा संपादित करें",
+        "viewOtherCard": "मद #{{number}} पर जाएं",
+        "continueAnyway": "फिर भी जारी रखें"
+      }
     },
     "step2": {
       "guidelinesTitle": "फ़ोटो सत्यापन दिशानिर्देश:",

@@ -35,6 +35,7 @@ import { generateLabelsPdf } from '../services/pdf.service.js';
 import { assessAndSaveDonationRisk } from '../services/risk.service.js';
 import { sanitizePublicOrganizationSummary } from '../services/rating.service.js';
 import { stripRiskAndHashFields } from '../utils/phash.js';
+import { checkDonorDuplicates } from '../services/duplicateWarning.service.js';
 import {
   getMergedAliasMap,
   computeKeysForItem,
@@ -1377,6 +1378,26 @@ export const downloadLabelsPdf = async (req, res, next) => {
   }
 };
 
+/**
+ * POST /api/donations/duplicate-check
+ * Assistive donor-only early duplicate check against the same donor's non-cancelled items (last 12m).
+ * Does not mutate any records or replace the server-side DUPLICATE_ITEM submit authority.
+ */
+export const checkDuplicateWarnings = async (req, res, next) => {
+  try {
+    const donorId = req.user._id;
+    const { items = [], excludeDonationId = null } = req.body;
+    const result = await checkDonorDuplicates({
+      donorId,
+      items,
+      excludeDonationId,
+    });
+    return res.status(200).json(new ApiResponse(200, result, 'Duplicate check completed.'));
+  } catch (error) {
+    next(error);
+  }
+};
+
 export default {
   createDraftDonation,
   getMyDonations,
@@ -1392,4 +1413,5 @@ export default {
   respondToMoreInfo,
   getNearbyOrganizationsForDonation,
   downloadLabelsPdf,
+  checkDuplicateWarnings,
 };

@@ -267,4 +267,11 @@ flowchart LR
 2. **Smart Search (`"Including similar names"`):** Search `Crocin` in **NGO Find Medicines** or **My Donations** to find matching `Dolo 650mg` entries linked via active generic `paracetamol`, displaying the `"Including similar names"` `AssistHint` chip.
 3. **Admin Alias Dictionary (`/admin/names`):** Open **Medicine names** in the Admin sidebar, review `"Unmapped names"` counts, map an entry with a required review note, verify the audit trail entry, and download the CSV export.
 
+---
+
+## Demo 18 — AI Assist Pack Part 2 (Donor Early Duplicate Warnings)
+
+1. **Duplicate / Near-Duplicate Detection (`/donor/donate` Step 1):** Enter a medicine name, batch number (including 1-character typo or space/hyphen differences), and expiry month matching a previous non-cancelled donation from the same donor.
+2. **Amber Inline Banner & Action Links:** Show the amber inline warning displaying the matched `DON-...` code and status, **"Edit existing"** link, and **"Continue anyway"** button on `likely`/`similar` items (while `exact` duplicates warn that the server will reject at submission). Verify intra-draft duplicate card warnings appear immediately as well.
+
 AI assists, human decides.

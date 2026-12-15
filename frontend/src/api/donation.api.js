@@ -129,6 +129,14 @@ export const getNearbyOrganizationsForDonation = async (id, params = {}) => {
   return response.data;
 };
 
+/**
+ * Early assistive check against the signed-in donor's own non-cancelled items (last 12 months).
+ */
+export const checkDonationDuplicates = async (data) => {
+  const response = await api.post('/donations/duplicate-check', data);
+  return response.data;
+};
+
 export default {
   createDraftDonation,
   getMyDonations,
@@ -143,5 +151,6 @@ export default {
   cancelDonation,
   respondToClarification,
   getNearbyOrganizationsForDonation,
+  checkDonationDuplicates,
 };
 

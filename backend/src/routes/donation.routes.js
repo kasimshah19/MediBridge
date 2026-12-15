@@ -4,6 +4,8 @@ import { protect } from '../middleware/auth.middleware.js';
 import { authorizeRoles } from '../middleware/role.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { uploadPhotoMiddleware } from '../middleware/upload.middleware.js';
+import { requireFeature } from '../middleware/featureFlag.middleware.js';
+import { duplicateCheckLimiter } from '../config/rateLimits.js';
 import {
   createDraftDonation,
   getMyDonations,
@@ -19,12 +21,14 @@ import {
   respondToMoreInfo,
   getNearbyOrganizationsForDonation,
   downloadLabelsPdf,
+  checkDuplicateWarnings,
 } from '../controllers/donation.controller.js';
 import {
   createDonationSchema,
   updateDonationSchema,
   submitDonationSchema,
   cancelDonationSchema,
+  duplicateCheckSchema,
 } from '../validators/donation.validator.js';
 import { myDonationsQuerySchema } from '../validators/listQuery.validator.js';
 import { donationNearbyQuerySchema } from '../validators/matching.validator.js';
@@ -64,6 +68,15 @@ router.get(
   authorizeRoles(ROLES.DONOR),
   validate(myDonationsQuerySchema, 'query'),
   getMyDonations
+);
+router.post(
+  '/duplicate-check',
+  requireFeature('dupWarning'),
+  duplicateCheckLimiter,
+  protect,
+  authorizeRoles(ROLES.DONOR),
+  validate(duplicateCheckSchema),
+  checkDuplicateWarnings
 );
 
 // 2. Streaming photo (Allowed for owner donor, admin, or approved pharmacist - authorization verified inside controller)
