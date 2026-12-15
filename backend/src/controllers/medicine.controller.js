@@ -6,37 +6,58 @@ import ApiResponse from '../utils/ApiResponse.js';
 import { ROLES, APPROVAL_STATUS, MEDICINE_STATUS } from '../config/constants.js';
 import { buildVerifyUrl, generateQrSvg, generateQrPng } from '../services/qr.service.js';
 import { decorateMedicine } from '../services/expiry.service.js';
+import env from '../config/env.js';
+import { getMergedAliasMap, resolveMedicineWithAliases } from '../services/nameAlias.service.js';
+import { normalizeName, similarity } from '../utils/medicineNames.js';
 
 /**
  * GET /api/medicines/suggest?q=
  * Donor-only autocomplete returning up to 8 distinct names and manufacturers
  * from previously pharmacist-approved medicines (no PII, never auto-applied).
+ * When FEATURE_NAME_NORMALIZATION is enabled, also includes canonical/did-you-mean assistive hints.
  */
 export const suggestMedicines = async (req, res, next) => {
   try {
     const rawQ = String(req.validatedQuery?.q ?? req.query?.q ?? '').trim();
+    const normEnabled = Boolean(env.FEATURE_NAME_NORMALIZATION);
     if (rawQ.length < 1) {
       return res.status(200).json(
-        new ApiResponse(200, { names: [], manufacturers: [] }, 'Suggestions loaded.')
+        new ApiResponse(
+          200,
+          {
+            names: [],
+            manufacturers: [],
+            ...(normEnabled ? { didYouMean: null, canonicalSuggestion: null } : {}),
+          },
+          'Suggestions loaded.'
+        )
       );
     }
 
     const escaped = rawQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const regex = new RegExp(escaped, 'i');
+    const normQ = normalizeName(rawQ);
+    const prefixRegex = normQ
+      ? new RegExp(`^${normQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
+      : null;
+
     const approvedStatuses = [
       MEDICINE_STATUS.APPROVED,
       MEDICINE_STATUS.RESERVED,
       MEDICINE_STATUS.TRANSFERRED,
     ];
 
-    const [nameAgg, mfrAgg] = await Promise.all([
+    const nameMatchQuery = {
+      status: { $in: approvedStatuses },
+      $or: [
+        { name: { $regex: regex } },
+        ...(prefixRegex ? [{ medicineKey: prefixRegex }, { genericKey: prefixRegex }] : []),
+      ],
+    };
+
+    const [nameAgg, mfrAgg, candidateAgg] = await Promise.all([
       Medicine.aggregate([
-        {
-          $match: {
-            status: { $in: approvedStatuses },
-            name: { $regex: regex },
-          },
-        },
+        { $match: nameMatchQuery },
         {
           $group: {
             _id: { $toLower: { $trim: { input: '$name' } } },
@@ -66,14 +87,89 @@ export const suggestMedicines = async (req, res, next) => {
         { $limit: 8 },
         { $project: { _id: 0, value: '$label' } },
       ]),
+      normEnabled
+        ? Medicine.aggregate([
+            { $match: { status: { $in: approvedStatuses } } },
+            {
+              $group: {
+                _id: { $ifNull: ['$medicineKey', '$nameLower'] },
+                label: { $first: '$name' },
+                genericKey: { $first: '$genericKey' },
+              },
+            },
+            { $limit: 200 },
+          ])
+        : Promise.resolve([]),
     ]);
+
+    const directNames = nameAgg.map((entry) => entry.value).filter(Boolean).slice(0, 8);
+    let didYouMean = null;
+    let canonicalSuggestion = null;
+
+    if (normEnabled) {
+      const aliasMap = await getMergedAliasMap();
+      const knownEntries = candidateAgg.map((c) => ({
+        canonicalKey: c._id,
+        displayName: c.label,
+        genericKey: c.genericKey || null,
+      }));
+
+      const resolved = await resolveMedicineWithAliases(rawQ, { knownEntries });
+      if (resolved?.genericKey && (resolved.matchedBy === 'brand_map' || resolved.matchedBy === 'alias')) {
+        canonicalSuggestion = {
+          displayName: resolved.displayName,
+          canonicalKey: resolved.canonicalKey,
+          genericKey: resolved.genericKey,
+          matchedBy: resolved.matchedBy,
+        };
+      }
+
+      // If no direct hits or resolver found a 0.80..0.88 match, surface conservative didYouMean
+      if (resolved?.didYouMean) {
+        didYouMean = resolved.didYouMean;
+      } else if (directNames.length === 0 && normQ.length >= 3) {
+        // Also check alias keys + approved medicine pool
+        let best = null;
+        let bestScore = 0;
+        for (const cand of knownEntries) {
+          const s = similarity(normQ, cand.canonicalKey || cand.displayName);
+          if (s >= 0.80 && s > bestScore) {
+            bestScore = s;
+            best = {
+              canonicalKey: cand.canonicalKey,
+              displayName: cand.displayName,
+              genericKey: cand.genericKey || null,
+              confidence: Number(s.toFixed(3)),
+            };
+          }
+        }
+        if (best) didYouMean = best;
+      }
+
+      // Also include canonical/curated active alias matches into names if needed (< 8)
+      if (directNames.length < 8 && normQ) {
+        for (const entry of aliasMap.values()) {
+          if (directNames.length >= 8) break;
+          if (
+            entry.aliasKey.startsWith(normQ) ||
+            (entry.genericKey && entry.genericKey.startsWith(normQ))
+          ) {
+            const label = entry.displayName;
+            if (label && !directNames.some((n) => n.toLowerCase() === label.toLowerCase())) {
+              directNames.push(label);
+            }
+          }
+        }
+      }
+    }
 
     return res.status(200).json(
       new ApiResponse(
         200,
         {
-          names: nameAgg.map((entry) => entry.value).filter(Boolean).slice(0, 8),
+          names: directNames.slice(0, 8),
           manufacturers: mfrAgg.map((entry) => entry.value).filter(Boolean).slice(0, 8),
+          ...(normEnabled ? { didYouMean, canonicalSuggestion } : {}),
         },
         'Suggestions loaded.'
       )

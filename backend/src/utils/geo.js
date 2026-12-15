@@ -1,5 +1,6 @@
 import { calendarDaysBetweenIST } from './dates.js';
 import { REQUIREMENT_URGENCY } from '../config/constants.js';
+import { normalizeName, resolveName } from './medicineNames.js';
 
 /**
  * Calculates great-circle distance between two geographic coordinates using the Haversine formula.
@@ -79,21 +80,39 @@ export const isWithinIndia = (lat, lng) => {
 };
 
 /**
- * Normalizes medicine names by stripping dosage strengths (e.g. "500mg", "650 mg", "10ml")
- * and punctuation to ensure robust matching against requirements.
+ * Normalizes medicine names using the shared medicineNames pure library.
  *
  * @param {string} name
  * @returns {string}
  */
 export const normalizeMedicineName = (name = '') => {
-  if (!name || typeof name !== 'string') return '';
-  return name
-    .toLowerCase()
-    .replace(/\b\d+(\.\d+)?\s*(mg|g|mcg|ml|l|iu|%)\b/gi, '')
-    .replace(/\b(tablets?|capsules?|vials?|pills?|injections?|suspension)\b/gi, '')
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return normalizeName(name, {
+    keepWords: [
+      'syrup',
+      'syp',
+      'tab',
+      'tabs',
+      'cap',
+      'caps',
+      'susp',
+      'inj',
+      'drop',
+      'drops',
+      'oint',
+      'ointment',
+      'cream',
+      'gel',
+      'lotion',
+      'powder',
+      'sachet',
+      'sachets',
+      'spray',
+      'inhaler',
+      'ip',
+      'bp',
+      'usp',
+    ],
+  });
 };
 
 /**
@@ -121,12 +140,13 @@ const getTokens = (str) => {
  * @param {number} [options.distanceKm=0]
  * @param {number} [options.maxRadiusKm=20]
  * @param {Date} [options.now=new Date()]
+ * @param {Map|Object|null} [options.aliasMap=null]
  * @returns {{ score: number, reasons: string[] }}
  */
 export const scoreMatch = (
   item = {},
   requirement = null,
-  { distanceKm = 0, maxRadiusKm = 20, now = new Date() } = {}
+  { distanceKm = 0, maxRadiusKm = 20, now = new Date(), aliasMap = null } = {}
 ) => {
   let score = 0;
   const reasons = [];
@@ -135,20 +155,37 @@ export const scoreMatch = (
 
   // 1. Name Matching (up to 50 pts)
   if (requirement) {
-    const itemNameNorm = normalizeMedicineName(item.name);
-    const itemGenericNorm = normalizeMedicineName(item.genericName || '');
-    const reqNameNorm = normalizeMedicineName(requirement.medicineName);
-    const reqGenericNorm = normalizeMedicineName(requirement.genericName || '');
+    const itemNameNorm = item.medicineKey || normalizeMedicineName(item.name);
+    const itemGenericNorm = item.genericKey || normalizeMedicineName(item.genericName || '');
+    const reqNameNorm = requirement.medicineKey || normalizeMedicineName(requirement.medicineName);
+    const reqGenericNorm =
+      requirement.genericKey || normalizeMedicineName(requirement.genericName || '');
 
-    const isExactName =
-      (itemNameNorm && reqNameNorm && itemNameNorm === reqNameNorm) ||
-      (itemGenericNorm && reqGenericNorm && itemGenericNorm === reqGenericNorm) ||
-      (itemNameNorm && reqGenericNorm && itemNameNorm === reqGenericNorm) ||
-      (itemGenericNorm && reqNameNorm && itemGenericNorm === reqNameNorm);
+    const itemResolved = aliasMap ? resolveName(item.name || '', aliasMap) : null;
+    const reqResolved = aliasMap ? resolveName(requirement.medicineName || '', aliasMap) : null;
+    const resolvedItemGen =
+      itemGenericNorm ||
+      (itemResolved && itemResolved.matchedBy !== 'fuzzy' ? itemResolved.genericKey : null);
+    const resolvedReqGen =
+      reqGenericNorm ||
+      (reqResolved && reqResolved.matchedBy !== 'fuzzy' ? reqResolved.genericKey : null);
 
-    if (isExactName) {
+    const isExactDirect = itemNameNorm && reqNameNorm && itemNameNorm === reqNameNorm;
+    const isExactGeneric =
+      (resolvedItemGen && resolvedReqGen && resolvedItemGen === resolvedReqGen) ||
+      (itemNameNorm && resolvedReqGen && itemNameNorm === resolvedReqGen) ||
+      (resolvedItemGen && reqNameNorm && resolvedItemGen === reqNameNorm);
+
+    if (isExactDirect) {
       score += 50;
       reasons.push(`Exact match: ${requirement.medicineName}`);
+    } else if (isExactGeneric) {
+      const genericLabel =
+        resolvedItemGen || resolvedReqGen || requirement.genericName || item.genericName;
+      score += 48;
+      reasons.push(
+        `Same active ingredient: ${String(genericLabel).charAt(0).toUpperCase() + String(genericLabel).slice(1)}`
+      );
     } else {
       // Token overlap
       const itemTokens = new Set([...getTokens(item.name), ...getTokens(item.genericName || '')]);

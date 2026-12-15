@@ -1334,5 +1334,82 @@
       "verificationNotesPlaceholder": "e.g., Confirmed desk phone call with municipal ward officer",
       "openingHoursPlaceholder": "e.g., 09:00 - 18:00 Mon-Sat"
     }
+  },
+  "names": {
+    "pageTitle": "Medicine Names & Aliases",
+    "title": "Medicine Names & Aliases",
+    "subtitle": "Manage brand-to-generic mappings and inspect frequent unmapped names. Changes apply to search, matching suggestions, and demand grouping.",
+    "assistLabel": "Reference dictionary",
+    "curatedNotice": "Includes {{count}} conservative starter brand-to-generic mappings plus admin-approved entries. Automated hints never invent or approve items automatically.",
+    "countsActive": "{{count}} active admin aliases",
+    "countsInactive": "{{count}} disabled",
+    "disabledTitle": "Medicine Name Normalization Disabled",
+    "disabledDesc": "This assistive feature is currently turned off by platform configuration.",
+    "tabs": {
+      "aliases": "Aliases",
+      "unmapped": "Unmapped names",
+      "audit": "Audit history"
+    },
+    "actions": {
+      "addAlias": "Add alias",
+      "exportCsv": "Export CSV",
+      "edit": "Edit",
+      "enable": "Enable",
+      "disable": "Disable",
+      "mapToGeneric": "Map alias"
+    },
+    "searchPlaceholder": "Search alias, canonical or generic key...",
+    "statusFilterAria": "Filter aliases by status",
+    "statusAll": "All statuses",
+    "statusActive": "Active",
+    "statusInactive": "Inactive",
+    "loading": "Loading medicine name dictionary...",
+    "emptyAliasesTitle": "No admin-curated aliases yet",
+    "emptyAliasesDesc": "Conservative starter mappings remain active. Add an admin alias or inspect unmapped names to curate new brand-to-generic links.",
+    "emptyUnmappedTitle": "No unmapped medicine names found",
+    "emptyUnmappedDesc": "Unmapped names appear here with frequency counts only when donations or requirements use names without an active generic mapping.",
+    "emptyAuditTitle": "No alias changes recorded yet",
+    "emptyAuditDesc": "Adding, editing, or disabling a curated alias records an entry here.",
+    "columns": {
+      "aliasKey": "Alias Key",
+      "displayName": "Display Name",
+      "genericKey": "Generic Ingredient",
+      "source": "Source",
+      "status": "Status",
+      "note": "Review Note",
+      "actions": "Actions",
+      "nameKey": "Normalized Key",
+      "sampleLabel": "Example Label",
+      "totalCount": "Occurrences"
+    },
+    "none": "—",
+    "modal": {
+      "addTitle": "Add Medicine Name Alias",
+      "editTitle": "Edit Medicine Name Alias",
+      "aliasKeyLabel": "Alias / Brand Key *",
+      "aliasKeyPlaceholder": "e.g. dolo 650",
+      "canonicalKeyLabel": "Canonical Key *",
+      "canonicalKeyPlaceholder": "e.g. dolo",
+      "genericKeyLabel": "Generic Active Ingredient (Optional)",
+      "genericKeyPlaceholder": "e.g. paracetamol",
+      "displayNameLabel": "Standard Display Name *",
+      "displayNamePlaceholder": "e.g. Paracetamol (Dolo)",
+      "noteLabel": "Pharmacist / Admin Review Note (Required) *",
+      "notePlaceholder": "Reference reason for mapping or changing this alias..."
+    },
+    "toggleModalTitle": "Update Alias Status",
+    "toggleModalDesc": "Provide a required review note before toggling active status for \"{{key}}\".",
+    "toastCreated": "Medicine name alias added.",
+    "toastUpdated": "Medicine name alias updated.",
+    "toastEnabled": "Alias enabled.",
+    "toastDisabled": "Alias disabled.",
+    "toastExported": "Alias CSV exported.",
+    "errors": {
+      "loadFailed": "Failed to load medicine name dictionary.",
+      "noteRequired": "A review note of at least 3 characters is required.",
+      "saveFailed": "Could not save alias.",
+      "toggleFailed": "Could not change alias status.",
+      "exportFailed": "Could not export aliases CSV."
+    }
   }
 }

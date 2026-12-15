@@ -37,6 +37,11 @@ import {
   getDaysLeft,
 } from './expiry.service.js';
 import { screenMedicine } from './screening.service.js';
+import {
+  buildSmartMedicineQuery,
+  getCappedMedicineCandidatePool,
+  buildIndexedMedicineMatchOr,
+} from './nameAlias.service.js';
 
 /**
  * ════════════════════════════════════════════════════════════════════
@@ -974,9 +979,44 @@ export const getVerificationQueue = async ({
     };
   }
 
-  // Search by donationCode
+  // Search by donationCode (and smart medicine name match when FEATURE_NAME_NORMALIZATION is active)
+  let searchAssist = null;
   if (search && search.trim()) {
-    baseQuery.donationCode = new RegExp(search.trim(), 'i');
+    const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchRegex = new RegExp(escaped, 'i');
+    if (env.FEATURE_NAME_NORMALIZATION) {
+      const pool = await getCappedMedicineCandidatePool({});
+      const smart = await buildSmartMedicineQuery(search, pool);
+      const medOr = buildIndexedMedicineMatchOr(smart);
+      const matchingMeds = await Medicine.find({ $or: medOr }).select('donationId name genericName').lean();
+      const matchedDonationIds = matchingMeds.map((m) => m.donationId);
+      const matchedLabels = [];
+      const anyNonLiteral = matchingMeds.some((m) => {
+        const nonLit = !searchRegex.test(m.name || '') && !searchRegex.test(m.genericName || '');
+        if (nonLit && m.name && !matchedLabels.includes(m.name)) {
+          matchedLabels.push(m.name);
+        }
+        return nonLit;
+      });
+      searchAssist = {
+        includingSimilarNames: anyNonLiteral || smart.includingSimilarNames,
+        matchedViaGeneric: smart.matchedViaGeneric,
+        matchedTerms: Array.from(
+          new Set([...(smart.similarTerms || []), ...matchedLabels])
+        ).slice(0, 6),
+        didYouMean: smart.didYouMean,
+      };
+      baseQuery.$and = [
+        {
+          $or: [
+            { donationCode: searchRegex },
+            ...(matchedDonationIds.length > 0 ? [{ _id: { $in: matchedDonationIds } }] : []),
+          ],
+        },
+      ];
+    } else {
+      baseQuery.donationCode = searchRegex;
+    }
   }
 
   // Filter for flagged donations needing extra attention (medium/high risk)
@@ -1152,6 +1192,7 @@ export const getVerificationQueue = async ({
       all: allCount,
       flagged: flaggedCount,
     },
+    searchAssist,
   };
 };
 

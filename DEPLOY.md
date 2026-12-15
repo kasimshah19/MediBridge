@@ -172,4 +172,11 @@ Render free/starter tier spins down after 15 minutes of inactivity:
 2. **Graceful User Experience**:
    The MediBridge frontend includes built-in Axios interceptors and a `ServerWakingBanner` component that automatically detects 502/503/504 cold starts, shows an animated waking banner, and auto-retries requests every 5 seconds until the server responds.
 
+---
+
+## 8. AI Assist Pack Operations & One-Time Backfills
+
+- **Part 1 Name Normalization Backfill:** When upgrading an environment with existing `Medicine` or `Request` records, run `npm --prefix backend run backfill:medicine-keys` (idempotent) to populate `medicineKey` and `genericKey` indexes. Sync the mirrored pure library before frontend builds with `npm --prefix frontend run sync:medicine-names`.
+- **Per-Feature Emergency Disable:** Any assistive feature can be toggled off via Render environment variables (e.g., `FEATURE_NAME_NORMALIZATION=false`), immediately returning `404` on its endpoints and hiding its UI controls without affecting core workflows.
+
 AI assists, human decides.

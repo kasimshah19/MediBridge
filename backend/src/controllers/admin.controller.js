@@ -25,6 +25,12 @@ import {
 } from '../services/email.service.js';
 import { sanitizeCsvCell } from '../services/report.service.js';
 import recordAuditLog from '../services/audit.service.js';
+import env from '../config/env.js';
+import {
+  buildSmartMedicineQuery,
+  getCappedMedicineCandidatePool,
+  buildIndexedMedicineMatchOr,
+} from '../services/nameAlias.service.js';
 import {
   ORG_STATUS,
   ROLES,
@@ -642,7 +648,39 @@ export const getAdminRequirements = asyncHandler(async (req, res) => {
   const query = {};
   if (status && status !== 'all') query.status = status;
   if (urgency && urgency !== 'all') query.urgency = urgency;
-  if (search) query.medicineName = { $regex: search, $options: 'i' };
+  let reqSearchAssist = null;
+  if (search && String(search).trim()) {
+    const escaped = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(escaped, 'i');
+    if (env.FEATURE_NAME_NORMALIZATION) {
+      const poolRows = await Request.aggregate([
+        { $group: { _id: { $ifNull: ['$medicineKey', '$medicineNameLower'] }, name: { $first: '$medicineName' } } },
+        { $limit: 200 },
+      ]);
+      const pool = poolRows.map((r) => r.name || r._id).filter(Boolean);
+      const smart = await buildSmartMedicineQuery(search, pool);
+      const orClauses = [{ medicineName: regex }, { genericName: regex }];
+      if (smart.expandedKeys.length > 0) {
+        orClauses.push({ medicineKey: { $in: smart.expandedKeys } });
+        orClauses.push({ genericKey: { $in: smart.expandedKeys } });
+        orClauses.push({ medicineNameLower: { $in: smart.expandedKeys } });
+      }
+      if (smart.prefixRegex) {
+        orClauses.push({ medicineKey: smart.prefixRegex });
+        orClauses.push({ genericKey: smart.prefixRegex });
+        orClauses.push({ medicineNameLower: smart.prefixRegex });
+      }
+      query.$or = orClauses;
+      reqSearchAssist = {
+        includingSimilarNames: smart.includingSimilarNames,
+        matchedViaGeneric: smart.matchedViaGeneric,
+        matchedTerms: (smart.similarTerms || []).slice(0, 6),
+        didYouMean: smart.didYouMean,
+      };
+    } else {
+      query.medicineName = { $regex: search, $options: 'i' };
+    }
+  }
 
   const pageNum = parseInt(page, 10) || 1;
   const limitNum = Math.min(parseInt(limit, 10) || 15, 50);
@@ -669,6 +707,7 @@ export const getAdminRequirements = asyncHandler(async (req, res) => {
           total,
           pages: Math.ceil(total / limitNum),
         },
+        searchAssist: reqSearchAssist,
       },
       'Admin requirements list retrieved.'
     )
@@ -1229,6 +1268,7 @@ export const getAdminDonations = asyncHandler(async (req, res) => {
     filter.createdAt = dateRange;
   }
 
+  let searchAssist = null;
   if (search && String(search).trim()) {
     const escaped = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const searchRegex = new RegExp(escaped, 'i');
@@ -1240,10 +1280,40 @@ export const getAdminDonations = asyncHandler(async (req, res) => {
       })
       .map((u) => u._id);
 
-    filter.$or = [
-      { donationCode: searchRegex },
-      ...(firstNameMatchedIds.length > 0 ? [{ donorId: { $in: firstNameMatchedIds } }] : []),
-    ];
+    if (env.FEATURE_NAME_NORMALIZATION) {
+      const pool = await getCappedMedicineCandidatePool({});
+      const smart = await buildSmartMedicineQuery(search, pool);
+      const medOr = buildIndexedMedicineMatchOr(smart);
+      const matchingMeds = await Medicine.find({ $or: medOr }).select('donationId name genericName').lean();
+      const matchedDonationIds = matchingMeds.map((m) => m.donationId);
+      const matchedLabels = [];
+      const anyNonLiteral = matchingMeds.some((m) => {
+        const nonLit = !searchRegex.test(m.name || '') && !searchRegex.test(m.genericName || '');
+        if (nonLit && m.name && !matchedLabels.includes(m.name)) {
+          matchedLabels.push(m.name);
+        }
+        return nonLit;
+      });
+      searchAssist = {
+        includingSimilarNames: anyNonLiteral || smart.includingSimilarNames,
+        matchedViaGeneric: smart.matchedViaGeneric,
+        matchedTerms: Array.from(
+          new Set([...(smart.similarTerms || []), ...matchedLabels])
+        ).slice(0, 6),
+        didYouMean: smart.didYouMean,
+      };
+
+      filter.$or = [
+        { donationCode: searchRegex },
+        ...(firstNameMatchedIds.length > 0 ? [{ donorId: { $in: firstNameMatchedIds } }] : []),
+        ...(matchedDonationIds.length > 0 ? [{ _id: { $in: matchedDonationIds } }] : []),
+      ];
+    } else {
+      filter.$or = [
+        { donationCode: searchRegex },
+        ...(firstNameMatchedIds.length > 0 ? [{ donorId: { $in: firstNameMatchedIds } }] : []),
+      ];
+    }
   }
 
   const now = new Date();
@@ -1307,6 +1377,7 @@ export const getAdminDonations = asyncHandler(async (req, res) => {
           approved: approvedCount,
           completed: completedCount,
         },
+        searchAssist,
       },
       'Admin donations retrieved successfully.'
     )

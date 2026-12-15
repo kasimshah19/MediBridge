@@ -40,6 +40,20 @@ const requestSchema = new mongoose.Schema(
       trim: true,
       index: true,
     },
+    medicineKey: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: null,
+      index: true,
+    },
+    genericKey: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: null,
+      index: true,
+    },
     quantityNeeded: {
       type: Number,
       required: true,
@@ -117,11 +131,18 @@ const requestSchema = new mongoose.Schema(
   }
 );
 
-// Auto-populate normalized medicineNameLower before validation/saving
+// Auto-populate normalized medicineNameLower, medicineKey & genericKey before validation/saving
 requestSchema.pre('validate', function () {
   if (this.medicineName) {
-    this.medicineNameLower =
-      normalizeMedicineName(this.medicineName) || this.medicineName.toLowerCase().trim();
+    const norm = normalizeMedicineName(this.medicineName) || this.medicineName.toLowerCase().trim();
+    this.medicineNameLower = norm;
+    if (!this.medicineKey) {
+      this.medicineKey = norm;
+    }
+  }
+  if (this.genericName && !this.genericKey) {
+    const gNorm = normalizeMedicineName(this.genericName);
+    if (gNorm) this.genericKey = gNorm;
   }
 });
 
@@ -129,6 +150,8 @@ requestSchema.pre('validate', function () {
 requestSchema.index({ organizationId: 1, status: 1 });
 requestSchema.index({ organizationId: 1, createdAt: 1 });
 requestSchema.index({ createdAt: 1, medicineNameLower: 1 });
+requestSchema.index({ organizationId: 1, status: 1, medicineKey: 1 });
+requestSchema.index({ organizationId: 1, status: 1, genericKey: 1 });
 requestSchema.index({ status: 1, urgency: 1, neededBy: 1 });
 
 const Request = mongoose.models.Request || mongoose.model('Request', requestSchema);

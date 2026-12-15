@@ -20,6 +20,7 @@ import Rating from '../models/Rating.js';
 import AbuseReport from '../models/AbuseReport.js';
 import DisposalPoint from '../models/DisposalPoint.js';
 import DisposalRecord from '../models/DisposalRecord.js';
+import NameAlias from '../models/NameAlias.js';
 
 const models = [
   User,
@@ -44,6 +45,7 @@ const models = [
   AbuseReport,
   DisposalPoint,
   DisposalRecord,
+  NameAlias,
 ];
 
 /**

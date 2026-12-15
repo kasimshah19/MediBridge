@@ -26,6 +26,7 @@ import {
   Boxes,
   Flag,
   Recycle,
+  BookOpen,
 } from 'lucide-react';
 import { useAuth, getDashboardPathForUser } from '../../context/AuthContext';
 import { useFeatureEnabled } from '../../hooks/usePublicConfig';
@@ -37,6 +38,7 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
   const { t } = useTranslation('common');
   const { user, logout } = useAuth();
   const { enabled: inventoryEnabled } = useFeatureEnabled('inventory');
+  const { enabled: nameNormEnabled } = useFeatureEnabled('nameNormalization');
   const location = useLocation();
 
   if (!user) return null;
@@ -85,6 +87,9 @@ export default function Sidebar({ mobileOpen = false, onCloseMobile = () => {} }
       { name: t('nav.disposalPoints'), path: '/admin/disposal-points', icon: Recycle, active: location.pathname.startsWith('/admin/disposal') },
       ...(inventoryEnabled
         ? [{ name: t('nav.inventoryOverview'), path: '/admin/inventory', icon: Boxes, active: location.pathname.startsWith('/admin/inventory') }]
+        : []),
+      ...(nameNormEnabled
+        ? [{ name: t('nav.medicineNames'), path: '/admin/names', icon: BookOpen, active: location.pathname.startsWith('/admin/names') }]
         : []),
       { name: t('nav.auditLog'), path: '/admin/audit', icon: ShieldAlert, active: location.pathname.startsWith('/admin/audit') }
     );

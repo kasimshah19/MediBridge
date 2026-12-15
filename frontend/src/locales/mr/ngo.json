@@ -117,6 +117,7 @@
     "createModalTitle": "औषध गरज नोंदवा",
     "medNameLabel": "औषधाचे नाव *",
     "medNamePlaceholder": "उदा. Paracetamol 500mg, Amoxicillin...",
+    "suggestedNamesAria": "सुचवलेली औषध नावे",
     "genericNameLabel": "जेनेरिक नाव (ऐच्छिक)",
     "genericNamePlaceholder": "उदा. Acetaminophen, Amoxicillin Trihydrate...",
     "qtyNeededLabel": "आवश्यक प्रमाण *",

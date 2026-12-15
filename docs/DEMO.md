@@ -259,4 +259,12 @@ flowchart LR
 1. **Feature Flag Parity (`/api/public/config`):** Inspect the `features` object in `GET /api/public/config` showing all 11 AI Assist toggles enabled by default (`nameNormalization`, `dupWarning`, `pharmacistAssist`, `imageQuality`, `matchRanking`, `routingSuggestions`, `anomalyAlerts`, `labelLang`, `categories`, `helpAssistant`, `photoCompare`).
 2. **Honest Human-First Labeling (`AssistHint`):** Show that every assistive element uses standardized `"Suggestion"` / `"Hint"` badges with the disclaimer *"Automated hint. It can be wrong. A person always decides."* — never modifying screening rules, checklists, or safety decisions.
 
+---
+
+## Demo 17 — AI Assist Pack Part 1 (Name Normalization, Smart Search & Admin Aliases)
+
+1. **Typo & Generic Suggest (Donor / NGO):** In **Donate Medicines** or **NGO Requirements**, type a minor typo (`Percetamol`) to see the non-auto-applied **"Did you mean Paracetamol?"** button, or type `Dolo` to see the advisory `Same active ingredient: paracetamol` badge.
+2. **Smart Search (`"Including similar names"`):** Search `Crocin` in **NGO Find Medicines** or **My Donations** to find matching `Dolo 650mg` entries linked via active generic `paracetamol`, displaying the `"Including similar names"` `AssistHint` chip.
+3. **Admin Alias Dictionary (`/admin/names`):** Open **Medicine names** in the Admin sidebar, review `"Unmapped names"` counts, map an entry with a required review note, verify the audit trail entry, and download the CSV export.
+
 AI assists, human decides.

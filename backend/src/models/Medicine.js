@@ -81,6 +81,20 @@ const medicineSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    medicineKey: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: null,
+      index: true,
+    },
+    genericKey: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: null,
+      index: true,
+    },
     manufacturer: {
       type: String,
       trim: true,
@@ -330,11 +344,19 @@ const medicineSchema = new mongoose.Schema(
   }
 );
 
-// Pre-save to ensure nameLower & nameNormalized are always synced
+// Pre-save to ensure nameLower, nameNormalized, medicineKey & genericKey are synced
 medicineSchema.pre('save', function () {
   if (this.name) {
     this.nameLower = this.name.toLowerCase().trim();
-    this.nameNormalized = normalizeMedicineName(this.name) || this.nameLower;
+    const norm = normalizeMedicineName(this.name) || this.nameLower;
+    this.nameNormalized = norm;
+    if (!this.medicineKey) {
+      this.medicineKey = norm;
+    }
+  }
+  if (this.genericName && !this.genericKey) {
+    const gNorm = normalizeMedicineName(this.genericName);
+    if (gNorm) this.genericKey = gNorm;
   }
   if (this.batchNumber) {
     this.batchNumber = this.batchNumber.toUpperCase().trim();
@@ -349,6 +371,8 @@ medicineSchema.index({ priority: 1, status: 1 });
 medicineSchema.index({ 'photos.phashChunks': 1, donorId: 1 });
 medicineSchema.index({ nameLower: 1, batchNumber: 1, expiryDate: 1, createdAt: -1 });
 medicineSchema.index({ status: 1, updatedAt: 1, nameNormalized: 1 });
+medicineSchema.index({ status: 1, medicineKey: 1 });
+medicineSchema.index({ status: 1, genericKey: 1 });
 medicineSchema.index({ status: 1, disposalReminderSentAt: 1, updatedAt: 1 });
 
 const Medicine = mongoose.models.Medicine || mongoose.model('Medicine', medicineSchema);

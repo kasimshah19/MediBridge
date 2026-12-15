@@ -83,6 +83,22 @@ import {
   adminUpdateDisposalPointSchema,
 } from '../validators/disposal.validator.js';
 import {
+  adminNameAliasesQuerySchema,
+  adminUnmappedNamesQuerySchema,
+  createNameAliasSchema,
+  updateNameAliasSchema,
+  toggleNameAliasStatusSchema,
+} from '../validators/nameAlias.validator.js';
+import {
+  getAdminNameAliases,
+  postAdminNameAlias,
+  patchAdminNameAlias,
+  patchAdminNameAliasStatus,
+  getAdminUnmappedNames,
+  getAdminNameAliasAudit,
+  exportAdminNameAliasesCsv,
+} from '../controllers/nameAlias.controller.js';
+import {
   getAdminDisposalPoints,
   getDisposalSummary,
   patchAdminDisposalPoint,
@@ -253,6 +269,48 @@ router.get(
   forecastLimiter,
   validate(adminForecastExportQuerySchema, 'query'),
   exportAdminForecastCsv
+);
+
+// AI Assist Pack Part 1 — Medicine Name Normalization & Alias Dictionary (admin-curated only)
+router.get(
+  '/name-aliases',
+  requireFeature('nameNormalization'),
+  validate(adminNameAliasesQuerySchema, 'query'),
+  getAdminNameAliases
+);
+router.get(
+  '/name-aliases/unmapped',
+  requireFeature('nameNormalization'),
+  validate(adminUnmappedNamesQuerySchema, 'query'),
+  getAdminUnmappedNames
+);
+router.get(
+  '/name-aliases/audit',
+  requireFeature('nameNormalization'),
+  getAdminNameAliasAudit
+);
+router.get(
+  '/name-aliases/export.csv',
+  requireFeature('nameNormalization'),
+  exportAdminNameAliasesCsv
+);
+router.post(
+  '/name-aliases',
+  requireFeature('nameNormalization'),
+  validate(createNameAliasSchema),
+  postAdminNameAlias
+);
+router.patch(
+  '/name-aliases/:id',
+  requireFeature('nameNormalization'),
+  validate(updateNameAliasSchema),
+  patchAdminNameAlias
+);
+router.patch(
+  '/name-aliases/:id/status',
+  requireFeature('nameNormalization'),
+  validate(toggleNameAliasStatusSchema),
+  patchAdminNameAliasStatus
 );
 
 export default router;

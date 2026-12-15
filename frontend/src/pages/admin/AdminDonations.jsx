@@ -19,6 +19,7 @@ import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
 import Drawer from '../../components/ui/Drawer';
 import StatusBadge from '../../components/common/StatusBadge';
+import SearchAssistChip from '../../components/ui/SearchAssistChip';
 import { getAdminDonations, getAdminDonationById } from '../../api/admin.api';
 import { useDebounce } from '../../hooks/useDebounce';
 import usePageMeta from '../../hooks/usePageMeta';
@@ -46,6 +47,7 @@ export default function AdminDonations() {
   const [donations, setDonations] = useState([]);
   const [counts, setCounts] = useState({});
   const [pagination, setPagination] = useState({ page: 1, limit: 15, total: 0, totalPages: 1 });
+  const [searchAssist, setSearchAssist] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -80,6 +82,7 @@ export default function AdminDonations() {
           setDonations(res.data.donations || []);
           setPagination(res.data.pagination || { page: 1, limit: 15, total: 0, totalPages: 1 });
           setCounts(res.data.counts || {});
+          setSearchAssist(debouncedSearch ? res.data.searchAssist || null : null);
         }
       } catch (err) {
         const msg = getApiErrorMessage(err, t('admin:donations.errors.loadFailed'));
@@ -228,6 +231,11 @@ export default function AdminDonations() {
             </Button>
           </div>
         </div>
+        <SearchAssistChip
+          searchAssist={searchAssist}
+          onSelectDidYouMean={(name) => setSearch(name)}
+          className="mt-3"
+        />
       </Card>
 
       {/* Main Content */}

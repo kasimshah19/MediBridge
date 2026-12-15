@@ -105,6 +105,7 @@ const AdminVerification = lazyWithRetry(() => import('../pages/admin/AdminVerifi
 const AdminMatching = lazyWithRetry(() => import('../pages/admin/AdminMatching'));
 const AdminHandoversPage = lazyWithRetry(() => import('../pages/admin/AdminHandoversPage'));
 const AdminInventoryPage = lazyWithRetry(() => import('../pages/admin/AdminInventoryPage'));
+const AdminNamesPage = lazyWithRetry(() => import('../pages/admin/AdminNamesPage'));
 const AdminAuditPage = lazyWithRetry(() => import('../pages/admin/AdminAuditPage'));
 
 function RouteSkeleton() {
@@ -218,6 +219,7 @@ export default function AppRoutes() {
               <Route path="/admin/disposal-points" element={<AdminDisposalPage />} />
               <Route path="/admin/disposal" element={<AdminDisposalPage />} />
               <Route path="/admin/inventory" element={<AdminInventoryPage />} />
+              <Route path="/admin/names" element={<AdminNamesPage />} />
               <Route path="/admin/audit" element={<AdminAuditPage />} />
             </Route>
           </Route>

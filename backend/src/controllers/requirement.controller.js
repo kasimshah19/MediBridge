@@ -2,13 +2,21 @@ import asyncHandler from '../middleware/asyncHandler.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import ApiError from '../utils/ApiError.js';
 import Request from '../models/Request.js';
+import Medicine from '../models/Medicine.js';
 import {
   REQUEST_STATUS,
+  MEDICINE_STATUS,
   AUDIT_ACTIONS,
   ROLES,
   MAX_OPEN_REQUIREMENTS_PER_ORG,
 } from '../config/constants.js';
 import { recordAuditLog } from '../services/audit.service.js';
+import {
+  getMergedAliasMap,
+  computeKeysForItem,
+  resolveMedicineWithAliases,
+} from '../services/nameAlias.service.js';
+import { normalizeName, similarity } from '../utils/medicineNames.js';
 
 /**
  * Create a new medicine requirement for an NGO organization.
@@ -40,11 +48,19 @@ export const createRequirement = asyncHandler(async (req, res) => {
     neededBy,
   } = req.body;
 
+  const aliasMap = await getMergedAliasMap();
+  const keys = computeKeysForItem(
+    { name: medicineName, genericName: genericName || '' },
+    aliasMap
+  );
+
   const requirement = await Request.create({
     organizationId: org._id,
     requestedBy: req.user._id,
     medicineName,
     genericName: genericName || '',
+    medicineKey: keys.medicineKey,
+    genericKey: keys.genericKey,
     quantityNeeded,
     unit,
     urgency,
@@ -235,10 +251,164 @@ export const closeRequirement = asyncHandler(async (req, res) => {
   );
 });
 
+/**
+ * Suggest standardized medicine names for verified NGOs creating requirements.
+ * Combines curated/admin active aliases, previously approved medicines, and existing requirement names.
+ * Strictly zero PII (names + optional canonical generic hint + didYouMean only).
+ * @route GET /api/requirements/suggest?q=
+ */
+export const suggestRequirements = asyncHandler(async (req, res) => {
+  const rawQ = String(req.validatedQuery?.q ?? req.query?.q ?? '').trim();
+  if (rawQ.length < 1) {
+    return res.status(200).json(
+      new ApiResponse(200, { names: [], didYouMean: null, canonicalSuggestion: null }, 'Suggestions loaded.')
+    );
+  }
+
+  const escaped = rawQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regex = new RegExp(escaped, 'i');
+  const normQ = normalizeName(rawQ);
+  const prefixRegex = normQ
+    ? new RegExp(`^${normQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
+    : null;
+
+  const approvedStatuses = [
+    MEDICINE_STATUS.APPROVED,
+    MEDICINE_STATUS.RESERVED,
+    MEDICINE_STATUS.TRANSFERRED,
+  ];
+
+  const [medAgg, reqAgg, poolAgg] = await Promise.all([
+    Medicine.aggregate([
+      {
+        $match: {
+          status: { $in: approvedStatuses },
+          $or: [
+            { name: regex },
+            ...(prefixRegex ? [{ medicineKey: prefixRegex }, { genericKey: prefixRegex }] : []),
+          ],
+        },
+      },
+      {
+        $group: {
+          _id: { $toLower: { $trim: { input: '$name' } } },
+          label: { $first: '$name' },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1, label: 1 } },
+      { $limit: 8 },
+    ]),
+    Request.aggregate([
+      {
+        $match: {
+          $or: [
+            { medicineName: regex },
+            ...(prefixRegex ? [{ medicineKey: prefixRegex }, { genericKey: prefixRegex }] : []),
+          ],
+        },
+      },
+      {
+        $group: {
+          _id: { $toLower: { $trim: { input: '$medicineName' } } },
+          label: { $first: '$medicineName' },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1, label: 1 } },
+      { $limit: 8 },
+    ]),
+    Medicine.aggregate([
+      { $match: { status: { $in: approvedStatuses } } },
+      {
+        $group: {
+          _id: { $ifNull: ['$medicineKey', '$nameLower'] },
+          label: { $first: '$name' },
+          genericKey: { $first: '$genericKey' },
+        },
+      },
+      { $limit: 200 },
+    ]),
+  ]);
+
+  const aliasMap = await getMergedAliasMap();
+  const names = [];
+  const seen = new Set();
+
+  const pushName = (val) => {
+    const clean = String(val || '').trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    if (seen.has(key) || names.length >= 8) return;
+    seen.add(key);
+    names.push(clean);
+  };
+
+  for (const r of medAgg) pushName(r.label);
+  for (const r of reqAgg) pushName(r.label);
+
+  if (names.length < 8 && normQ) {
+    for (const entry of aliasMap.values()) {
+      if (names.length >= 8) break;
+      if (
+        entry.aliasKey.startsWith(normQ) ||
+        (entry.genericKey && entry.genericKey.startsWith(normQ))
+      ) {
+        pushName(entry.displayName);
+      }
+    }
+  }
+
+  const knownEntries = poolAgg.map((p) => ({
+    canonicalKey: p._id,
+    displayName: p.label,
+    genericKey: p.genericKey || null,
+  }));
+
+  const resolved = await resolveMedicineWithAliases(rawQ, { knownEntries });
+  const canonicalSuggestion =
+    resolved?.genericKey && (resolved.matchedBy === 'brand_map' || resolved.matchedBy === 'alias')
+      ? {
+          displayName: resolved.displayName,
+          canonicalKey: resolved.canonicalKey,
+          genericKey: resolved.genericKey,
+          matchedBy: resolved.matchedBy,
+        }
+      : null;
+
+  let didYouMean = resolved?.didYouMean || null;
+  if (!didYouMean && names.length === 0 && normQ.length >= 3) {
+    let best = null;
+    let bestScore = 0;
+    for (const cand of knownEntries) {
+      const s = similarity(normQ, cand.canonicalKey || cand.displayName);
+      if (s >= 0.8 && s > bestScore) {
+        bestScore = s;
+        best = {
+          canonicalKey: cand.canonicalKey,
+          displayName: cand.displayName,
+          genericKey: cand.genericKey || null,
+          confidence: Number(s.toFixed(3)),
+        };
+      }
+    }
+    didYouMean = best;
+  }
+
+  res.status(200).json(
+    new ApiResponse(
+      200,
+      { names, didYouMean, canonicalSuggestion },
+      'Requirement medicine suggestions retrieved.'
+    )
+  );
+});
+
 export default {
   createRequirement,
   getMyRequirements,
   getRequirementById,
   updateRequirement,
   closeRequirement,
+  suggestRequirements,
 };

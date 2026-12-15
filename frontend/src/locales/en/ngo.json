@@ -117,6 +117,7 @@
     "createModalTitle": "Post Medicine Requirement",
     "medNameLabel": "Medicine Name *",
     "medNamePlaceholder": "e.g. Paracetamol 500mg, Amoxicillin...",
+    "suggestedNamesAria": "Suggested medicine names",
     "genericNameLabel": "Generic Name (Optional)",
     "genericNamePlaceholder": "e.g. Acetaminophen, Amoxicillin Trihydrate...",
     "qtyNeededLabel": "Quantity Needed *",

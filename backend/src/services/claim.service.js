@@ -24,11 +24,49 @@ import {
 } from '../config/constants.js';
 import env from '../config/env.js';
 import { generateClaimCode } from '../utils/generateId.js';
-import { haversineKm } from '../utils/geo.js';
+import { haversineKm, scoreMatch } from '../utils/geo.js';
+import { getMergedAliasMap } from './nameAlias.service.js';
 import { recordAuditLog } from './audit.service.js';
 import { deriveDonationStatus } from './verification.service.js';
 import { recordEvent } from './custody.service.js';
 import { createTransferForClaim, cancelTransferForClaim } from './transfer.service.js';
+
+/**
+ * Finds the best matching OPEN requirement for a set of claimed medicines using
+ * canonical `medicineKey` and curated/admin `genericKey` matching (AI assists, never auto-links).
+ */
+export const suggestMatchingRequirementForClaim = ({
+  meds = [],
+  openRequirements = [],
+  aliasMap = null,
+} = {}) => {
+  let best = null;
+  let bestScore = 0;
+
+  for (const reqDoc of openRequirements) {
+    for (const med of meds) {
+      const scored = scoreMatch(med, reqDoc, { distanceKm: 0, maxRadiusKm: 20, aliasMap });
+      const hasNameReason = scored.reasons.some(
+        (r) => r.startsWith('Exact match:') || r.startsWith('Same active ingredient:')
+      );
+      if (hasNameReason && scored.score > bestScore) {
+        bestScore = scored.score;
+        best = {
+          requirementId: reqDoc._id,
+          medicineName: reqDoc.medicineName,
+          genericKey: reqDoc.genericKey || null,
+          reason:
+            scored.reasons.find(
+              (r) => r.startsWith('Same active ingredient:') || r.startsWith('Exact match:')
+            ) || null,
+          score: scored.score,
+        };
+      }
+    }
+  }
+
+  return best;
+};
 
 /**
  * Creates a new Claim (initiated by either an NGO or a Donor).
@@ -165,6 +203,45 @@ export const createClaim = async ({
     }
   }
 
+  // 7b. Compute assistive canonical requirement link suggestion (read-only hint when no requirementId specified)
+  let requirementMatchNote = '';
+  let suggestedRequirement = null;
+  if (env.FEATURE_NAME_NORMALIZATION) {
+    try {
+      const aliasMap = await getMergedAliasMap();
+      if (requirementId) {
+        const linkedReq = await Request.findById(requirementId)
+          .select('medicineName genericName medicineKey genericKey urgency')
+          .lean();
+        if (linkedReq) {
+          const bestLinked = suggestMatchingRequirementForClaim({
+            meds,
+            openRequirements: [linkedReq],
+            aliasMap,
+          });
+          if (bestLinked?.reason) {
+            requirementMatchNote = ` (${bestLinked.reason})`;
+          }
+        }
+      } else {
+        const openReqs = await Request.find({
+          organizationId: targetOrgId,
+          status: REQUEST_STATUS.OPEN,
+        })
+          .select('_id medicineName genericName medicineKey genericKey urgency')
+          .limit(30)
+          .lean();
+        suggestedRequirement = suggestMatchingRequirementForClaim({
+          meds,
+          openRequirements: openReqs,
+          aliasMap,
+        });
+      }
+    } catch (_err) {
+      suggestedRequirement = null;
+    }
+  }
+
   // 8. Snapshot items
   const itemsSnapshot = meds.map((m) => ({
     medicineId: m._id,
@@ -196,9 +273,9 @@ export const createClaim = async ({
       {
         status: CLAIM_STATUS.PENDING,
         note:
-          initiatedBy === CLAIM_INITIATOR.NGO
+          (initiatedBy === CLAIM_INITIATOR.NGO
             ? `Requested by NGO ${org.name}`
-            : 'Offered by donor',
+            : 'Offered by donor') + requirementMatchNote,
         at: new Date(),
         by: user._id,
       },
@@ -248,6 +325,10 @@ export const createClaim = async ({
       initiatedBy,
     },
   });
+
+  if (suggestedRequirement) {
+    claim.set('suggestedRequirement', suggestedRequirement, { strict: false });
+  }
 
   return claim;
 };

@@ -117,6 +117,7 @@
     "createModalTitle": "दवा आवश्यकता दर्ज करें",
     "medNameLabel": "दवा का नाम *",
     "medNamePlaceholder": "उदा. Paracetamol 500mg, Amoxicillin...",
+    "suggestedNamesAria": "सुझाए गए दवा नाम",
     "genericNameLabel": "जेनेरिक नाम (वैकल्पिक)",
     "genericNamePlaceholder": "उदा. Acetaminophen, Amoxicillin Trihydrate...",
     "qtyNeededLabel": "आवश्यक मात्रा *",

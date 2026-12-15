@@ -1334,5 +1334,82 @@
       "verificationNotesPlaceholder": "उदा., नगरपालिका वार्ड कार्यालय से फ़ोन पर पुष्टि",
       "openingHoursPlaceholder": "उदा., 09:00 - 18:00 सोम-शनि"
     }
+  },
+  "names": {
+    "pageTitle": "दवा नाम और उपनाम शब्दकोश",
+    "title": "दवा नाम और उपनाम",
+    "subtitle": "ब्रांड-से-जेनेरिक मैपिंग प्रबंधित करें और बिना मैप किए गए नामों की आवृत्ति देखें। बदलाव खोज, मिलान सुझाव और मांग समूहीकरण पर लागू होते हैं।",
+    "assistLabel": "संदर्भ शब्दकोश",
+    "curatedNotice": "इसमें {{count}} सुरक्षित प्रारंभिक ब्रांड-से-जेनेरिक मैपिंग और एडमिन-अनुमोदित प्रविष्टियाँ शामिल हैं। स्वचालित संकेत कभी स्वयं स्वीकृति नहीं देते।",
+    "countsActive": "{{count}} सक्रिय एडमिन उपनाम",
+    "countsInactive": "{{count}} निष्क्रिय",
+    "disabledTitle": "दवा नाम मानकीकरण बंद है",
+    "disabledDesc": "यह सहायक सुविधा वर्तमान में प्लेटफ़ॉर्म सेटिंग द्वारा बंद है।",
+    "tabs": {
+      "aliases": "उपनाम सूची",
+      "unmapped": "बिना मैप किए नाम",
+      "audit": "ऑडिट इतिहास"
+    },
+    "actions": {
+      "addAlias": "उपनाम जोड़ें",
+      "exportCsv": "CSV निर्यात करें",
+      "edit": "संपादित करें",
+      "enable": "सक्रिय करें",
+      "disable": "निष्क्रिय करें",
+      "mapToGeneric": "मैप करें"
+    },
+    "searchPlaceholder": "उपनाम, मानक या जेनेरिक कुंजी खोजें...",
+    "statusFilterAria": "स्थिति के अनुसार उपनाम फ़िल्टर करें",
+    "statusAll": "सभी स्थितियाँ",
+    "statusActive": "सक्रिय",
+    "statusInactive": "निष्क्रिय",
+    "loading": "दवा नाम शब्दकोश लोड हो रहा है...",
+    "emptyAliasesTitle": "अभी कोई एडमिन उपनाम नहीं है",
+    "emptyAliasesDesc": "सुरक्षित प्रारंभिक मैपिंग सक्रिय हैं। नया लिंक जोड़ने के लिए उपनाम जोड़ें या बिना मैप नाम देखें।",
+    "emptyUnmappedTitle": "कोई बिना मैप किया दवा नाम नहीं मिला",
+    "emptyUnmappedDesc": "बिना सक्रिय जेनेरिक मैपिंग वाले नाम केवल संख्या के साथ यहाँ दिखते हैं।",
+    "emptyAuditTitle": "अभी कोई बदलाव दर्ज नहीं है",
+    "emptyAuditDesc": "उपनाम जोड़ने, संपादित करने या निष्क्रिय करने पर यहाँ ऑडिट प्रविष्टि दर्ज होती है।",
+    "columns": {
+      "aliasKey": "उपनाम कुंजी",
+      "displayName": "प्रदर्शित नाम",
+      "genericKey": "सक्रिय जेनेरिक घटक",
+      "source": "स्रोत",
+      "status": "स्थिति",
+      "note": "समीक्षा नोट",
+      "actions": "कार्रवाई",
+      "nameKey": "मानकीकृत कुंजी",
+      "sampleLabel": "उदाहरण लेबल",
+      "totalCount": "संख्या"
+    },
+    "none": "—",
+    "modal": {
+      "addTitle": "दवा नाम उपनाम जोड़ें",
+      "editTitle": "दवा नाम उपनाम संपादित करें",
+      "aliasKeyLabel": "उपनाम / ब्रांड कुंजी *",
+      "aliasKeyPlaceholder": "उदा. dolo 650",
+      "canonicalKeyLabel": "मानक कुंजी *",
+      "canonicalKeyPlaceholder": "उदा. dolo",
+      "genericKeyLabel": "सक्रिय जेनेरिक घटक (वैकल्पिक)",
+      "genericKeyPlaceholder": "उदा. paracetamol",
+      "displayNameLabel": "मानक प्रदर्शित नाम *",
+      "displayNamePlaceholder": "उदा. Paracetamol (Dolo)",
+      "noteLabel": "समीक्षा नोट (अनिवार्य) *",
+      "notePlaceholder": "इस मैपिंग या बदलाव का स्पष्ट कारण..."
+    },
+    "toggleModalTitle": "उपनाम स्थिति बदलें",
+    "toggleModalDesc": "\"{{key}}\" की स्थिति बदलने से पहले अनिवार्य समीक्षा नोट दर्ज करें।",
+    "toastCreated": "दवा नाम उपनाम जोड़ा गया।",
+    "toastUpdated": "दवा नाम उपनाम अद्यतन किया गया।",
+    "toastEnabled": "उपनाम सक्रिय किया गया।",
+    "toastDisabled": "उपनाम निष्क्रिय किया गया।",
+    "toastExported": "उपनाम CSV निर्यात हुआ।",
+    "errors": {
+      "loadFailed": "दवा नाम शब्दकोश लोड करने में विफल।",
+      "noteRequired": "कम से कम 3 अक्षरों का समीक्षा नोट आवश्यक है।",
+      "saveFailed": "उपनाम सहेजा नहीं जा सका।",
+      "toggleFailed": "उपनाम स्थिति बदली नहीं जा सकी।",
+      "exportFailed": "CSV निर्यात नहीं हो सका।"
+    }
   }
 }

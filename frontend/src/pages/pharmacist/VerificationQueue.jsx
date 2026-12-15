@@ -25,6 +25,7 @@ import PriorityChip from '../../components/common/PriorityChip';
 import ExpiryCountdown from '../../components/common/ExpiryCountdown';
 import StatusBadge from '../../components/common/StatusBadge';
 import RiskBadge from '../../components/risk/RiskBadge';
+import SearchAssistChip from '../../components/ui/SearchAssistChip';
 import { ReviewQueueArtwork } from '../../components/illustrations/EditorialArtwork';
 import { usePageMeta } from '../../hooks/usePageMeta';
 
@@ -57,6 +58,7 @@ export default function VerificationQueue() {
   const [queue, setQueue] = useState([]);
   const [counts, setCounts] = useState({ awaiting: 0, mine: 0, needs_info: 0, all: 0, flagged: 0 });
   const [pagination, setPagination] = useState({ totalPages: 1, total: 0 });
+  const [searchAssist, setSearchAssist] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -94,6 +96,7 @@ export default function VerificationQueue() {
           setQueue(res.data?.queue || []);
           setCounts(res.data?.counts || { awaiting: 0, mine: 0, needs_info: 0, all: 0, flagged: 0 });
           setPagination(res.data?.pagination || { totalPages: 1, total: 0 });
+          setSearchAssist(debouncedSearch ? res.data?.searchAssist || null : null);
         }
       } catch (err) {
         if (active) setLoadError(true);
@@ -235,6 +238,11 @@ export default function VerificationQueue() {
             {t('queue.riskHint')}
           </span>
         </div>
+        <SearchAssistChip
+          searchAssist={searchAssist}
+          onSelectDidYouMean={(name) => setSearch(name)}
+          className="mt-2"
+        />
       </Card>
 
       {/* Queue Content */}

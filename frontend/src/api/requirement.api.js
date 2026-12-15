@@ -28,10 +28,16 @@ export const closeRequirement = async (id, data = {}) => {
   return response.data;
 };
 
+export const suggestRequirements = async (q = '') => {
+  const response = await apiClient.get('/requirements/suggest', { params: { q } });
+  return response.data;
+};
+
 export default {
   createRequirement,
   getMyRequirements,
   getRequirementById,
   updateRequirement,
   closeRequirement,
+  suggestRequirements,
 };

@@ -1171,5 +1171,8 @@ MediBridge's **AI Assist Pack** adds free, deterministic, explainable assistive 
 - **Modular Feature Flags (all default `true`; exposed in `GET /api/public/config` `features`):**
   - `FEATURE_NAME_NORMALIZATION`, `FEATURE_DUP_WARNING`, `FEATURE_PHARMACIST_ASSIST`, `FEATURE_IMAGE_QUALITY`, `FEATURE_MATCH_RANKING`, `FEATURE_ROUTING_SUGGESTIONS`, `FEATURE_ANOMALY_ALERTS`, `FEATURE_LABEL_LANG`, `FEATURE_CATEGORIES`, `FEATURE_HELP_ASSISTANT`, `FEATURE_PHOTO_COMPARE`.
 - **Pharmacist Review Requirement:** Reference datasets introduced across the AI Assist Pack require explicit sign-off in [`docs/REVIEW_NEEDED_AI_ASSIST.md`](docs/REVIEW_NEEDED_AI_ASSIST.md).
+- **Part 1 — Medicine Name Normalization & Smart Search (`FEATURE_NAME_NORMALIZATION`):**
+  - Shared dependency-free `medicineNames.js` (`backend/src/utils/medicineNames.js` mirrored cleanly to `frontend/src/utils/medicineNames.js` via `npm --prefix frontend run sync:medicine-names`): `normalizeName`, `extractStrength`, Jaro-Winkler + Levenshtein + token-set `similarity`, and threshold-guarded `resolveName` (`>= 0.88` auto-resolve, `[0.80, 0.88)` `"Did you mean"` hint only).
+  - Curated starter `backend/src/data/brandGenericMap.json` merged with MongoDB `NameAlias` (`namealiases`) behind an auto-invalidating cache, idempotent `npm --prefix backend run backfill:medicine-keys`, generic-equivalent Demand Forecast & `scoreMatch` matching (`"Same active ingredient"`), indexed prefix + bounded fuzzy smart search (`SearchAssistChip` `"Including similar names"`), `/api/requirements/suggest`, and `/admin/names` Admin alias & unmapped-names desk.
 
 AI assists, human decides.

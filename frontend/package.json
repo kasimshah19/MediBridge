@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "sync:medicine-names": "node scripts/sync-medicine-names.mjs",
     "ocr:assets": "node scripts/copy-ocr-assets.mjs",
     "pwa:icons": "node scripts/generate-pwa-icons.mjs",
     "postinstall": "node scripts/copy-ocr-assets.mjs",

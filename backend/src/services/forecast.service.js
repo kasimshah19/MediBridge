@@ -11,8 +11,27 @@ import {
   AUDIT_ACTIONS,
 } from '../config/constants.js';
 import { normalizeMedicineName } from '../utils/geo.js';
+import { resolveName, similarity } from '../utils/medicineNames.js';
+import { getMergedAliasMap, getRelatedGenericTerms } from './nameAlias.service.js';
 import { TIMEZONE } from '../utils/dates.js';
 import { sanitizeCsvCell } from './report.service.js';
+
+function resolveForecastGroup(rawName, displayName, aliasMap) {
+  const baseKey = normalizeMedicineName(rawName || displayName) || String(rawName || '').toLowerCase().trim();
+  if (!baseKey || !env.FEATURE_NAME_NORMALIZATION || !aliasMap) {
+    return { key: baseKey, displayName: displayName || baseKey };
+  }
+  const resolved = resolveName(rawName || displayName, aliasMap);
+  if (
+    resolved &&
+    (resolved.matchedBy === 'brand_map' || resolved.matchedBy === 'alias') &&
+    resolved.genericKey
+  ) {
+    const label = resolved.genericKey.charAt(0).toUpperCase() + resolved.genericKey.slice(1);
+    return { key: resolved.genericKey, displayName: label };
+  }
+  return { key: baseKey, displayName: displayName || baseKey };
+}
 
 // ---------------------------------------------------------------------------
 // IN-MEMORY TTL CACHE (role-scoped per endpoint + params)
@@ -1015,6 +1034,7 @@ export const getNgoForecastMedicines = async (
 ) => {
   const cfg = getForecastConfig();
   const cappedLimit = Math.min(cfg.maxMedicines, Math.max(1, Number(limit) || 20));
+  const aliasMap = env.FEATURE_NAME_NORMALIZATION ? await getMergedAliasMap() : null;
   const dataHealth = await computeDataHealth({ organizationId }, cfg);
 
   const rawRows = await aggregateDemandByBucket({
@@ -1024,11 +1044,12 @@ export const getNgoForecastMedicines = async (
 
   const grouped = new Map();
   for (const row of rawRows) {
-    const key = normalizeMedicineName(row._id.nameKey || row.displayName) || row._id.nameKey;
+    const resolved = resolveForecastGroup(row._id.nameKey || row.displayName, row.displayName, aliasMap);
+    const key = resolved.key;
     if (!grouped.has(key)) {
       grouped.set(key, {
         nameKey: key,
-        displayName: row.displayName,
+        displayName: resolved.displayName,
         totalRequested: 0,
         buckets: [],
       });
@@ -1081,7 +1102,9 @@ export const getNgoForecastMedicineDetail = async (
   { granularity = 'month' } = {}
 ) => {
   const cfg = getForecastConfig();
-  const targetKey = normalizeMedicineName(rawNameKey) || String(rawNameKey || '').toLowerCase().trim();
+  const aliasMap = env.FEATURE_NAME_NORMALIZATION ? await getMergedAliasMap() : null;
+  const targetResolved = resolveForecastGroup(rawNameKey, rawNameKey, aliasMap);
+  const targetKey = targetResolved.key;
 
   const rawRows = await aggregateDemandByBucket({
     matchFilter: { organizationId },
@@ -1089,7 +1112,7 @@ export const getNgoForecastMedicineDetail = async (
   });
 
   const matching = rawRows.filter(
-    (r) => (normalizeMedicineName(r._id.nameKey || r.displayName) || r._id.nameKey) === targetKey
+    (r) => resolveForecastGroup(r._id.nameKey || r.displayName, r.displayName, aliasMap).key === targetKey
   );
 
   if (matching.length === 0) {
@@ -1193,7 +1216,9 @@ export const getAdminForecastMedicines = async ({
 } = {}) => {
   const cfg = getForecastConfig();
   const cappedLimit = Math.min(cfg.maxMedicines, Math.max(1, Number(limit) || 25));
-  const searchNorm = search ? normalizeMedicineName(search) || search.toLowerCase().trim() : '';
+  const aliasMap = env.FEATURE_NAME_NORMALIZATION ? await getMergedAliasMap() : null;
+  const searchResolved = search ? resolveForecastGroup(search, search, aliasMap) : null;
+  const searchNorm = search ? (searchResolved?.key || normalizeMedicineName(search) || search.toLowerCase().trim()) : '';
 
   const [dataHealth, demandRaw, supplyRaw] = await Promise.all([
     computeDataHealth({}, cfg),
@@ -1203,13 +1228,20 @@ export const getAdminForecastMedicines = async ({
 
   const demandMap = new Map();
   for (const row of demandRaw) {
-    const key = normalizeMedicineName(row._id.nameKey || row.displayName) || row._id.nameKey;
+    const resolved = resolveForecastGroup(row._id.nameKey || row.displayName, row.displayName, aliasMap);
+    const key = resolved.key;
     if (!key) continue;
-    if (searchNorm && !key.includes(searchNorm) && !String(row.displayName || '').toLowerCase().includes(search.toLowerCase().trim())) {
+    if (
+      searchNorm &&
+      !key.includes(searchNorm) &&
+      !String(resolved.displayName || '').toLowerCase().includes(searchNorm) &&
+      !String(row.displayName || '').toLowerCase().includes(search.toLowerCase().trim()) &&
+      !(env.FEATURE_NAME_NORMALIZATION && similarity(searchNorm, key) >= 0.88)
+    ) {
       continue;
     }
     if (!demandMap.has(key)) {
-      demandMap.set(key, { nameKey: key, displayName: row.displayName, totalDemand: 0, buckets: [] });
+      demandMap.set(key, { nameKey: key, displayName: resolved.displayName, totalDemand: 0, buckets: [] });
     }
     const e = demandMap.get(key);
     e.totalDemand += Number(row.quantity || 0);
@@ -1218,7 +1250,8 @@ export const getAdminForecastMedicines = async ({
 
   const supplyMap = new Map();
   for (const row of supplyRaw) {
-    const key = normalizeMedicineName(row._id.nameKey) || row._id.nameKey;
+    const resolved = resolveForecastGroup(row._id.nameKey, row._id.nameKey, aliasMap);
+    const key = resolved.key;
     if (!key) continue;
     if (!supplyMap.has(key)) {
       supplyMap.set(key, { totalSupply: 0, buckets: [] });
@@ -1303,7 +1336,14 @@ export const getAdminForecastMedicineDetail = async (
   { granularity = 'month' } = {}
 ) => {
   const cfg = getForecastConfig();
-  const targetKey = normalizeMedicineName(rawNameKey) || String(rawNameKey || '').toLowerCase().trim();
+  const aliasMap = env.FEATURE_NAME_NORMALIZATION ? await getMergedAliasMap() : null;
+  const targetResolved = resolveForecastGroup(rawNameKey, rawNameKey, aliasMap);
+  const targetKey = targetResolved.key;
+  const relatedKeys =
+    aliasMap && targetKey
+      ? getRelatedGenericTerms(targetKey, aliasMap).siblingKeys
+      : [targetKey];
+  const matchKeys = Array.from(new Set([targetKey, ...relatedKeys].filter(Boolean)));
 
   const [demandAll, supplyRaw, fulfilmentRaw, orgContributionAgg] = await Promise.all([
     aggregateDemandByBucket({ matchFilter: {}, granularity }),
@@ -1315,7 +1355,11 @@ export const getAdminForecastMedicineDetail = async (
           _normName: { $ifNull: ['$medicineNameLower', { $toLower: '$medicineName' }] },
         },
       },
-      { $match: { _normName: targetKey } },
+      {
+        $match: {
+          $or: [{ _normName: { $in: matchKeys } }, { genericKey: targetKey }],
+        },
+      },
       {
         $group: {
           _id: '$organizationId',
@@ -1327,15 +1371,15 @@ export const getAdminForecastMedicineDetail = async (
   ]);
 
   const demandMatching = demandAll.filter(
-    (r) => (normalizeMedicineName(r._id.nameKey || r.displayName) || r._id.nameKey) === targetKey
+    (r) => resolveForecastGroup(r._id.nameKey || r.displayName, r.displayName, aliasMap).key === targetKey
   );
   if (demandMatching.length === 0) return null;
 
   const supplyMatching = supplyRaw.filter(
-    (r) => (normalizeMedicineName(r._id.nameKey) || r._id.nameKey) === targetKey
+    (r) => resolveForecastGroup(r._id.nameKey, r._id.nameKey, aliasMap).key === targetKey
   );
   const fulfilmentMatching = fulfilmentRaw.filter(
-    (r) => (normalizeMedicineName(r._id.nameKey) || r._id.nameKey) === targetKey
+    (r) => resolveForecastGroup(r._id.nameKey, r._id.nameKey, aliasMap).key === targetKey
   );
 
   const demandTimeline = buildZeroFilledTimeline(

@@ -173,6 +173,7 @@
     "matching": "मिलान और अनुरोध",
     "handoversAndCustody": "हैंडओवर और अभिरक्षा",
     "inventoryOverview": "एनजीओ स्टॉक अवलोकन",
+    "medicineNames": "दवा नाम शब्दकोश",
     "auditLog": "ऑडिट लॉग",
     "workspaceSection": "कार्यक्षेत्र",
     "roleToolsSection": "{{role}} उपकरण",
@@ -993,6 +994,9 @@
     "suggestionLabel": "सुझाव",
     "hintLabel": "संकेत",
     "disclaimerTooltip": "स्वचालित संकेत। यह गलत हो सकता है। अंतिम निर्णय हमेशा व्यक्ति ही लेता है।",
-    "moreInfoAria": "स्वचालित संकेत के बारे में जानें"
+    "moreInfoAria": "स्वचालित संकेत के बारे में जानें",
+    "includingSimilarNames": "मिलते-जुलते नाम भी शामिल हैं",
+    "sameActiveIngredient": "समान सक्रिय घटक: {{generic}}",
+    "didYouMean": "क्या आपका मतलब \"{{name}}\" था?"
   }
 }

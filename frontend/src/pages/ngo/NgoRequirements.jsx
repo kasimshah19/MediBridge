@@ -15,7 +15,10 @@ import {
   createRequirement,
   updateRequirement,
   closeRequirement,
+  suggestRequirements,
 } from '../../api/requirement.api';
+import { useFeatureEnabled } from '../../hooks/usePublicConfig';
+import AssistHint from '../../components/ui/AssistHint';
 import RequirementCard from '../../components/matching/RequirementCard';
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
@@ -68,6 +71,36 @@ export default function NgoRequirements() {
   });
   const [complianceWarning, setComplianceWarning] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const { enabled: nameNormEnabled } = useFeatureEnabled('nameNormalization');
+  const [reqSuggest, setReqSuggest] = useState({ names: [], didYouMean: null, canonicalSuggestion: null });
+  const [reqSuggestOpen, setReqSuggestOpen] = useState(false);
+
+  useEffect(() => {
+    const q = String(formData.medicineName || '').trim();
+    if (!createModalOpen || !nameNormEnabled || q.length < 2) {
+      setReqSuggest({ names: [], didYouMean: null, canonicalSuggestion: null });
+      return undefined;
+    }
+    let active = true;
+    const timer = setTimeout(() => {
+      suggestRequirements(q)
+        .then((res) => {
+          if (!active) return;
+          setReqSuggest({
+            names: res?.data?.names || [],
+            didYouMean: res?.data?.didYouMean || null,
+            canonicalSuggestion: res?.data?.canonicalSuggestion || null,
+          });
+        })
+        .catch(() => {
+          if (active) setReqSuggest({ names: [], didYouMean: null, canonicalSuggestion: null });
+        });
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [createModalOpen, nameNormEnabled, formData.medicineName]);
 
   // Prefill Create Requirement modal when opened via "Create requirement from estimate"
   useEffect(() => {
@@ -359,7 +392,7 @@ export default function NgoRequirements() {
             </div>
           )}
 
-          <div>
+          <div className="relative">
             <label className="block text-xs font-semibold text-slate-700  mb-1">
               {t('requirements.medNameLabel')}
             </label>
@@ -370,9 +403,64 @@ export default function NgoRequirements() {
               maxLength={80}
               placeholder={t('requirements.medNamePlaceholder')}
               value={formData.medicineName}
-              onChange={handleNameChange}
+              onFocus={() => setReqSuggestOpen(true)}
+              onChange={(e) => {
+                setReqSuggestOpen(true);
+                handleNameChange(e);
+              }}
               className="w-full text-sm border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             />
+            {nameNormEnabled && reqSuggestOpen && reqSuggest.names.length > 0 && (
+              <ul
+                role="listbox"
+                aria-label={t('requirements.suggestedNamesAria')}
+                className="mt-1 rounded-xl border border-slate-200 bg-white shadow-sm max-h-36 overflow-y-auto py-1 text-xs"
+              >
+                {reqSuggest.names.map((opt) => (
+                  <li key={opt} role="option" aria-selected={formData.medicineName === opt}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFormData((prev) => ({ ...prev, medicineName: opt }));
+                        checkCompliance(opt, formData.genericName);
+                        setReqSuggestOpen(false);
+                      }}
+                      className="w-full text-left px-3 py-1.5 hover:bg-teal-50 text-slate-800"
+                    >
+                      {opt}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {nameNormEnabled && (reqSuggest.canonicalSuggestion || reqSuggest.didYouMean) && (
+              <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[11px]">
+                {reqSuggest.canonicalSuggestion?.genericKey && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-teal-900">
+                    <AssistHint
+                      variant="suggestion"
+                      label={t('common:assist.sameActiveIngredient', {
+                        generic: reqSuggest.canonicalSuggestion.genericKey,
+                      })}
+                    />
+                  </span>
+                )}
+                {reqSuggest.didYouMean?.displayName && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextName = reqSuggest.didYouMean.displayName;
+                      setFormData((prev) => ({ ...prev, medicineName: nextName }));
+                      checkCompliance(nextName, formData.genericName);
+                      setReqSuggestOpen(false);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 py-0.5 text-amber-900 font-medium"
+                  >
+                    <span>{t('common:assist.didYouMean', { name: reqSuggest.didYouMean.displayName })}</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           <div>

@@ -1334,5 +1334,82 @@
       "verificationNotesPlaceholder": "उदा., महापालिका विभागाशी फोनवरून खात्री केली",
       "openingHoursPlaceholder": "उदा., 09:00 - 18:00 सोम-शनि"
     }
+  },
+  "names": {
+    "pageTitle": "औषध नावे व पर्याय शब्दकोश",
+    "title": "औषध नावे आणि पर्याय",
+    "subtitle": "ब्रँड-ते-जेनेरिक मॅपिंग व्यवस्थापित करा आणि मॅप नसलेल्या नावांची वारंवारता पहा. बदल शोध, जुळवणी सूचना आणि मागणी गटीकरणावर लागू होतात.",
+    "assistLabel": "संदर्भ शब्दकोश",
+    "curatedNotice": "यामध्ये {{count}} सुरक्षित प्रारंभिक ब्रँड-ते-जेनेरिक मॅपिंग आणि अॅडमिन-मंजूर नोंदी आहेत. स्वयंचलित सूचना कधीही स्वतःहून निर्णय घेत नाहीत.",
+    "countsActive": "{{count}} सक्रिय अॅडमिन पर्याय",
+    "countsInactive": "{{count}} निष्क्रिय",
+    "disabledTitle": "औषध नाव मानकीकरण बंद आहे",
+    "disabledDesc": "ही सहाय्यक सुविधा सध्या प्लॅटफॉर्म सेटिंगद्वारे बंद केली आहे.",
+    "tabs": {
+      "aliases": "पर्याय यादी",
+      "unmapped": "मॅप नसलेली नावे",
+      "audit": "ऑडिट इतिहास"
+    },
+    "actions": {
+      "addAlias": "पर्याय जोडा",
+      "exportCsv": "CSV निर्यात करा",
+      "edit": "संपादित करा",
+      "enable": "सक्रिय करा",
+      "disable": "निष्क्रिय करा",
+      "mapToGeneric": "मॅप करा"
+    },
+    "searchPlaceholder": "पर्याय, मानक किंवा जेनेरिक की शोधा...",
+    "statusFilterAria": "स्थितीनुसार पर्याय फिल्टर करा",
+    "statusAll": "सर्व स्थिती",
+    "statusActive": "सक्रिय",
+    "statusInactive": "निष्क्रिय",
+    "loading": "औषध नाव शब्दकोश लोड होत आहे...",
+    "emptyAliasesTitle": "अद्याप कोणतेही अॅडमिन पर्याय नाहीत",
+    "emptyAliasesDesc": "सुरक्षित प्रारंभिक नोंदी सक्रिय आहेत. नवीन लिंक जोडण्यासाठी पर्याय जोडा किंवा मॅप नसलेली नावे पहा.",
+    "emptyUnmappedTitle": "मॅप नसलेली कोणतीही औषध नावे आढळली नाहीत",
+    "emptyUnmappedDesc": "सक्रिय जेनेरिक मॅपिंग नसलेली नावे फक्त संख्येसह येथे दिसतात.",
+    "emptyAuditTitle": "अद्याप कोणतेही बदल नोंदवलेले नाहीत",
+    "emptyAuditDesc": "पर्याय जोडल्यास, संपादित केल्यास किंवा बंद केल्यास येथे नोंद दिसते.",
+    "columns": {
+      "aliasKey": "पर्याय की",
+      "displayName": "प्रदर्शित नाव",
+      "genericKey": "सक्रिय जेनेरिक घटक",
+      "source": "स्रोत",
+      "status": "स्थिती",
+      "note": "पडताळणी टीप",
+      "actions": "कृती",
+      "nameKey": "मानकीकृत की",
+      "sampleLabel": "नमुना लेबल",
+      "totalCount": "संख्या"
+    },
+    "none": "—",
+    "modal": {
+      "addTitle": "औषध नाव पर्याय जोडा",
+      "editTitle": "औषध नाव पर्याय संपादित करा",
+      "aliasKeyLabel": "पर्याय / ब्रँड की *",
+      "aliasKeyPlaceholder": "उदा. dolo 650",
+      "canonicalKeyLabel": "मानक की *",
+      "canonicalKeyPlaceholder": "उदा. dolo",
+      "genericKeyLabel": "सक्रिय जेनेरिक घटक (ऐच्छिक)",
+      "genericKeyPlaceholder": "उदा. paracetamol",
+      "displayNameLabel": "मानक प्रदर्शित नाव *",
+      "displayNamePlaceholder": "उदा. Paracetamol (Dolo)",
+      "noteLabel": "पडताळणी टीप (आवश्यक) *",
+      "notePlaceholder": "या मॅपिंग किंवा बदलाचे कारण लिहा..."
+    },
+    "toggleModalTitle": "पर्याय स्थिती बदला",
+    "toggleModalDesc": "\"{{key}}\" ची स्थिती बदलण्यापूर्वी आवश्यक पडताळणी टीप नोंदवा.",
+    "toastCreated": "औषध नाव पर्याय जोडला.",
+    "toastUpdated": "औषध नाव पर्याय अद्यतनित केला.",
+    "toastEnabled": "पर्याय सक्रिय केला.",
+    "toastDisabled": "पर्याय निष्क्रिय केला.",
+    "toastExported": "पर्याय CSV निर्यात झाला.",
+    "errors": {
+      "loadFailed": "औषध नाव शब्दकोश लोड करण्यात अयशस्वी.",
+      "noteRequired": "किमान 3 अक्षरांची पडताळणी टीप आवश्यक आहे.",
+      "saveFailed": "पर्याय जतन करता आला नाही.",
+      "toggleFailed": "पर्याय स्थिती बदलता आली नाही.",
+      "exportFailed": "CSV निर्यात करता आले नाही."
+    }
   }
 }

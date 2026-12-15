@@ -25,6 +25,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import { DonationRecordArtwork } from '../../components/illustrations/DonationArtwork';
 import Modal from '../../components/ui/Modal';
 import StatusBadge from '../../components/common/StatusBadge';
+import SearchAssistChip from '../../components/ui/SearchAssistChip';
 import { getMyDonations, deleteDraftDonation } from '../../api/donation.api';
 import { useDebounce } from '../../hooks/useDebounce';
 import { usePageMeta } from '../../hooks/usePageMeta';
@@ -57,6 +58,7 @@ export default function MyDonations() {
 
   const [donations, setDonations] = useState([]);
   const [counts, setCounts] = useState({});
+  const [searchAssist, setSearchAssist] = useState(null);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -80,6 +82,7 @@ export default function MyDonations() {
         setDonations(res.data.donations || []);
         setPagination(res.data.pagination || { page: 1, limit: 10, totalPages: 1, total: 0 });
         setCounts(res.data.counts || {});
+        setSearchAssist(debouncedSearch ? res.data.searchAssist || null : null);
       }
     } catch (err) {
       const msg = getApiErrorMessage(err, t('myDonations.fetchError'));
@@ -193,6 +196,11 @@ export default function MyDonations() {
             />
           </div>
         </div>
+        <SearchAssistChip
+          searchAssist={searchAssist}
+          onSelectDidYouMean={(name) => setSearch(name)}
+          className="mt-2"
+        />
       </Card>
 
       {loading ? (

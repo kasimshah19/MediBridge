@@ -16,6 +16,7 @@ import env from '../config/env.js';
 import { roundCoordinate, scoreMatch } from '../utils/geo.js';
 import { decorateMedicine } from './expiry.service.js';
 import { formatPublicOrgRatingSummary } from './rating.service.js';
+import { getMergedAliasMap, buildSmartMedicineQuery } from './nameAlias.service.js';
 
 /**
  * Finds the single nearest verified organization within maxDistanceKm (default 500 km).
@@ -286,8 +287,27 @@ export const findAvailableMedicinesNear = async (
 
   const activeClaimDonationMap = new Set(activeClaims.map((c) => c.donationId.toString()));
 
+  // 3b. Load active alias map & build smart search matcher when FEATURE_NAME_NORMALIZATION is active
+  const nameNormEnabled = Boolean(env.FEATURE_NAME_NORMALIZATION);
+  const aliasMap = nameNormEnabled ? await getMergedAliasMap() : null;
+  let smartSearch = null;
+  if (search && search.trim() && nameNormEnabled) {
+    const pool = [];
+    for (const d of nearbyDonations) {
+      for (const rawItem of d.approvedItems) {
+        if (rawItem?.name) pool.push(rawItem.name);
+        if (rawItem?.genericName) pool.push(rawItem.genericName);
+        if (pool.length >= 200) break;
+      }
+      if (pool.length >= 200) break;
+    }
+    smartSearch = await buildSmartMedicineQuery(search, pool);
+  }
+
   // 4. Score items and structure privacy-safe groups
   const groups = [];
+  let matchedBySimilarity = false;
+  const itemsMatchedLabels = [];
 
   for (const d of nearbyDonations) {
     const distanceKm = Math.round((d.distanceMeters / 1000) * 10) / 10;
@@ -310,9 +330,20 @@ export const findAvailableMedicinesNear = async (
       if (priority && item.effectivePriority !== priority) continue;
 
       if (search && search.trim()) {
-        const sRegex = new RegExp(search.trim(), 'i');
-        const match = sRegex.test(item.name) || sRegex.test(item.genericName);
-        if (!match) continue;
+        const sRegex = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+        const literalMatch = sRegex.test(item.name) || sRegex.test(item.genericName);
+        if (smartSearch) {
+          const smartMatch = smartSearch.matchesItem(item);
+          if (!smartMatch) continue;
+          if (!literalMatch) {
+            matchedBySimilarity = true;
+            if (item.name && !itemsMatchedLabels.includes(item.name)) {
+              itemsMatchedLabels.push(item.name);
+            }
+          }
+        } else if (!literalMatch) {
+          continue;
+        }
       }
 
       // Find highest match score across the org's requirements
@@ -321,14 +352,14 @@ export const findAvailableMedicinesNear = async (
 
       if (openRequirements.length > 0) {
         for (const req of openRequirements) {
-          const res = scoreMatch(item, req, { distanceKm, maxRadiusKm: radiusKm, now });
+          const res = scoreMatch(item, req, { distanceKm, maxRadiusKm: radiusKm, now, aliasMap });
           if (res.score > itemBestScore) {
             itemBestScore = res.score;
             itemBestReasons = res.reasons;
           }
         }
       } else {
-        const res = scoreMatch(item, null, { distanceKm, maxRadiusKm: radiusKm, now });
+        const res = scoreMatch(item, null, { distanceKm, maxRadiusKm: radiusKm, now, aliasMap });
         itemBestScore = res.score;
         itemBestReasons = res.reasons;
       }
@@ -411,6 +442,22 @@ export const findAvailableMedicinesNear = async (
       total,
       totalPages,
     },
+    ...(smartSearch
+      ? {
+          searchAssist: {
+            includingSimilarNames:
+              matchedBySimilarity || smartSearch.includingSimilarNames,
+            matchedViaGeneric: smartSearch.matchedViaGeneric,
+            matchedTerms: Array.from(
+              new Set([
+                ...(smartSearch.similarTerms || []),
+                ...itemsMatchedLabels,
+              ])
+            ).slice(0, 6),
+            didYouMean: smartSearch.didYouMean,
+          },
+        }
+      : { searchAssist: null }),
   };
 };
 
@@ -507,6 +554,7 @@ export const findNearbyOrganizationsForDonation = async (
   }
 
   // 4. Compute matches per organization
+  const aliasMap = env.FEATURE_NAME_NORMALIZATION ? await getMergedAliasMap() : null;
   const results = [];
 
   for (const org of nearbyOrgs) {
@@ -526,6 +574,7 @@ export const findNearbyOrganizationsForDonation = async (
           distanceKm: org.distanceKm,
           maxRadiusKm: radiusKm,
           now,
+          aliasMap,
         });
 
         if (s.score > reqBestScore) {

@@ -173,6 +173,7 @@
     "matching": "जुळवणी आणि मागण्या",
     "handoversAndCustody": "हस्तांतरण आणि ताबा",
     "inventoryOverview": "एनजीओ साठा आढावा",
+    "medicineNames": "औषध नाव शब्दकोश",
     "auditLog": "ऑडिट साखळी",
     "workspaceSection": "कार्यक्षेत्र",
     "roleToolsSection": "{{role}} साधने",
@@ -993,6 +994,9 @@
     "suggestionLabel": "सूचना",
     "hintLabel": "इशारा",
     "disclaimerTooltip": "स्वयंचलित इशारा. हा चुकीचा असू शकतो. अंतिम निर्णय नेहमीच व्यक्तीच घेते.",
-    "moreInfoAria": "स्वयंचलित इशाऱ्याबद्दल माहिती पहा"
+    "moreInfoAria": "स्वयंचलित इशाऱ्याबद्दल माहिती पहा",
+    "includingSimilarNames": "सारखी नावेही समाविष्ट आहेत",
+    "sameActiveIngredient": "समान सक्रिय घटक: {{generic}}",
+    "didYouMean": "तुम्हाला \"{{name}}\" म्हणायचे होते का?"
   }
 }

@@ -22,6 +22,7 @@ import MatchBadge from '../../components/matching/MatchBadge';
 import ExpiryCountdown from '../../components/common/ExpiryCountdown';
 import ItemSelectList from '../../components/matching/ItemSelectList';
 import usePublicConfig from '../../hooks/usePublicConfig';
+import SearchAssistChip from '../../components/ui/SearchAssistChip';
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
@@ -50,6 +51,7 @@ export default function NgoFindMedicines() {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState([]);
   const [total, setTotal] = useState(0);
+  const [searchAssist, setSearchAssist] = useState(null);
   const [selectedDonationId, setSelectedDonationId] = useState(null);
   const [mobileView, setMobileView] = useState('list');
   const cardRefs = useRef({});
@@ -86,6 +88,7 @@ export default function NgoFindMedicines() {
       if (request !== requestSequence.current) return;
       setResults(res.data?.donations || []);
       setTotal(res.data?.total || 0);
+      setSearchAssist(search.trim() ? res.data?.searchAssist || null : null);
     } catch (err) {
       if (request !== requestSequence.current) return;
       setError(getApiErrorMessage(err, t('find.fetchError')));
@@ -201,6 +204,11 @@ export default function NgoFindMedicines() {
           <span>{t('find.radiusPrefix')} <strong>{t('find.radiusKm', { km: radiusKm })}</strong></span>
         </div>
       </div>
+
+      <SearchAssistChip
+        searchAssist={searchAssist}
+        onSelectDidYouMean={(name) => setSearch(name)}
+      />
 
       {/* Mobile List / Map Switcher */}
       <div className="flex lg:hidden rounded-xl bg-slate-100 p-1 border border-slate-200">

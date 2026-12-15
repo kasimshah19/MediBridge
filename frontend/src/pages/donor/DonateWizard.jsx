@@ -60,6 +60,8 @@ import {
 } from '../../api/donation.api';
 import { getPublicConfig } from '../../api/public.api';
 import { suggestMedicines } from '../../api/medicine.api';
+import { useFeatureEnabled } from '../../hooks/usePublicConfig';
+import AssistHint from '../../components/ui/AssistHint';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { getIntlLocale } from '../../i18n';
@@ -237,7 +239,10 @@ export default function DonateWizard() {
     itemIndex: null,
     field: null,
     options: [],
+    didYouMean: null,
+    canonicalSuggestion: null,
   });
+  const { enabled: nameNormEnabled } = useFeatureEnabled('nameNormalization');
 
   // Step 2: Photos metadata and local blob cache
   // itemPhotosMap: { [itemId]: [{ _id, originalName, size, blobUrl, uploading }] }
@@ -591,13 +596,24 @@ export default function DonateWizard() {
               : payload.manufacturers || [];
           setAutocompleteState((prev) =>
             prev.field === autocompleteState.field
-              ? { ...prev, options: list.slice(0, 8) }
+              ? {
+                  ...prev,
+                  options: list.slice(0, 8),
+                  didYouMean: autocompleteState.field === 'name' ? payload.didYouMean || null : null,
+                  canonicalSuggestion:
+                    autocompleteState.field === 'name' ? payload.canonicalSuggestion || null : null,
+                }
               : prev
           );
         })
         .catch(() => {
           if (active) {
-            setAutocompleteState((prev) => ({ ...prev, options: [] }));
+            setAutocompleteState((prev) => ({
+              ...prev,
+              options: [],
+              didYouMean: null,
+              canonicalSuggestion: null,
+            }));
           }
         });
     }, 250);
@@ -1559,7 +1575,13 @@ export default function DonateWizard() {
                             placeholder={t('wizard.step1.brandPlaceholder')}
                             value={item.name}
                             onFocus={() =>
-                              setAutocompleteState({ itemIndex: index, field: 'name', options: [] })
+                              setAutocompleteState({
+                                itemIndex: index,
+                                field: 'name',
+                                options: [],
+                                didYouMean: null,
+                                canonicalSuggestion: null,
+                              })
                             }
                             onChange={(e) => {
                               setAutocompleteState((prev) => ({
@@ -1589,6 +1611,8 @@ export default function DonateWizard() {
                                           itemIndex: null,
                                           field: null,
                                           options: [],
+                                          didYouMean: null,
+                                          canonicalSuggestion: null,
                                         });
                                       }}
                                       className="w-full text-left px-3 py-1.5 hover:bg-teal-50 text-slate-800"
@@ -1598,6 +1622,49 @@ export default function DonateWizard() {
                                   </li>
                                 ))}
                               </ul>
+                            )}
+                          {nameNormEnabled &&
+                            autocompleteState.itemIndex === index &&
+                            autocompleteState.field === 'name' &&
+                            (autocompleteState.didYouMean || autocompleteState.canonicalSuggestion) && (
+                              <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+                                {autocompleteState.canonicalSuggestion?.genericKey && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-teal-900">
+                                    <AssistHint
+                                      variant="suggestion"
+                                      label={t('common:assist.sameActiveIngredient', {
+                                        generic: autocompleteState.canonicalSuggestion.genericKey,
+                                      })}
+                                    />
+                                  </span>
+                                )}
+                                {autocompleteState.didYouMean?.displayName && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      handleItemFieldChange(
+                                        index,
+                                        'name',
+                                        autocompleteState.didYouMean.displayName
+                                      );
+                                      setAutocompleteState({
+                                        itemIndex: null,
+                                        field: null,
+                                        options: [],
+                                        didYouMean: null,
+                                        canonicalSuggestion: null,
+                                      });
+                                    }}
+                                    className="inline-flex items-center gap-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 py-0.5 text-amber-900 font-medium"
+                                  >
+                                    <span>
+                                      {t('common:assist.didYouMean', {
+                                        name: autocompleteState.didYouMean.displayName,
+                                      })}
+                                    </span>
+                                  </button>
+                                )}
+                              </div>
                             )}
                           <ScanVerifiedChip show={isScanSourced(item.fieldSources?.name)} label={t('wizard.scanChip')} />
                         </div>

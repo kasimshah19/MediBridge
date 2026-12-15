@@ -19,6 +19,7 @@ import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
+import SearchAssistChip from '../../components/ui/SearchAssistChip';
 import Modal from '../../components/ui/Modal';
 import ClaimStatusBadge from '../../components/matching/ClaimStatusBadge';
 import DistanceBadge from '../../components/matching/DistanceBadge';
@@ -58,6 +59,7 @@ export default function AdminMatching() {
   const [reqSearch, setReqSearch] = useState('');
   const [reqPage, setReqPage] = useState(1);
   const [reqPagination, setReqPagination] = useState({ total: 0, pages: 1 });
+  const [reqSearchAssist, setReqSearchAssist] = useState(null);
 
   // Organizations map state
   const [mapOrgs, setMapOrgs] = useState([]);
@@ -117,6 +119,7 @@ export default function AdminMatching() {
       });
       setRequirements(res.data?.requirements || []);
       setReqPagination(res.data?.pagination || { total: 0, pages: 1 });
+      setReqSearchAssist(reqSearch.trim() ? res.data?.searchAssist || null : null);
     } catch (err) {
       toast.error(getApiErrorMessage(err, t('admin:matching.toasts.reqsError')));
     } finally {
@@ -400,17 +403,23 @@ export default function AdminMatching() {
       {/* Tab 2: Clinic Requirements */}
       {activeTab === 'requirements' && (
         <div className="space-y-4">
-          <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
-            <div className="relative w-full sm:w-72">
-              <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder={t('admin:matching.requirementsTab.searchPlaceholder')}
-                value={reqSearch}
-                onChange={(e) => setReqSearch(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none"
-              />
+          <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="relative w-full sm:w-72">
+                <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder={t('admin:matching.requirementsTab.searchPlaceholder')}
+                  value={reqSearch}
+                  onChange={(e) => setReqSearch(e.target.value)}
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none"
+                />
+              </div>
             </div>
+            <SearchAssistChip
+              searchAssist={reqSearchAssist}
+              onSelectDidYouMean={(name) => setReqSearch(name)}
+            />
           </div>
 
           {reqsLoading ? (

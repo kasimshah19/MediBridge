@@ -35,6 +35,13 @@ import { generateLabelsPdf } from '../services/pdf.service.js';
 import { assessAndSaveDonationRisk } from '../services/risk.service.js';
 import { sanitizePublicOrganizationSummary } from '../services/rating.service.js';
 import { stripRiskAndHashFields } from '../utils/phash.js';
+import {
+  getMergedAliasMap,
+  computeKeysForItem,
+  buildSmartMedicineQuery,
+  getCappedMedicineCandidatePool,
+  buildIndexedMedicineMatchOr,
+} from '../services/nameAlias.service.js';
 
 /**
  * Helper to attach donor-safe verification summary to medicine items.
@@ -147,12 +154,17 @@ export const createDraftDonation = async (req, res, next) => {
     });
 
     // Create associated medicine item records
+    const aliasMap = await getMergedAliasMap();
     const createdItemIds = [];
     for (const item of items) {
       const normalizedExpiry = normalizeExpiryDate(item.expiryDate);
       const priority = normalizedExpiry
         ? calculatePriority(normalizedExpiry)
         : 'normal';
+      const keys = computeKeysForItem(
+        { name: item.name, genericName: item.genericName || '' },
+        aliasMap
+      );
 
       const medicine = await Medicine.create({
         donationId: donation._id,
@@ -160,6 +172,8 @@ export const createDraftDonation = async (req, res, next) => {
         name: item.name,
         nameLower: (item.name || '').toLowerCase().trim(),
         genericName: item.genericName || '',
+        medicineKey: keys.medicineKey,
+        genericKey: keys.genericKey,
         manufacturer: item.manufacturer || '',
         batchNumber: (item.batchNumber || '').toUpperCase().trim(),
         manufacturingDate: item.manufacturingDate || null,
@@ -247,21 +261,57 @@ export const getMyDonations = async (req, res, next) => {
       }
     }
 
+    let searchAssist = null;
     if (search && String(search).trim()) {
       const escaped = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const searchRegex = new RegExp(escaped, 'i');
-      // Search by donationCode OR matching medicine name
-      const matchingMeds = await Medicine.find({
-        donorId,
-        $or: [{ name: searchRegex }, { genericName: searchRegex }],
-      }).select('donationId');
 
-      const matchedDonationIds = matchingMeds.map((m) => m.donationId);
+      if (env.FEATURE_NAME_NORMALIZATION) {
+        const pool = await getCappedMedicineCandidatePool({ donorId });
+        const smart = await buildSmartMedicineQuery(search, pool);
+        const medOr = buildIndexedMedicineMatchOr(smart);
+        const matchingMeds = await Medicine.find({
+          donorId,
+          $or: medOr,
+        }).select('donationId name genericName');
 
-      filter.$or = [
-        { donationCode: searchRegex },
-        { _id: { $in: matchedDonationIds } },
-      ];
+        const matchedDonationIds = matchingMeds.map((m) => m.donationId);
+        const matchedLabels = [];
+        const anyNonLiteral = matchingMeds.some((m) => {
+          const nonLit = !searchRegex.test(m.name || '') && !searchRegex.test(m.genericName || '');
+          if (nonLit && m.name && !matchedLabels.includes(m.name)) {
+            matchedLabels.push(m.name);
+          }
+          return nonLit;
+        });
+
+        searchAssist = {
+          includingSimilarNames: anyNonLiteral || smart.includingSimilarNames,
+          matchedViaGeneric: smart.matchedViaGeneric,
+          matchedTerms: Array.from(
+            new Set([...(smart.similarTerms || []), ...matchedLabels])
+          ).slice(0, 6),
+          didYouMean: smart.didYouMean,
+        };
+
+        filter.$or = [
+          { donationCode: searchRegex },
+          { _id: { $in: matchedDonationIds } },
+        ];
+      } else {
+        // Search by donationCode OR matching medicine name
+        const matchingMeds = await Medicine.find({
+          donorId,
+          $or: [{ name: searchRegex }, { genericName: searchRegex }],
+        }).select('donationId');
+
+        const matchedDonationIds = matchingMeds.map((m) => m.donationId);
+
+        filter.$or = [
+          { donationCode: searchRegex },
+          { _id: { $in: matchedDonationIds } },
+        ];
+      }
     }
 
     const [donations, total] = await Promise.all([
@@ -340,6 +390,7 @@ export const getMyDonations = async (req, res, next) => {
             rejected: rejectedCount,
             cancelled: cancelledCount,
           },
+          searchAssist,
         },
         'Donations retrieved successfully.'
       )
@@ -593,12 +644,17 @@ export const updateDraftDonation = async (req, res, next) => {
       }
 
       // 2. Update existing or create new items
+      const aliasMap = await getMergedAliasMap();
       const updatedItemIds = [];
       for (const item of items) {
         const normalizedExpiry = normalizeExpiryDate(item.expiryDate);
         const priority = normalizedExpiry
           ? calculatePriority(normalizedExpiry)
           : 'normal';
+        const keys = computeKeysForItem(
+          { name: item.name, genericName: item.genericName || '' },
+          aliasMap
+        );
 
         if (item._id) {
           const updatedMed = await Medicine.findByIdAndUpdate(
@@ -607,6 +663,8 @@ export const updateDraftDonation = async (req, res, next) => {
               name: item.name,
               nameLower: (item.name || '').toLowerCase().trim(),
               genericName: item.genericName || '',
+              medicineKey: keys.medicineKey,
+              genericKey: keys.genericKey,
               manufacturer: item.manufacturer || '',
               batchNumber: (item.batchNumber || '').toUpperCase().trim(),
               manufacturingDate: item.manufacturingDate || null,
@@ -632,6 +690,8 @@ export const updateDraftDonation = async (req, res, next) => {
             name: item.name,
             nameLower: (item.name || '').toLowerCase().trim(),
             genericName: item.genericName || '',
+            medicineKey: keys.medicineKey,
+            genericKey: keys.genericKey,
             manufacturer: item.manufacturer || '',
             batchNumber: (item.batchNumber || '').toUpperCase().trim(),
             manufacturingDate: item.manufacturingDate || null,

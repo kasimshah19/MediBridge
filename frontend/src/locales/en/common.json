@@ -173,6 +173,7 @@
     "matching": "Matching & claims",
     "handoversAndCustody": "Handovers & custody",
     "inventoryOverview": "NGO Inventory",
+    "medicineNames": "Medicine names",
     "auditLog": "Audit trail",
     "workspaceSection": "Workspace",
     "roleToolsSection": "{{role}} tools",
@@ -993,6 +994,9 @@
     "suggestionLabel": "Suggestion",
     "hintLabel": "Hint",
     "disclaimerTooltip": "Automated hint. It can be wrong. A person always decides.",
-    "moreInfoAria": "Explain automated hint"
+    "moreInfoAria": "Explain automated hint",
+    "includingSimilarNames": "Including similar names",
+    "sameActiveIngredient": "Same active ingredient: {{generic}}",
+    "didYouMean": "Did you mean \"{{name}}\"?"
   }
 }
