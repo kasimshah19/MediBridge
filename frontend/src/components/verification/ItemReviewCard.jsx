@@ -22,6 +22,8 @@ import ExpiryCountdown from '../common/ExpiryCountdown';
 import DecisionChip from './DecisionChip';
 import Lightbox from '../ui/Lightbox';
 import Button from '../ui/Button';
+import AssistHint from '../ui/AssistHint';
+import { useFeatureEnabled } from '../../hooks/usePublicConfig';
 import { getIntlLocale } from '../../i18n';
 
 const ScanPrefilledBadge = ({ label, title }) => (
@@ -48,6 +50,7 @@ export default function ItemReviewCard({
   const [isExpanded, setIsExpanded] = useState(index === 0 || isSelected);
   const [photoUrls, setPhotoUrls] = useState({});
   const [activeLightboxSrc, setActiveLightboxSrc] = useState(null);
+  const { enabled: imageQualityEnabled } = useFeatureEnabled('imageQuality');
 
   // Fetch photos on mount/when item.photos changes
   useEffect(() => {
@@ -375,29 +378,45 @@ export default function ItemReviewCard({
               </span>
 
               {item.photos?.length ? (
-                <div className="flex items-center gap-3 overflow-x-auto pb-2">
+                <div className="flex items-start gap-3 overflow-x-auto pb-2">
                   {item.photos.map((photo) => {
                     const blobUrl = photoUrls[photo._id];
+                    const flags = Array.isArray(photo.qualityFlags) ? photo.qualityFlags : [];
                     return (
-                      <div
-                        key={photo._id}
-                        onClick={() => blobUrl && setActiveLightboxSrc(blobUrl)}
-                        className="relative group w-24 h-24 rounded-xl border border-slate-200 overflow-hidden bg-slate-100 flex-shrink-0 cursor-pointer shadow-sm hover:border-teal-500 transition-colors"
-                      >
-                        {blobUrl ? (
-                          <img
-                            src={blobUrl}
-                            alt={photo.originalName || t('verification.itemCard.medicinePhotoAlt')}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-text-muted">
-                            <Camera size={20} className="" />
+                      <div key={photo._id} className="flex flex-col gap-1.5 flex-shrink-0">
+                        <div
+                          onClick={() => blobUrl && setActiveLightboxSrc(blobUrl)}
+                          className="relative group w-24 h-24 rounded-xl border border-slate-200 overflow-hidden bg-slate-100 cursor-pointer shadow-sm hover:border-teal-500 transition-colors"
+                        >
+                          {blobUrl ? (
+                            <img
+                              src={blobUrl}
+                              alt={photo.originalName || t('verification.itemCard.medicinePhotoAlt')}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-text-muted">
+                              <Camera size={20} className="" />
+                            </div>
+                          )}
+                          <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold">
+                            {t('verification.itemCard.inspectPhoto')}
+                          </div>
+                        </div>
+                        {imageQualityEnabled && flags.length > 0 && (
+                          <div className="flex flex-wrap gap-1 max-w-[140px]">
+                            {flags.map((flag) => (
+                              <AssistHint
+                                key={flag}
+                                variant="hint"
+                                label={t(`verification.itemCard.qualityFlags.${flag}`, {
+                                  defaultValue: flag,
+                                })}
+                                className="bg-amber-50 border-amber-200 text-amber-900 text-[11px]"
+                              />
+                            ))}
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold">
-                          {t('verification.itemCard.inspectPhoto')}
-                        </div>
                       </div>
                     );
                   })}

@@ -815,5 +815,23 @@
     "generatedAt": "New code generated at {{time}} IST",
     "verificationCode": "Verification Code",
     "presentPassHelp": "Present this pass or give the 10-character code to the verified NGO representative during physical handover. Single-use and valid for {{mins}} minutes."
+  },
+  "imageQuality": {
+    "readyHint": "Photos are checked on your device for blur or glare before upload.",
+    "checking": "Checking photo clarity on your device…",
+    "title": "Photo quality hint",
+    "ocrUnreliable": "Photo looks blurry — OCR text reading may be unreliable.",
+    "retakeBtn": "Retake",
+    "useAnywayBtn": "Use anyway",
+    "flaggedChip": "Quality hint",
+    "issues": {
+      "blurry": "Photo looks blurry. Hold steady and tap to focus on the label.",
+      "too_dark": "Photo is too dark. Move to brighter natural light or turn on a lamp.",
+      "too_bright": "Photo is overexposed. Reduce direct flash or bright glare.",
+      "low_contrast": "Low contrast between text and strip. Tilt slightly to show text clearly.",
+      "glare": "Bright flash glare may hide text. Angle the strip away from direct light.",
+      "low_resolution": "Low resolution image. Move closer so the print fills the frame.",
+      "no_text_detected": "No clear medicine label edges detected. Center the pack inside the frame."
+    }
   }
 }

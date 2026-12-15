@@ -5,6 +5,7 @@ import mongoose from 'mongoose';
 import sharp from 'sharp';
 import env from '../config/env.js';
 import { computeDHashFromBuffer } from '../utils/phash.js';
+import { analyzeImageBufferQuality } from './imageQuality.service.js';
 
 // Base directory for local uploads
 const UPLOADS_BASE_DIR = path.resolve('uploads', 'org-docs');
@@ -111,6 +112,9 @@ export const saveFile = async (orgId, file) => {
     fileBuffer = await fs.promises.readFile(file.path);
     await fs.promises.unlink(file.path).catch(() => {});
   }
+
+  // Informational image quality hints on original pre-compressed upload (never blocks)
+  const { qualityFlags } = await analyzeImageBufferQuality(fileBuffer);
 
   const { buffer: processedBuffer, mimeType, size } = await processUploadBuffer(
     fileBuffer,
@@ -262,6 +266,9 @@ export const saveMedicinePhoto = async (donationId, itemId, file) => {
     await fs.promises.unlink(file.path).catch(() => {});
   }
 
+  // Informational image quality hints on original pre-compressed upload (never blocks)
+  const { qualityFlags } = await analyzeImageBufferQuality(fileBuffer);
+
   const { buffer: processedBuffer, mimeType, size } = await processUploadBuffer(
     fileBuffer,
     file.mimetype
@@ -299,6 +306,7 @@ export const saveMedicinePhoto = async (donationId, itemId, file) => {
       size,
       phash,
       phashChunks,
+      qualityFlags,
     };
   }
 
@@ -314,6 +322,7 @@ export const saveMedicinePhoto = async (donationId, itemId, file) => {
     size,
     phash,
     phashChunks,
+    qualityFlags,
   };
 };
 

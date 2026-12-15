@@ -271,7 +271,16 @@
       "donorResponseTitle": "Donor's Latest Clarification Response",
       "respondedOn": "Responded on {{date}}",
       "reviewInPanelBtn": "Review Item in Verification Panel",
-      "lightboxTitle": "Medicine Inspection - {{name}}"
+      "lightboxTitle": "Medicine Inspection - {{name}}",
+      "qualityFlags": {
+        "blurry": "Photo may be blurry",
+        "too_dark": "Photo may be too dark",
+        "too_bright": "Photo may be overexposed",
+        "low_contrast": "Photo has low contrast",
+        "glare": "Photo has flash glare",
+        "low_resolution": "Photo has low resolution",
+        "no_text_detected": "Label edge unclear in photo"
+      }
     },
     "panel": {
       "rejectionReasons": {

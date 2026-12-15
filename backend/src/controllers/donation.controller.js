@@ -824,6 +824,7 @@ export const uploadItemPhoto = async (req, res, next) => {
       uploadedAt: new Date(),
       phash: saved.phash || null,
       phashChunks: Array.isArray(saved.phashChunks) ? saved.phashChunks : [],
+      qualityFlags: Array.isArray(saved.qualityFlags) ? saved.qualityFlags : [],
     });
 
     await medicine.save();
@@ -847,6 +848,7 @@ export const uploadItemPhoto = async (req, res, next) => {
           mimeType: newPhoto.mimeType,
           size: newPhoto.size,
           uploadedAt: newPhoto.uploadedAt,
+          qualityFlags: Array.isArray(newPhoto.qualityFlags) ? newPhoto.qualityFlags : [],
         },
         'Photo uploaded successfully.'
       )

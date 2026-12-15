@@ -16,7 +16,10 @@ import Spinner from '../ui/Spinner';
 import CropBox from './CropBox';
 import EngineNote from './EngineNote';
 import OcrResultCard from './OcrResultCard';
+import ImageQualityNotice from '../donations/ImageQualityNotice';
 import { validateOcrImageFile } from '../../utils/ocr/preprocess';
+import { analyzeImageQuality } from '../../utils/imageQuality';
+import { useFeatureEnabled } from '../../hooks/usePublicConfig';
 import { useOcrEngine } from '../../hooks/useOcrEngine';
 
 const MAX_SCAN_PHOTOS = 3;
@@ -46,6 +49,31 @@ export default function OcrScanPanel({
   const [activeIndex, setActiveIndex] = useState(0);
   const [useAsMedicinePhoto, setUseAsMedicinePhoto] = useState(allowAttachAsMedicinePhoto);
   const [cameraFallbackNotice, setCameraFallbackNotice] = useState('');
+  const { enabled: imageQualityEnabled } = useFeatureEnabled('imageQuality');
+  const [qualityById, setQualityById] = useState({});
+  const [dismissedQualityById, setDismissedQualityById] = useState({});
+
+  useEffect(() => {
+    if (!open) {
+      setQualityById({});
+      setDismissedQualityById({});
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!imageQualityEnabled || photoQueue.length === 0) return;
+    let cancelled = false;
+    for (const entry of photoQueue) {
+      if (!entry?.id || !entry?.file || entry.id in qualityById) continue;
+      analyzeImageQuality(entry.file).then((res) => {
+        if (cancelled) return;
+        setQualityById((prev) => (entry.id in prev ? prev : { ...prev, [entry.id]: res }));
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [photoQueue, imageQualityEnabled, qualityById]);
 
   const {
     availableEngines,
@@ -413,6 +441,23 @@ export default function OcrScanPanel({
                 </span>
               </label>
             )}
+
+            {imageQualityEnabled &&
+              activePhoto &&
+              !dismissedQualityById[activePhoto.id] &&
+              qualityById[activePhoto.id]?.issues?.length > 0 && (
+                <ImageQualityNotice
+                  issues={qualityById[activePhoto.id].issues}
+                  isOcrContext
+                  onRetake={() => handleRemoveSide(activeIndex)}
+                  onUseAnyway={() =>
+                    setDismissedQualityById((prev) => ({
+                      ...prev,
+                      [activePhoto.id]: true,
+                    }))
+                  }
+                />
+              )}
 
             {!scanning && (
               <div className="flex flex-wrap items-center justify-end gap-2">

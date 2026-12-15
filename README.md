@@ -1177,4 +1177,8 @@ MediBridge's **AI Assist Pack** adds free, deterministic, explainable assistive 
 - **Part 2 — Early Duplicate & Near-Duplicate Warnings (`FEATURE_DUP_WARNING`):**
   - Donor-only, rate-limited `POST /api/donations/duplicate-check` comparing against the same donor's own non-cancelled items over the last 12 months (`exact`, `likely` for batch distance `<= 1` or curated generic + batch, and `similar`), plus live within-draft duplicate card detection and amber inline Step 1 notices (`DuplicateWarningNotice`) with `"Edit existing"` / `"Continue anyway"` while preserving server submit `DUPLICATE_ITEM` as the authority.
 
+- **Part 3 — Photo Quality Hints (`FEATURE_IMAGE_QUALITY`):**
+  - Pure client check (`frontend/src/utils/imageQuality.js` + mirrored `imageQualityCore.js`, ~640px `OffscreenCanvas` downscale) flagging `blurry`, `too_dark`, `too_bright`, `low_contrast`, `glare`, `low_resolution`, and `no_text_detected` with empirically calibrated `sharp` thresholds, paired with non-blocking `"Retake"` / `"Use anyway"` hints (`ImageQualityNotice`) before OCR scans and Step 2 uploads.
+  - Server mirror (`backend/src/services/imageQuality.service.js`) in `saveMedicinePhoto()` computes coarse `qualityFlags[]` on `Medicine.photos` without ever rejecting uploads and surfaces `"Photo may be blurry"` (`AssistHint`) to pharmacists during verification.
+
 AI assists, human decides.

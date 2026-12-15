@@ -66,6 +66,8 @@ import AssistHint from '../../components/ui/AssistHint';
 import DuplicateWarningNotice, {
   findLocalDraftDuplicates,
 } from '../../components/donations/DuplicateWarningNotice';
+import ImageQualityNotice from '../../components/donations/ImageQualityNotice';
+import { analyzeImageQuality } from '../../utils/imageQuality';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { getIntlLocale } from '../../i18n';
@@ -254,6 +256,9 @@ export default function DonateWizard() {
   // Step 2: Photos metadata and local blob cache
   // itemPhotosMap: { [itemId]: [{ _id, originalName, size, blobUrl, uploading }] }
   const [photoBlobMap, setPhotoBlobMap] = useState({});
+  const { enabled: imageQualityEnabled } = useFeatureEnabled('imageQuality');
+  const [pendingQualityByItem, setPendingQualityByItem] = useState({});
+  const [checkingQualityByItem, setCheckingQualityByItem] = useState({});
 
   // Step 3: Pickup & Contact
   const [pickupAddress, setPickupAddress] = useState({
@@ -1114,7 +1119,7 @@ export default function DonateWizard() {
   };
 
   // Step 2: Photo Dropzone Item Uploader
-  const handlePhotoUpload = async (itemIndex, file) => {
+  const performPhotoUpload = async (itemIndex, file) => {
     const item = items[itemIndex];
     if (!item._id && !draftId) {
       // Must save draft first to obtain IDs
@@ -1153,6 +1158,41 @@ export default function DonateWizard() {
     } catch (err) {
       toast.error(getApiErrorMessage(err, t('wizard.step2.photoUploadError')));
     }
+  };
+
+  const handlePhotoUpload = async (itemIndex, file) => {
+    const item = items[itemIndex];
+    if ((item?.photos || []).length >= config.maxPhotos) {
+      toast.error(t('wizard.step2.maxPhotosError', { max: config.maxPhotos }));
+      return;
+    }
+
+    if (imageQualityEnabled && file) {
+      setCheckingQualityByItem((prev) => ({ ...prev, [itemIndex]: true }));
+      try {
+        const quality = await analyzeImageQuality(file);
+        if (
+          quality &&
+          quality.ok === false &&
+          Array.isArray(quality.issues) &&
+          quality.issues.length > 0
+        ) {
+          setPendingQualityByItem((prev) => ({
+            ...prev,
+            [itemIndex]: { file, issues: quality.issues },
+          }));
+          return;
+        }
+      } finally {
+        setCheckingQualityByItem((prev) => {
+          const next = { ...prev };
+          delete next[itemIndex];
+          return next;
+        });
+      }
+    }
+
+    await performPhotoUpload(itemIndex, file);
   };
 
   const handlePhotoDelete = async (itemIndex, photoId) => {
@@ -2148,6 +2188,40 @@ export default function DonateWizard() {
                       onFileSelect={(file) => handlePhotoUpload(itemIdx, file)}
                       disabled={saving || !isOnline}
                     />
+                    {imageQualityEnabled && (
+                      <div
+                        className="mt-2 min-h-[44px] flex items-center"
+                        data-testid={`quality-slot-${itemIdx}`}
+                      >
+                        {pendingQualityByItem[itemIdx] ? (
+                          <ImageQualityNotice
+                            issues={pendingQualityByItem[itemIdx].issues}
+                            onRetake={() => {
+                              setPendingQualityByItem((prev) => {
+                                const next = { ...prev };
+                                delete next[itemIdx];
+                                return next;
+                              });
+                            }}
+                            onUseAnyway={async () => {
+                              const pendingFile = pendingQualityByItem[itemIdx]?.file;
+                              setPendingQualityByItem((prev) => {
+                                const next = { ...prev };
+                                delete next[itemIdx];
+                                return next;
+                              });
+                              if (pendingFile) {
+                                await performPhotoUpload(itemIdx, pendingFile);
+                              }
+                            }}
+                          />
+                        ) : checkingQualityByItem[itemIdx] ? (
+                          <p className="text-[11px] text-text-muted">{t('imageQuality.checking')}</p>
+                        ) : (
+                          <p className="text-[11px] text-text-muted">{t('imageQuality.readyHint')}</p>
+                        )}
+                      </div>
+                    )}
                     {!isOnline && (
                       <p className="mt-1.5 text-xs text-amber-800 font-medium" data-testid="offline-upload-note">
                         {t('common:pwa.offlineActionDisabled')}
@@ -2177,6 +2251,19 @@ export default function DonateWizard() {
                             <p className="text-xs text-text-muted mt-1">{t('wizard.step2.loadingPhoto')}</p>
                           </div>
                         )}
+
+                        {imageQualityEnabled &&
+                          Array.isArray(photo.qualityFlags) &&
+                          photo.qualityFlags.length > 0 && (
+                            <span
+                              className="pointer-events-none absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-amber-100/95 text-amber-900 border border-amber-300 text-[10px] font-medium shadow-sm"
+                              title={photo.qualityFlags
+                                .map((flag) => t(`imageQuality.issues.${flag}`, { defaultValue: flag }))
+                                .join(' ')}
+                            >
+                              {t('imageQuality.flaggedChip')}
+                            </span>
+                          )}
 
                         {/* Overlay Actions */}
                         <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex flex-wrap items-center justify-center gap-1.5 p-1">

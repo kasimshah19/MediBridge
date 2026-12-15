@@ -271,7 +271,16 @@
       "donorResponseTitle": "दात्याचे ताजे स्पष्टीकरण उत्तर",
       "respondedOn": "{{date}} रोजी उत्तर दिले",
       "reviewInPanelBtn": "पडताळणी पॅनेलमध्ये वस्तू तपासा",
-      "lightboxTitle": "औषध तपासणी - {{name}}"
+      "lightboxTitle": "औषध तपासणी - {{name}}",
+      "qualityFlags": {
+        "blurry": "फोटो धूसर असू शकतो",
+        "too_dark": "फोटो खूप गडद असू शकतो",
+        "too_bright": "फोटोमध्ये अतिप्रकाश असू शकतो",
+        "low_contrast": "फोटोमध्ये कॉन्ट्रास्ट कमी आहे",
+        "glare": "फोटोमध्ये फ्लॅशची चमक आहे",
+        "low_resolution": "फोटोचे रिझोल्यूशन कमी आहे",
+        "no_text_detected": "फोटोमध्ये लेबलची कड अस्पष्ट आहे"
+      }
     },
     "panel": {
       "rejectionReasons": {

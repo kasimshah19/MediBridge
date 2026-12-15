@@ -1316,6 +1316,7 @@ export const getVerificationDonationDetail = async ({ donationId, pharmacistId }
       mimeType: p.mimeType,
       size: p.size,
       uploadedAt: p.uploadedAt,
+      qualityFlags: Array.isArray(p.qualityFlags) ? p.qualityFlags : [],
     }));
 
     const previousVerifications = verificationsByMedicine.get(item._id.toString()) || [];

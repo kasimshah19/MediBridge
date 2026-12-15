@@ -27,6 +27,7 @@ const photoSchema = new mongoose.Schema(
     uploadedAt: { type: Date, default: Date.now },
     phash: { type: String, default: null, select: false },
     phashChunks: { type: [String], default: [], select: false },
+    qualityFlags: { type: [String], default: [] },
   },
   { _id: true }
 );

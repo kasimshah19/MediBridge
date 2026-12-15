@@ -274,4 +274,11 @@ flowchart LR
 1. **Duplicate / Near-Duplicate Detection (`/donor/donate` Step 1):** Enter a medicine name, batch number (including 1-character typo or space/hyphen differences), and expiry month matching a previous non-cancelled donation from the same donor.
 2. **Amber Inline Banner & Action Links:** Show the amber inline warning displaying the matched `DON-...` code and status, **"Edit existing"** link, and **"Continue anyway"** button on `likely`/`similar` items (while `exact` duplicates warn that the server will reject at submission). Verify intra-draft duplicate card warnings appear immediately as well.
 
+---
+
+## Demo 19 — AI Assist Pack Part 3 (Photo Quality Hints)
+
+1. **Pre-OCR & Step 2 Non-Blocking Quality Warnings (`/donor/donate`):** Select a blurry or dim strip photo in **Scan from photo** or Step 2 photo upload — point out the immediate on-device `ImageQualityNotice` (`"Photo looks blurry — OCR text reading may be unreliable."` before OCR, zero layout shift slot in Step 2) offering **"Retake"** or **"Use anyway"** without ever blocking submission or OCR.
+2. **Pharmacist Quality Chip (`/pharmacist/verification`):** Upload a flagged photo via **"Use anyway"**, submit the donation, and open it in the Pharmacist Verification Panel to show the informational **"Photo may be blurry"** `AssistHint` chip underneath that photo thumbnail.
+
 AI assists, human decides.

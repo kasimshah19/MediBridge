@@ -271,7 +271,16 @@
       "donorResponseTitle": "दाता का नवीनतम स्पष्टीकरण उत्तर",
       "respondedOn": "{{date}} को उत्तर दिया गया",
       "reviewInPanelBtn": "सत्यापन पैनल में मद की समीक्षा करें",
-      "lightboxTitle": "दवा निरीक्षण - {{name}}"
+      "lightboxTitle": "दवा निरीक्षण - {{name}}",
+      "qualityFlags": {
+        "blurry": "फ़ोटो धुंधली हो सकती है",
+        "too_dark": "फ़ोटो बहुत अंधेरी हो सकती है",
+        "too_bright": "फ़ोटो में अधिक रोशनी हो सकती है",
+        "low_contrast": "फ़ोटो में कम कंट्रास्ट है",
+        "glare": "फ़ोटो में फ़्लैश की चमक है",
+        "low_resolution": "फ़ोटो का रिज़ॉल्यूशन कम है",
+        "no_text_detected": "फ़ोटो में लेबल का किनारा अस्पष्ट है"
+      }
     },
     "panel": {
       "rejectionReasons": {
