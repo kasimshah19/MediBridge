@@ -1,0 +1,12 @@
+Part,Assistive Module,Algorithm / Dataset Size (Verified),Human Authority Guard
+1,Medicine Name Normalization & Search,28 curated brand-generic pairs + NameAlias DB,"Fuzzy 0.80-0.88 offered as ""Did you mean?"" only; admin approves aliases"
+2,Donor Duplicate Warning,Self-only batch edit-distance <=1 & expiry month check across 12 months,Early amber banner; existing hard DUPLICATE_ITEM submit rule unchanged
+3,Image Quality Check,"640px canvas & sharp Laplacian variance, glare, luminance","Shows tips + ""Use anyway""; server stores coarse flag, never rejects upload"
+4,Pharmacist Assist Panel,Client-side Tesseract OCR + char-level diff + O/0 & I/1 confusion hint,On-demand button only; mismatch needs medium/high confidence; nothing auto-decided
+5,Behaviour-Aware Match Ranking,Precomputed OrgStats (180d) + 45/15/15/15/10 scoreMatch weights,Neutral 5/10 below 5 claims; raw metrics hidden from donors
+6,Expiry-Aware Routing Suggestions,Top-3 verified NGO suggestions for approved items <=45 days left,One-click opens prefilled modal; donor explicitly confirms sending offer
+7,Admin Anomaly Alerts,7 daily detectors (z-score / MAD / queue SLA),Alert states (open/ack/resolved); zero automatic user blocking
+8,Hindi & Marathi OCR Support,1357.1 KB (hin) + 1920.1 KB (mar) lazy models,Explicit metered-download notice; Devanagari confidence capped <= medium
+9,Therapeutic Class Suggestions,28 conservative generics across 8 broad classes,Unchecked suggestion chip; does not alter screening or approval
+10,Rule-Based Help Assistant,"13 intents, 49 medical & 34 emergency keyword guards",Deterministic status/FAQ helper; refuses clinical/dosage queries
+11,Admin Side-by-Side Photo Compare,Hamming distance + lightbox + comparison slider on DUPLICATE_PHOTO,Admin-only via authenticated blob URL; internal ref codes (no other-donor PII)

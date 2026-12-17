@@ -1,0 +1,17 @@
+Spec Filename,Domain Category,Spec Filename,Domain Category
+accessibility.spec.js,"Accessibility, i18n, PWA & Maps",part4-pickups.spec.js,Core Workflow & Tier-2
+ai-assist-part10.spec.js,AI Assist / Risk / Forecast,part5-inventory.spec.js,Core Workflow & Tier-2
+ai-assist-part11.spec.js,AI Assist / Risk / Forecast,part6-ratings-safety.spec.js,Core Workflow & Tier-2
+ai-assist-part4.spec.js,AI Assist / Risk / Forecast,part7-disposal.spec.js,Core Workflow & Tier-2
+app-wide-google-maps.spec.js,"Accessibility, i18n, PWA & Maps",part8-impact.spec.js,Core Workflow & Tier-2
+audit-fixes.spec.js,Core Workflow & Tier-2,push-notifications.spec.js,"Accessibility, i18n, PWA & Maps"
+donations-visibility-admin.spec.js,Core Workflow & Tier-2,pwa.spec.js,"Accessibility, i18n, PWA & Maps"
+donor-google-maps.spec.js,"Accessibility, i18n, PWA & Maps",radius-500km.spec.js,"Accessibility, i18n, PWA & Maps"
+donor-ngo-guidance.spec.js,Functional E2E,rbac.spec.js,"Security, RBAC & Validation"
+forecast.spec.js,AI Assist / Risk / Forecast,remember-me.spec.js,"Security, RBAC & Validation"
+full-roles-and-visuals.spec.js,Functional E2E,resilience.spec.js,"Security, RBAC & Validation"
+handover-realtime.spec.js,Core Workflow & Tier-2,responsive.spec.js,"Accessibility, i18n, PWA & Maps"
+happy-path.spec.js,Core Workflow & Tier-2,risk-detection.spec.js,AI Assist / Risk / Forecast
+i18n.spec.js,"Accessibility, i18n, PWA & Maps",security.spec.js,"Security, RBAC & Validation"
+leaflet-maps-app-wide.spec.js,"Accessibility, i18n, PWA & Maps",validation.spec.js,"Security, RBAC & Validation"
+ocr-vision-screening.spec.js,AI Assist / Risk / Forecast,,

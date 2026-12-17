@@ -1,0 +1,15 @@
+Model (Collection / Idx),Domain Responsibility,Model (Collection / Idx),Domain Responsibility
+"AbuseReport (abusereports, idx:9)",Donor/NGO safety & abuse reports plus admin resolution notes,"JobRun (jobruns, idx:4)",Execution locks and summaries for cron/internal maintenance jobs
+"AnomalyAlert (anomalyalerts, idx:6)",Time-series platform anomaly alerts with dedup key & status lifecycle,"Medicine (medicines, idx:23)","Per-item batch, normalized keys, category, expiry priority, photos & qualityFlags, pHash"
+"AuditLog (auditlogs, idx:4)",Append-only security & administrative action trail,"NameAlias (namealiases, idx:6)",Admin-approved normalized brand-to-generic medicine alias mappings
+"Claim (claims, idx:13)","NGO medicine claim lifecycle, snapshots, and matching score trace","Notification (notifications, idx:3)",In-app persistent notification inbox records per user
+"Counter (counters, idx:0)",Atomic sequence generator for human-readable DON/MED/CLM/TRN/ALR codes,"OrgStats (orgstats, idx:1)","Precomputed 180-day NGO claim acceptance, median response time & handover rate"
+"CustodyEvent (custodyevents, idx:9)",Immutable SHA-256 hash-chained medicine custody ledger entries,"Organization (organizations, idx:5)","Verified NGOs / charitable clinics, registration documents & GeoJSON coordinates"
+"DailyEmailQuota (dailyemailquotas, idx:1)",Daily outbound email cap tracking,"Pickup (pickups, idx:10)","Scheduled pickup slot proposals, confirmations & no-show resolution"
+"Delivery (deliveries, idx:4)",Notification delivery attempt telemetry (email/push/in-app),"PushSubscription (pushsubscriptions, idx:2)",Encrypted Web Push VAPID endpoints per user device
+"DisposalPoint (disposalpoints, idx:7)",Admin-curated safe pharmaceutical take-back locations (2dsphere),"Rating (ratings, idx:9)","Post-handover bilateral/donor feedback stars, structured tags & comments"
+"DisposalRecord (disposalrecords, idx:8)",Logged unsafe/expired domestic disposal records per donor,"Request (requests, idx:12)",NGO medicine requirement postings with urgency and normalized keys
+"Donation (donations, idx:9)","Medicine donation container, pickup address, 2dsphere geo, declarations & workflow status","RevokedToken (revokedtokens, idx:3)",TTL blacklist for rotated/logged-out JWT refresh & access tokens
+"HelpStat (helpstats, idx:2)",Anonymous helpfulness counters per rule-based Help intent,"Transfer (transfers, idx:12)","Matched donation handover coordination, receipt checklist & completion state"
+"InventoryLot (inventorylots, idx:10)",Clinic-received medicine batch lot with available/dispensed/written-off counters,"User (users, idx:5)","Multi-role user accounts, pharmacist credentials, risk metrics & refresh session metadata"
+"InventoryMovement (inventorymovements, idx:8)","Individual FEFO dispense, write-off, or receipt audit movements","Verification (verifications, idx:7)",Pharmacist 6-point checklist audit record per medicine item decision

@@ -1,0 +1,20 @@
+stateDiagram-v2
+  [*] --> draft : Create Draft
+  draft --> submitted : Donor Submits
+  draft --> cancelled : Donor Cancels
+  submitted --> screening_rejected : All Items Fail Auto-Screen
+  submitted --> under_verification : Pharmacist Claims
+  submitted --> approved : Auto-Route Eligible (if configured)
+  under_verification --> more_info_required : Request Clarification
+  more_info_required --> under_verification : Donor Responds
+  under_verification --> approved : >=1 Item Approved
+  under_verification --> rejected : All Items Rejected
+  approved --> matched : Claim Accepted / Transfer Scheduled
+  approved --> cancelled : Donor Cancels Unreserved
+  matched --> handed_over : Partial Handover Receipt
+  matched --> completed : All Items Received
+  handed_over --> completed : Final Receipt Recorded
+  screening_rejected --> [*]
+  rejected --> [*]
+  completed --> [*]
+  cancelled --> [*]

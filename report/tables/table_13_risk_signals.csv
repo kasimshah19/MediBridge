@@ -1,0 +1,9 @@
+Detector Type,Signal / Anomaly Code,Detector Type,Signal / Anomaly Code
+Fraud Risk Signal,HIGH_SUBMISSION_VELOCITY,Fraud Risk Signal,UNUSUAL_QUANTITY
+Fraud Risk Signal,REPEATED_SCREENING_REJECTIONS,Hourly Anomaly,submission_spike
+Fraud Risk Signal,RESTRICTED_ITEM_ATTEMPTS,Hourly Anomaly,rejection_rate_jump
+Fraud Risk Signal,NEW_ACCOUNT_LARGE_DONATION,Hourly Anomaly,requirement_spike
+Fraud Risk Signal,DUPLICATE_PHOTO_CROSS_ACCOUNT,Hourly Anomaly,slow_organization
+Fraud Risk Signal,DUPLICATE_PHOTO_SAME_DONOR,Hourly Anomaly,queue_backlog
+Fraud Risk Signal,SHARED_BATCH_PATTERN,Hourly Anomaly,handover_overdue_concentration
+Fraud Risk Signal,PHARMACIST_COUNTERFEIT_HISTORY,Hourly Anomaly,failed_login_spike

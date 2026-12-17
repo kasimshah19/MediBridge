@@ -1,0 +1,15 @@
+stateDiagram-v2
+  [*] --> pending : NGO Claim or Donor Offer Created
+  pending --> accepted : Counterparty Accepts (Atomic Reserve)
+  pending --> declined : Counterparty Declines
+  pending --> withdrawn : Initiator Withdraws
+  pending --> superseded : Another Claim Took Items
+  pending --> expired : Claim TTL (72h) Exceeded
+  accepted --> completed : Transfer Receipt Completed
+  accepted --> cancelled : Donor / NGO / Admin Cancels
+  declined --> [*]
+  withdrawn --> [*]
+  superseded --> [*]
+  expired --> [*]
+  completed --> [*]
+  cancelled --> [*]

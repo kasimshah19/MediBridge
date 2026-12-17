@@ -1,0 +1,112 @@
+[
+  {
+    "file": "table_01_stakeholders.csv",
+    "rows": 5,
+    "cols": 4
+  },
+  {
+    "file": "table_02_functional_requirements.csv",
+    "rows": 8,
+    "cols": 4
+  },
+  {
+    "file": "table_03_nonfunctional_requirements.csv",
+    "rows": 6,
+    "cols": 3
+  },
+  {
+    "file": "table_04_system_comparison.csv",
+    "rows": 6,
+    "cols": 4
+  },
+  {
+    "file": "table_05_feasibility_summary.csv",
+    "rows": 4,
+    "cols": 3
+  },
+  {
+    "file": "table_06_tech_stack.csv",
+    "rows": 8,
+    "cols": 4
+  },
+  {
+    "file": "table_07_collections_summary.csv",
+    "rows": 14,
+    "cols": 4
+  },
+  {
+    "file": "table_08_rbac_endpoints.csv",
+    "rows": 15,
+    "cols": 4
+  },
+  {
+    "file": "table_09_frontend_routes.csv",
+    "rows": 8,
+    "cols": 3
+  },
+  {
+    "file": "table_10_screening_rules.csv",
+    "rows": 12,
+    "cols": 4
+  },
+  {
+    "file": "table_11_custody_events.csv",
+    "rows": 9,
+    "cols": 4
+  },
+  {
+    "file": "table_12_match_weights.csv",
+    "rows": 6,
+    "cols": 4
+  },
+  {
+    "file": "table_13_risk_signals.csv",
+    "rows": 8,
+    "cols": 4
+  },
+  {
+    "file": "table_14_image_quality_thresholds.csv",
+    "rows": 6,
+    "cols": 4
+  },
+  {
+    "file": "table_15_ai_assist_summary.csv",
+    "rows": 11,
+    "cols": 4
+  },
+  {
+    "file": "table_16_test_suites_summary.csv",
+    "rows": 7,
+    "cols": 4
+  },
+  {
+    "file": "table_17_e2e_specs_matrix.csv",
+    "rows": 16,
+    "cols": 4
+  },
+  {
+    "file": "table_18_security_audit_checks.csv",
+    "rows": 6,
+    "cols": 3
+  },
+  {
+    "file": "table_19_lighthouse_metrics.csv",
+    "rows": 6,
+    "cols": 5
+  },
+  {
+    "file": "table_20_compliance_checklist.csv",
+    "rows": 5,
+    "cols": 3
+  },
+  {
+    "file": "table_21_objectives_vs_outcomes.csv",
+    "rows": 5,
+    "cols": 3
+  },
+  {
+    "file": "table_22_appendix_env_and_flags.csv",
+    "rows": 10,
+    "cols": 4
+  }
+]

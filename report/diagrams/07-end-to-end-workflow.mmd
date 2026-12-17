@@ -1,0 +1,13 @@
+flowchart TB
+  R1["1. Donor Drafts Donation\nOCR + Image Quality + Dup Hint"] --> R2["2. Auto-Screen (11 Rules)\nReject -> Disposal Guidance"]
+  R2 --> R3["3. Pharmacist Claim Lock\n6-Point Checklist + Photo Assist"]
+  R3 --> R4["4. Signed QR Passport\n+ SHA-256 Custody Event"]
+  R1 -.->|Cancel / Expired| R6["Terminal Record\nSafe Disposal Ledger"]
+  R4 --> R5["5. $geoNear Matching\nDonor/NGO Claim Reserve"]
+  R5 --> R7["6. Pickup + QR Handover\n10m Hold & Receipt Inspection"]
+  R7 --> R8["7. NGO Inventory Lots\nDispense, Ratings & Impact"]
+
+  classDef step fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1.5px;
+  classDef alt fill:#FFE4E6,stroke:#E11D48,color:#881337,stroke-width:1.5px;
+  class R1,R2,R3,R4,R5,R7,R8 step;
+  class R6 alt;

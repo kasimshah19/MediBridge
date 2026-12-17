@@ -1,0 +1,16 @@
+flowchart LR
+  User["Users (Donor, Pharmacist, NGO, Admin, Public)\nHTTPS Desktop / Mobile PWA"] -->|HTTPS| Vercel["Vercel Frontend Hosting\nStatic dist/ + /ocr/*.traineddata.gz\nRewrites /api/* -> Render"]
+  Vercel -->|HTTPS API Proxy| Render["Render Web Service (Free Tier)\nSingapore ap-southeast-1\nExpress API + node-cron + sharp"]
+  Render -->|TLS SRV Driver| Atlas[("MongoDB Atlas M0 Cluster\nMumbai ap-south-1\n28 Collections + GridFS Files")]
+  GitHub["GitHub Actions Runners\n3 Scheduled Cron Workflows\n+ ci.yml Test Matrix"] -->|POST /api/internal/jobs/*\nx-cron-secret| Render
+  Render -->|TLS SMTP| Mail["SMTP Provider\nPassword Reset, Urgent & Digest Emails"]
+  Render -->|Web Push Protocol\nVAPID Keys| PushSvc["Browser Push Services\nFCM / Mozilla / Apple Web Push"]
+  OSM["OpenStreetMap & Nominatim Proxy\n(or Optional Google Maps if key set)"] --- User
+  Render -->|Cached Geocode Proxy| OSM
+
+  classDef teal fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1.5px;
+  classDef sky fill:#E0F2FE,stroke:#0EA5E9,color:#0C4A6E,stroke-width:1.5px;
+  classDef amber fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:1.5px;
+  class User,Vercel,OSM teal;
+  class Render,GitHub,Mail,PushSvc sky;
+  class Atlas amber;

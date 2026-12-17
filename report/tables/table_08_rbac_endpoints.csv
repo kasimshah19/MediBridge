@@ -1,0 +1,16 @@
+Module & Prefix(es),Handlers/Mounted,Module & Prefix(es),Handlers/Mounted
+"abuseReport: /api/abuse-reports, /api/safety-reports",2 / 4,inventory: /api/inventory,7 / 7
+admin: /api/admin,66 / 66,medicine: /api/medicines,4 / 4
+analytics: /api/admin/analytics,11 / 11,ngo: /api/ngo,3 / 3
+auth: /api/auth,11 / 11,notification: /api/notifications,5 / 5
+claim: /api/claims,8 / 8,organization: /api/organizations,7 / 7
+custody: /api/custody,2 / 2,pickup: /api/pickups,8 / 8
+disposal: /api/disposal,3 / 3,public: /api/public,9 / 9
+donation: /api/donations,15 / 15,push: /api/push,4 / 4
+expiry: /api/expiry,3 / 3,rating: /api/ratings,5 / 5
+forecast: /api/forecast,3 / 3,report: /api/admin/reports,1 / 1
+geo: /api/geo,1 / 1,"requirement: /api/requests, /api/requirements",6 / 12
+geocode: /api/geocode,2 / 2,routing: /api/routing,1 / 1
+health: /api/health,2 / 2,transfer: /api/transfers,7 / 7
+help: /api/help,2 / 2,user: /api/users,5 / 5
+internal: /api/internal,4 / 4,"verification: /api/verification, /api/verifications",8 / 16

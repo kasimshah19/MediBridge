@@ -1,0 +1,6 @@
+Role Code,Approval Gate,Core Responsibilities,Primary Routes
+donor,Immediate on active registration,"Create/submit medicine drafts, run optional on-device OCR, review NGO offers/claims, propose pickup slots, display handover QR, rate NGOs",/donor/* (10 routes)
+pharmacist,Admin license review (pending -> approved),"Claim submitted donations into FIFO queue, complete 6-point verification checklist, use photo-vs-form Assist panel, approve/reject/request info",/pharmacist/* (5 routes)
+ngo,Admin organization verification (documents + inspection),"Declare urgent requirements, browse verified nearby medicines/batches, place claims, scan handover QR, record receipt checklist, manage clinic inventory/dispensing",/ngo/* (11 routes)
+admin,Seeded / promoted privileged operator,"Approve pharmacists & NGOs, monitor Risk & Similar Photos, manage Name Aliases, Anomaly Alerts, Disposal Centers, Analytics & Audit Logs",/admin/* (21 routes)
+public,Unauthenticated browser visitor,"Read compliance policy, verify public medicine passport & hash chain via QR code, locate municipal disposal centers, view transparency totals",10 public routes

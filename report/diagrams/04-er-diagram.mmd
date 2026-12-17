@@ -1,0 +1,25 @@
+erDiagram
+  USERS ||--o{ DONATIONS : submits
+  USERS ||--o| ORGANIZATIONS : owns
+  ORGANIZATIONS ||--o| ORG_STATS : has
+  ORGANIZATIONS ||--o{ REQUESTS : posts
+  DONATIONS ||--o{ MEDICINES : holds
+  MEDICINES ||--o{ VERIFICATIONS : audited
+  MEDICINES ||--o{ CUSTODY_EVENTS : tracks
+  DONATIONS ||--o{ CLAIMS : matched
+  ORGANIZATIONS ||--o{ CLAIMS : joins
+  CLAIMS ||--o| TRANSFERS : creates
+  TRANSFERS ||--o| PICKUPS : schedules
+  TRANSFERS ||--o{ RATINGS : rated
+  TRANSFERS ||--o{ INVENTORY_LOTS : stocks
+  INVENTORY_LOTS ||--o{ INVENTORY_MOVEMENTS : logs
+  DONATIONS ||--o{ DISPOSAL_RECORDS : disposes
+
+  USERS { ObjectId _id PK string role string approvalStatus }
+  ORGANIZATIONS { ObjectId _id PK string verificationStatus point location }
+  DONATIONS { ObjectId _id PK string donationCode UK string status }
+  MEDICINES { ObjectId _id PK string medicineId UK string genericKey string status }
+  CLAIMS { ObjectId _id PK string claimCode UK string initiatedBy string status }
+  TRANSFERS { ObjectId _id PK string transferCode UK string handoverState string status }
+  CUSTODY_EVENTS { ObjectId _id PK number seq string prevHash string hash }
+  INVENTORY_LOTS { ObjectId _id PK number qtyRemaining string status }

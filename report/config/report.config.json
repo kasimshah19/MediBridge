@@ -1,0 +1,41 @@
+{
+  "projectTitle": "MediBridge: Medicine Donation, Verification and Redistribution Management Platform",
+  "shortTitle": "MediBridge Final Year Project Report",
+  "degree": "[TO BE FILLED: e.g. Bachelor of Engineering in Computer Engineering]",
+  "department": "[TO BE FILLED: e.g. Department of Computer Engineering]",
+  "university": "[TO BE FILLED: University Name]",
+  "collegeName": "Ahinsa Institute of Technology",
+  "academicYear": "[TO BE FILLED: e.g. 2025-2026]",
+  "submissionDate": "[TO BE FILLED: Month YYYY]",
+  "guideName": "Prof. Hindi",
+  "hodName": "[TO BE FILLED: Head of Department Name]",
+  "principalName": "[TO BE FILLED: Principal Name]",
+  "teamMembers": [
+    {
+      "name": "Kasim Shah",
+      "enrollmentNumber": "[TO BE FILLED]"
+    },
+    {
+      "name": "Mohammad Sohel",
+      "enrollmentNumber": "[TO BE FILLED]"
+    },
+    {
+      "name": "Ammar Shaikh",
+      "enrollmentNumber": "[TO BE FILLED]"
+    },
+    {
+      "name": "Faizan Khatib",
+      "enrollmentNumber": "[TO BE FILLED]"
+    }
+  ],
+  "allowedPlaceholders": [
+    "[TO BE FILLED]",
+    "[TO BE FILLED: e.g. Bachelor of Engineering in Computer Engineering]",
+    "[TO BE FILLED: e.g. Department of Computer Engineering]",
+    "[TO BE FILLED: University Name]",
+    "[TO BE FILLED: e.g. 2025-2026]",
+    "[TO BE FILLED: Month YYYY]",
+    "[TO BE FILLED: Head of Department Name]",
+    "[TO BE FILLED: Principal Name]"
+  ]
+}

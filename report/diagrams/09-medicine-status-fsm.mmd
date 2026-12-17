@@ -1,0 +1,17 @@
+stateDiagram-v2
+  [*] --> pending : Item Passed Auto-Screen
+  [*] --> rejected : Failed Auto-Screen
+  pending --> more_info_required : Pharmacist Asks Info
+  more_info_required --> pending : Donor Replies
+  pending --> approved : Pharmacist Approves
+  pending --> rejected : Pharmacist Rejects
+  approved --> reserved : Claim Accepted Atomically
+  approved --> expired : Expiry Cron Past Month End
+  approved --> disposed : Donor Safe Disposal Record
+  reserved --> approved : Claim Cancelled / Expired
+  reserved --> transferred : NGO Confirms Physical Receipt
+  reserved --> rejected : Rejected at Receipt
+  reserved --> expired : Expiry Cron
+  rejected --> disposed : Donor Safe Disposal Record
+  transferred --> [*]
+  expired --> disposed : Self-Declared Disposal

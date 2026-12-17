@@ -1,0 +1,43 @@
+flowchart TB
+  subgraph Client["Client Tier (Browser / PWA / Mobile 360px+)"]
+    UI["React 18 + Vite 6 + Tailwind v4 SPA\ni18n (en, hi, mr) + Workbox PWA"]
+    OCR["On-Device Helpers\nTesseract.js Web Worker + OffscreenCanvas Quality"]
+  end
+
+  subgraph Edge["Edge & Proxy Tier (Vercel)"]
+    VP["Vercel CDN + SPA Router\n/api/* Reverse Proxy (vercel.json)\nCache-Control headers for /ocr & /sw.js"]
+  end
+
+  subgraph API["Application Tier (Node.js + Express 4 ESM on Render)"]
+    MW["Security Middleware\nHelmet CSP, CORS, Origin Check, hpp,\nmongoSanitize, rateLimit, Pino Logger"]
+    AUTH["Auth & RBAC\nJWT httpOnly Cookie, tokenVersion,\nRevokedToken, role & approvalStatus, Feature Flags"]
+    MOD["31 Route Modules (215 Handlers)\nDonations, Verification, Geo Matching, Claims,\nTransfers, Pickups, Inventory, Disposal, Risk, Help"]
+    JOBS["Scheduled & Catch-Up Runners\nnode-cron + Startup Catch-Up + JobRun Locks"]
+  end
+
+  subgraph Data["Persistence Tier (MongoDB Atlas)"]
+    DB[("MongoDB Replica Set\n28 Mongoose Collections\n2dsphere Geo & Compound Indexes")]
+    GFS[("GridFS Bucket\nMedicine Photos & Org Documents")]
+  end
+
+  subgraph Ext["External Automations & Delivery (Free Tier)"]
+    GHA["GitHub Actions\nexpiry-check, daily-digest, hourly-jobs"]
+    SMTP["Free SMTP Transport\nOpt-in Digests & Urgent Alerts"]
+    WEBP["VAPID Web Push Endpoints\nEncrypted Browser Notifications"]
+  end
+
+  UI --> VP --> MW --> AUTH --> MOD
+  OCR --> UI
+  MOD --> DB
+  MOD --> GFS
+  MOD --> SMTP
+  MOD --> WEBP
+  GHA -->|x-cron-secret HTTPS| MOD
+  JOBS --> DB
+
+  classDef teal fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1.5px;
+  classDef sky fill:#E0F2FE,stroke:#0EA5E9,color:#0C4A6E,stroke-width:1.5px;
+  classDef amber fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:1.5px;
+  class UI,OCR,MOD,JOBS teal;
+  class VP,MW,AUTH,GHA,SMTP,WEBP sky;
+  class DB,GFS amber;

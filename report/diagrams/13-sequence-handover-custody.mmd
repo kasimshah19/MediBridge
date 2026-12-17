@@ -1,0 +1,17 @@
+sequenceDiagram
+  autonumber
+  actor Donor
+  participant API as Express API
+  participant DB as MongoDB Atlas
+  actor NGO as Verified NGO Staff
+
+  Donor->>API: POST /api/transfers/:id/handover-token
+  API->>DB: Store SHA-256 token hash (state=active, 15m TTL)
+  API-->>Donor: QR Code Payload & 15m Token
+  NGO->>API: POST /api/transfers/:id/scan-qr { token }
+  API->>DB: Conditional update active->scanned (10m hold) + HANDOVER_QR_SCANNED
+  API-->>NGO: Transfer Snapshot for Physical Verification
+  NGO->>API: POST /api/transfers/:id/receipt { item decisions & qty }
+  API->>DB: Update Transfer/Medicine -> Create InventoryLot + Receive Movement
+  API->>DB: Record HANDOVER_RECEIVED / REJECTED_AT_RECEIPT + Queue Ratings
+  API-->>Donor: Completion Receipt + Rating Prompt

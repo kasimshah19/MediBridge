@@ -1,0 +1,19 @@
+flowchart LR
+  subgraph P1["Ingestion & Signal Extraction"]
+    direction TB
+    Sub["Donation + Photos Submitted"] --> PH["Compute 64-bit dHash (sharp)\n+ 4 Indexed phashChunks"]
+    PH --> CTX["buildRiskContext() Aggregations\nVelocity, Rejects, Qty, Batch, Photos"]
+  end
+  subgraph P2["Rule Scoring & Human Admin Desk"]
+    direction TB
+    SIG["Evaluate 9 Pure Signals\nSum Capped 0..100\nlow (<30) / medium / high (>=60)"] --> NOTE["Advisory Only — Never Blocks\nHidden from Donors"]
+    NOTE --> ADM["Admin Risk Monitor\nHuman Decision +\nSimilar Photos (cap 6)"]
+  end
+  P1 --> P2
+
+  classDef step fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1.5px;
+  classDef warn fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:1.5px;
+  classDef adm fill:#E0F2FE,stroke:#0EA5E9,color:#0C4A6E,stroke-width:1.5px;
+  class Sub,PH,CTX,SIG step;
+  class NOTE warn;
+  class ADM adm;

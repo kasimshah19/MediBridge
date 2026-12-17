@@ -1,0 +1,9 @@
+Req ID,Domain,Requirement Summary,Enforcing Layer(s)
+FR-01,Auth & RBAC,Multi-role JWT authentication with access/refresh rotation and account status gating,"auth.routes.js, role.middleware.js, RevokedToken"
+FR-02,Screening,"Deterministic pre-queue screening for 11 disqualifying rules (expiry, cold-chain, Schedule X/H, sealed strip)","screening.service.js, Medicine/Donation state"
+FR-03,Verification,Human pharmacist 6-point safety checklist and structured reason codes before any listing appears,"verification.service.js, Verification.js"
+FR-04,Geo Matching,"India-bounded 2dsphere geo-search (max 500 km), normalized name similarity, and urgency scoring","geo.service.js, claim.service.js, Organization"
+FR-05,Claims & Pickups,Conflict-free item reservation with pickup slot negotiation and cancellation handling,"claim.service.js, pickup.service.js"
+FR-06,QR Custody,"Single-use HMAC-signed handover token with NGO lookup, partial-item receipt, and SHA-256 hash chain","transfer.service.js, custody.service.js"
+FR-07,Inventory & Disposal,"FEFO clinic lot tracking, practitioner-confirmed dispensing, and municipal take-back disposal log","inventory.service.js, disposal.service.js"
+FR-08,AI Assist Pack,"Non-blocking name normalization, duplicate hints, sharp/canvas quality flags, OCR assist, rankings, alerts, FAQ bot","11 feature flags, on-device Tesseract, sharp"

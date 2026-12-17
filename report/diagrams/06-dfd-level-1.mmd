@@ -1,0 +1,29 @@
+flowchart TB
+  Donor["Donor"] -->|Form + Photos| P1["1.0 Donation Intake &\nAuto-Screening"]
+  P1 -->|Valid Items| D1[("D1 Donations &\nMedicines")]
+  P1 -->|Rejected Items| D5[("D5 Disposal &\nRecords")]
+  Pharm["Pharmacist"] -->|Checklist Decision| P2["2.0 Verification &\nQR Issuing"]
+  D1 --> P2
+  P2 -->|Approved + QR| D1
+  P2 -->|Hash Event| D2[("D2 CustodyEvents\n(SHA-256 Chain)")]
+  NGO["Verified NGO"] -->|Radius & Needs| P3["3.0 Geo-Matching &\nClaim Reservation"]
+  D1 --> P3
+  D6[("D6 Orgs, Requests &\nOrgStats")] --> P3
+  P3 -->|Accepted Claim| D3[("D3 Claims, Transfers &\nPickups")]
+  Donor -->|QR Pass| P4["4.0 Handover Scan,\nReceipt & Inventory"]
+  NGO -->|Receipt Check| P4
+  D3 --> P4
+  P4 --> D2
+  P4 -->|Lots & Dispenses| D4[("D4 InventoryLots &\nMovements")]
+  Admin["Admin"] -->|Review / Export| P5["5.0 Risk, Anomalies,\nAnalytics & Help"]
+  D1 --> P5
+  D3 --> P5
+  D6 --> P5
+  P5 -->|Counts & Alerts| D7[("D7 AnomalyAlerts &\nHelpStats")]
+
+  classDef proc fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1.5px;
+  classDef store fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:1px;
+  classDef actor fill:#E0F2FE,stroke:#0EA5E9,color:#0C4A6E,stroke-width:1.5px;
+  class P1,P2,P3,P4,P5 proc;
+  class D1,D2,D3,D4,D5,D6,D7 store;
+  class Donor,Pharm,NGO,Admin actor;

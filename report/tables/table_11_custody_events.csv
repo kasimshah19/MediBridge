@@ -1,0 +1,10 @@
+Custody Event Code,Lifecycle Trigger,Custody Event Code,Lifecycle Trigger
+SUBMITTED,Donor signs 4 declarations & submits,HANDOVER_RECEIVED,Physical receipt -> inventory lot
+AUTO_SCREENED,11-rule auto screening result,HANDOVER_REJECTED_AT_RECEIPT,NGO rejects item on inspection
+PHARMACIST_APPROVED,6-point pharmacist approval,DISPENSED,Practitioner-confirmed dispensing
+PHARMACIST_REJECTED,Pharmacist structured rejection,WRITTEN_OFF,Inventory lot write-off
+QR_ISSUED,Public MED-* passport assigned,DISPOSED,Safe pharmaceutical disposal log
+MATCH_ACCEPTED,Mutual donor/NGO match accepted,MATCH_CANCELLED,Accepted transfer cancelled
+HANDOVER_SCHEDULED,Confirmed pickup slot recorded,EXPIRED,Automated expiry transition
+HANDOVER_QR_SCANNED,NGO scans/looks up handover pass,DONOR_CANCELLED,Donor withdraws pre-handover draft
+HANDOVER_QR_RELEASED,Ephemeral pass released cleanly,,

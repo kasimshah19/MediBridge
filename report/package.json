@@ -1,0 +1,20 @@
+{
+  "name": "medibridge-final-report",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Automated Final-Year Project Report generator for MediBridge",
+  "scripts": {
+    "report:facts": "node tools/collect-facts.mjs",
+    "report:diagrams": "node tools/render-diagrams.mjs",
+    "report:screenshots": "node tools/take-screenshots.mjs",
+    "report:tables": "node tools/build-tables.mjs",
+    "report:docx": "python tools/build_docx.py",
+    "report:pdf": "node tools/convert-pdf.mjs",
+    "report:check": "python tools/check_report.py",
+    "report:all": "node tools/run-all.mjs"
+  },
+  "dependencies": {
+    "mermaid": "^13.0.0"
+  }
+}

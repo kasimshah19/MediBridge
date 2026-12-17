@@ -1,0 +1,7 @@
+Threat Vector,Implemented Control,Tested Verification Module
+JWT Replay / Session Stealing,15m access JWT + rotating 7d/30d HttpOnly refresh cookie + RevokedToken blacklist,"security.test.js, remember-me.spec.js"
+Cross-Tenant / Privilege Escalation,Strict role middleware + ownership filters + admin-only risk/similar-photos guards,"rbac.spec.js, ai-assist-part11.spec.js"
+Forged QR Handover Pass,HMAC-SHA256 signed single-use token + atomic claim/transfer expiry check,"transfer-handover.test.js, handover-realtime.spec.js"
+NoSQL Operator & XSS Injection,express-mongo-sanitize + HPP + Zod strict object validation + CSP/Helmet,"security-adversarial.test.js, validation.spec.js"
+Malicious Polyglot File Upload,Multer memory bounds + file-type magic-byte check + sharp EXIF strip/re-encode,"security-adversarial.test.js, upload-validation"
+Brute-Force / Endpoint Flooding,Route-scoped express-rate-limiters + failed-login spike anomaly monitor,"rate-limiting tests, admin anomaly detector tests"

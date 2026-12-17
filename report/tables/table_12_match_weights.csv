@@ -1,0 +1,7 @@
+Scoring Component,Legacy Weight,Default Behaviour-Aware Weight,Guard & Explanation Rule
+Medicine Name Similarity,50,45,Exact canonical/generic/alias match or normalized similarity >= 0.88
+Requirement Urgency,20,15,Weighted by clinic declared urgency (urgent/high/medium/low)
+Geographic Proximity,15,15,Haversine / 2dsphere distance scaled against configured max radius
+Remaining Shelf Life,15,15,Rewards safer margin above minimum acceptable shelf-life floor
+NGO Responsiveness,0,10,Precomputed 180-day acceptance & median response time; neutral 5/10 when <5 decided claims
+Total Score Range,100,100,Unit-tested sum invariant (=100); internal raw stats never exposed to donors

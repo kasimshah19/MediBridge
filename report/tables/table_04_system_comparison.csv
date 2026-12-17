@@ -1,0 +1,7 @@
+Capability,Manual WhatsApp/Spreadsheet Drives,Generic Donation Portals,MediBridge (This Work)
+Pre-Verification Gate,Ad-hoc visual check at camp,Basic self-declaration form,11-rule auto-screen + mandatory pharmacist 6-point sign-off
+Duplicate & Expiry Check,Manual spreadsheet lookup,Static expiry date field,Donor duplicate hint API + hourly FEFO/expiry & anomaly jobs
+Custody Provenance,Paper register,Order status boolean,SHA-256 hash-chained immutable ledger + public QR passport
+On-Device Privacy OCR,None / Manual typing,Cloud OCR SaaS (paid + external image upload),On-device Tesseract.js (en/hi/mr fast models) + sharp quality flags
+Matching Intelligence,Manual phone calls,Flat list filter,2dsphere geo-radius + normalized name + 180-day NGO responsiveness
+Zero-Cost Self-Hostability,Yes (manual overhead),Often tied to cloud ML billing,100% open-source MERN stack; zero external AI/LLM APIs required

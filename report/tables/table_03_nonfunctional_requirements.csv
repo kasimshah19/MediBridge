@@ -1,0 +1,7 @@
+Quality Attribute,Design Target,Verified Mechanism in Codebase
+Privacy & PII Isolation,Zero donor contact leak prior to handover acceptance; privacy-safe NGO cards,"geo.service.js public projections, similarity/analytics suppression (<3 threshold)"
+Tamper Evidence,Detect any post-write mutation across custody records,SHA-256 canonical hash chain (prevHash + payload) across 17 custody event types
+Human Authority,"Assistive intelligence never auto-approves, auto-rejects, or blocks uploads",11 non-blocking AI Assist modules behind independent runtime feature flags
+Multilingual Access,"Full UI coverage in English, Hindi, and Marathi with zero missing keys",4636 keys across 10 namespaces validated by i18n:check
+Performance & Lazy Load,Heavy OCR/UI panels excluded from initial JS bundle,Vite dynamic chunks for Tesseract engine & Admin Similar Photos + PWA Workbox
+Security Hardening,"Defense against brute force, NoSQL injection, XSS, polyglot uploads, CSRF","Helmet, express-mongo-sanitize, HPP, rate limiters, magic-byte file-type + sharp strip"

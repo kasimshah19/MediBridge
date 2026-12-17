@@ -1,0 +1,19 @@
+flowchart LR
+  subgraph C1["1. Client Quality & Model Loading"]
+    direction TB
+    Pic["Select Pack Photo(s) (max 4)\nStays On-Device"] --> IQ["OffscreenCanvas Check (640px)\nBlur, Glare, Contrast, Edges\n(Retake or Use Anyway)"]
+    IQ --> SEL["Label Language Selector\neng default · lazy hin / mar\nCached in Browser IndexedDB"]
+  end
+  subgraph C2["2. On-Device Recognition & Review"]
+    direction TB
+    WRK["Tesseract.js Web Worker\nZero External Cloud / LLM"] --> PRS["parseMedicineText()\nDevanagari Digits 0-9 + Keywords\nBatch, Expiry, Mfg, Form, Name"]
+    PRS --> UI["OcrResultCard Hints Checklist\nMulti-lang <= 0.74 Verify\nDonor Reviews & Accepts"]
+  end
+  C1 --> C2
+
+  classDef dev fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1.5px;
+  classDef warn fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:1.5px;
+  classDef gate fill:#E0F2FE,stroke:#0EA5E9,color:#0C4A6E,stroke-width:1.5px;
+  class Pic,IQ,WRK,PRS dev;
+  class SEL gate;
+  class UI warn;

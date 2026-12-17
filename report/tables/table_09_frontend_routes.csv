@@ -1,0 +1,9 @@
+Route Group,Route Count,Sample / Representative Paths
+Public Unauthenticated,10,"/, /for-ngos, /about, /terms"
+Authentication & Onboarding,5,"/login, /register, /forgot-password, /reset-password/:token"
+Shared Logged-in Profile/Inbox,2,"/profile, /notifications"
+Donor Portal,10,"/donor/dashboard, /donor/donate, /donor/donate/:id, /donor/donations"
+Pharmacist Verification Workbench,5,"/pharmacist/dashboard, /pharmacist/verification, /pharmacist/verification/:donationId, /pharmacist/history"
+NGO / Clinic Operations Portal,11,"/ngo/dashboard, /ngo/onboarding, /ngo/requirements, /ngo/forecast"
+Admin Governance & Risk Console,21,"/admin/dashboard, /admin/analytics, /admin/forecast, /admin/risk"
+404 Catch-All Route,1,*

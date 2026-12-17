@@ -1,0 +1,16 @@
+flowchart TB
+  T1["Internal node-cron\nDaily 00:05 IST / Hourly"] --> LCK["Acquire JobRun Lock\n(prevents overlapping execution)"]
+  T2["GitHub Actions Webhooks\nexpiry-check & hourly-jobs\nx-cron-secret verified"] --> LCK
+  T3["Server Startup Catch-Up\nRender Cold-Start Resilience"] --> LCK
+  LCK --> EXP["1. Expire Past Month-End (IST)\nUpdate Medicine=expired + EXPIRED CustodyEvent"]
+  EXP --> ALT["2. Expiry Threshold Alerts (90d / 30d / 7d)\n+ Idempotent d45/d15/d7 Admin Routing Alerts"]
+  ALT --> CLM["3. Expire Unanswered Claims (72h TTL)\nRelease Atomic Reserved Lock -> approved"]
+  CLM --> PKP["4. Pickup Reminders, No-Show Timeout,\nOrgStats Refresh & 7 Anomaly Detectors"]
+  PKP --> SAV["Persist JobRun Status, Duration & Counts"]
+
+  classDef trig fill:#E0F2FE,stroke:#0EA5E9,color:#0C4A6E,stroke-width:1.5px;
+  classDef work fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1.5px;
+  classDef lock fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:1.5px;
+  class T1,T2,T3 trig;
+  class EXP,ALT,CLM,PKP,SAV work;
+  class LCK lock;

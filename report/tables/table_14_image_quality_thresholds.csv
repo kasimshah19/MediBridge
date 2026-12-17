@@ -1,0 +1,7 @@
+Metric Parameter,Value,Metric Parameter,Value
+analysisMaxSidePx,640,lowContrastStd,16
+minResolutionPx,400,blurLaplacianVarMax,75
+tooDarkMean,45,blurMinContrastStd,8
+tooBrightMean,235,blurMinBrightnessMean,35
+glarePixelCutoff,248,edgeGradientMin,25
+glareFractionMax,0.18,minEdgeDensity,0.004

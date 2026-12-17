@@ -1,0 +1,29 @@
+flowchart TB
+  subgraph Roles["Platform Actors"]
+    direction LR
+    Public(("Public Visitor"))
+    Donor(("Donor"))
+    Pharm(("Licensed Pharmacist"))
+    NGO(("Verified NGO / Clinic"))
+    Admin(("Platform Admin"))
+  end
+
+  subgraph Caps["Core Platform Use Cases"]
+    direction TB
+    UC_Pub["Verify QR (/verify) · Public Impact (/impact) · Disposal Map (/disposal)"]
+    UC_Don["Donate Wizard + OCR Scan · Auto-Screen · Pickups · QR Pass · Ratings"]
+    UC_Ph["Claim Lock Queue · 6-Point Checklist · Photo Assist · Sign QR · Expiry"]
+    UC_Ngo["Needs · Demand Forecast · Geo-Find Meds · Accept/Scan QR · Inventory Lots"]
+    UC_Adm["Org/Pharm Approval · Risk & Similar Photos · Anomalies · Aliases · Exports"]
+  end
+
+  Public --> UC_Pub
+  Donor --> UC_Don
+  Pharm --> UC_Ph
+  NGO --> UC_Ngo
+  Admin --> UC_Adm
+
+  classDef role fill:#E0F2FE,stroke:#0EA5E9,color:#0C4A6E,stroke-width:1.5px;
+  classDef uc fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1.2px;
+  class Public,Donor,Pharm,NGO,Admin role;
+  class UC_Pub,UC_Don,UC_Ph,UC_Ngo,UC_Adm uc;

@@ -1,0 +1,20 @@
+flowchart TB
+  subgraph Top["Verification & Chain Linking (Per Medicine Item)"]
+    direction LR
+    G["GENESIS\nprevHash = GENESIS"] --> E1["seq=1: SUBMITTED\nSHA-256(GENESIS | payload)"]
+    E1 --> E2["seq=2: AUTO_SCREENED\nprevHash = hash_1"]
+    E2 --> E3["seq=3: PHARMACIST_APPROVED\nprevHash = hash_2"]
+  end
+  subgraph Bottom["Redistribution & Terminal Disposition"]
+    direction LR
+    E4["seq=4: QR_ISSUED\nprevHash = hash_3"] --> E5["seq=5: MATCH_ACCEPTED\nprevHash = hash_4"]
+    E5 --> E6["seq=6: HANDOVER_RECEIVED\nprevHash = hash_5"]
+    E6 --> E7["seq=7: DISPENSED / DISPOSED\nprevHash = hash_6"]
+  end
+  E3 --> E4
+  V["Verification Tooling\n(custody:verify & Public /verify)\nRecomputes SHA-256 Across Every Link"] -.-> E4
+
+  classDef blk fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1.5px;
+  classDef gen fill:#E0F2FE,stroke:#0EA5E9,color:#0C4A6E,stroke-width:1.5px;
+  class G,V gen;
+  class E1,E2,E3,E4,E5,E6,E7 blk;

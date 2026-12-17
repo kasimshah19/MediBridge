@@ -1,0 +1,5 @@
+Dimension,Assessment Summary,Key Enabler in MediBridge
+Technical,Feasible on commodity Node.js 24 + MongoDB + React Vite stack,"Pure JS string/math algorithms (Jaro-Winkler, Laplacian, z-score), sharp, Tesseract WASM"
+Operational,Fits community clinic & volunteer pharmacist workflows,"Async FIFO pharmacist queue, slot proposals, QR lookup receipts, rule-based Help widget"
+Economic,Zero runtime SaaS/LLM fee; deploys cleanly on free/low tiers,Vercel SPA + Render/Mongo Atlas M0 + self-hosted traineddata + zero paid APIs
+Legal / Regulatory,Prototype guardrails aligned with Indian rules; full compliance requires licensing,Cold-chain/injection/controlled-substance hard blocks + Drugs & Cosmetics Act disclaimers

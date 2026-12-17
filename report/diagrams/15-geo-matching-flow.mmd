@@ -1,0 +1,17 @@
+flowchart LR
+  subgraph S1["Geo Query & Verified Candidate Filter"]
+    direction TB
+    Q["Approved Medicine(s)\n+ Donor Coordinates"] --> GN["1. MongoDB $geoNear\n2dsphere Spherical Index\nRadii: 5..500 km"]
+    GN --> NL["2. $lookup Open Requests\nFilter Verified Organizations"]
+  end
+  subgraph S2["Fair Scoring, Tie-Break & Output"]
+    direction TB
+    OS["3. Precomputed OrgStats\n180d Window / 6h Cache\nNeutral 5/10 below n=5"] --> SC["4. scoreMatch() 0..100\nName 45 · Urg 15 · Dist 15\nShelf 15 · Resp 10"]
+    SC --> TB["5. Tie-Break & Sanitize\nscore -> distance -> name\nZero Institution PII"]
+  end
+  S1 --> S2
+
+  classDef step fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1.5px;
+  classDef info fill:#E0F2FE,stroke:#0EA5E9,color:#0C4A6E,stroke-width:1.5px;
+  class Q,TB info;
+  class GN,NL,OS,SC step;

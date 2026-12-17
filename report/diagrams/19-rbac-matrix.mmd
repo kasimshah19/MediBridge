@@ -1,0 +1,17 @@
+flowchart LR
+  subgraph Gate1["Authentication & Role Guards"]
+    direction TB
+    Req["Incoming HTTP Request\nCookie mb_token / Bearer + Origin"] --> P1["1. protect Middleware\nJWT + RevokedToken + tokenVersion"]
+    P1 --> P2["2. authorizeRoles(...roles)\ndonor / pharmacist / ngo / admin"]
+  end
+  subgraph Gate2["Approval, Feature Flags & Scope"]
+    direction TB
+    P3["3. Role Approval Gate\nPharmacist Approved / NGO Verified"] --> P4["4. requireFeature(flag)\n19 FEATURE_* Toggles (404 if Off)"]
+    P4 --> P5["5. Ownership & Response Hygiene\nScoped DB Query + Zero PII Leaks"]
+  end
+  Gate1 --> Gate2
+
+  classDef gate fill:#E0F2FE,stroke:#0EA5E9,color:#0C4A6E,stroke-width:1.5px;
+  classDef sec fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1.5px;
+  class Req gate;
+  class P1,P2,P3,P4,P5 sec;

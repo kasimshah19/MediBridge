@@ -1,0 +1,12 @@
+flowchart LR
+  Donor["Donor\nMedicine Details, Photos,\nPickup Prefs & QR Pass"] <-->|Donation Status,\nGuidance & Receipts| Core(("MediBridge\nPlatform\n(0)"))
+  Pharm["Licensed Pharmacist\nChecklist Reviews &\nVerification Decisions"] <-->|Pending Queue,\nQuality Hints & Photos| Core
+  NGO["Verified NGO / Clinic\nNeeds, Claims, QR Scans,\nDispensing Logs"] <-->|Available Meds, Forecasts,\nInventory & Handover| Core
+  Admin["Platform Admin\nApprovals, Risk Reviews,\nDisposal Points, Aliases"] <-->|Analytics, PDF/CSV,\nAnomaly Alerts, Audits| Core
+  Public["Public Visitor\nQR Scan / Search Queries"] -->|Public Requests| Core
+  Core -->|Verified Status, Safe Disposal\nMap, Aggregate Impact| Public
+
+  classDef ext fill:#E0F2FE,stroke:#0EA5E9,color:#0C4A6E,stroke-width:1.5px;
+  classDef sys fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:2px;
+  class Donor,Pharm,NGO,Admin,Public ext;
+  class Core sys;

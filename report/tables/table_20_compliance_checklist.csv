@@ -1,0 +1,6 @@
+Domain,Current Prototype Status,Production / Legal Requirement Beyond Academic Scope
+Pharmaceutical Redistribution,"Mandatory human pharmacist approval + hard blocks on cold-chain, injections, controlled items",Formal state pharmacy council & CDSCO Drugs and Cosmetics Act 1940 authorization
+Cold-Chain Logistics,Explicitly blocked in screening rules (COLD_CHAIN_NOT_ACCEPTED),Continuous calibrated IoT temperature telemetry for biologicals/insulins
+Multilingual Medical Terms,3-language UI + 6 Devanagari OCR label groups verified technically,Native speaker & regional pharmacist review of Hindi/Marathi clinical phrases
+Legal Policy Documents,Student-authored Terms/Privacy/Acceptance guidelines included,Review by qualified legal counsel before public citizen onboarding
+OCR & Barcode Standards,On-device Tesseract OCR (confidence-gated) + QR custody scanning,GS1 DataMatrix pharmaceutical serial verification for retail pack traceability

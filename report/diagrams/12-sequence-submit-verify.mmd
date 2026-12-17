@@ -1,0 +1,19 @@
+sequenceDiagram
+  autonumber
+  actor Donor
+  participant API as Express API
+  participant Screen as Screening & Risk Engine
+  participant DB as MongoDB Atlas
+  actor Pharm as Licensed Pharmacist
+
+  Donor->>API: POST /api/donations/:id/submit
+  API->>Screen: screenMedicine(item) + computePriority()
+  Screen-->>API: passed / rejected + 11 rule codes
+  API->>DB: Save Medicine, SUBMITTED + AUTO_SCREENED CustodyEvents
+  API->>Screen: assessAndSaveDonationRisk() (advisory only)
+  Screen-->>API: riskAssessment (low/med/high flag only)
+  Pharm->>API: POST /api/verification/donations/:id/claim
+  API->>DB: Atomic lock assignedPharmacistId (409 if held)
+  Pharm->>API: PATCH /api/verification/items/:id (6 checklist keys + decision)
+  API->>DB: Record Verification + Sign QR Passport + PHARMACIST_APPROVED CustodyEvent
+  API-->>Donor: Real-time Notification (Approved / Rejected / More Info)

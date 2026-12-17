@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> active : Donor Generates Handover Pass (15m TTL)
+  active --> scanned : NGO Scans QR / Enters Token (10m Hold)
+  scanned --> used : Receipt Submitted & Processed
+  scanned --> active : Hold Released / 10m Expired
+  active --> expired : 15m Token TTL Elapsed
+  active --> cancelled : Transfer Cancelled / Regenerated
+  scanned --> cancelled : Transfer Cancelled
+  used --> [*]
+  expired --> [*]
+  cancelled --> [*]

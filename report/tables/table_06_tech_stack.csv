@@ -1,0 +1,9 @@
+Layer,Package / Tool,Version in Repo,Primary Role
+Backend Runtime,express / mongoose / mongodb,^4.21.2 / ^9.13.3 / ^7.9.1,"REST API server, ODM schemas, 2dsphere geo queries, replica-set transactions"
+Validation & Auth,zod / jsonwebtoken / bcryptjs,^4.6.7 / ^9.0.2 / ^3.0.2,"Strict input schemas, short-lived JWT + HttpOnly refresh rotation, salted password hashing"
+Security & Files,helmet / file-type / sharp / pdfkit,^8.0.0 / ^22.3.0 / ^0.35.5 / ^0.16.0,"HTTP hardening, magic-byte check, image quality metrics/pHash & PDF receipts"
+Jobs & Messaging,node-cron / nodemailer / web-push / pino,^4.6.0 / ^10.6.5 / ^4.0.0 / ^10.4.0,"Hourly maintenance, daily digests, VAPID browser push, structured JSON logging"
+Frontend Core,react / react-router-dom / vite / tailwindcss,^18.3.1 / ^7.2.0 / ^6.1.1 / ^4.0.8,"Role-guarded SPA, code-split lazy routes, utility-first responsive UI"
+On-Device OCR & i18n,tesseract.js / i18next / workbox / html5-qrcode,^7.0.0 / ^27.2.12 / ^2.0.0 / ^2.3.8,"Local pack OCR (eng/hin/mar), 3-language UI, offline PWA shell, QR scanner"
+Maps & Charts,leaflet / @vis.gl/react-google-maps / recharts,^1.9.4 / ^1.10.2 / ^2.15.1,"Interactive disposal/clinic maps (OSM default or Google), admin & NGO charts"
+Testing & Quality,jest / supertest / vitest / @playwright/test / @axe-core/playwright,^29.7.0 / ^7.0.0 / ^3.2.7 / ^1.50.0 / ^4.14.1,"Unit/integration/security tests, React component tests, cross-browser & a11y E2E"
