@@ -25,7 +25,7 @@ npm --prefix report run report:all
 ```
 
 ## 3. Allowed Placeholders & How to Fill Them
-Pre-filled details: **Ahinsa Institute of Computer Technology, Dondaicha**, **Dr. Babasaheb Ambedkar Technological University (DBATU), Lonere** (affiliation), **2026-2027** Academic Year, **Miss Harshada Savkare** (Project Guide), **Dr. N. S. Patil** (Principal), and all four team members with 14-digit PRNs (`Fakir Mohammad Kasim Salim Shah` — `23053651251050`, `Mohammad Sohel Jalil Ahmad` — `23053651251048`, `Shaikh Ammar Shaikh Vajid` — `23053651251036`, `Khatib Faizan Attauddin` — `23053651251018`).
+Pre-filled details: **Ahinsa Institute of Technology, Dondaicha**, **Dr. Babasaheb Ambedkar Technological University (DBATU), Lonere** (affiliation), **2026-2027** Academic Year, **Miss Harshada Savkare** (Project Guide), **Dr. N. S. Patil** (Principal), and all four team members with 14-digit PRNs (`Fakir Mohammad Kasim Salim Shah` — `23053651251050`, `Mohammad Sohel Jalil Ahmad` — `23053651251048`, `Shaikh Ammar Shaikh Vajid` — `23053651251036`, `Khatib Faizan Attauddin` — `23053651251018`).
 
 The ONLY placeholders permitted in [report.config.json](./config/report.config.json) are:
 - `[TO BE FILLED: e.g. Bachelor of Technology in Computer Engineering]` (`degree`)
