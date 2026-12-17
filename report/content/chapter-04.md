@@ -48,6 +48,6 @@ Cross-role authorization (**Figure 4.7**) enforces JWT Cookie (`mb_token`) + Bea
 
 ## 4.7 UI/UX Design
 
-Crafted by **Ammar Shaikh**, MediBridge adopts a light clinical palette (`#0D9488` teal, `#0EA5E9` sky, amber warnings) on `Tailwind CSS v4`, role-scoped layouts, WCAG `<label>`/`aria-label` checks (`@axe-core/playwright`), `360px`/`390px` mobile drawers, and `en`/`hi`/`mr` localization (`4,636` keys/lang with Noto Sans Devanagari).
+Crafted by **[CFG:shortName2]**, MediBridge adopts a light clinical palette (`#0D9488` teal, `#0EA5E9` sky, amber warnings) on `Tailwind CSS v4`, role-scoped layouts, WCAG `<label>`/`aria-label` checks (`@axe-core/playwright`), `360px`/`390px` mobile drawers, and `en`/`hi`/`mr` localization (`4,636` keys/lang with Noto Sans Devanagari).
 
 In summary, MediBridge's architecture unites 28 collections, deterministic FSMs, defense-in-depth security, and accessible multilingual UX.

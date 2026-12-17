@@ -5,43 +5,45 @@
   "department": "[TO BE FILLED: Department of Computer Engineering]",
   "university": "Dr. Babasaheb Ambedkar Technological University (DBATU), Lonere",
   "collegeName": "Ahinsa Institute of Computer Technology, Dondaicha",
-  "academicYear": "[TO BE FILLED: e.g. 2025-2026]",
-  "submissionDate": "[TO BE FILLED: Month YYYY]",
+  "academicYear": "2026-2027",
+  "submissionDate": "[TO BE FILLED]",
   "guideName": "Miss Harshada Savkare",
   "hodName": "[TO BE FILLED: Head of Department Name]",
   "principalName": "Dr. N. S. Patil",
   "teamMembers": [
     {
-      "name": "Kasim Shah",
+      "fullName": "Fakir Mohammad Kasim Salim Shah",
+      "shortName": "Kasim Shah",
+      "prn": "23053651251050",
       "role": "Backend Developer",
-      "responsibilities": "Node.js, Express, MongoDB, APIs, security, jobs, deployment of the backend",
-      "enrollmentNumber": "[TO BE FILLED]"
+      "responsibilities": "Node.js, Express, MongoDB, APIs, security, jobs, deployment of the backend"
     },
     {
-      "name": "Mohammad Sohel",
+      "fullName": "Mohammad Sohel Jalil Ahmad",
+      "shortName": "Mohammad Sohel",
+      "prn": "23053651251048",
       "role": "Frontend Developer",
-      "responsibilities": "React, state, routing, pages, integration with APIs",
-      "enrollmentNumber": "[TO BE FILLED]"
+      "responsibilities": "React, state, routing, pages, integration with APIs"
     },
     {
-      "name": "Ammar Shaikh",
+      "fullName": "Shaikh Ammar Shaikh Vajid",
+      "shortName": "Ammar Shaikh",
+      "prn": "23053651251036",
       "role": "UI/UX Designer",
-      "responsibilities": "Design system, layouts, user flows, accessibility, responsive design",
-      "enrollmentNumber": "[TO BE FILLED]"
+      "responsibilities": "Design system, layouts, user flows, accessibility, responsive design"
     },
     {
-      "name": "Faizan Khatib",
+      "fullName": "Khatib Faizan Attauddin",
+      "shortName": "Faizan Khatib",
+      "prn": "23053651251018",
       "role": "Testing and Documentation",
-      "responsibilities": "Test plans, test execution, bug reports, documentation, this report",
-      "enrollmentNumber": "[TO BE FILLED]"
+      "responsibilities": "Test plans, test execution, bug reports, documentation, this report"
     }
   ],
   "allowedPlaceholders": [
     "[TO BE FILLED]",
     "[TO BE FILLED: e.g. Bachelor of Technology in Computer Engineering]",
     "[TO BE FILLED: Department of Computer Engineering]",
-    "[TO BE FILLED: e.g. 2025-2026]",
-    "[TO BE FILLED: Month YYYY]",
     "[TO BE FILLED: Head of Department Name]"
   ]
 }

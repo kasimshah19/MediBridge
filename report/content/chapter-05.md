@@ -1,6 +1,6 @@
 # CHAPTER 5: IMPLEMENTATION
 
-This chapter covers our concrete repository implementation across all phases and feature packs, provides sanitized code snippets from core services led by **Kasim Shah** (Backend) and **Mohammad Sohel** (Frontend), discloses AI coding assistant usage transparently, and explains cloud deployment mechanics.
+This chapter covers our concrete repository implementation across all phases and feature packs, provides sanitized code snippets from core services led by **[CFG:shortName0]** (Backend) and **[CFG:shortName1]** (Frontend), discloses AI coding assistant usage transparently, and explains cloud deployment mechanics.
 
 ## 5.1 Project Structure
 

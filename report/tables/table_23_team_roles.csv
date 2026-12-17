@@ -1,5 +1,5 @@
-Team Member,Assigned Role,Verified Responsibilities & Scope
-Kasim Shah,Backend Developer,"Node.js, Express, MongoDB, APIs, security, jobs, deployment of the backend"
-Mohammad Sohel,Frontend Developer,"React, state, routing, pages, integration with APIs"
-Ammar Shaikh,UI/UX Designer,"Design system, layouts, user flows, accessibility, responsive design"
-Faizan Khatib,Testing and Documentation,"Test plans, test execution, bug reports, documentation, this report"
+Name,PRN,Role,Responsibilities
+Fakir Mohammad Kasim Salim Shah,23053651251050,Backend Developer,"Node.js, Express, MongoDB, APIs, security, jobs, deployment of the backend"
+Mohammad Sohel Jalil Ahmad,23053651251048,Frontend Developer,"React, state, routing, pages, integration with APIs"
+Shaikh Ammar Shaikh Vajid,23053651251036,UI/UX Designer,"Design system, layouts, user flows, accessibility, responsive design"
+Khatib Faizan Attauddin,23053651251018,Testing and Documentation,"Test plans, test execution, bug reports, documentation, this report"

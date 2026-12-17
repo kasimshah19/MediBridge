@@ -1,6 +1,6 @@
 # CHAPTER 7: TESTING AND VALIDATION
 
-This chapter presents MediBridge's testing strategy, verification toolchain, live executed test outcomes, `18` representative automated test cases curated by **Faizan Khatib** (Testing and Documentation), security audit coverage, and testing limitations.
+This chapter presents MediBridge's testing strategy, verification toolchain, live executed test outcomes, `18` representative automated test cases curated by **[CFG:shortName3]** (Testing and Documentation), security audit coverage, and testing limitations.
 
 ## 7.1 Testing Strategy
 
@@ -32,4 +32,4 @@ Adversarial integration suites verify `401`/`403` enforcement across all protect
 
 First, all automated test suites run against local `MongoMemoryReplSet` instances rather than live cloud Atlas shards, and SMTP/Web Push delivery uses mock/stubbed endpoints offline. Second, multi-browser `Playwright` runs on the full `31`-spec suite (`Table 17` / `e2e/specs/`) are triggered via manual workflow dispatch rather than every pull request due to runtime cost; on current snapshot `b48ba11`, local full `53` Jest + `41` Vitest + `ESLint` + `i18n:check` + `security:check` + Vite build + targeted AI-Assist Playwright matrix (`18/18`) were verified alongside earlier Phase `0–8` load and Lighthouse measurements (`Landing Desktop Perf 93, Mobile Perf 67`).
 
-In summary, multi-tier automated testing led by **Faizan Khatib** validates functional correctness, security isolation, and regression safety across MediBridge while documenting mobile and environmental test boundaries clearly.
+In summary, multi-tier automated testing led by **[CFG:shortName3]** validates functional correctness, security isolation, and regression safety across MediBridge while documenting mobile and environmental test boundaries clearly.

@@ -3,26 +3,24 @@
 
 # CERTIFICATE
 
-This is to certify that the project work entitled **"[CFG:projectTitle]"** has been satisfactorily carried out by **Kasim Shah**, **Mohammad Sohel**, **Ammar Shaikh**, and **Faizan Khatib** under the guidance of **[CFG:guideName]**, in partial fulfilment of the requirements for the award of the degree of **[CFG:degree]** in **[CFG:department]** at **[CFG:collegeName]**, affiliated to **[CFG:university]**, during the academic year **[CFG:academicYear]**.
+This is to certify that the project work entitled **"[CFG:projectTitle]"** has been satisfactorily carried out by [CFG:teamFullWithPrn] under the guidance of **[CFG:guideName]**, in partial fulfilment of the requirements for the award of the degree of **[CFG:degree]** in **[CFG:department]** at **[CFG:collegeName]**, affiliated to **[CFG:university]**, during the academic year **[CFG:academicYear]**.
 
 [TEAM_TABLE]
 
-Place: Dondaicha
-Date: [CFG:submissionDate]
+Place: Dondaicha   |   Date: [CFG:submissionDate]
 
 [SIGNATURES_CERT]
 [PAGE_BREAK]
 
 # DECLARATION
 
-We hereby declare that the project report entitled **"[CFG:projectTitle]"** submitted to the **[CFG:department]**, **[CFG:collegeName]**, affiliated to **[CFG:university]**, is an authentic record of our original engineering work carried out under the supervision of **[CFG:guideName]**.
+We, [CFG:teamFullWithPrn], hereby declare that the project report entitled **"[CFG:projectTitle]"** submitted to the **[CFG:department]**, **[CFG:collegeName]**, affiliated to **[CFG:university]**, for the academic year **[CFG:academicYear]**, is an authentic record of our original engineering work carried out under the supervision of **[CFG:guideName]**.
 
 All external standards, regulatory publications, open-source libraries, and public datasets referenced herein are duly acknowledged in Chapter 9. In accordance with academic transparency norms, the team further declares that **AI coding assistants** were utilized selectively during development as documented in Section 5.3 of Chapter 5, and all code, architecture, security controls, and tests were reviewed and verified directly by the team. This work has not been submitted elsewhere for any degree or diploma.
 
 [SIGNATURES_DECL]
 
-Place: Dondaicha
-Date: [CFG:submissionDate]
+Place: Dondaicha   |   Date: [CFG:submissionDate]
 [PAGE_BREAK]
 
 # ACKNOWLEDGEMENT
@@ -33,12 +31,11 @@ We are deeply grateful to our Principal, **[CFG:principalName]**, for providing 
 
 Our work builds directly on open-source technologies and free-tier developer platforms, notably **MongoDB Atlas**, **Vercel**, **Render**, **GitHub** (CI/CD and scheduled workflows), **OpenStreetMap / Nominatim**, **Tesseract.js**, **React**, **Express.js**, **sharp**, and **Playwright**. We also acknowledge honestly the use of AI coding assistants (**Google Antigravity** and related developer tooling) for accelerated code scaffolding, test drafting, and documentation checks under continuous team review.
 
-We gratefully recognize the collaborative teamwork within our group: **Kasim Shah** led backend architecture, Node.js/Express APIs, MongoDB modelling, security hardening, cron jobs, and backend deployment; **Mohammad Sohel** built the React frontend modules, client state management, role-based routing, and API integration; **Ammar Shaikh** crafted the healthcare design system, component layouts, user workflows, WCAG accessibility, and multilingual responsive UI; and **Faizan Khatib** prepared test plans, executed unit/integration/E2E verification, documented bug reports, and compiled technical documentation including this report.
+We gratefully recognize the collaborative teamwork within our group: **[CFG:shortName0]** led backend architecture, Node.js/Express APIs, MongoDB modelling, security hardening, cron jobs, and backend deployment; **[CFG:shortName1]** built the React frontend modules, client state management, role-based routing, and API integration; **[CFG:shortName2]** crafted the healthcare design system, component layouts, user workflows, WCAG accessibility, and multilingual responsive UI; and **[CFG:shortName3]** prepared test plans, executed unit/integration/E2E verification, documented bug reports, and compiled technical documentation including this report.
 
 Finally, we extend sincere thanks to our parents, families, and classmates for their constant moral support and patience during late-evening debugging and testing sessions.
 
-*With sincere thanks,*
-**Kasim Shah, Mohammad Sohel, Ammar Shaikh, and Faizan Khatib**
+[ACK_SIGNATURES]
 [PAGE_BREAK]
 
 # ABSTRACT

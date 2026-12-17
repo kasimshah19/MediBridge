@@ -17,11 +17,11 @@ Unstructured drives fail across five fronts: missing clinical pre-gates, paper-r
 
 ## 1.3 Scope and Solution Overview
 
-MediBridge comprises **31 backend route modules** (**231 mounted endpoints**), **28 Mongoose collections**, and **65 React routes**. Accepted items are limited strictly to sealed, room-temperature, non-injectable medicines (`>= 90` days shelf life default); injectables, Schedule H/X drugs, loose pills, and cold-chain biologics are automatically rejected. MediBridge functions as an academic software prototype; production deployment requires institutional clearances under India's **Drugs and Cosmetics Act, 1940** (**Section 8.2**). **Table 1.1** summarizes the five platform roles, and **Table 1.2** records verified team responsibilities under **Miss Harshada Savkare**.
+MediBridge comprises **31 backend route modules** (**231 mounted endpoints**), **28 Mongoose collections**, and **65 React routes**. Accepted items are limited strictly to sealed, room-temperature, non-injectable medicines (`>= 90` days shelf life default); injectables, Schedule H/X drugs, loose pills, and cold-chain biologics are automatically rejected. MediBridge functions as an academic software prototype; production deployment requires institutional clearances under India's **Drugs and Cosmetics Act, 1940** (**Section 8.2**). **Table 1.1** summarizes the five platform roles, and **Table 1.2** records verified team PRNs, roles, and engineering responsibilities under **[CFG:guideName]**.
 
 [TABLE src="tables/table_01_stakeholders.csv" num="1.1" caption="Stakeholder Personas, Approval Gates, and Portal Capabilities"]
 
-[TABLE src="tables/table_23_team_roles.csv" num="1.2" caption="Project Team Members, Assigned Roles, and Engineering Responsibilities"]
+[TABLE src="tables/table_23_team_roles.csv" num="1.2" caption="Project Team Members, PRNs, Assigned Roles, and Engineering Responsibilities"]
 
 ## 1.4 Organization of the Report
 

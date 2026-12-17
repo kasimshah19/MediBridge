@@ -431,8 +431,8 @@ function main() {
   manifest.push(
     writeCsv(
       'table_23_team_roles.csv',
-      ['Team Member', 'Assigned Role', 'Verified Responsibilities & Scope'],
-      (cfg.teamMembers || []).map((m) => [m.name, m.role, m.responsibilities])
+      ['Name', 'PRN', 'Role', 'Responsibilities'],
+      (cfg.teamMembers || []).map((m) => [m.fullName, m.prn, m.role, m.responsibilities])
     )
   );
 

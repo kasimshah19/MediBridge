@@ -152,8 +152,39 @@ def check():
         if "update index" in lot_txt.lower() or "press f9" in lot_txt.lower():
             errors.append("List of Tables field was NOT updated before PDF export!")
 
-    # 3. Placeholder, Secret & PII Hygiene Scan across PDF, DOCX, and Alt-Texts
+    for m in cfg.get("teamMembers", []):
+        fn = m["fullName"]
+        prn = m["prn"]
+        for page_label, page_idx in [("Title page", 0), ("Certificate page", 1), ("Declaration page", 2)]:
+            if page_idx >= page_count:
+                errors.append(f"Missing {page_label} in PDF.")
+                continue
+            ptxt = re.sub(r"\s+", " ", pdf[page_idx].get_text("text"))
+            if fn not in ptxt:
+                errors.append(f"Full name '{fn}' missing on PDF {page_label} (page {page_idx + 1}).")
+            if prn not in ptxt:
+                errors.append(f"PRN '{prn}' missing on PDF {page_label} (page {page_idx + 1}).")
+        if page_count > 3:
+            ack_txt = re.sub(r"\s+", " ", pdf[3].get_text("text"))
+            if fn not in ack_txt:
+                errors.append(f"Full name '{fn}' missing on PDF Acknowledgement page (page 4).")
+
+    if cfg.get("academicYear", "") not in full_pdf_text:
+        errors.append(f"Academic year '{cfg.get('academicYear')}' missing from PDF.")
+    if cfg.get("academicYear", "") not in all_docx_text:
+        errors.append(f"Academic year '{cfg.get('academicYear')}' missing from DOCX.")
+
     combined_alt = "\n".join(alt_texts)
+
+    # Confirm no leftover 'enrollment' wording in PDF, DOCX, alt-text, markdown content, or tables
+    for label, text in [("PDF", full_pdf_text), ("DOCX", all_docx_text), ("ALT_TEXT", combined_alt)]:
+        if re.search(r"enrollment", text, flags=re.IGNORECASE):
+            errors.append(f"Old 'enrollment' wording found in {label}.")
+    for p in list((REPORT_DIR / "content").glob("*.md")) + list((REPORT_DIR / "tables").glob("*.csv")):
+        if re.search(r"enrollment", p.read_text(encoding="utf-8", errors="ignore"), flags=re.IGNORECASE):
+            errors.append(f"Old 'enrollment' wording found in {p.name}.")
+
+    # 3. Placeholder, Secret & PII Hygiene Scan across PDF, DOCX, and Alt-Texts
     for bad_pat, msg in [
         (r"\[TODO[^\]]*\]", "Forbidden [TODO] placeholder found"),
         (r"\[TBD[^\]]*\]", "Forbidden [TBD] placeholder found"),
@@ -185,9 +216,11 @@ def check():
         {
             0,  # Title
             1,  # Certificate
+            2,  # Declaration
             3,  # Acknowledgement
             toc_page_idx if toc_page_idx is not None else 5,
             *[p - 1 for p in chapter_start_pages.values()],
+            chapter_start_pages.get(1, 10),  # Chapter 1 p.2 (Table 1.2)
             max(0, page_count - 1),
         }
     )

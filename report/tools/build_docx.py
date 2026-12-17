@@ -278,10 +278,37 @@ def configure_header_footer(section, cfg, facts, is_front=False):
     r_col.font.color.rgb = MUTED_RGB
 
 
+def build_computed_cfg(cfg: dict) -> dict:
+    computed = dict(cfg)
+    members = cfg.get("teamMembers", [])
+    parts_full_prn = []
+    parts_short = []
+    for idx, m in enumerate(members):
+        computed[f"fullName{idx}"] = m["fullName"]
+        computed[f"shortName{idx}"] = m["shortName"]
+        computed[f"prn{idx}"] = m["prn"]
+        computed[f"role{idx}"] = m["role"]
+        parts_full_prn.append(f"**{m['fullName']}** (PRN: `{m['prn']}`)")
+        parts_short.append(f"**{m['shortName']}**")
+
+    def join_oxford(items):
+        if len(items) <= 1:
+            return "".join(items)
+        if len(items) == 2:
+            return f"{items[0]} and {items[1]}"
+        return ", ".join(items[:-1]) + f", and {items[-1]}"
+
+    computed["teamFullWithPrn"] = join_oxford(parts_full_prn)
+    computed["teamShortList"] = join_oxford(parts_short)
+    return computed
+
+
 def substitute_config(text: str, cfg: dict) -> str:
+    computed = build_computed_cfg(cfg)
+
     def repl(m):
         key = m.group(1)
-        return str(cfg.get(key, m.group(0)))
+        return str(computed.get(key, m.group(0)))
 
     return re.sub(r"\[CFG:(\w+)\]", repl, text)
 
@@ -397,13 +424,13 @@ def build_title_page(doc: Document, cfg: dict, facts: dict):
 
     add_styled_table(
         doc,
-        ["Sr.", "Student Name", "Project Role", "Enrollment No."],
+        ["Sr.", "Student Name", "PRN", "Project Role"],
         [
-            [str(i + 1), m["name"], m["role"], m["enrollmentNumber"]]
+            [str(i + 1), m["fullName"], m["prn"], m["role"]]
             for i, m in enumerate(cfg["teamMembers"])
         ],
-        col_widths_cm=[1.1, 4.4, 5.2, 4.5],
-        align_center_cols={0, 3},
+        col_widths_cm=[0.9, 6.2, 3.6, 4.5],
+        align_center_cols={0, 2},
     )
 
     pg = doc.add_paragraph()
@@ -456,7 +483,8 @@ def add_styled_table(doc: Document, headers: list, rows: list, col_widths_cm=Non
             vals = [str(h)] + [str(r[ci]) for r in rows[:25] if ci < len(r)]
             avg_l = sum(min(60, len(v)) for v in vals) / max(1, len(vals))
             max_tok = max((len(t) for v in vals for t in v.split()), default=6)
-            col_scores.append(max(6, avg_l, min(36, max_tok * 1.15)))
+            min_prn_score = 22 if str(h).strip().upper() == "PRN" else 6
+            col_scores.append(max(min_prn_score, avg_l, min(36, max_tok * 1.35)))
         s = sum(col_scores)
         col_widths_cm = [max(1.4, round(total_w * sc / s, 2)) for sc in col_scores]
         diff = total_w - sum(col_widths_cm)
@@ -499,7 +527,11 @@ def add_styled_table(doc: Document, headers: list, rows: list, col_widths_cm=Non
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing = 1.02
             text = str(val)
-            is_code = (len(text) < 34 and ("_" in text or "/" in text or text.isupper()))
+            is_code = (
+                " " not in text
+                and len(text) < 34
+                and ("_" in text or text.startswith("/") or (text.isupper() and len(text) <= 20))
+            )
             run = p.add_run(text)
             run.font.name = "Consolas" if is_code else "Times New Roman"
             run.font.size = Pt((7.1 if len(text) >= 18 else 7.7) if is_code else 8.2)
@@ -528,7 +560,7 @@ def add_signatures_block(doc: Document, cfg: dict, mode="cert"):
             for ci, txt in enumerate(rdata):
                 c = t.rows[ri].cells[ci]
                 c.width = Cm(7.6)
-                set_cell_margins(c, top=140, bottom=80, left=80, right=80)
+                set_cell_margins(c, top=100, bottom=55, left=80, right=80)
                 p = c.paragraphs[0]
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 p.paragraph_format.space_before = Pt(2)
@@ -539,11 +571,11 @@ def add_signatures_block(doc: Document, cfg: dict, mode="cert"):
     else:
         rows = [
             [
-                f"{m['name']}\nEnrollment: {m['enrollmentNumber']}\n_______________________"
+                f"{m['fullName']}\nPRN: {m['prn']}\n\n_______________________\nSignature"
                 for m in cfg["teamMembers"][:2]
             ],
             [
-                f"{m['name']}\nEnrollment: {m['enrollmentNumber']}\n_______________________"
+                f"{m['fullName']}\nPRN: {m['prn']}\n\n_______________________\nSignature"
                 for m in cfg["teamMembers"][2:4]
             ],
         ]
@@ -555,12 +587,12 @@ def add_signatures_block(doc: Document, cfg: dict, mode="cert"):
             for ci, txt in enumerate(rdata):
                 c = t.rows[ri].cells[ci]
                 c.width = Cm(7.6)
-                set_cell_margins(c, top=160, bottom=80, left=80, right=80)
+                set_cell_margins(c, top=125, bottom=60, left=60, right=60)
                 p = c.paragraphs[0]
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 run = p.add_run(txt)
                 run.font.name = "Times New Roman"
-                run.font.size = Pt(10.5)
+                run.font.size = Pt(10.0)
 
 
 def add_code_box(doc: Document, lines: list):
@@ -696,13 +728,13 @@ def render_markdown_file(doc: Document, md_path: Path, cfg: dict, facts: dict, i
         if stripped == "[TEAM_TABLE]":
             add_styled_table(
                 doc,
-                ["Sr.", "Student Name", "Project Role", "Enrollment No."],
+                ["Sr.", "Student Name", "PRN", "Project Role"],
                 [
-                    [str(idx + 1), m["name"], m["role"], m["enrollmentNumber"]]
+                    [str(idx + 1), m["fullName"], m["prn"], m["role"]]
                     for idx, m in enumerate(cfg["teamMembers"])
                 ],
-                col_widths_cm=[1.1, 4.4, 5.2, 4.5],
-                align_center_cols={0, 3},
+                col_widths_cm=[0.9, 6.2, 3.6, 4.5],
+                align_center_cols={0, 2},
             )
             i += 1
             continue
@@ -714,6 +746,25 @@ def render_markdown_file(doc: Document, md_path: Path, cfg: dict, facts: dict, i
 
         if stripped == "[SIGNATURES_DECL]":
             add_signatures_block(doc, cfg, mode="decl")
+            i += 1
+            continue
+
+        if stripped == "[ACK_SIGNATURES]":
+            p_ack = doc.add_paragraph()
+            p_ack.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            p_ack.paragraph_format.space_before = Pt(6)
+            p_ack.paragraph_format.space_after = Pt(2)
+            p_ack.paragraph_format.line_spacing = 1.15
+            r_intro = p_ack.add_run("With sincere thanks,\n")
+            r_intro.font.name = "Times New Roman"
+            r_intro.font.size = Pt(11.5)
+            r_intro.italic = True
+            for idx_m, m in enumerate(cfg["teamMembers"]):
+                suffix = "\n" if idx_m < len(cfg["teamMembers"]) - 1 else ""
+                rm = p_ack.add_run(f"{m['fullName']}{suffix}")
+                rm.font.name = "Times New Roman"
+                rm.font.size = Pt(11.5)
+                rm.bold = True
             i += 1
             continue
 
