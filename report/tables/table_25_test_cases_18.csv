@@ -1,0 +1,19 @@
+ID,Module / Spec,Test Scenario & Verification,Result
+TC-01,happy-path.spec.js,Donor submits sealed pack -> pharmacist 6-point approve -> NGO claims -> QR receive -> custody timeline,PASS
+TC-02,screening.test.js,Expired / unsealed / injection / cold-chain / <90d strip rejected pre-queue with exact SCREENING_CODES,PASS
+TC-03,rbac.spec.js,"Unapproved pharmacist, donor, NGO & anon blocked (401/403) across privileged routes",PASS
+TC-04,security.test.js,"Token rotation, tokenVersion increment on suspend, NoSQL $ne injection & MIME spoof rejected",PASS
+TC-05,remember-me.spec.js,Remember-Me sustains session; explicit logout revokes refresh token via RevokedToken,PASS
+TC-06,radius-500km.spec.js,2dsphere nearby clinic lookup honors radius bounds up to 500 km without donor street leak,PASS
+TC-07,transfer-handover.test.js,Concurrent receiveTransferItems prevents double token redemption via atomic usedAt: null,PASS
+TC-08,custody-verify.test.js,Canonical SHA-256 hash chain detects any post-write mutation on payload or prevHash,PASS
+TC-09,ocr-vision-screening.spec.js,On-device Tesseract extracts batch/expiry cleanly; Gemini flag remains inactive (false),PASS
+TC-10,risk-detection.spec.js,"Velocity, dHash cross-account match & batch signals flag review without blocking user",PASS
+TC-11,forecast.spec.js,Insufficient monthly history (<6m / <4 nonzero) suppresses forecast cleanly with caveat notice,PASS
+TC-12,part4-pickups.spec.js,Propose up to 3 pickup slots -> confirm slot -> generate .ics calendar export -> no-show flow,PASS
+TC-13,part5-inventory.spec.js,Confirmed QR receipt creates FEFO lot -> practitionerConfirmed dispense decrements available qty,PASS
+TC-14,part6-ratings-safety.spec.js,Post-handover bilateral rating & safety report logged without exposing confidential NGO feedback,PASS
+TC-15,part7-disposal.spec.js,Public municipal take-back discovery + self-declared disposal log (never labeled certified),PASS
+TC-16,i18n.spec.js & pwa.spec.js,Runtime en/hi/mr language switch preserves keys; Workbox caches /ocr/* cleanly without API cache,PASS
+TC-17,ai-assist-part4/10/11,"Pharmacist OCR diff, Help Guide medical refusal & Admin photo compare return 404 when flags off",PASS
+TC-18,accessibility & responsive,Axe WCAG checks & 360px/390px viewports pass without horizontal overflow or unlabelled controls,PASS

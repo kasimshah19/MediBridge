@@ -1,41 +1,47 @@
 {
   "projectTitle": "MediBridge: Medicine Donation, Verification and Redistribution Management Platform",
-  "shortTitle": "MediBridge Final Year Project Report",
-  "degree": "[TO BE FILLED: e.g. Bachelor of Engineering in Computer Engineering]",
-  "department": "[TO BE FILLED: e.g. Department of Computer Engineering]",
-  "university": "[TO BE FILLED: University Name]",
-  "collegeName": "Ahinsa Institute of Technology",
+  "shortTitle": "MediBridge: Medicine Donation, Verification & Redistribution",
+  "degree": "[TO BE FILLED: e.g. Bachelor of Technology in Computer Engineering]",
+  "department": "[TO BE FILLED: Department of Computer Engineering]",
+  "university": "Dr. Babasaheb Ambedkar Technological University (DBATU), Lonere",
+  "collegeName": "Ahinsa Institute of Computer Technology, Dondaicha",
   "academicYear": "[TO BE FILLED: e.g. 2025-2026]",
   "submissionDate": "[TO BE FILLED: Month YYYY]",
-  "guideName": "Prof. Hindi",
+  "guideName": "Miss Harshada Savkare",
   "hodName": "[TO BE FILLED: Head of Department Name]",
-  "principalName": "[TO BE FILLED: Principal Name]",
+  "principalName": "Dr. N. S. Patil",
   "teamMembers": [
     {
       "name": "Kasim Shah",
+      "role": "Backend Developer",
+      "responsibilities": "Node.js, Express, MongoDB, APIs, security, jobs, deployment of the backend",
       "enrollmentNumber": "[TO BE FILLED]"
     },
     {
       "name": "Mohammad Sohel",
+      "role": "Frontend Developer",
+      "responsibilities": "React, state, routing, pages, integration with APIs",
       "enrollmentNumber": "[TO BE FILLED]"
     },
     {
       "name": "Ammar Shaikh",
+      "role": "UI/UX Designer",
+      "responsibilities": "Design system, layouts, user flows, accessibility, responsive design",
       "enrollmentNumber": "[TO BE FILLED]"
     },
     {
       "name": "Faizan Khatib",
+      "role": "Testing and Documentation",
+      "responsibilities": "Test plans, test execution, bug reports, documentation, this report",
       "enrollmentNumber": "[TO BE FILLED]"
     }
   ],
   "allowedPlaceholders": [
     "[TO BE FILLED]",
-    "[TO BE FILLED: e.g. Bachelor of Engineering in Computer Engineering]",
-    "[TO BE FILLED: e.g. Department of Computer Engineering]",
-    "[TO BE FILLED: University Name]",
+    "[TO BE FILLED: e.g. Bachelor of Technology in Computer Engineering]",
+    "[TO BE FILLED: Department of Computer Engineering]",
     "[TO BE FILLED: e.g. 2025-2026]",
     "[TO BE FILLED: Month YYYY]",
-    "[TO BE FILLED: Head of Department Name]",
-    "[TO BE FILLED: Principal Name]"
+    "[TO BE FILLED: Head of Department Name]"
   ]
 }

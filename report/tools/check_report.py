@@ -1,6 +1,7 @@
 import json
 import re
 import sys
+import zipfile
 from pathlib import Path
 import docx
 import pymupdf as fitz
@@ -26,7 +27,11 @@ def check():
         print(f"FAIL: Missing {PDF_PATH}")
         sys.exit(1)
 
-    # 1. Open DOCX cleanly
+    docx_mb = DOCX_PATH.stat().st_size / (1024 * 1024)
+    if docx_mb > 25.0:
+        errors.append(f"DOCX size {docx_mb:.2f} MB exceeds 25 MB limit.")
+
+    # 1. Open DOCX cleanly & scan XML (including alt-text / descr)
     d = docx.Document(str(DOCX_PATH))
     para_texts = [p.text for p in d.paragraphs]
     all_docx_text = "\n".join(para_texts)
@@ -35,10 +40,16 @@ def check():
             for cell in row.cells:
                 all_docx_text += "\n" + cell.text
 
+    alt_texts = []
+    with zipfile.ZipFile(str(DOCX_PATH), "r") as zf:
+        if "word/document.xml" in zf.namelist():
+            xml_str = zf.read("word/document.xml").decode("utf-8", errors="ignore")
+            alt_texts = re.findall(r'descr="([^"]+)"', xml_str)
+
     fig_captions = [p.text for p in d.paragraphs if p.style and p.style.name == "FigureCaption"]
     tbl_captions = [p.text for p in d.paragraphs if p.style and p.style.name == "TableCaption"]
 
-    print(f"DOCX paragraphs: {len(para_texts)}, tables: {len(d.tables)}")
+    print(f"DOCX size: {docx_mb:.2f} MB | paragraphs: {len(para_texts)}, tables: {len(d.tables)}")
     print(f"Figure captions: {len(fig_captions)}, Table captions: {len(tbl_captions)}")
 
     if not (24 <= len(fig_captions) <= 34):
@@ -46,7 +57,6 @@ def check():
     if len(tbl_captions) < 20:
         errors.append(f"Table count {len(tbl_captions)} is below required minimum 20.")
 
-    # Verify every Figure X.Y & Table X.Y caption has a prose citation elsewhere
     prose_text = "\n".join(
         p.text
         for p in d.paragraphs
@@ -66,7 +76,7 @@ def check():
         elif m.group(1) not in prose_text:
             warnings.append(f"Prose reference missing for {m.group(1)}")
 
-    # 2. Open PDF cleanly & inspect pages, fonts, TOC, hygiene
+    # 2. Open PDF & inspect pages, fonts, chapter-start-top-of-page, TOC
     pdf = fitz.open(str(PDF_PATH))
     page_count = len(pdf)
     print(f"PDF page count: {page_count}")
@@ -78,28 +88,59 @@ def check():
     toc_page_idx = None
     lof_page_idx = None
     lot_page_idx = None
+    chapter_start_pages = {}
+    short_hdr = cfg["shortTitle"]
 
     for idx, page in enumerate(pdf):
         txt = page.get_text("text")
         full_pdf_text += f"\n--- PAGE {idx + 1} ---\n" + txt
         for f in page.get_fonts(full=True):
             fonts_seen.add(f[3])
-        if "TABLE OF CONTENTS" in txt and toc_page_idx is None:
+
+        lines = [
+            ln.strip()
+            for ln in txt.splitlines()
+            if ln.strip()
+            and short_hdr not in ln
+            and cfg["collegeName"] not in ln
+            and not re.match(r"^Page\s+[ivxlcdm0-9]+\b", ln.strip(), flags=re.IGNORECASE)
+        ]
+        first_line = lines[0] if lines else ""
+
+        if "TABLE OF CONTENTS" in first_line.upper() and toc_page_idx is None:
             toc_page_idx = idx
-        if "LIST OF FIGURES" in txt and lof_page_idx is None:
+        if "LIST OF FIGURES" in first_line.upper() and lof_page_idx is None:
             lof_page_idx = idx
-        if "LIST OF TABLES" in txt and lot_page_idx is None:
+        if "LIST OF TABLES" in first_line.upper() and lot_page_idx is None:
             lot_page_idx = idx
 
+        cm = re.match(r"^CHAPTER\s+(\d+)\s*:", first_line, flags=re.IGNORECASE)
+        if cm:
+            ch_num = int(cm.group(1))
+            if ch_num not in chapter_start_pages:
+                chapter_start_pages[ch_num] = idx + 1  # 1-based physical PDF page
+
     print(f"Embedded/referenced PDF fonts ({len(fonts_seen)}): {sorted(fonts_seen)[:10]}")
+    print(f"Chapters verified at top of fresh pages: {chapter_start_pages}")
+
+    for ch in range(1, 10):
+        if ch not in chapter_start_pages:
+            errors.append(f"CHAPTER {ch} does NOT start cleanly at the top of a new page!")
+
+    # Verify strict ascending distinct pages
+    if len(set(chapter_start_pages.values())) != len(chapter_start_pages):
+        errors.append("Two chapters started on the same physical page!")
+
     if toc_page_idx is None:
-        errors.append("TABLE OF CONTENTS heading not found in PDF.")
+        errors.append("TABLE OF CONTENTS heading not found at top of page.")
     else:
         toc_txt = pdf[toc_page_idx].get_text("text")
         if "update index" in toc_txt.lower() or "press f9" in toc_txt.lower():
-            errors.append("Table of Contents field was NOT updated by Word/LibreOffice before PDF export!")
-        elif "CHAPTER 1" not in toc_txt.upper():
-            errors.append("Updated Table of Contents appears missing Chapter 1 entry.")
+            errors.append("Table of Contents field was NOT updated by Word before PDF export!")
+        else:
+            for ch in range(1, 10):
+                if f"CHAPTER {ch}" not in toc_txt.upper():
+                    errors.append(f"Updated TOC missing CHAPTER {ch} entry.")
 
     if lof_page_idx is not None:
         lof_txt = pdf[lof_page_idx].get_text("text")
@@ -111,45 +152,42 @@ def check():
         if "update index" in lot_txt.lower() or "press f9" in lot_txt.lower():
             errors.append("List of Tables field was NOT updated before PDF export!")
 
-    # 3. Placeholder & Hygiene Scan
+    # 3. Placeholder, Secret & PII Hygiene Scan across PDF, DOCX, and Alt-Texts
+    combined_alt = "\n".join(alt_texts)
     for bad_pat, msg in [
         (r"\[TODO[^\]]*\]", "Forbidden [TODO] placeholder found"),
         (r"\[TBD[^\]]*\]", "Forbidden [TBD] placeholder found"),
         (r"lorem\s+ipsum", "Lorem ipsum placeholder found"),
-        (r"\[verify\]", "Leftover [verify] tag found inside report text (move only to README)"),
-        (r"/verify/undefined", "Broken /verify/undefined route captured in text"),
+        (r"\[verify\]", "Leftover [verify] tag found inside report text (keep only in README)"),
+        (r"`(?![^`]*\$\{)[^`\n]{1,60}`", "Unrendered markdown backtick span found"),
+        (r"/verify/undefined", "Broken /verify/undefined route captured"),
         (r"mongodb\+srv://", "Real MongoDB SRV URI pattern detected"),
         (r"AIza[0-9A-Za-z_-]{20,}", "Google API key pattern detected"),
         (r"ghp_[0-9A-Za-z]{20,}", "GitHub token pattern detected"),
+        (r"JWT_SECRET\s*=\s*['\"]?[A-Za-z0-9_!@#$%^&*-]{12,}", "Non-dummy JWT_SECRET value detected"),
     ]:
-        if re.search(bad_pat, full_pdf_text, flags=re.IGNORECASE) or re.search(bad_pat, all_docx_text, flags=re.IGNORECASE):
-            errors.append(msg)
+        for target_name, content in [("PDF", full_pdf_text), ("DOCX", all_docx_text), ("ALT_TEXT", combined_alt)]:
+            if re.search(bad_pat, content, flags=re.IGNORECASE):
+                errors.append(f"{msg} in {target_name}")
 
-    # Check any [...] bracketed tokens matching "TO BE FILLED" (normalize wrapped whitespace)
     norm_pdf_text = re.sub(r"\s+", " ", full_pdf_text)
     for m in re.finditer(r"\[TO BE FILLED[^\]]*\]", norm_pdf_text):
         tok = m.group(0)
         if tok not in allowed_placeholders:
             errors.append(f"Unexpected placeholder found in PDF: {tok}")
 
-    # 4. Render crisp inspection thumbnails for visual check
+    # 4. Render thumbnails of Title, Cert, Ack, TOC, every Chapter start, Diagrams, Tables, Ch6 & Refs
     THUMBS_DIR.mkdir(parents=True, exist_ok=True)
     for old_png in THUMBS_DIR.glob("*.png"):
         old_png.unlink()
 
     sample_pages = sorted(
         {
-            0,
-            1,
+            0,  # Title
+            1,  # Certificate
+            3,  # Acknowledgement
             toc_page_idx if toc_page_idx is not None else 5,
-            lof_page_idx if lof_page_idx is not None else 6,
-            lot_page_idx if lot_page_idx is not None else 7,
-            9,
-            13,
-            17,
-            21,
-            25,
-            max(0, page_count - 4),
+            *[p - 1 for p in chapter_start_pages.values()],
             max(0, page_count - 1),
         }
     )
@@ -171,7 +209,7 @@ def check():
             print(f"  - {e}")
         sys.exit(1)
 
-    print(f"\nALL REPORT CHECKS PASSED ({page_count} pages, {len(fig_captions)} figures, {len(tbl_captions)} tables).")
+    print(f"\nALL REPORT CHECKS PASSED ({page_count} pages, {len(chapter_start_pages)}/9 chapter page breaks, {len(fig_captions)} figures, {len(tbl_captions)} tables).")
 
 
 if __name__ == "__main__":

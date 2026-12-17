@@ -49,16 +49,16 @@ try {
   $doc.Repaginate()
   foreach ($toc in $doc.TablesOfContents) {
     $toc.Update()
-    $toc.Range.Font.Size = 9.5
+    $toc.Range.Font.Size = 8.8
     $toc.Range.ParagraphFormat.SpaceBefore = 0
-    $toc.Range.ParagraphFormat.SpaceAfter = 1
+    $toc.Range.ParagraphFormat.SpaceAfter = 0.4
     $toc.Range.ParagraphFormat.LineSpacingRule = 0
   }
   foreach ($tof in $doc.TablesOfFigures) {
     $tof.Update()
-    $tof.Range.Font.Size = 9.5
+    $tof.Range.Font.Size = 9.0
     $tof.Range.ParagraphFormat.SpaceBefore = 0
-    $tof.Range.ParagraphFormat.SpaceAfter = 1
+    $tof.Range.ParagraphFormat.SpaceAfter = 0.6
     $tof.Range.ParagraphFormat.LineSpacingRule = 0
   }
   $doc.Fields.Update() | Out-Null

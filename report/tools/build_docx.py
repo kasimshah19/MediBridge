@@ -173,13 +173,13 @@ def configure_styles(doc: Document):
     pf = normal.paragraph_format
     pf.line_spacing = 1.15
     pf.space_before = Pt(0)
-    pf.space_after = Pt(4)
+    pf.space_after = Pt(3)
     pf.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
-    for lvl, sz, color, before, after in [
-        ("Heading 1", 15, INK_RGB, 2, 6),
-        ("Heading 2", 13.5, TEAL_RGB, 7, 3),
-        ("Heading 3", 12, INK_RGB, 4, 2),
+    for lvl, sz, color, before, after, al in [
+        ("Heading 1", 16, INK_RGB, 2, 8, WD_ALIGN_PARAGRAPH.CENTER),
+        ("Heading 2", 14, TEAL_RGB, 7, 3, WD_ALIGN_PARAGRAPH.LEFT),
+        ("Heading 3", 12, INK_RGB, 4, 2, WD_ALIGN_PARAGRAPH.LEFT),
     ]:
         st = doc.styles[lvl]
         st.font.name = "Times New Roman"
@@ -190,19 +190,20 @@ def configure_styles(doc: Document):
         spf.keep_with_next = True
         spf.space_before = Pt(before)
         spf.space_after = Pt(after)
-        spf.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        spf.alignment = al
 
     for cname in ("FigureCaption", "TableCaption"):
         st = doc.styles.add_style(cname, docx.enum.style.WD_STYLE_TYPE.PARAGRAPH)
         st.base_style = doc.styles["Normal"]
         st.font.name = "Times New Roman"
-        st.font.size = Pt(9.5)
-        st.font.bold = True
+        st.font.size = Pt(10)
+        st.font.bold = False
+        st.font.italic = True
         st.font.color.rgb = INK_RGB
         st.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        st.paragraph_format.space_before = Pt(2)
-        st.paragraph_format.space_after = Pt(4)
-        st.paragraph_format.line_spacing = 1.05
+        st.paragraph_format.space_before = Pt(1.5)
+        st.paragraph_format.space_after = Pt(2.5)
+        st.paragraph_format.line_spacing = 1.02
 
     for toc_style_name in ("TOC 1", "TOC 2", "TOC 3", "Table of Figures"):
         try:
@@ -257,21 +258,24 @@ def configure_header_footer(section, cfg, facts, is_front=False):
     hp = section.header.paragraphs[0]
     hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     hp.paragraph_format.space_after = Pt(2)
-    hrun = hp.add_run(f"{cfg['shortTitle']}  |  Ahinsa Institute of Technology")
+    hrun = hp.add_run(cfg["shortTitle"])
     hrun.font.name = "Times New Roman"
     hrun.font.size = Pt(9)
     hrun.font.color.rgb = MUTED_RGB
     add_p_border_bottom(hp, BORDER_HEX, sz="4")
 
     fp = section.footer.paragraphs[0]
-    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER if is_front else WD_ALIGN_PARAGRAPH.RIGHT
+    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     fp.paragraph_format.space_before = Pt(2)
-    if not is_front:
-        lrun = fp.add_run(f"MediBridge Platform (Commit {facts['git']['headCommit']})          Page ")
-        lrun.font.name = "Times New Roman"
-        lrun.font.size = Pt(9)
-        lrun.font.color.rgb = MUTED_RGB
+    r_p = fp.add_run("Page ")
+    r_p.font.name = "Times New Roman"
+    r_p.font.size = Pt(9)
+    r_p.font.color.rgb = MUTED_RGB
     add_field(fp, "PAGE", "i" if is_front else "1", font_pt=9, color=MUTED_RGB)
+    r_col = fp.add_run(f"   |   {cfg['collegeName']}")
+    r_col.font.name = "Times New Roman"
+    r_col.font.size = Pt(8.5)
+    r_col.font.color.rgb = MUTED_RGB
 
 
 def substitute_config(text: str, cfg: dict) -> str:
@@ -295,11 +299,15 @@ def add_inline_formatted(paragraph, text: str, base_pt=12, base_color=INK_RGB, b
             r.bold = base_bold
         tok = m.group(0)
         if tok.startswith("**"):
-            r = paragraph.add_run(tok[2:-2])
-            r.font.name = "Times New Roman"
-            r.font.size = Pt(base_pt)
-            r.font.color.rgb = base_color
-            r.bold = True
+            inner = tok[2:-2]
+            if "`" in inner or "*" in inner:
+                add_inline_formatted(paragraph, inner, base_pt=base_pt, base_color=base_color, base_bold=True)
+            else:
+                r = paragraph.add_run(inner)
+                r.font.name = "Times New Roman"
+                r.font.size = Pt(base_pt)
+                r.font.color.rgb = base_color
+                r.bold = True
         elif tok.startswith("*"):
             r = paragraph.add_run(tok[1:-1])
             r.font.name = "Times New Roman"
@@ -323,9 +331,17 @@ def add_inline_formatted(paragraph, text: str, base_pt=12, base_color=INK_RGB, b
 
 
 def build_title_page(doc: Document, cfg: dict, facts: dict):
+    logo_path = REPORT_DIR / "build" / "logo.png"
+    if logo_path.exists():
+        pl = doc.add_paragraph()
+        pl.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        pl.paragraph_format.space_before = Pt(6)
+        pl.paragraph_format.space_after = Pt(6)
+        pl.add_run().add_picture(str(logo_path), width=Cm(1.8), height=Cm(1.8))
+
     p0 = doc.add_paragraph()
     p0.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p0.paragraph_format.space_before = Pt(18)
+    p0.paragraph_format.space_before = Pt(4)
     p0.paragraph_format.space_after = Pt(6)
     r = p0.add_run("A FINAL YEAR PROJECT REPORT ON")
     r.font.size = Pt(12)
@@ -334,45 +350,46 @@ def build_title_page(doc: Document, cfg: dict, facts: dict):
 
     pt = doc.add_paragraph()
     pt.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    pt.paragraph_format.space_before = Pt(10)
-    pt.paragraph_format.space_after = Pt(12)
+    pt.paragraph_format.space_before = Pt(6)
+    pt.paragraph_format.space_after = Pt(10)
     rt = pt.add_run(cfg["projectTitle"])
-    rt.font.size = Pt(20)
+    rt.font.size = Pt(18.5)
     rt.bold = True
     rt.font.color.rgb = TEAL_RGB
 
     psub = doc.add_paragraph()
     psub.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    psub.paragraph_format.space_after = Pt(18)
+    psub.paragraph_format.space_after = Pt(6)
     rsub = psub.add_run(
-        "Submitted in partial fulfillment of the requirements for the award of the degree of"
+        "A project report submitted in partial fulfilment of the requirements for the degree of"
     )
-    rsub.font.size = Pt(12)
+    rsub.font.size = Pt(11.5)
     rsub.italic = True
 
     pdeg = doc.add_paragraph()
     pdeg.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    pdeg.paragraph_format.space_after = Pt(4)
+    pdeg.paragraph_format.space_after = Pt(3)
     rdeg = pdeg.add_run(cfg["degree"])
-    rdeg.font.size = Pt(13)
+    rdeg.font.size = Pt(12)
     rdeg.bold = True
 
     pdept = doc.add_paragraph()
     pdept.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    pdept.paragraph_format.space_after = Pt(4)
+    pdept.paragraph_format.space_after = Pt(3)
     rdept = pdept.add_run(cfg["department"])
-    rdept.font.size = Pt(12)
+    rdept.font.size = Pt(11.5)
     rdept.bold = True
 
     puniv = doc.add_paragraph()
     puniv.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    puniv.paragraph_format.space_after = Pt(20)
-    runiv = puniv.add_run(cfg["university"])
-    runiv.font.size = Pt(12)
+    puniv.paragraph_format.space_after = Pt(12)
+    runiv = puniv.add_run(f"Affiliated to {cfg['university']}")
+    runiv.font.size = Pt(11.5)
+    runiv.italic = True
 
     pb = doc.add_paragraph()
     pb.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    pb.paragraph_format.space_after = Pt(6)
+    pb.paragraph_format.space_after = Pt(4)
     rb = pb.add_run("SUBMITTED BY")
     rb.font.size = Pt(11)
     rb.bold = True
@@ -380,41 +397,47 @@ def build_title_page(doc: Document, cfg: dict, facts: dict):
 
     add_styled_table(
         doc,
-        ["Sr. No.", "Student Name", "Enrollment / Seat No."],
-        [[str(i + 1), m["name"], m["enrollmentNumber"]] for i, m in enumerate(cfg["teamMembers"])],
-        col_widths_cm=[1.8, 7.2, 6.2],
-        align_center_cols={0, 2},
+        ["Sr.", "Student Name", "Project Role", "Enrollment No."],
+        [
+            [str(i + 1), m["name"], m["role"], m["enrollmentNumber"]]
+            for i, m in enumerate(cfg["teamMembers"])
+        ],
+        col_widths_cm=[1.1, 4.4, 5.2, 4.5],
+        align_center_cols={0, 3},
     )
 
     pg = doc.add_paragraph()
     pg.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    pg.paragraph_format.space_before = Pt(18)
-    pg.paragraph_format.space_after = Pt(22)
+    pg.paragraph_format.space_before = Pt(8)
+    pg.paragraph_format.space_after = Pt(10)
     rg1 = pg.add_run("UNDER THE GUIDANCE OF\n")
-    rg1.font.size = Pt(11)
+    rg1.font.size = Pt(10.5)
     rg1.bold = True
     rg1.font.color.rgb = MUTED_RGB
-    rg2 = pg.add_run(cfg["guideName"])
-    rg2.font.size = Pt(13)
+    rg2 = pg.add_run(f"{cfg['guideName']} (Project Guide)\n")
+    rg2.font.size = Pt(12)
     rg2.bold = True
     rg2.font.color.rgb = INK_RGB
+    rg3 = pg.add_run(f"Principal: {cfg['principalName']}")
+    rg3.font.size = Pt(11)
+    rg3.font.color.rgb = INK_RGB
 
     pcol = doc.add_paragraph()
     pcol.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    pcol.paragraph_format.space_before = Pt(14)
+    pcol.paragraph_format.space_before = Pt(8)
     pcol.paragraph_format.space_after = Pt(4)
     rcol = pcol.add_run(cfg["collegeName"].upper())
-    rcol.font.size = Pt(14)
+    rcol.font.size = Pt(13)
     rcol.bold = True
     rcol.font.color.rgb = TEAL_RGB
 
     pyr = doc.add_paragraph()
     pyr.alignment = WD_ALIGN_PARAGRAPH.CENTER
     ryr = pyr.add_run(
-        f"Academic Year: {cfg['academicYear']}  |  Submission: {cfg['submissionDate']}\n"
-        f"Verified Repository Snapshot: branch {facts['git']['branch']} ({facts['git']['headCommit']})"
+        f"Academic Year: {cfg['academicYear']}   |   Submission: {cfg['submissionDate']}\n"
+        f"Verified Repository Snapshot: branch {facts['git']['branch']} ({facts['git']['latestAppCommit']})"
     )
-    ryr.font.size = Pt(10)
+    ryr.font.size = Pt(9.5)
     ryr.font.color.rgb = MUTED_RGB
 
 
@@ -469,7 +492,7 @@ def add_styled_table(doc: Document, headers: list, rows: list, col_widths_cm=Non
             cell.vertical_alignment = WD_ALIGN_VERTICAL.TOP
             if bg != "FFFFFF":
                 set_cell_shading(cell, bg)
-            set_cell_margins(cell, top=24, bottom=24, left=65, right=65)
+            set_cell_margins(cell, top=18, bottom=18, left=65, right=65)
             p = cell.paragraphs[0]
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER if ci in align_center_cols else WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.space_before = Pt(0)
@@ -488,19 +511,24 @@ def add_styled_table(doc: Document, headers: list, rows: list, col_widths_cm=Non
 def add_signatures_block(doc: Document, cfg: dict, mode="cert"):
     if mode == "cert":
         rows = [
-            ["Project Guide", "Head of Department", "Principal"],
-            [cfg["guideName"], cfg["hodName"], cfg["principalName"]],
-            [cfg["collegeName"], cfg["department"], cfg["collegeName"]],
-            ["\n_______________________\nSignature & Date", "\n_______________________\nSignature & Date", "\n_______________________\nSignature & Date"],
+            [
+                f"Project Guide\n{cfg['guideName']}\n\n______________________\nSignature & Date",
+                f"Head of Department\n{cfg['hodName']}\n\n______________________\nSignature & Date",
+            ],
+            [
+                f"Principal\n{cfg['principalName']}\n\n______________________\nSignature & Date",
+                "External Examiner\n[University Examiner]\n\n______________________\nSignature & Date",
+            ],
         ]
-        t = doc.add_table(rows=4, cols=3)
+        t = doc.add_table(rows=2, cols=2)
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
         set_table_borders(t, no_borders=True)
         for ri, rdata in enumerate(rows):
             prevent_row_split(t.rows[ri])
             for ci, txt in enumerate(rdata):
                 c = t.rows[ri].cells[ci]
-                c.width = Cm(5.05)
+                c.width = Cm(7.6)
+                set_cell_margins(c, top=140, bottom=80, left=80, right=80)
                 p = c.paragraphs[0]
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 p.paragraph_format.space_before = Pt(2)
@@ -508,7 +536,6 @@ def add_signatures_block(doc: Document, cfg: dict, mode="cert"):
                 run = p.add_run(txt)
                 run.font.name = "Times New Roman"
                 run.font.size = Pt(10.5)
-                run.bold = ri in (0, 1)
     else:
         rows = [
             [
@@ -591,8 +618,8 @@ def insert_figure(doc: Document, src: str, num: str, caption: str, width_cm: flo
     p.paragraph_format.space_after = Pt(1)
     with Image.open(img_path) as im:
         w_px, h_px = im.size
-    max_h = 7.2 if (h_px / max(1, w_px)) > 1.15 else 6.6
-    add_fitted_image(p, img_path, max_w_cm=min(13.8, width_cm), max_h_cm=max_h)
+    max_h = 5.5 if (h_px / max(1, w_px)) > 1.15 else 4.9
+    add_fitted_image(p, img_path, max_w_cm=min(13.0, width_cm), max_h_cm=max_h)
 
     cp = doc.add_paragraph(style="FigureCaption")
     cp.add_run(f"Figure {num}: {caption}")
@@ -618,7 +645,7 @@ def insert_figure_pair(doc: Document, src1: str, src2: str, num: str, caption: s
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.space_before = Pt(0)
         p.paragraph_format.space_after = Pt(0)
-        add_fitted_image(p, imgp, max_w_cm=6.7, max_h_cm=4.0)
+        add_fitted_image(p, imgp, max_w_cm=5.95, max_h_cm=3.35)
 
     # Keep table attached cleanly to caption below
     for row in t.rows:
@@ -669,10 +696,13 @@ def render_markdown_file(doc: Document, md_path: Path, cfg: dict, facts: dict, i
         if stripped == "[TEAM_TABLE]":
             add_styled_table(
                 doc,
-                ["Sr. No.", "Student Name", "Enrollment / Seat No."],
-                [[str(idx + 1), m["name"], m["enrollmentNumber"]] for idx, m in enumerate(cfg["teamMembers"])],
-                col_widths_cm=[1.8, 7.2, 6.2],
-                align_center_cols={0, 2},
+                ["Sr.", "Student Name", "Project Role", "Enrollment No."],
+                [
+                    [str(idx + 1), m["name"], m["role"], m["enrollmentNumber"]]
+                    for idx, m in enumerate(cfg["teamMembers"])
+                ],
+                col_widths_cm=[1.1, 4.4, 5.2, 4.5],
+                align_center_cols={0, 3},
             )
             i += 1
             continue
@@ -764,9 +794,9 @@ def render_markdown_file(doc: Document, md_path: Path, cfg: dict, facts: dict, i
             continue
 
         if stripped.startswith("# "):
-            title = stripped[2:].strip()
+            title = stripped[2:].strip().upper()
             h = doc.add_heading(title, level=1)
-            if is_chapter_file and not title.startswith(("CHAPTER 9", "APPENDIX")):
+            if is_chapter_file:
                 h.paragraph_format.page_break_before = True
             add_p_border_bottom(h, TEAL_HEX, sz="8")
             i += 1
@@ -848,7 +878,6 @@ def main():
         "chapter-07.md",
         "chapter-08.md",
         "chapter-09.md",
-        "appendices.md",
     ]
     for cf in chapter_files:
         render_markdown_file(doc, CONTENT_DIR / cf, cfg, facts, is_chapter_file=True)

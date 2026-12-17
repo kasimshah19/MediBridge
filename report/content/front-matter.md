@@ -3,45 +3,49 @@
 
 # CERTIFICATE
 
-This is to certify that the project work entitled **"[CFG:projectTitle]"** has been satisfactorily carried out by the following students under our guidance and supervision in partial fulfillment of the requirements for the award of the degree of **[CFG:degree]** in **[CFG:department]**, affiliated to **[CFG:university]**, during the academic year **[CFG:academicYear]**.
+This is to certify that the project work entitled **"[CFG:projectTitle]"** has been satisfactorily carried out by **Kasim Shah**, **Mohammad Sohel**, **Ammar Shaikh**, and **Faizan Khatib** under the guidance of **[CFG:guideName]**, in partial fulfilment of the requirements for the award of the degree of **[CFG:degree]** in **[CFG:department]** at **[CFG:collegeName]**, affiliated to **[CFG:university]**, during the academic year **[CFG:academicYear]**.
 
 [TEAM_TABLE]
 
-The work embodied in this report is original to the extent documented and has not been submitted in part or full for any other degree or diploma of any university or institution.
+Place: Dondaicha
+Date: [CFG:submissionDate]
 
 [SIGNATURES_CERT]
 [PAGE_BREAK]
 
 # DECLARATION
 
-We hereby declare that the project report titled **"[CFG:projectTitle]"** submitted to the **[CFG:department]**, **[CFG:collegeName]**, is an authentic record of work carried out by us under the supervision of **[CFG:guideName]**.
+We hereby declare that the project report entitled **"[CFG:projectTitle]"** submitted to the **[CFG:department]**, **[CFG:collegeName]**, affiliated to **[CFG:university]**, is an authentic record of our original engineering work carried out under the supervision of **[CFG:guideName]**.
 
-All implementation artifacts, schemas, test results, architectural diagrams, and demonstration screenshots documented herein reflect verified source code and execution traces from the `MediBridge` repository (head commit verified at report build time). Wherever external open-source packages, Indian regulatory frameworks, or software development assistance tools were utilized, explicit attribution and scope disclosures have been provided in Chapter 8 and the References section.
+All external standards, regulatory publications, open-source libraries, and public datasets referenced herein are duly acknowledged in Chapter 9. In accordance with academic transparency norms, the team further declares that **AI coding assistants** were utilized selectively during development as documented in Section 5.3 of Chapter 5, and all code, architecture, security controls, and tests were reviewed and verified directly by the team. This work has not been submitted elsewhere for any degree or diploma.
 
 [SIGNATURES_DECL]
 
-Place: [CFG:collegeName]
+Place: Dondaicha
 Date: [CFG:submissionDate]
 [PAGE_BREAK]
 
 # ACKNOWLEDGEMENT
 
-We express our sincere gratitude to **[CFG:guideName]**, Project Guide, **[CFG:department]**, for consistent technical guidance, constructive design reviews, and emphasis on clinical safety, data integrity, and transparent engineering throughout the development of **MediBridge**.
+We express our heartfelt gratitude to our Project Guide, **[CFG:guideName]**, for her steady guidance, patient technical mentoring, constructive design reviews, and continuous encouragement throughout the conceptualization, implementation, and verification of **MediBridge**. Her emphasis on clinical safety, data integrity, and rigorous validation shaped the platform from its earliest phase.
 
-We extend our respectful thanks to **[CFG:hodName]**, Head of the Department, and **[CFG:principalName]**, Principal of **[CFG:collegeName]**, for providing institutional facilities, laboratory infrastructure, and academic encouragement.
+We are deeply grateful to our Principal, **[CFG:principalName]**, for providing the academic environment, computing infrastructure, and institutional encouragement required to complete this project at **[CFG:collegeName]**. We sincerely thank the Head of Department (**[CFG:hodName]**) and all faculty members of the **[CFG:department]** for their timely feedback, subject expertise, and academic support during project reviews. We also thank the non-teaching staff, laboratory assistants, and library staff for keeping institutional computing resources and reference materials reliably accessible throughout our work, and **Dr. Babasaheb Ambedkar Technological University (DBATU), Lonere** for framing a curriculum that encourages applied full-stack software engineering.
 
-We also acknowledge the open-source communities behind MongoDB, Express.js, React, Vite, Tesseract.js, sharp, Leaflet, Workbox, Playwright, Jest, and Vitest, whose permissive tooling enabled the construction and multi-browser verification of a zero-cost assistive architecture. Finally, we thank our families and peers for their steady support.
+Our work builds directly on open-source technologies and free-tier developer platforms, notably **MongoDB Atlas**, **Vercel**, **Render**, **GitHub** (CI/CD and scheduled workflows), **OpenStreetMap / Nominatim**, **Tesseract.js**, **React**, **Express.js**, **sharp**, and **Playwright**. We also acknowledge honestly the use of AI coding assistants (**Google Antigravity** and related developer tooling) for accelerated code scaffolding, test drafting, and documentation checks under continuous team review.
+
+We gratefully recognize the collaborative teamwork within our group: **Kasim Shah** led backend architecture, Node.js/Express APIs, MongoDB modelling, security hardening, cron jobs, and backend deployment; **Mohammad Sohel** built the React frontend modules, client state management, role-based routing, and API integration; **Ammar Shaikh** crafted the healthcare design system, component layouts, user workflows, WCAG accessibility, and multilingual responsive UI; and **Faizan Khatib** prepared test plans, executed unit/integration/E2E verification, documented bug reports, and compiled technical documentation including this report.
+
+Finally, we extend sincere thanks to our parents, families, and classmates for their constant moral support and patience during late-evening debugging and testing sessions.
+
+*With sincere thanks,*
+**Kasim Shah, Mohammad Sohel, Ammar Shaikh, and Faizan Khatib**
 [PAGE_BREAK]
 
 # ABSTRACT
 
-Household surpluses of unexpired, factory-sealed medicines coexist alongside acute stock shortages at charitable clinics and non-governmental relief dispensaries across semi-urban and rural India. Direct peer-to-peer medicine sharing is clinically unsafe without cold-chain/controlled-drug exclusions, licensed human inspection, and auditable batch custody. **MediBridge** addresses this gap as an end-to-end MERN (MongoDB, Express 4.21, React 18, Node.js) web application featuring a mandatory **Pharmacist-First Safety Gate**, tamper-evident custody tracking, geospatial clinic matching, and an **11-part zero-cost Assistive Intelligence pack** built without paid external LLM APIs.
+Household medication surpluses routinely coexist with essential supply shortages at charitable clinics and non-governmental dispensaries, yet informal peer-to-peer medicine sharing risks deteriorated formulations, missing batch provenance, and unsafe circulation of controlled or cold-chain products. **MediBridge** is an open-source MERN (**MongoDB, Express 4.21, React 18, Node.js**) web platform implementing a mandatory human **Pharmacist-First Safety Gate**, tamper-evident **SHA-256 hash-chained custody**, privacy-preserving geospatial matching, and a **11-part zero-cost Assistive Intelligence pack** without paid external LLM APIs.
 
-The implemented repository comprises **31 backend route modules** (**231 mounted HTTP endpoints**), **28 Mongoose collections**, **65 role-guarded frontend routes** across Public, Donor, Pharmacist, NGO, and Admin portals, and **4,636 localization keys** per language across English (`en`), Hindi (`hi`), and Marathi (`mr`). Safety enforcement combines deterministic pre-queue screening (`11` hard disqualifying rules blocking expired, short-shelf-life, loose, injected, cold-chain, and controlled substances) with a human **6-point pharmacist checklist**. Every approved batch receives a public QR passport backed by a **SHA-256 hash-chained ledger** spanning **17 custody event types**, alongside single-use **HMAC-signed handover passes**, clinic **FEFO inventory tracking**, scheduled **pickup slot negotiation**, **safe municipal disposal routing**, and **client-side Tesseract.js OCR** (`eng`, `hin`, `mar` fast models) paired with calibrated `sharp`/canvas image quality diagnostics.
-
-Verification across the repository demonstrates **53/53 backend Jest suites** (**354/354 tests**), **41/41 frontend Vitest suites** (**268/268 tests**), static lint (`0` errors), i18n key parity checks, security audit checks, hash-chain verification, and **31 Playwright end-to-end specs**. MediBridge functions as an academic technical prototype establishing safe engineering primitives; full commercial deployment remains subject to statutory licensing under India's Drugs and Cosmetics Act, 1940 and Rules, 1945.
-
-**Keywords:** Medicine Redistribution, Pharmacist Verification, Hash-Chained Custody Ledger, On-Device OCR, Geospatial Matching, Assistive Intelligence, MERN Stack.
+The repository encompasses **31 backend route modules** (**231 mounted endpoints** across **215 route handlers**), **28 Mongoose collections**, **65 lazy-split React routes**, and **4,636 localization keys** per language across English (`en`), Hindi (`hi`), and Marathi (`mr`). Incoming donations undergo deterministic pre-queue triage across **11 hard disqualifying rules** followed by licensed human verification using a **6-point checklist**. Approved packs receive signed QR verification passports tracked across **17 canonical custody event types**, single-use HMAC handover passes, clinic **FEFO inventory lots**, pickup slot negotiation, safe municipal disposal discovery, and browser **Tesseract.js OCR** paired with calibrated `sharp`/canvas quality diagnostics (*"AI assists, human decides"*). Verification on the repository demonstrates **53/53 backend Jest suites** (**354/354 tests**), **41/41 frontend Vitest suites** (**268/268 tests**), `0` ESLint errors, and `31` Playwright end-to-end specs. MediBridge serves as an academic engineering prototype; commercial deployment remains subject to Drugs and Cosmetics Act, 1940 licensing.
 [PAGE_BREAK]
 
 # TABLE OF CONTENTS

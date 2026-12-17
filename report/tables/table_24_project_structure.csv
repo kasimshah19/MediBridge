@@ -1,0 +1,6 @@
+Directory / Module Group,Files,Lines of Code,Responsibility in Monorepo
+"backend/src/ (models, routes, controllers, services, jobs, validators)",214,49191,"31 API modules (231 mounted endpoints), 28 schemas, cron jobs"
+"backend/tests/ (Jest unit, integration & security suites)",54,21512,53 automated test suites on MongoMemoryReplSet
+"frontend/src/ (pages, components, api, utils, locales, sw.js)",353,95666,"65 React routes, 4636 i18n keys/lang, on-device Tesseract OCR & PWA"
+e2e/ (Playwright cross-browser & axe accessibility specs),47,9523,"31 Playwright specs across Desktop, Mobile 360px, Firefox & WebKit"
+docs/ & .github/workflows/,21,1867,"Architecture, Security, QA reports & 4 GitHub Actions CI/cron pipelines"

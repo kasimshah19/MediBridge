@@ -1,0 +1,5 @@
+Item / Area,Observed Status in Repo / Logs,Impact & Remediation Note
+Full 31-Spec Matrix,Targeted 3 AI-Assist specs ran across 6 profiles (18/18 PASS); full 53 Jest & 41 Vitest ran freshly,Full 31-spec cross-browser matrix queued via manual workflow dispatch
+Mobile Landing LCP,"Lighthouse landing-mobile Perf 67, LCP 5,396 ms (desktop Perf 93, LCP 1,150 ms)",Devanagari font subsetting & hero asset preload planned post-prototype
+Production Cron Secrets,BUG-18 in docs/TEST_REPORT.md notes BACKEND_URL/CRON_SECRET verification in GitHub Actions,Startup catch-up hooks mitigate cold starts until secrets configured
+Regulatory & Native Review,Student Terms/Privacy templates; Gemini placeholder OCR_GEMINI_ENABLED=false,Requires Drugs & Cosmetics Act compliance review & native translation audit

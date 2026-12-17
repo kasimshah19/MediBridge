@@ -1,0 +1,7 @@
+Milestone / Phase,Date Range (Git),Key Implemented Modules & Commits
+Phase 0–2: Foundation & Onboarding,2026-11-11 – 2026-11-15,"Express/Vite setup, RBAC Auth, Admin approval, Landing & Org onboarding (8ac9e6d..aaef8f1)"
+Phase 3–5: Screening & Verification,2026-11-15 – 2026-11-16,"Donation wizard, 11-rule auto-screen, expiry jobs, 6-pt pharmacist workbench (b670445..6d858fe)"
+"Phase 6–8: Matching, Custody & Hardening",2026-11-18 – 2026-11-21,"2dsphere matching, SHA-256 CustodyEvent, HMAC QR, Admin analytics & PDF/CSV reports (42e17a4..36fd913)"
+"QA Audit, Maps & Assistive Baseline",2026-12-03 – 2026-12-11,"Security & concurrency fixes, 500km Leaflet/Google maps, Tesseract OCR, Risk dHash & Forecast (697c69d..4862ae8)"
+Tier-2 Real-World Pack (8 Parts),2026-12-11 – 2026-12-15,"i18n (en/hi/mr), PWA, Web Push/Digest, Pickups, Inventory, Ratings/Safety, Disposal, Impact (dd19ee8..2621b75)"
+AI Assist Pack (Parts 0–11),2026-12-15,"Name normalization, Dup hints, Image quality, Pharmacist diff, Fair ranking, Alerts, Help & Photo compare (78b8120..b48ba11)"

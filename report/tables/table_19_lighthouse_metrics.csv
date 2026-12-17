@@ -2,6 +2,6 @@ Audit / Artifact,Perf / Size,A11y / Gzip,Best Practices,SEO / LCP / CLS
 Lighthouse: Landing (Desktop),93,98,96,"SEO 100, LCP 1150ms, CLS 0.12"
 Lighthouse: Landing (Mobile),67,98,96,"SEO 100, LCP 5396ms, CLS 0.029"
 Lighthouse: Admin Analytics (Desktop),98,98,96,"SEO 63, LCP 1027ms, CLS 0"
-Bundle: Main SPA Entry,See build log,-,Code-split initial shell,-
-Bundle: Lazy OCR Engine,See build log,-,Loaded only on scan/Assist click,-
-Bundle: Lazy Admin Photo Compare,See build log,-,Loaded only on flagged Risk Detail,-
+Bundle: Main SPA Entry,324.55 kB,97.92 kB gzip,Code-split initial shell,index-DqgljjgS.js
+Bundle: Lazy OCR Engine,50 kB,18.77 kB gzip,Loaded only on scan/Assist click,useOcrEngine-Bfd02Qm5.js
+Bundle: Lazy Admin Photo Compare,11.62 kB,3.78 kB gzip,Loaded only on flagged Risk Detail,SimilarPhotosPanel-4h_AJr1k.js

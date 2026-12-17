@@ -108,5 +108,30 @@
     "file": "table_22_appendix_env_and_flags.csv",
     "rows": 10,
     "cols": 4
+  },
+  {
+    "file": "table_23_team_roles.csv",
+    "rows": 4,
+    "cols": 3
+  },
+  {
+    "file": "table_24_project_structure.csv",
+    "rows": 5,
+    "cols": 4
+  },
+  {
+    "file": "table_25_test_cases_18.csv",
+    "rows": 18,
+    "cols": 4
+  },
+  {
+    "file": "table_26_known_issues.csv",
+    "rows": 4,
+    "cols": 3
+  },
+  {
+    "file": "table_27_timeline_phases.csv",
+    "rows": 6,
+    "cols": 3
   }
 ]

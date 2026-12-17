@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { execSync, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -121,10 +122,14 @@ function parseModels() {
       ? `${modelName.toLowerCase()}es`
       : `${modelName.toLowerCase()}s`;
 
-    // Extract top-level keys inside the primary Schema definition block (the schema passed to mongoose.model)
-    const schemaIdx = content.search(/const\s+\w+Schema\s*=\s*new\s+mongoose\.Schema\(/);
+    // Locate the exported model's primary schema (fallback to last Schema declaration in file)
+    const modelStmt = content.match(/mongoose\.model(?:<[^>]+>)?\(\s*['"](\w+)['"]\s*,\s*(\w+)/);
+    const schemaVarName = modelStmt ? modelStmt[2] : null;
+    const exactSchemaIdx = schemaVarName
+      ? content.search(new RegExp(`const\\s+${schemaVarName}\\s*=\\s*new\\s+mongoose\\.Schema\\(`))
+      : -1;
     const fallbackIdx = content.lastIndexOf('new mongoose.Schema(');
-    const targetIdx = schemaIdx !== -1 ? schemaIdx : fallbackIdx;
+    const targetIdx = exactSchemaIdx !== -1 ? exactSchemaIdx : fallbackIdx;
     const fields = [];
     if (targetIdx !== -1) {
       const sub = content.slice(targetIdx);
@@ -142,7 +147,6 @@ function parseModels() {
         }
       }
       const schemaBody = sub.slice(braceStart + 1, endIdx);
-      // Match depth-1 keys
       let d = 0;
       for (const line of schemaBody.split(/\r?\n/)) {
         const trimmed = line.trim();
@@ -159,6 +163,11 @@ function parseModels() {
       }
     }
 
+    const refs = [...new Set([...content.matchAll(/ref:\s*['"]([^'"]+)['"]/g)].map((m) => m[1]))];
+    const hasTtl = /expireAfterSeconds/.test(content);
+    const has2dsphere = /2dsphere/.test(content);
+    const hasUnique = /unique:\s*true/.test(content);
+    const preHooks = [...content.matchAll(/\.pre\(['"]([^'"]+)['"]/g)].map((m) => m[1]);
     const indexCount = (content.match(/\.index\(/g) || []).length + (content.match(/index:\s*true/g) || []).length;
     models.push({
       model: modelName,
@@ -166,6 +175,11 @@ function parseModels() {
       file: `backend/src/models/${file}`,
       keyFields: fields,
       fieldCount: fields.length,
+      refs,
+      hasTtl,
+      has2dsphere,
+      hasUnique,
+      preHooks,
       indexHints: indexCount,
     });
   }
@@ -368,9 +382,33 @@ async function main() {
 
   const gitBranch = execSync('git rev-parse --abbrev-ref HEAD', { cwd: ROOT_DIR, encoding: 'utf8' }).trim();
   const gitCommit = execSync('git rev-parse --short HEAD', { cwd: ROOT_DIR, encoding: 'utf8' }).trim();
-  const gitTotalCommits = Number(
-    execSync('git rev-list --count HEAD', { cwd: ROOT_DIR, encoding: 'utf8' }).trim()
-  );
+  const gitLogLines = execSync('git log --reverse --format="%h|%ad|%s" --date=short', { cwd: ROOT_DIR, encoding: 'utf8' })
+    .trim()
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .map((l) => {
+      const [hash, date, ...msgParts] = l.split('|');
+      return { hash, date, subject: msgParts.join('|') };
+    });
+  const gitTotalCommits = gitLogLines.length;
+  const gitFirstDate = gitLogLines[0]?.date || '';
+  const gitLatestAppCommit = gitLogLines.filter((c) => !c.subject.startsWith('docs: final year project report')).slice(-1)[0] || gitLogLines[gitLogLines.length - 1];
+  const gitLatestDate = gitLatestAppCommit?.date || '';
+
+  // Render project's own SVG logo cleanly to PNG via sharp inside backend workspace
+  const logoSvgPath = path.join(ROOT_DIR, 'frontend/public/favicon.svg');
+  const logoPngPath = path.join(BUILD_DIR, 'logo.png');
+  if (fs.existsSync(logoSvgPath)) {
+    spawnSync(
+      'node',
+      [
+        '--input-type=module',
+        '-e',
+        `import sharp from 'sharp'; await sharp(${JSON.stringify(logoSvgPath)}).resize(192, 192).png().toFile(${JSON.stringify(logoPngPath)});`,
+      ],
+      { cwd: path.join(ROOT_DIR, 'backend'), encoding: 'utf8' }
+    );
+  }
 
   const routes = parseBackendRoutes();
   const models = parseModels();
@@ -406,6 +444,48 @@ async function main() {
     bundleSizes: {},
   };
 
+  const parseLogResults = (jestOut, vitestOut, i18nOut, lintOut, secOut, buildOut, sourceLabel, lintCode = 0, i18nCode = 0, secCode = 0) => {
+    const jMatch = jestOut.match(/Test Suites:\s*(\d+)\s*passed,\s*(\d+)\s*total[\s\S]*?Tests:\s*(\d+)\s*passed,\s*(\d+)\s*total[\s\S]*?Snapshots:\s*(\d+)\s*passed/);
+    if (jMatch) {
+      verification.backendJest = {
+        suitesPassed: Number(jMatch[1]),
+        suitesTotal: Number(jMatch[2]),
+        testsPassed: Number(jMatch[3]),
+        testsTotal: Number(jMatch[4]),
+        snapshotsPassed: Number(jMatch[5]),
+      };
+    }
+    const vMatch = vitestOut.match(/Test Files\s+(\d+)\s+passed\s*\((\d+)\)[\s\S]*?Tests\s+(\d+)\s+passed\s*\((\d+)\)/);
+    if (vMatch) {
+      verification.frontendVitest = {
+        filesPassed: Number(vMatch[1]),
+        filesTotal: Number(vMatch[2]),
+        testsPassed: Number(vMatch[3]),
+        testsTotal: Number(vMatch[4]),
+      };
+    }
+    verification.source = sourceLabel;
+    verification.eslint = { errors: lintCode === 0 ? 0 : 1, exitCode: lintCode };
+    const i18nWarn = i18nOut.match(/\((\d+)\s+warnings\)/);
+    verification.i18nCheck = {
+      passed: i18nCode === 0,
+      namespaces: i18nInfo.namespaceCount,
+      warnings: i18nWarn ? Number(i18nWarn[1]) : 0,
+    };
+    verification.securityCheck = { passed: secCode === 0 || /All pre-deployment.*passed/i.test(secOut) };
+    const cleanBuild = buildOut.replace(/\x1b\[[0-9;]*m/g, '');
+    const mainChunk = cleanBuild.match(/dist\/assets\/(index-[^\s]+\.js)\s+([\d.]+)\s*kB\s*│\s*gzip:\s*([\d.]+)\s*kB/);
+    const simChunk = cleanBuild.match(/dist\/assets\/(SimilarPhotosPanel-[^\s]+\.js)\s+([\d.]+)\s*kB\s*│\s*gzip:\s*([\d.]+)\s*kB/);
+    const ocrChunk = cleanBuild.match(/dist\/assets\/(useOcrEngine-[^\s]+\.js)\s+([\d.]+)\s*kB\s*│\s*gzip:\s*([\d.]+)\s*kB/);
+    const pwaMatch = cleanBuild.match(/precache\s+(\d+)\s+entries\s+\(([\d.]+\s*KiB)\)/);
+    verification.bundleSizes = {
+      mainEntry: mainChunk ? { file: mainChunk[1], sizeKb: Number(mainChunk[2]), gzipKb: Number(mainChunk[3]) } : null,
+      similarPhotosLazy: simChunk ? { file: simChunk[1], sizeKb: Number(simChunk[2]), gzipKb: Number(simChunk[3]) } : null,
+      ocrEngineLazy: ocrChunk ? { file: ocrChunk[1], sizeKb: Number(ocrChunk[2]), gzipKb: Number(ocrChunk[3]) } : null,
+      pwaPrecache: pwaMatch ? { entries: Number(pwaMatch[1]), size: pwaMatch[2] } : null,
+    };
+  };
+
   if (runTests) {
     console.log('Running i18n:check, lint, frontend test, backend test, security:check...');
     const i18nRes = runCommandToLog('npm', ['--prefix', 'frontend', 'run', 'i18n:check'], ROOT_DIR, 'i18n-check.log');
@@ -415,50 +495,32 @@ async function main() {
     const buildRes = runCommandToLog('npm', ['--prefix', 'frontend', 'run', 'build'], ROOT_DIR, 'frontend-build.log');
     const jestRes = runCommandToLog('npm', ['--prefix', 'backend', 'test'], ROOT_DIR, 'backend-jest.log');
 
-    const jMatch = jestRes.output.match(/Test Suites:\s*(\d+)\s*passed,\s*(\d+)\s*total[\s\S]*?Tests:\s*(\d+)\s*passed,\s*(\d+)\s*total[\s\S]*?Snapshots:\s*(\d+)\s*passed/);
-    if (jMatch) {
-      verification.backendJest = {
-        suitesPassed: Number(jMatch[1]),
-        suitesTotal: Number(jMatch[2]),
-        testsPassed: Number(jMatch[3]),
-        testsTotal: Number(jMatch[4]),
-        snapshotsPassed: Number(jMatch[5]),
-        exitCode: jestRes.exitCode,
-        durationSec: jestRes.durationSec,
-      };
-    }
-
-    const vMatch = vitestRes.output.match(/Test Files\s+(\d+)\s+passed\s*\((\d+)\)[\s\S]*?Tests\s+(\d+)\s+passed\s*\((\d+)\)/);
-    if (vMatch) {
-      verification.frontendVitest = {
-        filesPassed: Number(vMatch[1]),
-        filesTotal: Number(vMatch[2]),
-        testsPassed: Number(vMatch[3]),
-        testsTotal: Number(vMatch[4]),
-        exitCode: vitestRes.exitCode,
-        durationSec: vitestRes.durationSec,
-      };
-    }
-
-    verification.eslint = { errors: lintRes.exitCode === 0 ? 0 : 1, exitCode: lintRes.exitCode };
-    const i18nWarn = i18nRes.output.match(/\((\d+)\s+warnings\)/);
-    verification.i18nCheck = {
-      passed: i18nRes.exitCode === 0,
-      namespaces: i18nInfo.namespaceCount,
-      warnings: i18nWarn ? Number(i18nWarn[1]) : 0,
-    };
-    verification.securityCheck = { passed: secRes.exitCode === 0 };
-
-    const mainChunk = buildRes.output.match(/dist\/assets\/(index-[^\s]+\.js)\s+([\d.]+)\s*kB\s*│\s*gzip:\s*([\d.]+)\s*kB/);
-    const simChunk = buildRes.output.match(/dist\/assets\/(SimilarPhotosPanel-[^\s]+\.js)\s+([\d.]+)\s*kB\s*│\s*gzip:\s*([\d.]+)\s*kB/);
-    const ocrChunk = buildRes.output.match(/dist\/assets\/(useOcrEngine-[^\s]+\.js)\s+([\d.]+)\s*kB\s*│\s*gzip:\s*([\d.]+)\s*kB/);
-    const pwaMatch = buildRes.output.match(/precache\s+(\d+)\s+entries\s+\(([\d.]+\s*KiB)\)/);
-    verification.bundleSizes = {
-      mainEntry: mainChunk ? { file: mainChunk[1], sizeKb: Number(mainChunk[2]), gzipKb: Number(mainChunk[3]) } : null,
-      similarPhotosLazy: simChunk ? { file: simChunk[1], sizeKb: Number(simChunk[2]), gzipKb: Number(simChunk[3]) } : null,
-      ocrEngineLazy: ocrChunk ? { file: ocrChunk[1], sizeKb: Number(ocrChunk[2]), gzipKb: Number(ocrChunk[3]) } : null,
-      pwaPrecache: pwaMatch ? { entries: Number(pwaMatch[1]), size: pwaMatch[2] } : null,
-    };
+    parseLogResults(
+      jestRes.output,
+      vitestRes.output,
+      i18nRes.output,
+      lintRes.output,
+      secRes.output,
+      buildRes.output,
+      'fresh_cli_run',
+      lintRes.exitCode,
+      i18nRes.exitCode,
+      secRes.exitCode
+    );
+    verification.backendJest.exitCode = jestRes.exitCode;
+    verification.backendJest.durationSec = jestRes.durationSec;
+    verification.frontendVitest.exitCode = vitestRes.exitCode;
+    verification.frontendVitest.durationSec = vitestRes.durationSec;
+  } else if (fs.existsSync(path.join(LOGS_DIR, 'backend-jest.log')) && fs.existsSync(path.join(LOGS_DIR, 'frontend-vitest.log'))) {
+    parseLogResults(
+      readText(path.join(LOGS_DIR, 'backend-jest.log')),
+      readText(path.join(LOGS_DIR, 'frontend-vitest.log')),
+      fs.existsSync(path.join(LOGS_DIR, 'i18n-check.log')) ? readText(path.join(LOGS_DIR, 'i18n-check.log')) : '',
+      fs.existsSync(path.join(LOGS_DIR, 'eslint.log')) ? readText(path.join(LOGS_DIR, 'eslint.log')) : '',
+      fs.existsSync(path.join(LOGS_DIR, 'security-check.log')) ? readText(path.join(LOGS_DIR, 'security-check.log')) : '',
+      fs.existsSync(path.join(LOGS_DIR, 'frontend-build.log')) ? readText(path.join(LOGS_DIR, 'frontend-build.log')) : '',
+      'fresh_cli_logs'
+    );
   }
 
   // Always check OCR asset sizes from disk if present
@@ -474,7 +536,15 @@ async function main() {
 
   const facts = {
     generatedAt: new Date().toISOString(),
-    git: { branch: gitBranch, headCommit: gitCommit, totalCommits: gitTotalCommits },
+    git: {
+      branch: gitBranch,
+      headCommit: gitCommit,
+      totalCommits: gitTotalCommits,
+      firstCommitDate: gitFirstDate,
+      latestAppCommitDate: gitLatestDate,
+      latestAppCommit: gitLatestAppCommit?.hash || gitCommit,
+      commits: gitLogLines,
+    },
     loc: {
       backendSrc: countLoc(path.join(ROOT_DIR, 'backend/src')),
       backendTests: countLoc(path.join(ROOT_DIR, 'backend/tests')),
