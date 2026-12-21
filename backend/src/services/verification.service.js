@@ -414,6 +414,7 @@ export const verifyMedicine = async ({
   }
 
   const nextRound = currentRound + 1;
+  const verificationId = new mongoose.Types.ObjectId();
 
   // 5. Create immutable snapshot for Verification record
   const snapshot = {
@@ -424,8 +425,8 @@ export const verifyMedicine = async ({
     packagingCondition: medicine.packagingCondition,
   };
 
-  // 6. Create immutable Verification document (APPEND-ONLY)
-  const verification = await Verification.create({
+  const verificationPayload = {
+    _id: verificationId,
     medicineId: medicine._id,
     donationId: donation._id,
     pharmacistId,
@@ -450,12 +451,12 @@ export const verifyMedicine = async ({
     snapshot,
     round: nextRound,
     verifiedAt: now,
-  });
+  };
 
-  // 7. Atomic conditional update on Medicine (optimistic lock matching version and pending status)
+  // 6. Prepare atomic conditional update on Medicine (optimistic lock matching version and pending status)
   const medUpdate = {
     $set: {
-      'verificationState.latestVerificationId': verification._id,
+      'verificationState.latestVerificationId': verificationId,
       'verificationState.round': nextRound,
       version: (medicine.version || 0) + 1,
     },
@@ -471,7 +472,7 @@ export const verifyMedicine = async ({
           decision === VERIFICATION_DECISION.APPROVED
             ? 'Approved by pharmacist'
             : decision === VERIFICATION_DECISION.REJECTED
-            ? `Rejected: ${REJECTION_REASON_LABELS[reasonCode] || reasonCode} - ${reason.trim()}`
+            ? `Rejected: ${REJECTION_REASON_CODES_ARRAY.includes(reasonCode) ? REJECTION_REASON_LABELS[reasonCode] || reasonCode : reasonCode} - ${reason.trim()}`
             : `More information requested: ${question.trim()}`,
         at: now,
         by: pharmacistId,
@@ -503,23 +504,74 @@ export const verifyMedicine = async ({
     };
   }
 
-  const updatedMedicine = await Medicine.findOneAndUpdate(
-    {
-      _id: medicine._id,
-      status: MEDICINE_STATUS.PENDING,
-      version: medicine.version || 0,
-    },
-    medUpdate,
-    { new: true }
-  );
+  // 7. Execute optimistic Medicine lock BEFORE creating Verification (inside a transaction when supported)
+  // Verification records are strictly append-only and never deleted on conflict.
+  const descType = mongoose.connection?.client?.topology?.description?.type;
+  const supportsTxn =
+    mongoose.connection?.readyState === 1 &&
+    (descType === 'ReplicaSetWithPrimary' || descType === 'ReplicaSetNoPrimary' || descType === 'Sharded');
 
-  if (!updatedMedicine) {
-    // Concurrency conflict: another request decided on this medicine first
-    await Verification.findByIdAndDelete(verification._id);
-    throw new ApiError(
-      409,
-      'Conflict: This medicine item was already verified or modified by a concurrent request.'
+  let updatedMedicine = null;
+  let verification = null;
+
+  const executeLockAndRecord = async (session = null) => {
+    const findOpts = session ? { new: true, session } : { new: true };
+    const medRes = await Medicine.findOneAndUpdate(
+      {
+        _id: medicine._id,
+        status: MEDICINE_STATUS.PENDING,
+        version: medicine.version || 0,
+      },
+      medUpdate,
+      findOpts
     );
+
+    if (!medRes) {
+      throw new ApiError(
+        409,
+        'Conflict: This medicine item was already verified or modified by a concurrent request.'
+      );
+    }
+
+    let verDoc;
+    if (session) {
+      const createdArr = await Verification.create([verificationPayload], { session });
+      verDoc = createdArr[0];
+    } else {
+      verDoc = await Verification.create(verificationPayload);
+    }
+    return { medRes, verDoc };
+  };
+
+  if (supportsTxn) {
+    const session = await mongoose.startSession();
+    try {
+      let txnResult = null;
+      await session.withTransaction(async () => {
+        txnResult = await executeLockAndRecord(session);
+      });
+      updatedMedicine = txnResult.medRes;
+      verification = txnResult.verDoc;
+    } catch (err) {
+      if (err instanceof ApiError) throw err;
+      const isWriteConflict =
+        err?.code === 112 ||
+        (Array.isArray(err?.errorLabels) && err.errorLabels.includes('TransientTransactionError')) ||
+        /WriteConflict|conflict/i.test(err?.message || '');
+      if (isWriteConflict) {
+        throw new ApiError(
+          409,
+          'Conflict: This medicine item was already verified or modified by a concurrent request.'
+        );
+      }
+      throw err;
+    } finally {
+      await session.endSession();
+    }
+  } else {
+    const seqResult = await executeLockAndRecord(null);
+    updatedMedicine = seqResult.medRes;
+    verification = seqResult.verDoc;
   }
 
   // 7b. Record Custody Events

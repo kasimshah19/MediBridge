@@ -106,6 +106,19 @@ const verificationSchema = new mongoose.Schema(
 verificationSchema.index({ medicineId: 1, verifiedAt: -1 });
 verificationSchema.index({ pharmacistId: 1, verifiedAt: -1 });
 
+// Strictly append-only immutability guards (Verification records may never be updated or deleted)
+function throwVerificationImmutableError() {
+  throw new Error('Verification records are strictly append-only and immutable.');
+}
+
+verificationSchema.pre('updateOne', throwVerificationImmutableError);
+verificationSchema.pre('updateMany', throwVerificationImmutableError);
+verificationSchema.pre('findOneAndUpdate', throwVerificationImmutableError);
+verificationSchema.pre('deleteOne', throwVerificationImmutableError);
+verificationSchema.pre('deleteMany', throwVerificationImmutableError);
+verificationSchema.pre('findOneAndDelete', throwVerificationImmutableError);
+verificationSchema.pre('findByIdAndDelete', throwVerificationImmutableError);
+
 const Verification = mongoose.models.Verification || mongoose.model('Verification', verificationSchema);
 
 export default Verification;
