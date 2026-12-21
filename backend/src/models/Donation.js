@@ -194,6 +194,7 @@ const donationSchema = new mongoose.Schema(
 
 donationSchema.index({ location: '2dsphere' });
 donationSchema.index({ status: 1, submittedAt: 1 });
+donationSchema.index({ status: 1, 'review.claimedBy': 1, 'review.claimExpiresAt': 1, submittedAt: 1 });
 donationSchema.index({ 'riskAssessment.level': 1, submittedAt: -1 });
 donationSchema.index({ 'riskReview.decision': 1 });
 donationSchema.index({ donorId: 1, status: 1, submittedAt: -1 });

@@ -386,6 +386,7 @@ medicineSchema.pre('save', function () {
 medicineSchema.index({ donorId: 1, nameLower: 1, batchNumber: 1, expiryDate: 1 });
 medicineSchema.index({ donorId: 1, createdAt: -1 });
 medicineSchema.index({ status: 1, expiryDate: 1 });
+medicineSchema.index({ donationId: 1, status: 1, expiryDate: 1 });
 medicineSchema.index({ priority: 1, status: 1 });
 medicineSchema.index({ 'photos.phashChunks': 1, donorId: 1 });
 medicineSchema.index({ nameLower: 1, batchNumber: 1, expiryDate: 1, createdAt: -1 });

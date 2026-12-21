@@ -36,6 +36,7 @@ import {
   assertNotExpired,
   getDaysLeft,
 } from './expiry.service.js';
+import { nowIST } from '../utils/dates.js';
 import { screenMedicine } from './screening.service.js';
 import {
   buildSmartMedicineQuery,
@@ -956,6 +957,10 @@ export const getVerificationQueue = async ({
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 10));
   const skip = (pageNum - 1) * limitNum;
+  const pharmacistObjId =
+    pharmacistId && mongoose.Types.ObjectId.isValid(pharmacistId)
+      ? new mongoose.Types.ObjectId(pharmacistId)
+      : pharmacistId;
 
   // Build query based on tab
   const baseQuery = {};
@@ -969,7 +974,7 @@ export const getVerificationQueue = async ({
     ];
   } else if (tab === 'mine') {
     baseQuery.status = DONATION_STATUS.UNDER_VERIFICATION;
-    baseQuery['review.claimedBy'] = pharmacistId;
+    baseQuery['review.claimedBy'] = pharmacistObjId;
     baseQuery['review.claimExpiresAt'] = { $gt: now };
   } else if (tab === 'needs_info') {
     baseQuery.status = DONATION_STATUS.MORE_INFO_REQUIRED;
@@ -1036,7 +1041,7 @@ export const getVerificationQueue = async ({
     }),
     Donation.countDocuments({
       status: DONATION_STATUS.UNDER_VERIFICATION,
-      'review.claimedBy': pharmacistId,
+      'review.claimedBy': pharmacistObjId,
       'review.claimExpiresAt': { $gt: now },
     }),
     Donation.countDocuments({
@@ -1055,36 +1060,140 @@ export const getVerificationQueue = async ({
     }),
   ]);
 
-  // Sorting
-  let sortCriteria = { submittedAt: 1 }; // oldest first
+  // Exact Asia/Kolkata calendar-day cutoffs matching calculatePriority() (30/90/180 days)
+  const istStartOfToday = nowIST(now).startOf('day');
+  const criticalCutoff = istStartOfToday.plus({ days: 31 }).toJSDate();
+  const highCutoff = istStartOfToday.plus({ days: 91 }).toJSDate();
+  const mediumCutoff = istStartOfToday.plus({ days: 181 }).toJSDate();
+
+  // Global sort criteria (applied BEFORE $skip / $limit)
+  let sortCriteria = { sortSubmittedAt: 1, _id: 1 }; // oldest first (FIFO)
   if (sort === 'newest') {
-    sortCriteria = { submittedAt: -1 };
+    sortCriteria = { sortSubmittedAt: -1, _id: -1 };
   } else if (sort === 'risk_first') {
-    sortCriteria = { 'riskAssessment.score': -1, submittedAt: 1 };
+    sortCriteria = { riskScore: -1, sortSubmittedAt: 1, _id: 1 };
+  } else if (sort === 'expiry_soonest') {
+    sortCriteria = { earliestExpiryDate: 1, sortSubmittedAt: 1, _id: 1 };
   }
 
-  let queueQuery = Donation.find(baseQuery);
-  if (typeof queueQuery?.select === 'function') {
-    queueQuery = queueQuery.select('+riskAssessment');
+  const pipeline = [
+    { $match: baseQuery },
+    {
+      $lookup: {
+        from: Medicine.collection.name,
+        let: { did: '$_id' },
+        pipeline: [
+          { $match: { $expr: { $eq: ['$donationId', '$$did'] } } },
+          { $project: { _id: 1, name: 1, expiryDate: 1, status: 1, priority: 1 } },
+        ],
+        as: 'itemDocs',
+      },
+    },
+    {
+      $addFields: {
+        pendingItemDocs: {
+          $filter: {
+            input: '$itemDocs',
+            as: 'it',
+            cond: { $eq: ['$$it.status', MEDICINE_STATUS.PENDING] },
+          },
+        },
+        sortSubmittedAt: { $ifNull: ['$submittedAt', '$createdAt'] },
+        riskScore: { $ifNull: ['$riskAssessment.score', 0] },
+      },
+    },
+    {
+      $addFields: {
+        urgencyPool: {
+          $cond: [
+            { $gt: [{ $size: '$pendingItemDocs' }, 0] },
+            '$pendingItemDocs',
+            '$itemDocs',
+          ],
+        },
+      },
+    },
+    {
+      $addFields: {
+        earliestExpiryDate: {
+          $ifNull: [{ $min: '$urgencyPool.expiryDate' }, new Date('9999-12-31T23:59:59.999Z')],
+        },
+      },
+    },
+    {
+      $addFields: {
+        effectivePriority: {
+          $switch: {
+            branches: [
+              { case: { $lt: ['$earliestExpiryDate', criticalCutoff] }, then: 'critical' },
+              { case: { $lt: ['$earliestExpiryDate', highCutoff] }, then: 'high' },
+              { case: { $lt: ['$earliestExpiryDate', mediumCutoff] }, then: 'medium' },
+            ],
+            default: 'normal',
+          },
+        },
+      },
+    },
+  ];
+
+  if (priority && priority !== 'all') {
+    pipeline.push({ $match: { effectivePriority: priority } });
   }
 
-  const [donations, total] = await Promise.all([
-    queueQuery
-      .populate('donorId', 'firstName name city')
-      .populate('review.claimedBy', 'firstName name')
-      .populate({
-        path: 'items',
-        select: 'name expiryDate status priority',
-      })
-      .sort(sortCriteria)
-      .skip(skip)
-      .limit(limitNum),
-    Donation.countDocuments(baseQuery),
-  ]);
+  pipeline.push({
+    $facet: {
+      metadata: [{ $count: 'total' }],
+      data: [
+        { $sort: sortCriteria },
+        { $skip: skip },
+        { $limit: limitNum },
+        {
+          $lookup: {
+            from: User.collection.name,
+            localField: 'donorId',
+            foreignField: '_id',
+            pipeline: [{ $project: { firstName: 1, name: 1, city: 1 } }],
+            as: 'donorDocs',
+          },
+        },
+        {
+          $lookup: {
+            from: User.collection.name,
+            localField: 'review.claimedBy',
+            foreignField: '_id',
+            pipeline: [{ $project: { firstName: 1, name: 1 } }],
+            as: 'claimHolderDocs',
+          },
+        },
+        {
+          $project: {
+            _id: 1,
+            donationCode: 1,
+            submittedAt: 1,
+            createdAt: 1,
+            pickupAddress: { city: '$pickupAddress.city' },
+            status: 1,
+            review: 1,
+            riskAssessment: {
+              level: '$riskAssessment.level',
+            },
+            items: '$itemDocs',
+            donorUser: { $arrayElemAt: ['$donorDocs', 0] },
+            claimUser: { $arrayElemAt: ['$claimHolderDocs', 0] },
+          },
+        },
+      ],
+    },
+  });
+
+  const aggRes = await Donation.aggregate(pipeline);
+  const facet = aggRes?.[0] || { metadata: [], data: [] };
+  const total = facet.metadata?.[0]?.total || 0;
+  const donations = facet.data || [];
 
   // Map to privacy-safe queue card format
   const cards = donations.map((donation) => {
-    const donorUser = donation.donorId || {};
+    const donorUser = donation.donorUser || {};
     const donorFirstName =
       donorUser.firstName || (donorUser.name ? donorUser.name.split(' ')[0] : 'Donor');
     const donorCity = donation.pickupAddress?.city || donorUser.city || 'India';
@@ -1117,8 +1226,10 @@ export const getVerificationQueue = async ({
 
     let claimData = null;
     if (isClaimActive) {
-      const claimUser = currentClaim.claimedBy;
-      const isClaimedByMe = claimUser && (claimUser._id ? claimUser._id.equals(pharmacistId) : claimUser.equals(pharmacistId));
+      const claimUser = donation.claimUser || currentClaim.claimedBy;
+      const claimHolderId = claimUser?._id || claimUser;
+      const isClaimedByMe =
+        Boolean(claimHolderId) && String(claimHolderId) === String(pharmacistId);
       const claimedFirstName =
         claimUser?.firstName || (claimUser?.name ? claimUser.name.split(' ')[0] : 'Pharmacist');
 
@@ -1160,25 +1271,8 @@ export const getVerificationQueue = async ({
     };
   });
 
-  // If sort is 'expiry_soonest', sort in memory by mostUrgentItem.daysLeft
-  if (sort === 'expiry_soonest') {
-    cards.sort((a, b) => {
-      const daysA = a.mostUrgentItem ? a.mostUrgentItem.daysLeft : 9999;
-      const daysB = b.mostUrgentItem ? b.mostUrgentItem.daysLeft : 9999;
-      return daysA - daysB;
-    });
-  }
-
-  // Filter by priority if requested ('all' treated as no filter)
-  let filteredCards = cards;
-  if (priority && priority !== 'all') {
-    filteredCards = cards.filter(
-      (c) => c.mostUrgentItem && c.mostUrgentItem.effectivePriority === priority
-    );
-  }
-
   return {
-    queue: filteredCards,
+    queue: cards,
     pagination: {
       page: pageNum,
       limit: limitNum,
