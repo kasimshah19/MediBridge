@@ -9,6 +9,8 @@ import {
   CheckCircle2,
   Eye,
   RefreshCw,
+  AlertTriangle,
+  Flame,
 } from 'lucide-react';
 import {
   getAdminVerificationSummary,
@@ -23,6 +25,7 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import Skeleton from '../../components/ui/Skeleton';
 import EmptyState from '../../components/ui/EmptyState';
 import DecisionChip from '../../components/verification/DecisionChip';
+import SlaBadge from '../../components/verification/SlaBadge';
 import usePageMeta from '../../hooks/usePageMeta';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { getIntlLocale } from '../../i18n';
@@ -108,6 +111,7 @@ export default function AdminVerification() {
   };
 
   const activeClaims = summary?.activeClaims || [];
+  const overdueAndDueSoon = summary?.overdueAndDueSoon || [];
 
   return (
     <div className="space-y-6">
@@ -176,6 +180,83 @@ export default function AdminVerification() {
           color="primary"
         />
       </div>
+
+      {/* Overdue and Due-Soon SLA Visibility */}
+      <Card className="p-5 bg-white border border-slate-200 shadow-soft space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div className="flex items-center gap-2">
+            <AlertTriangle size={16} className="text-rose-600" />
+            <h3 className="text-sm font-semibold text-slate-900">
+              {t('admin:verification.slaTable.title', { count: overdueAndDueSoon.length })}
+            </h3>
+          </div>
+          <span className="text-xs text-text-muted">
+            {t('admin:verification.slaTable.subtitle', {
+              overdue: summary?.slaCounts?.overdue ?? 0,
+              dueSoon: summary?.slaCounts?.dueSoon ?? 0,
+            })}
+          </span>
+        </div>
+
+        {overdueAndDueSoon.length === 0 ? (
+          <p className="text-xs text-text-muted italic py-2">
+            {t('admin:verification.slaTable.empty')}
+          </p>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {overdueAndDueSoon.map((item) => (
+              <div
+                key={item.donationId}
+                className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-mono font-semibold text-slate-900 text-sm">
+                      {item.donationCode}
+                    </span>
+                    <SlaBadge sla={item.sla} />
+                    {item.isExpiringUrgent && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-800 border border-rose-200">
+                        <Flame size={11} aria-hidden="true" />
+                        {t('admin:verification.slaTable.expiringSoon', { days: item.minDaysLeft })}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-slate-600">
+                    {t('admin:verification.slaTable.waitingInfo', {
+                      hours: item.sla?.activeWaitingHours ?? 0,
+                    })}
+                    {' · '}
+                    {item.activeClaim
+                      ? t('admin:verification.slaTable.claimedBy', {
+                          name: item.activeClaim.claimedByName,
+                          minutes: item.activeClaim.minutesLeft,
+                        })
+                      : t('admin:verification.slaTable.unclaimed')}
+                  </p>
+                </div>
+
+                {item.activeClaim ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      setForceReleaseTarget({
+                        donationId: item.donationId,
+                        donationCode: item.donationCode,
+                      })
+                    }
+                    className="text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 self-end sm:self-center shrink-0"
+                  >
+                    <Unlock size={13} className="mr-1.5" />
+                    {t('admin:verification.slaTable.reassign')}
+                  </Button>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
 
       {/* Active Claims in Progress */}
       <Card className="p-5 bg-white border border-slate-200 shadow-soft space-y-3">

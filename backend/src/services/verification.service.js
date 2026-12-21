@@ -1888,12 +1888,90 @@ export const getAdminVerificationSummary = async () => {
     },
   }));
 
+  // Active verification donations for SLA visibility table (overdue & due_soon only; zero donor PII)
+  const queueDonations = await Donation.find({
+    status: DONATION_STATUS.UNDER_VERIFICATION,
+  })
+    .populate('review.claimedBy', 'firstName name')
+    .select('_id donationCode status submittedAt createdAt slaDeadline slaPausedMs slaPauseLog review');
+
+  const queueIds = queueDonations.map((d) => d._id);
+  const queuePendingMeds = queueIds.length
+    ? await Medicine.find({ donationId: { $in: queueIds }, status: MEDICINE_STATUS.PENDING }).select(
+        'donationId expiryDate'
+      )
+    : [];
+
+  const minDaysByDonation = new Map();
+  for (const med of queuePendingMeds) {
+    const did = String(med.donationId);
+    const dl = getDaysLeft(med.expiryDate, now);
+    if (!minDaysByDonation.has(did) || dl < minDaysByDonation.get(did)) {
+      minDaysByDonation.set(did, dl);
+    }
+  }
+
+  const urgentExpiryDays = Number(env.ROUTING_URGENT_DAYS || 45);
+  let overdueCount = 0;
+  let dueSoonCount = 0;
+  const overdueAndDueSoon = [];
+
+  for (const don of queueDonations) {
+    const sla = getVerificationSla(don, now);
+    if (sla.state === VERIFICATION_SLA_STATES.OVERDUE) {
+      overdueCount++;
+    } else if (sla.state === VERIFICATION_SLA_STATES.DUE_SOON) {
+      dueSoonCount++;
+    } else {
+      continue;
+    }
+
+    const rev = don.review || {};
+    const claimActive =
+      Boolean(rev.claimedBy) && Boolean(rev.claimExpiresAt) && new Date(rev.claimExpiresAt) > now;
+    const minDaysLeft = minDaysByDonation.has(String(don._id))
+      ? minDaysByDonation.get(String(don._id))
+      : null;
+
+    overdueAndDueSoon.push({
+      donationId: don._id,
+      donationCode: don.donationCode,
+      submittedAt: don.submittedAt,
+      sla,
+      minDaysLeft,
+      isExpiringUrgent: minDaysLeft !== null && minDaysLeft <= urgentExpiryDays,
+      activeClaim: claimActive
+        ? {
+            claimedByName:
+              rev.claimedBy?.firstName ||
+              (rev.claimedBy?.name ? rev.claimedBy.name.split(' ')[0] : 'Pharmacist'),
+            claimExpiresAt: rev.claimExpiresAt,
+            minutesLeft: Math.max(
+              1,
+              Math.ceil((new Date(rev.claimExpiresAt).getTime() - now.getTime()) / 60000)
+            ),
+          }
+        : null,
+    });
+  }
+
+  overdueAndDueSoon.sort((a, b) => {
+    const aDead = a.sla?.deadlineAt ? new Date(a.sla.deadlineAt).getTime() : 0;
+    const bDead = b.sla?.deadlineAt ? new Date(b.sla.deadlineAt).getTime() : 0;
+    return aDead - bDead;
+  });
+
   return {
     pendingInQueue,
     oldestWaitingHours,
     decisionsToday,
     approvalRate30Days,
     activeClaims,
+    slaCounts: {
+      overdue: overdueCount,
+      dueSoon: dueSoonCount,
+    },
+    overdueAndDueSoon: overdueAndDueSoon.slice(0, 50),
   };
 };
 

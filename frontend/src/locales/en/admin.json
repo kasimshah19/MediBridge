@@ -328,6 +328,16 @@
       "claimedBy": "Claimed by:",
       "forceRelease": "Force Release Lock"
     },
+    "slaTable": {
+      "title": "Overdue and Due-Soon Reviews ({{count}})",
+      "subtitle": "{{overdue}} overdue · {{dueSoon}} due soon (escalation & visibility only)",
+      "empty": "No donations are due soon or overdue in the verification queue.",
+      "expiringSoon": "Expiring in {{days}}d",
+      "waitingInfo": "Active wait {{hours}}h",
+      "claimedBy": "Claimed by {{name}} ({{minutes}}m left)",
+      "unclaimed": "Unclaimed in queue",
+      "reassign": "Reassign"
+    },
     "filters": {
       "searchPlaceholder": "Search by medicine name, batch, or donation...",
       "decisionAria": "Filter verifications by decision",

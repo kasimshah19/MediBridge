@@ -9,6 +9,7 @@ import recordAuditLog from '../services/audit.service.js';
 import { runExpiryCheck } from '../services/expiry.service.js';
 import { runDailyDigestJob } from '../services/digest.service.js';
 import { runHourlyMaintenanceJob } from '../services/hourly.service.js';
+import { runVerificationSlaJob } from '../jobs/verificationSla.job.js';
 import Request from '../models/Request.js';
 import { clearForecastCache } from '../services/forecast.service.js';
 
@@ -191,6 +192,49 @@ router.post('/jobs/hourly', internalJobLimiter, verifyCronSecret, async (req, re
           durationMs: result.durationMs,
         },
         'Hourly maintenance job completed successfully'
+      )
+    );
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/internal/jobs/verification-sla
+ * Runs verification SLA escalation sweep (visibility & notifications only; never changes status).
+ */
+router.post('/jobs/verification-sla', internalJobLimiter, verifyCronSecret, async (req, res, next) => {
+  try {
+    const { dryRun = false, asOf } = req.body || {};
+
+    let executionAsOf = new Date();
+    if (env.NODE_ENV !== 'production' && env.ALLOW_DEV_TIME_TRAVEL && asOf) {
+      const parsedDate = new Date(asOf);
+      if (!isNaN(parsedDate.getTime())) {
+        executionAsOf = parsedDate;
+      }
+    }
+
+    const result = await runVerificationSlaJob({
+      now: executionAsOf,
+      dryRun: Boolean(dryRun),
+      trigger: 'github_actions',
+    });
+
+    if (result.skipped) {
+      return next(new ApiError(409, 'A verification SLA escalation job is already running'));
+    }
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          jobRunId: result.jobRunId,
+          dryRun: result.dryRun,
+          stats: result.stats,
+          durationMs: result.durationMs,
+        },
+        'Verification SLA job completed successfully'
       )
     );
   } catch (err) {

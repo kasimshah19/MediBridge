@@ -65,6 +65,14 @@ const jobRunSchema = new mongoose.Schema(
 
 // High-performance compound index for finding latest job runs
 jobRunSchema.index({ name: 1, startedAt: -1 });
+jobRunSchema.index(
+  { name: 1 },
+  {
+    name: 'jobrun_active_lock_unique',
+    unique: true,
+    partialFilterExpression: { status: 'running' },
+  }
+);
 
 const JobRun = mongoose.models.JobRun || mongoose.model('JobRun', jobRunSchema);
 
