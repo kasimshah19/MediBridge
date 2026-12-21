@@ -482,6 +482,9 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | No | Self-hosted Web Push VAPID keys (`npm run push:keys`; leave blank to keep push disabled) |
 | `VAPID_SUBJECT` / `PUSH_MAX_DEVICES_PER_USER` | No | VAPID mailto URI (`mailto:support@medibridge.org`) and max saved browsers per user (`5`) |
 | `HANDOVER_SCAN_HOLD_MINUTES` | No | Verification hold duration after QR lookup (`10`) |
+| `VERIFICATION_SLA_HOURS` | No | **(Demo config — not clinically validated)** Target active hours before donation review is marked `overdue` (`24`) |
+| `VERIFICATION_DUE_SOON_HOURS` | No | **(Demo config — not clinically validated)** Hours before deadline to enter `due_soon` visibility & escalation (`4`) |
+| `APPEAL_WINDOW_DAYS` | No | **(Demo config — pending expert/regulatory sign-off)** IST calendar days after rejection during which eligible items may be appealed (`14`) |
 | `RATING_MIN_PUBLIC` / `RATING_WINDOW_DAYS` / `RATING_EDIT_WINDOW_HOURS` | No | Public rating reveal threshold (`3`), post-handover rating window (`14`), and edit window (`24`) |
 | `ABUSE_REPORT_DAILY_LIMIT` | No | Daily safety reports allowed per user (`5`) |
 | `DISPOSAL_POINT_STALE_DAYS` / `DISPOSAL_REMINDER_AFTER_DAYS` | No | Take-back verification staleness threshold (`180`) and donor disposal reminder delay (`14`) |
@@ -1475,5 +1478,8 @@ MediBridge's **AI Assist Pack** adds free, deterministic, explainable assistive 
 - **Part 11 — Admin Side-by-Side Similar Photos & Final Integration (`FEATURE_PHOTO_COMPARE`):**
   - Admin-only endpoint `GET /api/admin/risk/donations/:id/similar-photos` (plus authenticated admin blob streaming on `/api/admin/risk/donations/:donationId/items/:itemId/photos/:photoId/file`, capped at `6` matches, rate limited by `riskLimiter`) renders side-by-side flagged vs matching photos inside `AdminRiskPage` (`SimilarPhotosPanel`, lazy-loaded via `React.lazy`) with Hamming distances, Part 3 `qualityFlags[]`, zoom lightbox, interactive swipe compare slider, and anonymized `DNR-XXXXXX` matching donor references linking to the matching Risk Detail (hidden from pharmacists and disabled cleanly when `FEATURE_PHOTO_COMPARE=false`).
   - Extends `qa:consistency` (`backend/scripts/consistencyCheck.js`) with `ORPHAN_NAME_ALIAS`, `STALE_ORGSTATS`, and `DUPLICATE_ANOMALY_ALERT_DEDUP` checks, and documents dataset heuristics and limitations in [`docs/REVIEW_NEEDED_AI_ASSIST.md`](docs/REVIEW_NEEDED_AI_ASSIST.md).
+
+- **Verification SLA & Governance (`docs/VERIFICATION_POLICY.md`):**
+  - Global MongoDB aggregation queue sorting (`expiry_soonest`, `sla_first`) across all pages before pagination; append-only `Verification` immutability hooks + pre-create optimistic locking/transactions; `Asia/Kolkata` SLA clock (`VERIFICATION_SLA_HOURS=24`, `VERIFICATION_DUE_SOON_HOURS=4`) pausing automatically on `more_info_requested` and resuming on donor response; idempotent grouped escalation job (`POST /api/internal/jobs/verification-sla`) with manual Admin `Reassign` (force-release); and eligibility-only donor verification appeals (`POST /api/donations/:id/items/:itemId/appeal`, `GET/PATCH /api/admin/verification/appeals`) that never approve medicines without a licensed pharmacist.
 
 AI assists, human decides.

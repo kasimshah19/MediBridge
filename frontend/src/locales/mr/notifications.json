@@ -275,5 +275,21 @@
   "adminAnomalyGrouped": {
     "title": "असामान्य हालचाल सतर्कता",
     "message": "पुनरावलोकनासाठी {{count}} नवीन असामान्य सतर्कता ({{codes}}) नोंदवण्यात आल्या आहेत."
+  },
+  "adminVerificationSlaEscalation": {
+    "title": "पडताळणी SLA लक्ष आवश्यक",
+    "message": "{{overdueCount}} अतिदेय आणि {{dueSoonCount}} लवकर-देय दानांना ({{codes}}) फार्मासिस्ट पुनरावलोकन दृश्यमानतेची गरज आहे."
+  },
+  "pharmacistSlaReminder": {
+    "title": "दावा केलेल्या तपासणीचे SLA स्मरणपत्र",
+    "message": "देणगी {{donationCode}} लक्ष्य तपासणी कालावधीनुसार {{state}} स्थितीत आहे."
+  },
+  "adminAppealRequested": {
+    "title": "पडताळणी अपील सादर झाले",
+    "message": "एका देणगीदाराने {{medicineName}} ({{donationCode}}) साठी पडताळणी अपील सादर केले आहे."
+  },
+  "donorAppealReviewed": {
+    "title": "पडताळणी अपिलाची तपासणी झाली",
+    "message": "{{medicineName}} ({{donationCode}}) साठीचे तुमचे अपील अद्यतनित झाले ({{outcome}})."
   }
 }

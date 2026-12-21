@@ -630,8 +630,14 @@ export const verifyMedicine = async ({
 
   if (derivedStatus === DONATION_STATUS.MORE_INFO_REQUESTED) {
     pauseSlaForDonation(donation, now, 'more_info_requested');
-  } else if (derivedStatus === DONATION_STATUS.UNDER_VERIFICATION && !donation.slaDeadline) {
-    initSlaForDonation(donation, donation.submittedAt || donation.createdAt || now);
+  } else if (derivedStatus === DONATION_STATUS.UNDER_VERIFICATION) {
+    if (!donation.slaDeadline) {
+      initSlaForDonation(donation, donation.submittedAt || donation.createdAt || now);
+    } else {
+      donation.slaState = getVerificationSla(donation, now).state;
+    }
+  } else {
+    donation.slaState = VERIFICATION_SLA_STATES.RESOLVED;
   }
 
   donation.statusHistory.push({
@@ -960,11 +966,13 @@ export const getPharmacistSummary = async (pharmacistId) => {
     verifiedAt: { $gte: thirtyDaysAgo },
   })
     .populate('donationId', 'submittedAt createdAt slaPausedMs slaPauseLog slaDeadline status')
-    .select('verifiedAt donationId')) || [];
+    .select('verifiedAt donationId decision')) || [];
 
   let avgReviewHoursLast30Days = null;
   let withinSlaPctLast30Days = null;
+  const slaComplianceMinSample = 5;
   const validDurations = [];
+  let completedDecisionsCount = 0;
   let withinSlaCount = 0;
 
   if (Array.isArray(recentVerifications)) {
@@ -973,9 +981,15 @@ export const getPharmacistSummary = async (pharmacistId) => {
         const diffMs = new Date(v.verifiedAt).getTime() - new Date(v.donationId.submittedAt).getTime();
         if (diffMs >= 0) {
           validDurations.push(diffMs / 3600000);
-          const slaCheck = isWithinSla(v.donationId, v.verifiedAt);
-          if (slaCheck.withinSla === true) {
-            withinSlaCount++;
+          if (
+            v.decision === VERIFICATION_DECISION.APPROVED ||
+            v.decision === VERIFICATION_DECISION.REJECTED
+          ) {
+            completedDecisionsCount++;
+            const slaCheck = isWithinSla(v.donationId, v.verifiedAt);
+            if (slaCheck.withinSla === true) {
+              withinSlaCount++;
+            }
           }
         }
       }
@@ -985,7 +999,9 @@ export const getPharmacistSummary = async (pharmacistId) => {
   if (validDurations.length > 0) {
     const sum = validDurations.reduce((acc, h) => acc + h, 0);
     avgReviewHoursLast30Days = Math.round((sum / validDurations.length) * 10) / 10;
-    withinSlaPctLast30Days = Math.round((withinSlaCount / validDurations.length) * 100);
+  }
+  if (completedDecisionsCount >= slaComplianceMinSample) {
+    withinSlaPctLast30Days = Math.round((withinSlaCount / completedDecisionsCount) * 100);
   }
 
   // Active claims held by me
@@ -1029,6 +1045,8 @@ export const getPharmacistSummary = async (pharmacistId) => {
     flaggedInQueue,
     avgReviewHoursLast30Days,
     withinSlaPctLast30Days,
+    slaComplianceSampleSize: completedDecisionsCount,
+    slaComplianceMinSample,
     activeClaims: activeClaimsFormatted,
   };
 };
@@ -1591,6 +1609,22 @@ export const getVerificationDonationDetail = async ({ donationId, pharmacistId }
     }));
 
     const previousVerifications = verificationsByMedicine.get(item._id.toString()) || [];
+    const itemSlaStatus =
+      item.status === MEDICINE_STATUS.MORE_INFO_REQUIRED
+        ? DONATION_STATUS.MORE_INFO_REQUIRED
+        : item.status === MEDICINE_STATUS.PENDING
+        ? DONATION_STATUS.UNDER_VERIFICATION
+        : DONATION_STATUS.APPROVED;
+    const itemSla = getVerificationSla(
+      {
+        status: itemSlaStatus,
+        submittedAt: donation.submittedAt || donation.createdAt,
+        slaDeadline: donation.slaDeadline,
+        slaPausedMs: donation.slaPausedMs,
+        slaPauseLog: donation.slaPauseLog,
+      },
+      now
+    );
 
     return {
       _id: item._id,
@@ -1625,6 +1659,7 @@ export const getVerificationDonationDetail = async ({ donationId, pharmacistId }
       isExpired: decorated.isExpired,
       effectivePriority: decorated.effectivePriority,
       expiryLabel: decorated.expiryLabel,
+      sla: itemSla,
       verificationState: item.verificationState,
       previousVerifications,
     };

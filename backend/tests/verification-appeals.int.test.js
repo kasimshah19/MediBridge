@@ -23,6 +23,8 @@ import {
   REJECTION_REASON_CODES,
   REJECTION_SOURCES,
   APPEAL_STATUSES,
+  SCREENING_CODES,
+  STORAGE_CONDITION,
   VERIFICATION_DECISION,
 } from '../src/config/constants.js';
 
@@ -116,6 +118,7 @@ describe('Verification Appeal Governance Tests', () => {
     rejectionSource = REJECTION_SOURCES.PHARMACIST,
     reasonCode = REJECTION_REASON_CODES.BATCH_UNVERIFIABLE,
     packagingCondition = 'sealed',
+    storageCondition = STORAGE_CONDITION.ROOM_TEMPERATURE,
     daysUntilExpiry = 200,
     decidedDaysAgo = 2,
     screeningReasons = [],
@@ -138,6 +141,7 @@ describe('Verification Appeal Governance Tests', () => {
       expiryDate: new Date(now.getTime() + daysUntilExpiry * 86400000),
       quantity: 2,
       packagingCondition,
+      storageCondition,
       status: MEDICINE_STATUS.REJECTED,
       rejectionSource,
       screening: { status: rejectionSource === REJECTION_SOURCES.AUTO_SCREENING ? 'rejected' : 'passed', reasons: screeningReasons },
@@ -280,5 +284,15 @@ describe('Verification Appeal Governance Tests', () => {
       .set('Authorization', `Bearer ${donorToken}`)
       .send({ reason });
     expect(r5.status).toBe(409);
+
+    const coldChain = await createRejectedFixture({
+      storageCondition: STORAGE_CONDITION.REFRIGERATED,
+      screeningReasons: [{ code: SCREENING_CODES.COLD_CHAIN_NOT_ACCEPTED, message: 'Cold-chain' }],
+    });
+    const r6 = await request(app)
+      .post(`/api/donations/${coldChain.don._id}/items/${coldChain.med._id}/appeal`)
+      .set('Authorization', `Bearer ${donorToken}`)
+      .send({ reason });
+    expect(r6.status).toBe(409);
   });
 });

@@ -4,6 +4,7 @@ import {
   DONATION_STATUS_ARRAY,
   RISK_LEVELS_ARRAY,
   RISK_REVIEW_DECISIONS_ARRAY,
+  VERIFICATION_SLA_STATES_ARRAY,
 } from '../config/constants.js';
 
 const riskSignalSchema = new mongoose.Schema(
@@ -183,6 +184,11 @@ const donationSchema = new mongoose.Schema(
     },
     slaDeadline: {
       type: Date,
+      default: null,
+    },
+    slaState: {
+      type: String,
+      enum: [...VERIFICATION_SLA_STATES_ARRAY, null],
       default: null,
     },
     slaEscalations: {

@@ -226,6 +226,38 @@ export default function PharmacistDashboard() {
         />
       </div>
 
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Link to="/pharmacist/verification?tab=all&sla=overdue&sort=sla_first" className="block">
+          <StatCard
+            title={t('dashboard.statSlaOverdue')}
+            value={summary?.overdueInQueue ?? '—'}
+            description={t('dashboard.statSlaOverdueDesc')}
+            className="h-full hover:border-neutral-900/20 transition-colors"
+          />
+        </Link>
+        <Link to="/pharmacist/verification?tab=all&sort=sla_first" className="block">
+          <StatCard
+            title={t('dashboard.statSlaDueSoon')}
+            value={summary?.dueSoonInQueue ?? '—'}
+            description={t('dashboard.statSlaDueSoonDesc')}
+            className="h-full hover:border-neutral-900/20 transition-colors"
+          />
+        </Link>
+        <StatCard
+          title={t('dashboard.statSlaCompliance')}
+          value={
+            summary?.slaComplianceSampleSize >= 5 && Number.isFinite(summary?.withinSlaPctLast30Days)
+              ? `${summary.withinSlaPctLast30Days}%`
+              : t('dashboard.notEnoughData')
+          }
+          description={
+            summary?.slaComplianceSampleSize >= 5
+              ? t('dashboard.statSlaComplianceDesc', { count: summary.slaComplianceSampleSize })
+              : t('dashboard.statSlaComplianceMinHint')
+          }
+        />
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <StatCard
           title={t('dashboard.statApproved')}
@@ -244,11 +276,7 @@ export default function PharmacistDashboard() {
               ? t('dashboard.hoursUnit', { hours: summary.avgReviewHoursLast30Days })
               : '—'
           }
-          description={
-            Number.isFinite(summary?.withinSlaPctLast30Days)
-              ? t('dashboard.statTurnaroundWithinSla', { pct: summary.withinSlaPctLast30Days })
-              : t('dashboard.statTurnaroundDesc')
-          }
+          description={t('dashboard.statTurnaroundDesc')}
         />
         <Link to="/pharmacist/verification?risk=flagged" className="block">
           <StatCard

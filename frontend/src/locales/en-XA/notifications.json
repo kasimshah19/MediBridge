@@ -275,5 +275,21 @@
   "adminAnomalyGrouped": {
     "title": "[Öþéŕàţîöñàļ Àñöɱàļý Àļéŕţ ·····]",
     "message": "[{{count}} ñéŵ àñöɱàļý àļéŕţ(š) ({{codes}}) ðéţéçţéð ƒöŕ àðɱîñ ŕéṽîéŵ. ··········]"
+  },
+  "adminVerificationSlaEscalation": {
+    "title": "[Ṽéŕîƒîçàţîöñ ŠĻÀ Àţţéñţîöñ Ñééðéð ·······]",
+    "message": "[{{overdueCount}} öṽéŕðüé àñð {{dueSoonCount}} ðüé-šööñ ðöñàţîöñ(š) ŕéqüîŕé þĥàŕɱàçîšţ ŕéṽîéŵ ṽîšîƀîļîţý ({{codes}}). ···············]"
+  },
+  "pharmacistSlaReminder": {
+    "title": "[Çļàîɱéð Ŕéṽîéŵ ŠĻÀ Ŕéɱîñðéŕ ·····]",
+    "message": "[Ðöñàţîöñ {{donationCode}} îš {{state}} àĝàîñšţ ţĥé ţàŕĝéţ ŕéṽîéŵ ŵîñðöŵ. ·········]"
+  },
+  "adminAppealRequested": {
+    "title": "[Ṽéŕîƒîçàţîöñ Àþþéàļ Šüƀɱîţţéð ······]",
+    "message": "[À ðöñöŕ šüƀɱîţţéð à ṽéŕîƒîçàţîöñ àþþéàļ ƒöŕ {{medicineName}} ({{donationCode}}). ··········]"
+  },
+  "donorAppealReviewed": {
+    "title": "[Ṽéŕîƒîçàţîöñ Àþþéàļ Ŕéṽîéŵéð ······]",
+    "message": "[Ýöüŕ àþþéàļ ƒöŕ {{medicineName}} ({{donationCode}}) ŵàš üþðàţéð ({{outcome}}). ·······]"
   }
 }

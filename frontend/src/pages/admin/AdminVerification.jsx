@@ -24,6 +24,7 @@ import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
 import Drawer from '../../components/ui/Drawer';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
+import Modal from '../../components/ui/Modal';
 import Skeleton from '../../components/ui/Skeleton';
 import EmptyState from '../../components/ui/EmptyState';
 import DecisionChip from '../../components/verification/DecisionChip';
@@ -690,30 +691,54 @@ export default function AdminVerification() {
       />
 
       {/* Appeal Eligibility Decision Dialog (Never approves medicines directly) */}
-      <ConfirmDialog
+      <Modal
         isOpen={Boolean(appealTarget)}
         onClose={() => {
           setAppealTarget(null);
           setAppealNote('');
         }}
-        onConfirm={handleAppealDecision}
-        isLoading={actionLoading}
-        variant={appealTarget?.outcome === 'closed_ineligible' ? 'danger' : 'warning'}
         title={t('admin:verification.appeals.modalTitle')}
-        description={t('admin:verification.appeals.modalDesc', {
-          outcome: appealTarget?.outcome?.replace(/_/g, ' '),
-          code: appealTarget?.appeal?.donation?.donationCode || '',
-        })}
-        confirmText={t('admin:verification.appeals.modalConfirm')}
+        maxWidth="max-w-md"
       >
-        <textarea
-          rows={3}
-          value={appealNote}
-          onChange={(e) => setAppealNote(e.target.value)}
-          placeholder={t('admin:verification.appeals.notePlaceholder')}
-          className="w-full mt-2 p-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none"
-        />
-      </ConfirmDialog>
+        <div className="space-y-4">
+          <p className="text-sm text-[#525252] leading-relaxed">
+            {t('admin:verification.appeals.modalDesc', {
+              outcome: appealTarget?.outcome?.replace(/_/g, ' '),
+              code: appealTarget?.appeal?.donation?.donationCode || '',
+            })}
+          </p>
+          <textarea
+            rows={3}
+            value={appealNote}
+            onChange={(e) => setAppealNote(e.target.value)}
+            placeholder={t('admin:verification.appeals.notePlaceholder')}
+            className="w-full p-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none"
+          />
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-900/8">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setAppealTarget(null);
+                setAppealNote('');
+              }}
+              disabled={actionLoading}
+            >
+              {t('common:actions.cancel', { defaultValue: 'Cancel' })}
+            </Button>
+            <Button
+              type="button"
+              variant={appealTarget?.outcome === 'closed_ineligible' ? 'danger' : 'secondary'}
+              size="sm"
+              onClick={handleAppealDecision}
+              isLoading={actionLoading}
+            >
+              {t('admin:verification.appeals.modalConfirm')}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

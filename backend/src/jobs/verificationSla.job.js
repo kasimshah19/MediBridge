@@ -52,6 +52,7 @@ export async function processVerificationSlaEscalations({
             $set: {
               'slaEscalations.overdueNotifiedAt': now,
               'slaEscalations.dueSoonNotifiedAt': escalations.dueSoonNotifiedAt || now,
+              slaState: VERIFICATION_SLA_STATES.OVERDUE,
             },
           },
           { new: true }
@@ -93,6 +94,7 @@ export async function processVerificationSlaEscalations({
           {
             $set: {
               'slaEscalations.dueSoonNotifiedAt': now,
+              slaState: VERIFICATION_SLA_STATES.DUE_SOON,
             },
           },
           { new: true }

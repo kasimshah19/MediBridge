@@ -275,5 +275,21 @@
   "adminAnomalyGrouped": {
     "title": "Operational Anomaly Alert",
     "message": "{{count}} new anomaly alert(s) ({{codes}}) detected for admin review."
+  },
+  "adminVerificationSlaEscalation": {
+    "title": "Verification SLA Attention Needed",
+    "message": "{{overdueCount}} overdue and {{dueSoonCount}} due-soon donation(s) require pharmacist review visibility ({{codes}})."
+  },
+  "pharmacistSlaReminder": {
+    "title": "Claimed Review SLA Reminder",
+    "message": "Donation {{donationCode}} is {{state}} against the target review window."
+  },
+  "adminAppealRequested": {
+    "title": "Verification Appeal Submitted",
+    "message": "A donor submitted a verification appeal for {{medicineName}} ({{donationCode}})."
+  },
+  "donorAppealReviewed": {
+    "title": "Verification Appeal Reviewed",
+    "message": "Your appeal for {{medicineName}} ({{donationCode}}) was updated ({{outcome}})."
   }
 }

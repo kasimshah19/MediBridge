@@ -14,6 +14,7 @@ import {
   REJECTION_SOURCES,
   ROLES,
   SCREENING_CODES,
+  STORAGE_CONDITION,
   VERIFICATION_DECISION,
 } from '../config/constants.js';
 import { calendarDaysBetweenIST } from '../utils/dates.js';
@@ -23,15 +24,19 @@ import recordAuditLog from './audit.service.js';
 
 const HARD_EXCLUDED_SCREENING_CODES = new Set([
   SCREENING_CODES.EXPIRED,
-  SCREENING_CODES.INSUFFICIENT_SHELF_LIFE,
-  SCREENING_CODES.UNSEALED_OR_DAMAGED,
-  SCREENING_CODES.CONTROLLED_DRUG,
-  SCREENING_CODES.SCHEDULE_H_OR_X,
+  SCREENING_CODES.SHELF_LIFE_TOO_SHORT,
+  SCREENING_CODES.PACKAGING_NOT_SEALED,
+  SCREENING_CODES.LOOSE_TABLETS,
+  SCREENING_CODES.INJECTION_NOT_ACCEPTED,
+  SCREENING_CODES.COLD_CHAIN_NOT_ACCEPTED,
+  SCREENING_CODES.CONTROLLED_SUBSTANCE,
+  SCREENING_CODES.BAD_STORAGE,
 ]);
 
 const HARD_EXCLUDED_REJECTION_CODES = new Set([
   REJECTION_REASON_CODES.PACKAGING_COMPROMISED,
   REJECTION_REASON_CODES.SUSPECTED_COUNTERFEIT_OR_TAMPERED,
+  REJECTION_REASON_CODES.STORAGE_UNRELIABLE,
 ]);
 
 /**
@@ -87,6 +92,19 @@ export const evaluateAppealEligibility = ({
       eligible: false,
       code: 'HARD_EXCLUSION_PACKAGING',
       reason: 'Unsealed or damaged packaging cannot be appealed.',
+    };
+  }
+
+  if (
+    medicine.storageCondition &&
+    [STORAGE_CONDITION.REFRIGERATED, STORAGE_CONDITION.EXPOSED_HEAT_OR_MOISTURE].includes(
+      medicine.storageCondition
+    )
+  ) {
+    return {
+      eligible: false,
+      code: 'HARD_EXCLUSION_STORAGE_COLD_CHAIN',
+      reason: 'Cold-chain or heat/moisture-exposed items are permanently excluded from appeals.',
     };
   }
 

@@ -172,6 +172,16 @@ describe('Verification SLA Integration Tests', () => {
     expect(detailResumed.body.data.status).toBe(DONATION_STATUS.UNDER_VERIFICATION);
     expect(detailResumed.body.data.sla.paused).toBe(false);
     expect(detailResumed.body.data.sla.deadlineAt).not.toBeNull();
+    expect(detailResumed.body.data.items[0].sla.state).toBe('overdue');
+
+    // 6. Pharmacist summary returns null withinSlaPctLast30Days below sample=5
+    const sumRes = await request(app)
+      .get('/api/verification/summary')
+      .set('Authorization', `Bearer ${pharmToken}`);
+    expect(sumRes.status).toBe(200);
+    expect(sumRes.body.data.slaComplianceSampleSize).toBe(0);
+    expect(sumRes.body.data.withinSlaPctLast30Days).toBeNull();
+    expect(sumRes.body.data.overdueInQueue).toBe(1);
   });
 
   test('Public config exposes verificationSla targetHours and dueSoonHours', async () => {

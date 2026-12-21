@@ -95,4 +95,21 @@ describe('verificationSla.service unit tests', () => {
     expect(check.withinSla).toBe(true);
     expect(check.activeHours).toBe(18);
   });
+
+  test('accepts pure { submittedAt, pausedMs, slaHours, now } input and exposes minute fields', () => {
+    const submittedAt = new Date('2026-06-01T00:00:00.000Z');
+    const pausedMs = 2 * HOUR_MS;
+    const now = new Date('2026-06-02T03:30:00.000Z'); // 27.5h - 2h = 25.5h -> 90 min overdue
+    const res = getVerificationSla({
+      submittedAt,
+      pausedMs,
+      slaHours: 24,
+      dueSoonHours: 4,
+      now,
+    });
+    expect(res.state).toBe(VERIFICATION_SLA_STATES.OVERDUE);
+    expect(res.overdueMinutes).toBe(90);
+    expect(res.remainingMinutes).toBe(-90);
+    expect(res.deadline).toBeInstanceOf(Date);
+  });
 });

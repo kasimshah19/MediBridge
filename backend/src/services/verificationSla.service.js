@@ -6,6 +6,7 @@ import {
 import { nowIST } from '../utils/dates.js';
 
 const HOUR_MS = 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
 
 const roundOneDecimal = (val) => Math.round(val * 10) / 10;
 
@@ -17,7 +18,7 @@ export const resolveSlaConfig = (overrides = {}) => {
 };
 
 /**
- * Pure pause accounting over donation.slaPauseLog + slaPausedMs.
+ * Pure pause accounting over donation.slaPauseLog + slaPausedMs (or pausedMs param).
  */
 export const computePauseAccounting = (donation = {}, now = new Date()) => {
   const nowMs = new Date(now).getTime();
@@ -47,8 +48,12 @@ export const computePauseAccounting = (donation = {}, now = new Date()) => {
     }
   }
 
-  const storedClosedMs = Number(donation.slaPausedMs || 0);
-  const effectiveClosedMs = Math.max(closedPausedMs, Number.isFinite(storedClosedMs) ? storedClosedMs : 0);
+  const rawPaused = donation.pausedMs ?? donation.slaPausedMs ?? 0;
+  const storedClosedMs = Number(rawPaused);
+  const effectiveClosedMs = Math.max(
+    closedPausedMs,
+    Number.isFinite(storedClosedMs) ? storedClosedMs : 0
+  );
 
   return {
     closedPausedMs: effectiveClosedMs,
@@ -68,6 +73,7 @@ export const initSlaForDonation = (donation, now = new Date(), config = {}) => {
   donation.slaPausedMs = 0;
   donation.slaPauseLog = [];
   donation.slaDeadline = new Date(baseDate.getTime() + slaHours * HOUR_MS);
+  donation.slaState = VERIFICATION_SLA_STATES.ON_TRACK;
   donation.slaEscalations = {
     dueSoonNotifiedAt: null,
     overdueNotifiedAt: null,
@@ -93,6 +99,7 @@ export const pauseSlaForDonation = (
     });
   }
   donation.slaDeadline = null;
+  donation.slaState = VERIFICATION_SLA_STATES.PAUSED;
   return donation;
 };
 
@@ -117,11 +124,15 @@ export const resumeSlaForDonation = (donation, now = new Date(), config = {}) =>
   }
 
   const accounting = computePauseAccounting(donation, nowDate);
-  donation.slaPausedMs = Math.max(accounting.closedPausedMs, Number(donation.slaPausedMs || 0) + addedClosedMs);
+  donation.slaPausedMs = Math.max(
+    accounting.closedPausedMs,
+    Number(donation.slaPausedMs || 0) + addedClosedMs
+  );
 
   const submittedAt = donation.submittedAt || donation.createdAt || nowDate;
   const submittedMs = new Date(submittedAt).getTime();
   donation.slaDeadline = new Date(submittedMs + slaHours * HOUR_MS + donation.slaPausedMs);
+  donation.slaState = getVerificationSla(donation, nowDate, config).state;
   return donation;
 };
 
@@ -132,25 +143,35 @@ const ACTIVE_QUEUE_STATUSES = new Set([
 ]);
 
 /**
- * Computes authoritative server-side SLA state for a donation using Asia/Kolkata helpers.
+ * Computes authoritative server-side SLA state in Asia/Kolkata.
+ * Accepts either a Donation document OR pure `{ submittedAt, pausedMs, slaHours, dueSoonHours, now }`.
  * Overdue/due-soon never auto-approves, auto-rejects, or changes status.
  */
-export const getVerificationSla = (donation = {}, now = new Date(), config = {}) => {
-  const { slaHours, dueSoonHours } = resolveSlaConfig(config);
-  const nowDt = new Date(now);
+export const getVerificationSla = (input = {}, nowArg = null, configArg = {}) => {
+  const effectiveNow = nowArg || input?.now || new Date();
+  const effectiveConfig =
+    configArg && Object.keys(configArg).length > 0
+      ? configArg
+      : {
+          ...(input?.slaHours !== undefined ? { slaHours: input.slaHours } : {}),
+          ...(input?.dueSoonHours !== undefined ? { dueSoonHours: input.dueSoonHours } : {}),
+        };
+
+  const { slaHours, dueSoonHours } = resolveSlaConfig(effectiveConfig);
+  const nowDt = new Date(effectiveNow);
   const nowMs = nowDt.getTime();
 
-  const submittedAt = donation.submittedAt || donation.createdAt || nowDt;
+  const submittedAt = input.submittedAt || input.createdAt || nowDt;
   const submittedMs = new Date(submittedAt).getTime();
-  const accounting = computePauseAccounting(donation, nowDt);
+  const accounting = computePauseAccounting(input, nowDt);
 
-  const isMoreInfoStatus = donation.status === DONATION_STATUS.MORE_INFO_REQUIRED;
-  const isActiveStatus = ACTIVE_QUEUE_STATUSES.has(donation.status);
+  const isMoreInfoStatus = input.status === DONATION_STATUS.MORE_INFO_REQUIRED;
+  const isActiveStatus = !input.status || ACTIVE_QUEUE_STATUSES.has(input.status);
 
-  if (!isActiveStatus && donation.status) {
+  if (!isActiveStatus) {
     const activeWaitingMs = Math.max(0, nowMs - submittedMs - accounting.totalPausedMs);
-    const computedDeadline = donation.slaDeadline
-      ? new Date(donation.slaDeadline)
+    const computedDeadline = input.slaDeadline
+      ? new Date(input.slaDeadline)
       : new Date(submittedMs + slaHours * HOUR_MS + accounting.closedPausedMs);
     return {
       state: VERIFICATION_SLA_STATES.RESOLVED,
@@ -160,8 +181,11 @@ export const getVerificationSla = (donation = {}, now = new Date(), config = {})
       pausedAt: null,
       pausedHours: roundOneDecimal(accounting.totalPausedMs / HOUR_MS),
       activeWaitingHours: roundOneDecimal(activeWaitingMs / HOUR_MS),
+      deadline: computedDeadline,
       deadlineAt: computedDeadline,
       deadlineIST: nowIST(computedDeadline).toISO(),
+      remainingMinutes: 0,
+      overdueMinutes: 0,
       hoursRemaining: 0,
       overdueByHours: 0,
     };
@@ -180,15 +204,18 @@ export const getVerificationSla = (donation = {}, now = new Date(), config = {})
       pausedAt: accounting.pausedAt,
       pausedHours: roundOneDecimal(accounting.totalPausedMs / HOUR_MS),
       activeWaitingHours: roundOneDecimal(elapsedBeforePauseMs / HOUR_MS),
+      deadline: null,
       deadlineAt: null,
       deadlineIST: null,
+      remainingMinutes: Math.round(remainingBudgetMs / MINUTE_MS),
+      overdueMinutes: 0,
       hoursRemaining: roundOneDecimal(remainingBudgetMs / HOUR_MS),
       overdueByHours: 0,
     };
   }
 
-  const deadlineDate = donation.slaDeadline
-    ? new Date(donation.slaDeadline)
+  const deadlineDate = input.slaDeadline
+    ? new Date(input.slaDeadline)
     : new Date(submittedMs + slaHours * HOUR_MS + accounting.closedPausedMs);
   const deadlineMs = deadlineDate.getTime();
   const activeWaitingMs = Math.max(0, nowMs - submittedMs - accounting.totalPausedMs);
@@ -201,6 +228,9 @@ export const getVerificationSla = (donation = {}, now = new Date(), config = {})
     state = VERIFICATION_SLA_STATES.DUE_SOON;
   }
 
+  const remainingMinutes = Math.round(remainingMs / MINUTE_MS);
+  const overdueMinutes = remainingMs < 0 ? Math.round(Math.abs(remainingMs) / MINUTE_MS) : 0;
+
   return {
     state,
     targetHours: slaHours,
@@ -209,8 +239,11 @@ export const getVerificationSla = (donation = {}, now = new Date(), config = {})
     pausedAt: null,
     pausedHours: roundOneDecimal(accounting.totalPausedMs / HOUR_MS),
     activeWaitingHours: roundOneDecimal(activeWaitingMs / HOUR_MS),
+    deadline: deadlineDate,
     deadlineAt: deadlineDate,
     deadlineIST: nowIST(deadlineDate).toISO(),
+    remainingMinutes,
+    overdueMinutes,
     hoursRemaining: roundOneDecimal(remainingMs / HOUR_MS),
     overdueByHours: remainingMs < 0 ? roundOneDecimal(Math.abs(remainingMs) / HOUR_MS) : 0,
   };

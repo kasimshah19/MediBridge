@@ -275,5 +275,21 @@
   "adminAnomalyGrouped": {
     "title": "असामान्य गतिविधि अलर्ट",
     "message": "समीक्षा के लिए {{count}} नए असामान्य गतिविधि अलर्ट ({{codes}}) दर्ज हुए हैं।"
+  },
+  "adminVerificationSlaEscalation": {
+    "title": "सत्यापन SLA ध्यान आवश्यक",
+    "message": "{{overdueCount}} अतिदेय और {{dueSoonCount}} शीघ्र-देय दान ({{codes}}) को फार्मासिस्ट समीक्षा दृश्यता की आवश्यकता है।"
+  },
+  "pharmacistSlaReminder": {
+    "title": "दावाकृत समीक्षा SLA अनुस्मारक",
+    "message": "दान {{donationCode}} लक्ष्य समीक्षा समय के सापेक्ष {{state}} स्थिति में है।"
+  },
+  "adminAppealRequested": {
+    "title": "सत्यापन अपील जमा हुई",
+    "message": "एक दाता ने {{medicineName}} ({{donationCode}}) के लिए सत्यापन अपील जमा की है।"
+  },
+  "donorAppealReviewed": {
+    "title": "सत्यापन अपील की समीक्षा हुई",
+    "message": "{{medicineName}} ({{donationCode}}) के लिए आपकी अपील की स्थिति अपडेट हुई ({{outcome}})।"
   }
 }
