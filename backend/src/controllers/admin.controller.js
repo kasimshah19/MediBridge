@@ -14,6 +14,10 @@ import Verification from '../models/Verification.js';
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import verificationService from '../services/verification.service.js';
+import {
+  listAppealsForAdmin,
+  updateAppealEligibility as updateAppealEligibilityService,
+} from '../services/appeal.service.js';
 import { cancelClaim as cancelClaimService } from '../services/claim.service.js';
 import { buildTrace, verifyChain } from '../services/custody.service.js';
 import {
@@ -512,6 +516,36 @@ export const getVerificationLog = asyncHandler(async (req, res) => {
 export const getVerificationSummary = asyncHandler(async (_req, res) => {
   const summary = await verificationService.getAdminVerificationSummary();
   res.status(200).json(new ApiResponse(200, summary, 'Verification summary retrieved successfully.'));
+});
+
+/**
+ * List donor verification appeals for admin eligibility review (no donor email/phone/address).
+ * @route GET /api/admin/verification/appeals
+ */
+export const getVerificationAppeals = asyncHandler(async (req, res) => {
+  const querySource = req.validatedQuery || req.query;
+  const result = await listAppealsForAdmin(querySource);
+  res.status(200).json(new ApiResponse(200, result, 'Verification appeals retrieved successfully.'));
+});
+
+/**
+ * Admin marks an appeal strictly as reapproval_eligible or closed_ineligible.
+ * Never approves or reverses clinical pharmacist decisions.
+ * @route PATCH /api/admin/verification/appeals/:appealId/eligibility
+ */
+export const updateVerificationAppealEligibility = asyncHandler(async (req, res) => {
+  const { appealId } = req.params;
+  const { outcome, note } = req.validated || req.body;
+  const appeal = await updateAppealEligibilityService({
+    appealId,
+    adminId: req.user._id,
+    outcome,
+    note,
+    req,
+  });
+  res
+    .status(200)
+    .json(new ApiResponse(200, appeal, 'Verification appeal eligibility status updated.'));
 });
 
 /**
@@ -1491,6 +1525,8 @@ export default {
   forceReleaseDonation,
   getVerificationLog,
   getVerificationSummary,
+  getVerificationAppeals,
+  updateVerificationAppealEligibility,
   getMatchingSummary,
   getAdminClaims,
   cancelAdminClaim,

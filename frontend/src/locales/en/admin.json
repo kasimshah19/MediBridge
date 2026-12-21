@@ -338,6 +338,21 @@
       "unclaimed": "Unclaimed in queue",
       "reassign": "Reassign"
     },
+    "appeals": {
+      "title": "Verification Appeal Requests ({{count}})",
+      "subtitle": "Eligibility check only — admins never approve or override clinical pharmacist decisions",
+      "empty": "No verification appeal requests submitted yet.",
+      "notePrefix": "Admin note:",
+      "markEligibleBtn": "Mark Reapproval Eligible",
+      "closeIneligibleBtn": "Close Ineligible",
+      "noteMinError": "Please enter an admin note of at least 5 characters.",
+      "updatedToast": "Appeal for {{code}} marked {{outcome}}.",
+      "updateError": "Could not update appeal eligibility.",
+      "modalTitle": "Update Appeal Eligibility",
+      "modalDesc": "Mark appeal for {{code}} as \"{{outcome}}\". This never approves or activates the medicine item.",
+      "modalConfirm": "Confirm Eligibility Update",
+      "notePlaceholder": "Enter administrative eligibility note (min 5 characters)..."
+    },
     "filters": {
       "searchPlaceholder": "Search by medicine name, batch, or donation...",
       "decisionAria": "Filter verifications by decision",

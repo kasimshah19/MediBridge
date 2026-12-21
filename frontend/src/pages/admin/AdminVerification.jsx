@@ -16,6 +16,8 @@ import {
   getAdminVerificationSummary,
   getAdminVerificationLog,
   forceReleaseDonation,
+  getAdminVerificationAppeals,
+  updateAdminAppealEligibility,
 } from '../../api/admin.api';
 import Card from '../../components/ui/Card';
 import StatCard from '../../components/ui/StatCard';
@@ -52,6 +54,9 @@ export default function AdminVerification() {
   const [forceReleaseTarget, setForceReleaseTarget] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
+  const [appeals, setAppeals] = useState([]);
+  const [appealTarget, setAppealTarget] = useState(null);
+  const [appealNote, setAppealNote] = useState('');
 
   // Debounce search
   useEffect(() => {
@@ -66,7 +71,7 @@ export default function AdminVerification() {
     if (!silent) setLoading(true);
 
     try {
-      const [sumRes, logRes] = await Promise.all([
+      const [sumRes, logRes, appealsRes] = await Promise.all([
         getAdminVerificationSummary(),
         getAdminVerificationLog({
           decision: decisionFilter || undefined,
@@ -76,11 +81,13 @@ export default function AdminVerification() {
           page,
           limit: 15,
         }),
+        getAdminVerificationAppeals({ limit: 20 }),
       ]);
 
       setSummary(sumRes.data);
       setLog(logRes.data?.log || []);
       setPagination(logRes.data?.pagination || { page: 1, limit: 15, total: 0, totalPages: 1 });
+      setAppeals(appealsRes.data?.appeals || []);
     } catch (err) {
       console.error('Failed to load admin verification oversight:', err);
     } finally {
@@ -105,6 +112,34 @@ export default function AdminVerification() {
     } catch (err) {
       console.error('Force release error:', err);
       toast.error(getApiErrorMessage(err, t('admin:verification.forceReleaseError')));
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleAppealDecision = async () => {
+    if (!appealTarget) return;
+    if (appealNote.trim().length < 5) {
+      toast.error(t('admin:verification.appeals.noteMinError'));
+      return;
+    }
+    setActionLoading(true);
+    try {
+      await updateAdminAppealEligibility(appealTarget.appeal._id, {
+        outcome: appealTarget.outcome,
+        note: appealNote.trim(),
+      });
+      setToastMessage(
+        t('admin:verification.appeals.updatedToast', {
+          code: appealTarget.appeal.donation?.donationCode || '',
+          outcome: appealTarget.outcome,
+        })
+      );
+      setAppealTarget(null);
+      setAppealNote('');
+      await loadData(true);
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, t('admin:verification.appeals.updateError')));
     } finally {
       setActionLoading(false);
     }
@@ -308,6 +343,87 @@ export default function AdminVerification() {
                 </Button>
               </div>
             ))}
+          </div>
+        )}
+      </Card>
+
+      {/* Donor Verification Appeals (Eligibility Check Only) */}
+      <Card className="p-5 bg-white border border-slate-200 shadow-soft space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div className="flex items-center gap-2">
+            <ClipboardCheck size={16} className="text-primary-700" />
+            <h3 className="text-sm font-semibold text-slate-900">
+              {t('admin:verification.appeals.title', { count: appeals.length })}
+            </h3>
+          </div>
+          <span className="text-xs text-text-muted">{t('admin:verification.appeals.subtitle')}</span>
+        </div>
+
+        {appeals.length === 0 ? (
+          <p className="text-xs text-text-muted italic py-2">
+            {t('admin:verification.appeals.empty')}
+          </p>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {appeals.map((appeal) => {
+              const isOpen = ['requested', 'under_review'].includes(appeal.status);
+              return (
+                <div
+                  key={appeal._id}
+                  className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                >
+                  <div className="space-y-1 flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono font-semibold text-slate-900">
+                        {appeal.donation?.donationCode || '—'}
+                      </span>
+                      <span className="font-medium text-slate-800">{appeal.item?.name}</span>
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">
+                        {appeal.status.replace(/_/g, ' ')}
+                      </span>
+                      {appeal.rejectionCodeSnapshot && (
+                        <span className="text-[11px] text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                          {appeal.rejectionCodeSnapshot}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-slate-600">{appeal.reason}</p>
+                    {appeal.adminNote && (
+                      <p className="text-slate-500 italic">
+                        {t('admin:verification.appeals.notePrefix')} {appeal.adminNote}
+                      </p>
+                    )}
+                  </div>
+
+                  {isOpen && (
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        onClick={() => {
+                          setAppealTarget({ appeal, outcome: 'reapproval_eligible' });
+                          setAppealNote('');
+                        }}
+                        className="border-teal-300 text-teal-800 hover:bg-teal-50 text-xs"
+                      >
+                        {t('admin:verification.appeals.markEligibleBtn')}
+                      </Button>
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        onClick={() => {
+                          setAppealTarget({ appeal, outcome: 'closed_ineligible' });
+                          setAppealNote('');
+                        }}
+                        className="border-rose-200 text-rose-700 hover:bg-rose-50 text-xs"
+                      >
+                        {t('admin:verification.appeals.closeIneligibleBtn')}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
       </Card>
@@ -572,6 +688,32 @@ export default function AdminVerification() {
         description={t('admin:verification.forceReleaseModal.description', { code: forceReleaseTarget?.donationCode })}
         confirmText={t('admin:verification.forceReleaseModal.confirmText')}
       />
+
+      {/* Appeal Eligibility Decision Dialog (Never approves medicines directly) */}
+      <ConfirmDialog
+        isOpen={Boolean(appealTarget)}
+        onClose={() => {
+          setAppealTarget(null);
+          setAppealNote('');
+        }}
+        onConfirm={handleAppealDecision}
+        isLoading={actionLoading}
+        variant={appealTarget?.outcome === 'closed_ineligible' ? 'danger' : 'warning'}
+        title={t('admin:verification.appeals.modalTitle')}
+        description={t('admin:verification.appeals.modalDesc', {
+          outcome: appealTarget?.outcome?.replace(/_/g, ' '),
+          code: appealTarget?.appeal?.donation?.donationCode || '',
+        })}
+        confirmText={t('admin:verification.appeals.modalConfirm')}
+      >
+        <textarea
+          rows={3}
+          value={appealNote}
+          onChange={(e) => setAppealNote(e.target.value)}
+          placeholder={t('admin:verification.appeals.notePlaceholder')}
+          className="w-full mt-2 p-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none"
+        />
+      </ConfirmDialog>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { authorizeRoles } from '../middleware/role.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { uploadPhotoMiddleware } from '../middleware/upload.middleware.js';
 import { requireFeature } from '../middleware/featureFlag.middleware.js';
-import { duplicateCheckLimiter } from '../config/rateLimits.js';
+import { duplicateCheckLimiter, appealLimiter } from '../config/rateLimits.js';
 import {
   createDraftDonation,
   getMyDonations,
@@ -23,6 +23,7 @@ import {
   getNearbyOrganizationsForDonation,
   downloadLabelsPdf,
   checkDuplicateWarnings,
+  submitItemAppeal,
 } from '../controllers/donation.controller.js';
 import {
   createDonationSchema,
@@ -34,6 +35,7 @@ import {
 import { myDonationsQuerySchema } from '../validators/listQuery.validator.js';
 import { donationNearbyQuerySchema } from '../validators/matching.validator.js';
 import { donorRespondSchema } from '../validators/verification.validator.js';
+import { submitAppealSchema } from '../validators/appeal.validator.js';
 import { ROLES } from '../config/constants.js';
 
 const router = Router();
@@ -125,6 +127,14 @@ router.post(
   '/:id/items/:itemId/respond',
   validate(donorRespondSchema),
   respondToMoreInfo
+);
+
+// Appeal request for eligible pharmacist-rejected items (does not change medicine status)
+router.post(
+  '/:id/items/:itemId/appeal',
+  appealLimiter,
+  validate(submitAppealSchema),
+  submitItemAppeal
 );
 
 export default router;

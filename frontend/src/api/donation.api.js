@@ -122,6 +122,14 @@ export const respondToClarification = async (donationId, itemId, data) => {
 };
 
 /**
+ * Submit an appeal request on an eligible pharmacist-rejected medicine item.
+ */
+export const submitItemAppeal = async (donationId, itemId, data) => {
+  const response = await api.post(`/donations/${donationId}/items/${itemId}/appeal`, data);
+  return response.data;
+};
+
+/**
  * Find nearby verified organizations for an approved donation.
  */
 export const getNearbyOrganizationsForDonation = async (id, params = {}) => {
@@ -150,6 +158,7 @@ export default {
   submitDonation,
   cancelDonation,
   respondToClarification,
+  submitItemAppeal,
   getNearbyOrganizationsForDonation,
   checkDonationDuplicates,
 };

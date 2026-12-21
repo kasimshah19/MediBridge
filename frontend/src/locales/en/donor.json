@@ -343,6 +343,25 @@
     "requestedItems": "Requested Items:",
     "rejectedGuidance": "This medicine cannot be accepted for distribution under safety guidelines. We recommend safe local pharmaceutical disposal.",
     "donateAnother": "Donate another medicine",
+    "appeal": {
+      "requestBtn": "Request review appeal",
+      "reasonLabel": "Why should eligibility be reconsidered?",
+      "placeholder": "Explain why this rejection may merit an administrative eligibility check (e.g. packaging photo misread)...",
+      "policyHint": "Administrators only review eligibility — medicines still require licensed pharmacist verification.",
+      "submitBtn": "Submit appeal",
+      "minLengthError": "Please enter at least 20 characters explaining your appeal.",
+      "submittedToast": "Appeal submitted for administrative eligibility review.",
+      "submitError": "Could not submit appeal.",
+      "statusLabel": "Appeal status: {{status}}",
+      "adminNote": "Admin note: {{note}}",
+      "statuses": {
+        "requested": "Requested",
+        "closed_ineligible": "Closed (Ineligible)",
+        "under_review": "Under Review",
+        "upheld": "Rejection Upheld",
+        "reapproval_eligible": "Eligible for Resubmission"
+      }
+    },
     "safetyPointsVerified": "{{count}} of 6 safety points verified passed",
     "verificationPhotos": "Verification Photographs ({{count}})",
     "qrTitle": "Package QR Codes & Verification Seals",

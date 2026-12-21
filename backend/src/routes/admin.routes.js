@@ -13,6 +13,8 @@ import {
   forceReleaseDonation,
   getVerificationLog,
   getVerificationSummary,
+  getVerificationAppeals,
+  updateVerificationAppealEligibility,
   getMatchingSummary,
   getAdminClaims,
   cancelAdminClaim,
@@ -36,6 +38,10 @@ import {
 import { runJobSchema } from '../validators/expiry.validator.js';
 import { claimCancelSchema } from '../validators/matching.validator.js';
 import { adminDonationsQuerySchema, adminListQuerySchema } from '../validators/listQuery.validator.js';
+import {
+  adminAppealsQuerySchema,
+  updateAppealEligibilitySchema,
+} from '../validators/appeal.validator.js';
 import { adminRiskListQuerySchema, adminRiskReviewSchema } from '../validators/risk.validator.js';
 import { getAdminJobRuns, runAdminExpiryCheck } from '../controllers/expiry.controller.js';
 import { riskLimiter, riskActionLimiter, forecastLimiter, analyticsLimiter } from '../config/rateLimits.js';
@@ -153,6 +159,16 @@ router.post('/jobs/expiry/run', validate(runJobSchema), runAdminExpiryCheck);
 router.get('/verification/summary', getVerificationSummary);
 router.get('/verification/log', validate(adminListQuerySchema, 'query'), getVerificationLog);
 router.post('/verification/donations/:id/force-release', forceReleaseDonation);
+router.get(
+  '/verification/appeals',
+  validate(adminAppealsQuerySchema, 'query'),
+  getVerificationAppeals
+);
+router.patch(
+  '/verification/appeals/:appealId/eligibility',
+  validate(updateAppealEligibilitySchema),
+  updateVerificationAppealEligibility
+);
 
 // Phase 6 Matching & Claims
 router.get('/matching/summary', getMatchingSummary);

@@ -171,6 +171,15 @@ export const helpAskLimiter = createLimiter({
   customMessage: 'Too many help assistant requests. Please wait a moment before trying again.',
 });
 
+// Donor verification appeals: 10 per hour per user/IP
+export const appealLimiter = createLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: isProd ? 10 : 100,
+  keyGenerator: (req) => (req.user?._id ? `user:${req.user._id}` : String(req.ip)),
+  validate: { default: false },
+  customMessage: 'Too many verification appeal requests. Please try again later.',
+});
+
 export default {
   globalLimiter,
   authLimiter,
@@ -192,4 +201,5 @@ export default {
   duplicateCheckLimiter,
   assistAuditLimiter,
   helpAskLimiter,
+  appealLimiter,
 };

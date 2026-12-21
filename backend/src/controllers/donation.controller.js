@@ -36,6 +36,11 @@ import { recordEvent, isDbConnected } from '../services/custody.service.js';
 import { generateLabelsPdf } from '../services/pdf.service.js';
 import { assessAndSaveDonationRisk } from '../services/risk.service.js';
 import { initSlaForDonation } from '../services/verificationSla.service.js';
+import {
+  submitAppeal,
+  getAppealsByItemIds,
+  evaluateAppealEligibility,
+} from '../services/appeal.service.js';
 import { sanitizePublicOrganizationSummary } from '../services/rating.service.js';
 import { stripRiskAndHashFields } from '../utils/phash.js';
 import { checkDonorDuplicates } from '../services/duplicateWarning.service.js';
@@ -551,7 +556,7 @@ export const getDonationById = async (req, res, next) => {
       delete donationObj.claims;
     }
 
-    // Attach claims for owner or admin
+    // Attach claims and appeal status/eligibility for owner or admin
     if (isOwner || isAdmin) {
       const claims = await Claim.find({ donationId: donation._id })
         .populate('organizationId', 'name type city state pincode ratingSummary')
@@ -563,6 +568,45 @@ export const getDonationById = async (req, res, next) => {
         }
         return obj;
       });
+
+      if (Array.isArray(donationObj.items) && donationObj.items.length > 0) {
+        const rejectedIds = donationObj.items
+          .filter((it) => it.status === MEDICINE_STATUS.REJECTED)
+          .map((it) => it._id);
+        const appealMap = rejectedIds.length > 0 ? await getAppealsByItemIds(rejectedIds) : new Map();
+
+        donationObj.items = donationObj.items.map((it) => {
+          const mid = String(it._id);
+          const existingAppeal = appealMap.get(mid) || null;
+          const latestVerification = it.verification
+            ? {
+                reasonCode: it.verification.reasonCode || null,
+                verifiedAt: it.verification.decidedAt || null,
+              }
+            : null;
+          const eligibility = evaluateAppealEligibility({
+            medicine: it,
+            latestVerification,
+            existingAppeal,
+            now,
+          });
+          return {
+            ...it,
+            appeal: existingAppeal
+              ? {
+                  _id: existingAppeal._id,
+                  status: existingAppeal.status,
+                  reason: existingAppeal.reason,
+                  adminNote: existingAppeal.adminNote || null,
+                  reviewedAt: existingAppeal.reviewedAt || null,
+                  createdAt: existingAppeal.createdAt,
+                  history: existingAppeal.history || [],
+                }
+              : null,
+            appealEligibility: eligibility,
+          };
+        });
+      }
     }
 
     return res
@@ -1430,6 +1474,29 @@ export const checkDuplicateWarnings = async (req, res, next) => {
   }
 };
 
+/**
+ * POST /api/donations/:id/items/:itemId/appeal
+ * Donor submits an eligibility review appeal on an eligible pharmacist-rejected medicine item.
+ */
+export const submitItemAppeal = async (req, res, next) => {
+  try {
+    const { id, itemId } = req.params;
+    const { reason } = req.validated || req.body;
+    const appeal = await submitAppeal({
+      donationId: id,
+      itemId,
+      donorId: req.user._id,
+      reason,
+      req,
+    });
+    return res
+      .status(201)
+      .json(new ApiResponse(201, appeal, 'Verification appeal submitted for admin eligibility review.'));
+  } catch (error) {
+    next(error);
+  }
+};
+
 export default {
   createDraftDonation,
   getMyDonations,
@@ -1446,4 +1513,5 @@ export default {
   getNearbyOrganizationsForDonation,
   downloadLabelsPdf,
   checkDuplicateWarnings,
+  submitItemAppeal,
 };

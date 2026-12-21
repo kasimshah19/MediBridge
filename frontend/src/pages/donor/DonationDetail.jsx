@@ -49,6 +49,7 @@ import {
   getItemPhotoBlob,
   uploadItemPhoto,
   respondToClarification,
+  submitItemAppeal,
 } from '../../api/donation.api';
 import { downloadLabelsPdf } from '../../api/qr.api';
 import { getDonationCustody } from '../../api/custody.api';
@@ -226,6 +227,128 @@ function ItemClarificationForm({ donationId, item, onSubmitted }) {
             </>
           )}
         </Button>
+      </div>
+    </form>
+  );
+}
+
+function ItemAppealBox({ donationId, item, onSubmitted }) {
+  const { t } = useTranslation(['donor', 'common']);
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const existingAppeal = item.appeal || null;
+  const eligible = Boolean(item.appealEligibility?.eligible);
+
+  if (existingAppeal) {
+    const statusStyle =
+      existingAppeal.status === 'reapproval_eligible'
+        ? 'bg-teal-50 border-teal-200 text-teal-900'
+        : existingAppeal.status === 'closed_ineligible'
+        ? 'bg-slate-50 border-slate-200 text-slate-800'
+        : 'bg-amber-50 border-amber-200 text-amber-900';
+
+    return (
+      <div className={`mt-2 p-3 rounded-xl border text-xs space-y-1 ${statusStyle}`}>
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <span className="font-semibold">
+            {t('detail.appeal.statusLabel', {
+              status: t(`detail.appeal.statuses.${existingAppeal.status}`, {
+                defaultValue: existingAppeal.status.replace(/_/g, ' '),
+              }),
+            })}
+          </span>
+        </div>
+        <p className="opacity-90">{existingAppeal.reason}</p>
+        {existingAppeal.adminNote && (
+          <p className="pt-1 font-medium">
+            {t('detail.appeal.adminNote', { note: existingAppeal.adminNote })}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  if (!eligible) {
+    return null;
+  }
+
+  const handleAppealSubmit = async (e) => {
+    e.preventDefault();
+    if (reason.trim().length < 20) {
+      toast.error(t('detail.appeal.minLengthError'));
+      return;
+    }
+    try {
+      setSubmitting(true);
+      await submitItemAppeal(donationId, item._id, { reason: reason.trim() });
+      toast.success(t('detail.appeal.submittedToast'));
+      setOpen(false);
+      setReason('');
+      onSubmitted();
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, t('detail.appeal.submitError')));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <div className="pt-1">
+        <Button
+          type="button"
+          variant="outline"
+          size="xs"
+          onClick={() => setOpen(true)}
+          className="border-amber-300 text-amber-800 hover:bg-amber-50 text-xs"
+        >
+          {t('detail.appeal.requestBtn')}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleAppealSubmit}
+      className="mt-2 p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2 text-xs"
+    >
+      <label className="block font-semibold text-amber-950">
+        {t('detail.appeal.reasonLabel')}
+      </label>
+      <textarea
+        rows={3}
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        placeholder={t('detail.appeal.placeholder')}
+        maxLength={1000}
+        required
+        className="w-full text-xs p-2.5 rounded-xl bg-white border border-amber-300 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20"
+      />
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] text-amber-800">
+          {t('detail.appeal.policyHint')}
+        </span>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            onClick={() => setOpen(false)}
+          >
+            {t('common:actions.cancel', { defaultValue: 'Cancel' })}
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            size="xs"
+            isLoading={submitting}
+          >
+            {t('detail.appeal.submitBtn')}
+          </Button>
+        </div>
       </div>
     </form>
   );
@@ -951,15 +1074,22 @@ export default function DonationDetail() {
                             <p className="text-xs text-rose-800 leading-relaxed">
                               {t('detail.rejectedGuidance')}
                             </p>
-                            <Link to="/donor/donate">
-                              <Button
-                                variant="outline"
-                                size="xs"
-                                className="border-rose-300 text-rose-700 hover:bg-rose-100/50 text-xs"
-                              >
-                                {t('detail.donateAnother')}
-                              </Button>
-                            </Link>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Link to="/donor/donate">
+                                <Button
+                                  variant="outline"
+                                  size="xs"
+                                  className="border-rose-300 text-rose-700 hover:bg-rose-100/50 text-xs"
+                                >
+                                  {t('detail.donateAnother')}
+                                </Button>
+                              </Link>
+                            </div>
+                            <ItemAppealBox
+                              donationId={donation._id}
+                              item={item}
+                              onSubmitted={fetchDetails}
+                            />
                           </div>
                         )}
 

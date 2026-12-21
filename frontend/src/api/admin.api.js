@@ -176,6 +176,22 @@ export const getAdminDonationById = async (id) => {
   return response.data;
 };
 
+/**
+ * List donor verification appeal requests for admin eligibility check.
+ */
+export const getAdminVerificationAppeals = async (params = {}) => {
+  const response = await api.get('/admin/verification/appeals', { params });
+  return response.data;
+};
+
+/**
+ * Update verification appeal eligibility (reapproval_eligible | closed_ineligible only).
+ */
+export const updateAdminAppealEligibility = async (appealId, payload) => {
+  const response = await api.patch(`/admin/verification/appeals/${appealId}/eligibility`, payload);
+  return response.data;
+};
+
 export default {
   getAdminOrganizations,
   getAdminOrganizationById,
@@ -199,5 +215,7 @@ export default {
   verifyAllCustodyChains,
   getAdminDonations,
   getAdminDonationById,
+  getAdminVerificationAppeals,
+  updateAdminAppealEligibility,
 };
 

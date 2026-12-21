@@ -49,6 +49,13 @@ const envSchema = z.object({
     .refine((n) => Number.isFinite(n) && n >= 0, {
       message: 'VERIFICATION_DUE_SOON_HOURS must be >= 0',
     }),
+  APPEAL_WINDOW_DAYS: z
+    .string()
+    .default('14')
+    .transform(Number)
+    .refine((n) => Number.isFinite(n) && n >= 1, {
+      message: 'APPEAL_WINDOW_DAYS must be >= 1',
+    }),
 
   // Geo Matching & Claims (Phase 6)
   CLAIM_RESPONSE_TTL_HOURS: z.string().default('72').transform(Number),
