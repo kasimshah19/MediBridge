@@ -30,6 +30,11 @@
     "statRejectedDesc": "नियमबाह्य वस्तू रोखल्या",
     "statTurnaround": "सरासरी वेळ (30 दि.)",
     "statTurnaroundDesc": "सादरीकरणापासून निर्णयापर्यंत",
+    "statTurnaroundWithinSla": "{{pct}}% लक्ष्य वेळेत पूर्ण",
+    "overdueCount_one": "{{count}} दान पडताळणी लक्ष्य वेळेपेक्षा जास्त प्रलंबित",
+    "overdueCount_other": "{{count}} दाने पडताळणी लक्ष्य वेळेपेक्षा जास्त प्रलंबित",
+    "overdueDesc": "लक्ष्य कालमर्यादा फक्त दृश्यमानतेसाठी आहे — प्रत्येक वस्तूची पूर्ण तपासणी आवश्यक आहे.",
+    "reviewOverdueBtn": "अतिदेय पहा",
     "statFlagged": "रांगेत चिन्हांकित",
     "statFlaggedDesc": "स्वयंचलित लक्ष संकेत",
     "hoursUnit": "{{hours}} तास",
@@ -52,6 +57,7 @@
       "all": "सर्व सक्रिय"
     },
     "sortOptions": {
+      "sla_first": "SLA प्राधान्य (अतिदेय प्रथम)",
       "oldest": "सर्वात जुने प्रथम (FIFO)",
       "expiry_soonest": "लवकर कालबाह्य होणारे प्रथम",
       "newest": "सर्वात नवीन प्रथम",
@@ -70,6 +76,7 @@
     "sortAria": "पडताळणी रांग क्रमवारी लावा",
     "priorityAria": "प्राधान्यानुसार गाळा",
     "needsAttentionBtn": "अतिरिक्त लक्ष आवश्यक",
+    "overdueOnlyBtn": "SLA अतिदेय",
     "riskHint": "जोखीम चिन्हे स्वयंचलित संकेत आहेत — नेहमीप्रमाणे पॅकेजिंग, बॅच आणि कालबाह्यता तपासा.",
     "loadErrorMsg": "पडताळणी रांग लोड करता आली नाही",
     "tryAgain": "पुन्हा प्रयत्न करा",
@@ -89,6 +96,14 @@
     "unclaimed": "दावा न केलेले",
     "inspectReview": "तपासा व पुनरावलोकन करा",
     "pagination": "पृष्ठ {{page}} / {{totalPages}} ({{total}} दाने)"
+  },
+  "sla": {
+    "overdue": "{{hours}} तास अतिदेय",
+    "dueSoon": "{{hours}} तास शिल्लक",
+    "onTrack": "{{hours}} तास शिल्लक",
+    "paused": "वेळ थांबलेली (दात्याच्या प्रतीक्षेत)",
+    "resolved": "तपासलेले",
+    "tooltip": "तपासणी लक्ष्य: {{targetHours}} तास सक्रिय वेळ (फक्त दृश्यमानता)"
   },
   "detail": {
     "pageTitle": "पडताळणी पुनरावलोकन",

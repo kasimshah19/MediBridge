@@ -170,6 +170,25 @@ const donationSchema = new mongoose.Schema(
         default: null,
       },
     },
+    slaPauseLog: [
+      {
+        pausedAt: { type: Date, required: true },
+        resumedAt: { type: Date, default: null },
+        reason: { type: String, trim: true, default: 'more_info_requested' },
+      },
+    ],
+    slaPausedMs: {
+      type: Number,
+      default: 0,
+    },
+    slaDeadline: {
+      type: Date,
+      default: null,
+    },
+    slaEscalations: {
+      dueSoonNotifiedAt: { type: Date, default: null },
+      overdueNotifiedAt: { type: Date, default: null },
+    },
     // Internal heuristic risk assessment (NEVER serialized in donor/NGO/public responses)
     riskAssessment: {
       type: riskAssessmentSchema,
@@ -195,6 +214,7 @@ const donationSchema = new mongoose.Schema(
 donationSchema.index({ location: '2dsphere' });
 donationSchema.index({ status: 1, submittedAt: 1 });
 donationSchema.index({ status: 1, 'review.claimedBy': 1, 'review.claimExpiresAt': 1, submittedAt: 1 });
+donationSchema.index({ status: 1, slaDeadline: 1 });
 donationSchema.index({ 'riskAssessment.level': 1, submittedAt: -1 });
 donationSchema.index({ 'riskReview.decision': 1 });
 donationSchema.index({ donorId: 1, status: 1, submittedAt: -1 });

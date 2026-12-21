@@ -34,6 +34,21 @@ const envSchema = z.object({
     .default('false')
     .transform((val) => val === 'true'),
   VERIFICATION_CLAIM_TTL_MINUTES: z.string().default('60').transform(Number),
+  // Demo SLA thresholds (NOT clinically validated; visibility/escalation only)
+  VERIFICATION_SLA_HOURS: z
+    .string()
+    .default('24')
+    .transform(Number)
+    .refine((n) => Number.isFinite(n) && n > 0, {
+      message: 'VERIFICATION_SLA_HOURS must be a positive number',
+    }),
+  VERIFICATION_DUE_SOON_HOURS: z
+    .string()
+    .default('4')
+    .transform(Number)
+    .refine((n) => Number.isFinite(n) && n >= 0, {
+      message: 'VERIFICATION_DUE_SOON_HOURS must be >= 0',
+    }),
 
   // Geo Matching & Claims (Phase 6)
   CLAIM_RESPONSE_TTL_HOURS: z.string().default('72').transform(Number),

@@ -446,6 +446,17 @@ export const CHECKLIST_DESCRIPTIONS = {
   policyEligible: 'Eligible under donation policy',
 };
 
+// Verification SLA states (Visibility & escalation only; NEVER auto-approves/rejects)
+export const VERIFICATION_SLA_STATES = {
+  ON_TRACK: 'on_track',
+  DUE_SOON: 'due_soon',
+  OVERDUE: 'overdue',
+  PAUSED: 'paused',
+  RESOLVED: 'resolved',
+};
+
+export const VERIFICATION_SLA_STATES_ARRAY = Object.values(VERIFICATION_SLA_STATES);
+
 // Requirement urgency levels
 export const REQUIREMENT_URGENCY = {
   ROUTINE: 'routine',

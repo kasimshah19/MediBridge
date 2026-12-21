@@ -30,6 +30,11 @@
     "statRejectedDesc": "Non-compliant items blocked",
     "statTurnaround": "Avg turnaround (30d)",
     "statTurnaroundDesc": "Submission to decision",
+    "statTurnaroundWithinSla": "{{pct}}% decided within target window",
+    "overdueCount_one": "{{count}} donation past verification target window",
+    "overdueCount_other": "{{count}} donations past verification target window",
+    "overdueDesc": "Target timelines raise visibility only — every item still requires full clinical inspection.",
+    "reviewOverdueBtn": "View overdue",
     "statFlagged": "Flagged in queue",
     "statFlaggedDesc": "Automated attention hints",
     "hoursUnit": "{{hours}}h",
@@ -52,6 +57,7 @@
       "all": "All Active"
     },
     "sortOptions": {
+      "sla_first": "SLA Urgency First (Overdue)",
       "oldest": "Oldest First (FIFO)",
       "expiry_soonest": "Expiry Soonest (Critical First)",
       "newest": "Newest First",
@@ -70,6 +76,7 @@
     "sortAria": "Sort verification queue",
     "priorityAria": "Filter by priority",
     "needsAttentionBtn": "Needs extra attention",
+    "overdueOnlyBtn": "Overdue SLA",
     "riskHint": "Risk flags are automated hints — check packaging, batch and expiry as usual.",
     "loadErrorMsg": "The verification queue could not be loaded",
     "tryAgain": "Try again",
@@ -89,6 +96,14 @@
     "unclaimed": "Unclaimed",
     "inspectReview": "Inspect & Review",
     "pagination": "Showing page {{page}} of {{totalPages}} ({{total}} donations)"
+  },
+  "sla": {
+    "overdue": "Overdue by {{hours}}h",
+    "dueSoon": "Due in {{hours}}h",
+    "onTrack": "{{hours}}h left",
+    "paused": "Clock paused (awaiting donor)",
+    "resolved": "Reviewed",
+    "tooltip": "Review target: {{targetHours}}h active time (visibility only)"
   },
   "detail": {
     "pageTitle": "Verification Review",

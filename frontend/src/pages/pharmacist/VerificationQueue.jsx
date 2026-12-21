@@ -24,13 +24,14 @@ import Skeleton from '../../components/ui/Skeleton';
 import PriorityChip from '../../components/common/PriorityChip';
 import ExpiryCountdown from '../../components/common/ExpiryCountdown';
 import StatusBadge from '../../components/common/StatusBadge';
+import SlaBadge from '../../components/verification/SlaBadge';
 import RiskBadge from '../../components/risk/RiskBadge';
 import SearchAssistChip from '../../components/ui/SearchAssistChip';
 import { ReviewQueueArtwork } from '../../components/illustrations/EditorialArtwork';
 import { usePageMeta } from '../../hooks/usePageMeta';
 
 const TAB_IDS = ['awaiting', 'mine', 'needs_info', 'all'];
-const SORT_VALUES = ['oldest', 'expiry_soonest', 'newest', 'risk_first'];
+const SORT_VALUES = ['sla_first', 'oldest', 'expiry_soonest', 'newest', 'risk_first'];
 const PRIORITY_OPTIONS = [
   { value: '', key: 'all' },
   { value: 'critical', key: 'critical' },
@@ -50,20 +51,21 @@ export default function VerificationQueue() {
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'awaiting');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [sortBy, setSortBy] = useState('oldest');
+  const [sortBy, setSortBy] = useState(searchParams.get('sort') || 'oldest');
   const [priorityFilter, setPriorityFilter] = useState('');
   const [riskFilter, setRiskFilter] = useState(searchParams.get('risk') === 'flagged' ? 'flagged' : 'all');
+  const [slaFilter, setSlaFilter] = useState(searchParams.get('sla') || 'all');
   const [page, setPage] = useState(1);
 
   const [queue, setQueue] = useState([]);
-  const [counts, setCounts] = useState({ awaiting: 0, mine: 0, needs_info: 0, all: 0, flagged: 0 });
+  const [counts, setCounts] = useState({ awaiting: 0, mine: 0, needs_info: 0, all: 0, flagged: 0, overdue: 0 });
   const [pagination, setPagination] = useState({ totalPages: 1, total: 0 });
   const [searchAssist, setSearchAssist] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const isUnfilteredQueue =
-    activeTab === 'awaiting' && !search && !debouncedSearch && !priorityFilter && riskFilter !== 'flagged';
+    activeTab === 'awaiting' && !search && !debouncedSearch && !priorityFilter && riskFilter !== 'flagged' && slaFilter === 'all';
 
   // Debounce search
   useEffect(() => {
@@ -86,6 +88,7 @@ export default function VerificationQueue() {
           tab: activeTab,
           priority: priorityFilter || undefined,
           risk: riskFilter !== 'all' ? riskFilter : undefined,
+          sla: slaFilter !== 'all' ? slaFilter : undefined,
           search: debouncedSearch || undefined,
           sort: sortBy,
           page,
@@ -110,7 +113,7 @@ export default function VerificationQueue() {
     return () => {
       active = false;
     };
-  }, [activeTab, debouncedSearch, sortBy, priorityFilter, riskFilter, page, refreshKey]);
+  }, [activeTab, debouncedSearch, sortBy, priorityFilter, riskFilter, slaFilter, page, refreshKey]);
 
   return (
     <div className="space-y-6">
@@ -215,25 +218,46 @@ export default function VerificationQueue() {
         </div>
 
         <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            aria-pressed={riskFilter === 'flagged'}
-            onClick={() => {
-              setRiskFilter((prev) => (prev === 'flagged' ? 'all' : 'flagged'));
-              setPage(1);
-            }}
-            className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-medium inline-flex items-center gap-2 transition-colors ${
-              riskFilter === 'flagged'
-                ? 'bg-amber-50 border-amber-300 text-amber-900'
-                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-            }`}
-          >
-            <ShieldAlert size={14} className="text-amber-700" aria-hidden="true" />
-            <span>{t('queue.needsAttentionBtn')}</span>
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900">
-              {counts.flagged ?? 0}
-            </span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              aria-pressed={riskFilter === 'flagged'}
+              onClick={() => {
+                setRiskFilter((prev) => (prev === 'flagged' ? 'all' : 'flagged'));
+                setPage(1);
+              }}
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-medium inline-flex items-center gap-2 transition-colors ${
+                riskFilter === 'flagged'
+                  ? 'bg-amber-50 border-amber-300 text-amber-900'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <ShieldAlert size={14} className="text-amber-700" aria-hidden="true" />
+              <span>{t('queue.needsAttentionBtn')}</span>
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900">
+                {counts.flagged ?? 0}
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={slaFilter === 'overdue'}
+              onClick={() => {
+                setSlaFilter((prev) => (prev === 'overdue' ? 'all' : 'overdue'));
+                setPage(1);
+              }}
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-medium inline-flex items-center gap-2 transition-colors ${
+                slaFilter === 'overdue'
+                  ? 'bg-rose-50 border-rose-300 text-rose-900'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <Clock size={14} className="text-rose-700" aria-hidden="true" />
+              <span>{t('queue.overdueOnlyBtn')}</span>
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-900">
+                {counts.overdue ?? 0}
+              </span>
+            </button>
+          </div>
           <span className="text-[11px] text-slate-500">
             {t('queue.riskHint')}
           </span>
@@ -275,6 +299,7 @@ export default function VerificationQueue() {
               setSearch('');
               setPriorityFilter('');
               setRiskFilter('all');
+              setSlaFilter('all');
               setActiveTab('awaiting');
               setPage(1);
               setRefreshKey(key => key + 1);
@@ -284,10 +309,7 @@ export default function VerificationQueue() {
       ) : (
         <div className="space-y-3">
           {queue.map((card) => {
-            // Waiting time color rules (amber > 24h, rose > 48h)
             const waitingHours = card.waitingHours || 0;
-            const isWaitingCritical = waitingHours >= 48;
-            const isWaitingWarning = waitingHours >= 24 && waitingHours < 48;
 
             return (
               <Card
@@ -302,20 +324,7 @@ export default function VerificationQueue() {
                     </span>
                     <StatusBadge status={card.status} size="sm" />
                     <RiskBadge level={card.risk?.level} compact />
-
-                    {/* Waiting time pill */}
-                    <span
-                      className={`text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 ${
-                        isWaitingCritical
-                          ? 'bg-rose-100 text-rose-800 border border-rose-200'
-                          : isWaitingWarning
-                          ? 'bg-amber-100 text-amber-800 border border-amber-200'
-                          : 'bg-slate-100 text-slate-600'
-                      }`}
-                    >
-                      <Clock size={11} />
-                      {t('queue.waitingHours', { hours: waitingHours })}
-                    </span>
+                    <SlaBadge sla={card.sla} waitingHours={waitingHours} />
                   </div>
 
                   <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">

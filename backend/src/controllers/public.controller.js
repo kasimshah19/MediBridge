@@ -176,6 +176,10 @@ export const getPublicConfig = asyncHandler(async (_req, res) => {
           minMonths: env.FORECAST_MIN_MONTHS,
           minWeeks: env.FORECAST_MIN_WEEKS,
         },
+        verificationSla: {
+          targetHours: env.VERIFICATION_SLA_HOURS,
+          dueSoonHours: env.VERIFICATION_DUE_SOON_HOURS,
+        },
         ocr: {
           engines: ['device'],
           // Flip only when the Gemini engine is implemented

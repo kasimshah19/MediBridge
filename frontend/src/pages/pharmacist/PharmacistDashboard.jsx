@@ -113,6 +113,34 @@ export default function PharmacistDashboard() {
         <RequestError title={t('dashboard.unableLoadSummary')} message={summaryError} onRetry={retry} />
       )}
 
+      {summary?.overdueInQueue > 0 && (
+        <div className="p-4 rounded-xl border border-[#DC2626]/20 bg-[#FEF2F2] text-[#991B1B] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-white border border-[#DC2626]/20 text-[#DC2626] flex items-center justify-center shrink-0">
+              <Clock size={18} strokeWidth={1.5} />
+            </div>
+            <div>
+              <p className="font-medium text-sm text-[#7F1D1D]">
+                {t('dashboard.overdueCount', { count: summary.overdueInQueue })}
+              </p>
+              <p className="text-xs text-[#991B1B]/90 mt-0.5">
+                {t('dashboard.overdueDesc')}
+              </p>
+            </div>
+          </div>
+
+          <Button
+            size="sm"
+            variant="danger"
+            onClick={() => navigate('/pharmacist/verification?tab=all&sla=overdue&sort=sla_first')}
+            className="self-end sm:self-center shrink-0"
+          >
+            {t('dashboard.reviewOverdueBtn')}
+            <ArrowRight size={14} strokeWidth={1.5} />
+          </Button>
+        </div>
+      )}
+
       {summary?.criticalExpiryInQueue > 0 && (
         <div className="p-4 rounded-xl border border-[#DC2626]/20 bg-[#FEF2F2] text-[#991B1B] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -216,7 +244,11 @@ export default function PharmacistDashboard() {
               ? t('dashboard.hoursUnit', { hours: summary.avgReviewHoursLast30Days })
               : '—'
           }
-          description={t('dashboard.statTurnaroundDesc')}
+          description={
+            Number.isFinite(summary?.withinSlaPctLast30Days)
+              ? t('dashboard.statTurnaroundWithinSla', { pct: summary.withinSlaPctLast30Days })
+              : t('dashboard.statTurnaroundDesc')
+          }
         />
         <Link to="/pharmacist/verification?risk=flagged" className="block">
           <StatCard

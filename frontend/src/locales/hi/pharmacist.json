@@ -30,6 +30,11 @@
     "statRejectedDesc": "गैर-अनुपालक मदें रोकी गईं",
     "statTurnaround": "औसत समय (30 दिन)",
     "statTurnaroundDesc": "सबमिशन से निर्णय तक",
+    "statTurnaroundWithinSla": "{{pct}}% लक्ष्य समय में पूर्ण",
+    "overdueCount_one": "{{count}} दान सत्यापन लक्ष्य समय से अधिक लंबित",
+    "overdueCount_other": "{{count}} दान सत्यापन लक्ष्य समय से अधिक लंबित",
+    "overdueDesc": "लक्ष्य समय केवल दृश्यता बढ़ाते हैं — हर मद का पूर्ण क्लिनिकल निरीक्षण आवश्यक है।",
+    "reviewOverdueBtn": "अतिदेय देखें",
     "statFlagged": "कतार में चिह्नित",
     "statFlaggedDesc": "स्वचालित ध्यान संकेत",
     "hoursUnit": "{{hours}} घंटे",
@@ -52,6 +57,7 @@
       "all": "सभी सक्रिय"
     },
     "sortOptions": {
+      "sla_first": "SLA प्राथमिकता (अतिदेय पहले)",
       "oldest": "सबसे पुराना पहले (FIFO)",
       "expiry_soonest": "शीघ्र समाप्ति पहले (गंभीर पहले)",
       "newest": "नवीनतम पहले",
@@ -70,7 +76,8 @@
     "sortAria": "सत्यापन कतार क्रमबद्ध करें",
     "priorityAria": "प्राथमिकता से फ़िल्टर करें",
     "needsAttentionBtn": "अतिरिक्त ध्यान आवश्यक",
-    "riskHint": "जोखिम संकेत स्वचालित हैं — हमेशा की तरह पैकेजिंग, बैच और समाप्ति तिथि जांचें।",
+    "overdueOnlyBtn": "SLA अतिदेय",
+    "riskHint": "जोखीम संकेत स्वचालित हैं — हमेशा की तरह पैकेजिंग, बैच और समाप्ति तिथि जांचें।",
     "loadErrorMsg": "सत्यापन कतार लोड नहीं हो सकी",
     "tryAgain": "पुनः प्रयास करें",
     "emptyUnfilteredTitle": "समीक्षा के लिए कोई दान प्रतीक्षारत नहीं",
@@ -89,6 +96,14 @@
     "unclaimed": "अदावाकृत",
     "inspectReview": "निरीक्षण व समीक्षा करें",
     "pagination": "पृष्ठ {{page}} / {{totalPages}} ({{total}} दान)"
+  },
+  "sla": {
+    "overdue": "{{hours}} घंटे अतिदेय",
+    "dueSoon": "{{hours}} घंटे शेष",
+    "onTrack": "{{hours}} घंटे शेष",
+    "paused": "घड़ी रुकी (दाता प्रतीक्षा)",
+    "resolved": "समीक्षित",
+    "tooltip": "समीक्षा लक्ष्य: {{targetHours}} घंटे सक्रिय समय (केवल दृश्यता)"
   },
   "detail": {
     "pageTitle": "सत्यापन समीक्षा",

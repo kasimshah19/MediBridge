@@ -22,6 +22,7 @@ import Button from '../../components/ui/Button';
 import Skeleton from '../../components/ui/Skeleton';
 import StatusBadge from '../../components/common/StatusBadge';
 import ClaimBanner from '../../components/verification/ClaimBanner';
+import SlaBadge from '../../components/verification/SlaBadge';
 import ItemReviewCard from '../../components/verification/ItemReviewCard';
 import VerificationPanel from '../../components/verification/VerificationPanel';
 import RiskBadge from '../../components/risk/RiskBadge';
@@ -192,10 +193,7 @@ export default function VerificationDetail() {
             </h1>
             <StatusBadge status={donation.status} size="sm" />
             <RiskBadge level={donation.risk?.level} compact />
-            <span className="text-xs text-slate-500 font-medium flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-full">
-              <Clock size={12} />
-              {t('detail.waitingHours', { hours: donation.waitingHours || 0 })}
-            </span>
+            <SlaBadge sla={donation.sla} waitingHours={donation.waitingHours || 0} />
           </div>
           <p className="text-xs text-slate-500 mt-1">
             {t('detail.submittedBy', {

@@ -14,6 +14,7 @@ import {
   ROLES,
   CUSTODY_EVENT_TYPES,
   RISK_LEVELS,
+  VERIFICATION_SLA_STATES,
 } from '../config/constants.js';
 import env from '../config/env.js';
 import ApiError from '../utils/ApiError.js';
@@ -38,6 +39,14 @@ import {
 } from './expiry.service.js';
 import { nowIST } from '../utils/dates.js';
 import { screenMedicine } from './screening.service.js';
+import {
+  initSlaForDonation,
+  pauseSlaForDonation,
+  resumeSlaForDonation,
+  getVerificationSla,
+  isWithinSla,
+  resolveSlaConfig,
+} from './verificationSla.service.js';
 import {
   buildSmartMedicineQuery,
   getCappedMedicineCandidatePool,
@@ -619,6 +628,12 @@ export const verifyMedicine = async ({
     donation.rejectionReason = 'All medicines were rejected during pharmacist verification';
   }
 
+  if (derivedStatus === DONATION_STATUS.MORE_INFO_REQUESTED) {
+    pauseSlaForDonation(donation, now, 'more_info_requested');
+  } else if (derivedStatus === DONATION_STATUS.UNDER_VERIFICATION && !donation.slaDeadline) {
+    initSlaForDonation(donation, donation.submittedAt || donation.createdAt || now);
+  }
+
   donation.statusHistory.push({
     status: derivedStatus,
     note: `${medicine.name} ${decision.replace(/_/g, ' ')} by pharmacist`,
@@ -797,6 +812,10 @@ export const respondToMoreInfo = async ({
   const derivedStatus = deriveDonationStatus(allItems);
   donation.status = derivedStatus;
 
+  if (derivedStatus === DONATION_STATUS.UNDER_VERIFICATION) {
+    resumeSlaForDonation(donation, now);
+  }
+
   donation.statusHistory.push({
     status: derivedStatus,
     note: `Donor submitted clarification for ${medicine.name}`,
@@ -903,8 +922,21 @@ export const getPharmacistSummary = async (pharmacistId) => {
   // 7. Critical / High Expiry Items in Queue (items with status pending in active donations with daysLeft <= 90)
   const pendingDonations = (await Donation.find({
     status: DONATION_STATUS.UNDER_VERIFICATION,
-  }).select('_id')) || [];
+  }).select('_id submittedAt createdAt slaDeadline slaPausedMs slaPauseLog status')) || [];
   const pendingDonationIds = Array.isArray(pendingDonations) ? pendingDonations.map((d) => d._id) : [];
+
+  let overdueInQueue = 0;
+  let dueSoonInQueue = 0;
+  if (Array.isArray(pendingDonations)) {
+    for (const pendingDon of pendingDonations) {
+      const slaInfo = getVerificationSla(pendingDon, now);
+      if (slaInfo.state === VERIFICATION_SLA_STATES.OVERDUE) {
+        overdueInQueue++;
+      } else if (slaInfo.state === VERIFICATION_SLA_STATES.DUE_SOON) {
+        dueSoonInQueue++;
+      }
+    }
+  }
 
   const pendingMedicines = (await Medicine.find({
     donationId: { $in: pendingDonationIds },
@@ -927,11 +959,13 @@ export const getPharmacistSummary = async (pharmacistId) => {
     pharmacistId,
     verifiedAt: { $gte: thirtyDaysAgo },
   })
-    .populate('donationId', 'submittedAt')
+    .populate('donationId', 'submittedAt createdAt slaPausedMs slaPauseLog slaDeadline status')
     .select('verifiedAt donationId')) || [];
 
   let avgReviewHoursLast30Days = null;
+  let withinSlaPctLast30Days = null;
   const validDurations = [];
+  let withinSlaCount = 0;
 
   if (Array.isArray(recentVerifications)) {
     for (const v of recentVerifications) {
@@ -939,6 +973,10 @@ export const getPharmacistSummary = async (pharmacistId) => {
         const diffMs = new Date(v.verifiedAt).getTime() - new Date(v.donationId.submittedAt).getTime();
         if (diffMs >= 0) {
           validDurations.push(diffMs / 3600000);
+          const slaCheck = isWithinSla(v.donationId, v.verifiedAt);
+          if (slaCheck.withinSla === true) {
+            withinSlaCount++;
+          }
         }
       }
     }
@@ -947,6 +985,7 @@ export const getPharmacistSummary = async (pharmacistId) => {
   if (validDurations.length > 0) {
     const sum = validDurations.reduce((acc, h) => acc + h, 0);
     avgReviewHoursLast30Days = Math.round((sum / validDurations.length) * 10) / 10;
+    withinSlaPctLast30Days = Math.round((withinSlaCount / validDurations.length) * 100);
   }
 
   // Active claims held by me
@@ -985,8 +1024,11 @@ export const getPharmacistSummary = async (pharmacistId) => {
     approvedByMe: approvedByMeCount,
     rejectedByMe: rejectedByMeCount,
     criticalExpiryInQueue,
+    overdueInQueue,
+    dueSoonInQueue,
     flaggedInQueue,
     avgReviewHoursLast30Days,
+    withinSlaPctLast30Days,
     activeClaims: activeClaimsFormatted,
   };
 };
@@ -999,6 +1041,7 @@ export const getVerificationQueue = async ({
   tab = 'awaiting',
   priority = null,
   risk = 'all',
+  sla = 'all',
   search = '',
   sort = 'oldest',
   page = 1,
@@ -1081,8 +1124,13 @@ export const getVerificationQueue = async ({
     baseQuery['riskAssessment.level'] = { $in: [RISK_LEVELS.MEDIUM, RISK_LEVELS.HIGH] };
   }
 
+  const { slaHours, dueSoonHours } = resolveSlaConfig();
+  const targetMs = slaHours * 3600000;
+  const dueSoonCutoff = new Date(now.getTime() + dueSoonHours * 3600000);
+  const legacyOverdueSubmittedCutoff = new Date(now.getTime() - targetMs);
+
   // Count tabs for badge counts
-  const [awaitingCount, mineCount, needsInfoCount, allCount, flaggedCount] = await Promise.all([
+  const [awaitingCount, mineCount, needsInfoCount, allCount, flaggedCount, overdueCount] = await Promise.all([
     Donation.countDocuments({
       status: DONATION_STATUS.UNDER_VERIFICATION,
       $or: [
@@ -1110,6 +1158,13 @@ export const getVerificationQueue = async ({
       },
       'riskAssessment.level': { $in: [RISK_LEVELS.MEDIUM, RISK_LEVELS.HIGH] },
     }),
+    Donation.countDocuments({
+      status: DONATION_STATUS.UNDER_VERIFICATION,
+      $or: [
+        { slaDeadline: { $lte: now } },
+        { slaDeadline: null, submittedAt: { $lte: legacyOverdueSubmittedCutoff } },
+      ],
+    }),
   ]);
 
   // Exact Asia/Kolkata calendar-day cutoffs matching calculatePriority() (30/90/180 days)
@@ -1126,6 +1181,8 @@ export const getVerificationQueue = async ({
     sortCriteria = { riskScore: -1, sortSubmittedAt: 1, _id: 1 };
   } else if (sort === 'expiry_soonest') {
     sortCriteria = { earliestExpiryDate: 1, sortSubmittedAt: 1, _id: 1 };
+  } else if (sort === 'sla_first') {
+    sortCriteria = { slaSortRank: 1, computedSlaDeadline: 1, sortSubmittedAt: 1, _id: 1 };
   }
 
   const pipeline = [
@@ -1184,12 +1241,74 @@ export const getVerificationQueue = async ({
             default: 'normal',
           },
         },
+        hasOpenSlaPause: {
+          $gt: [
+            {
+              $size: {
+                $filter: {
+                  input: { $ifNull: ['$slaPauseLog', []] },
+                  as: 'p',
+                  cond: { $not: [{ $ifNull: ['$$p.resumedAt', false] }] },
+                },
+              },
+            },
+            0,
+          ],
+        },
+        computedSlaDeadline: {
+          $ifNull: [
+            '$slaDeadline',
+            {
+              $add: [
+                '$sortSubmittedAt',
+                { $add: [targetMs, { $ifNull: ['$slaPausedMs', 0] }] },
+              ],
+            },
+          ],
+        },
+      },
+    },
+    {
+      $addFields: {
+        isSlaPaused: {
+          $or: [
+            { $eq: ['$status', DONATION_STATUS.MORE_INFO_REQUIRED] },
+            '$hasOpenSlaPause',
+          ],
+        },
+      },
+    },
+    {
+      $addFields: {
+        slaSortRank: { $cond: ['$isSlaPaused', 1, 0] },
+        effectiveSlaState: {
+          $cond: [
+            '$isSlaPaused',
+            VERIFICATION_SLA_STATES.PAUSED,
+            {
+              $cond: [
+                { $lte: ['$computedSlaDeadline', now] },
+                VERIFICATION_SLA_STATES.OVERDUE,
+                {
+                  $cond: [
+                    { $lte: ['$computedSlaDeadline', dueSoonCutoff] },
+                    VERIFICATION_SLA_STATES.DUE_SOON,
+                    VERIFICATION_SLA_STATES.ON_TRACK,
+                  ],
+                },
+              ],
+            },
+          ],
+        },
       },
     },
   ];
 
   if (priority && priority !== 'all') {
     pipeline.push({ $match: { effectivePriority: priority } });
+  }
+  if (sla && sla !== 'all') {
+    pipeline.push({ $match: { effectiveSlaState: sla } });
   }
 
   pipeline.push({
@@ -1226,6 +1345,10 @@ export const getVerificationQueue = async ({
             pickupAddress: { city: '$pickupAddress.city' },
             status: 1,
             review: 1,
+            slaPauseLog: 1,
+            slaPausedMs: 1,
+            slaDeadline: 1,
+            slaEscalations: 1,
             riskAssessment: {
               level: '$riskAssessment.level',
             },
@@ -1306,6 +1429,7 @@ export const getVerificationQueue = async ({
       donationCode: donation.donationCode,
       submittedAt: donation.submittedAt,
       waitingHours,
+      sla: getVerificationSla(donation, now),
       donor: {
         firstName: donorFirstName,
         city: donorCity,
@@ -1337,6 +1461,7 @@ export const getVerificationQueue = async ({
       needs_info: needsInfoCount,
       all: allCount,
       flagged: flaggedCount,
+      overdue: overdueCount,
     },
     searchAssist,
   };
@@ -1524,6 +1649,7 @@ export const getVerificationDonationDetail = async ({ donationId, pharmacistId }
       status: donation.status,
       submittedAt: donation.submittedAt,
       waitingHours,
+      sla: getVerificationSla(donation, now),
       declarations: donation.declarations,
       notes: donation.notes,
       donor: {

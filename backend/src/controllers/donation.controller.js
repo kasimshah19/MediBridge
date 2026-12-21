@@ -35,6 +35,7 @@ import {
 import { recordEvent, isDbConnected } from '../services/custody.service.js';
 import { generateLabelsPdf } from '../services/pdf.service.js';
 import { assessAndSaveDonationRisk } from '../services/risk.service.js';
+import { initSlaForDonation } from '../services/verificationSla.service.js';
 import { sanitizePublicOrganizationSummary } from '../services/rating.service.js';
 import { stripRiskAndHashFields } from '../utils/phash.js';
 import { checkDonorDuplicates } from '../services/duplicateWarning.service.js';
@@ -1195,6 +1196,7 @@ export const submitDonation = async (req, res, next) => {
     } else {
       donation.status = DONATION_STATUS.UNDER_VERIFICATION;
       donation.rejectionReason = null;
+      initSlaForDonation(donation, donation.submittedAt);
       donation.statusHistory.push({
         status: DONATION_STATUS.UNDER_VERIFICATION,
         note: `${passedCount} of ${medicines.length} items passed automated screening and queued for pharmacist verification`,
