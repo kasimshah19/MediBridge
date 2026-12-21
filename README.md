@@ -30,6 +30,277 @@ MediBridge connects donors, pharmacists, and NGOs on a trusted platform to ensur
 
 ---
 
+## Screenshots
+
+> Screenshots use a demonstration dataset on a test database; no real user data.
+
+Browse the complete inventory and route index in [`screenshots/SCREENSHOT_INDEX.md`](screenshots/SCREENSHOT_INDEX.md) and [`screenshots/PAGE_INVENTORY.md`](screenshots/PAGE_INVENTORY.md).
+
+### Key Highlights
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="screenshots/public/01-landing.png" width="420" alt="Landing page"><br>
+      <sub><b>Public Landing Page</b> — Hero overview, safety gate workflow & live impact</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="screenshots/donor/01-dashboard.png" width="420" alt="Donor dashboard"><br>
+      <sub><b>Donor Dashboard</b> — Submission KPIs, quick actions & expiry suggestions</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="screenshots/donor/02-donate-step-1.png" width="420" alt="Donate wizard step 1"><br>
+      <sub><b>Donate Wizard (Step 1)</b> — Normalized medicine search, category chip & OCR scan</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="screenshots/pharmacist/04-verification-assist.png" width="420" alt="Pharmacist verification assist panel"><br>
+      <sub><b>Pharmacist Verification & Assist</b> — 6-point checklist + photo-vs-form comparison</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="screenshots/ngo/06-find-medicines.png" width="420" alt="NGO find medicines map"><br>
+      <sub><b>NGO Find Medicines Map</b> — Privacy-preserving Leaflet geo-search & ranking</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="screenshots/donor/17-handover-qr.png" width="420" alt="Donor handover QR code"><br>
+      <sub><b>Single-Use Handover QR</b> — HMAC pass & confirmed pickup schedule</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="screenshots/admin/02-analytics.png" width="420" alt="Admin analytics dashboard"><br>
+      <sub><b>Admin Platform Analytics</b> — Real-time verification, wastage & handover metrics</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="screenshots/mobile/03-donor-dashboard.png" width="220" alt="Mobile donor dashboard"><br>
+      <sub><b>Mobile Responsive View (390×844)</b> — Drawer navigation & touch-ready layout</sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><h3>Public Pages (11 screenshots)</h3></summary>
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/public/01-landing.png" width="320" alt="Public landing page"><br><sub><code>/</code> — Landing Home</sub></td>
+    <td align="center"><img src="screenshots/public/02-for-ngos.png" width="320" alt="For NGOs page"><br><sub><code>/for-ngos</code> — For NGOs & Clinics</sub></td>
+    <td align="center"><img src="screenshots/public/03-about.png" width="320" alt="About MediBridge page"><br><sub><code>/about</code> — About & Compliance</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/public/04-terms.png" width="320" alt="Terms of Service page"><br><sub><code>/terms</code> — Terms of Service</sub></td>
+    <td align="center"><img src="screenshots/public/05-privacy.png" width="320" alt="Privacy Policy page"><br><sub><code>/privacy</code> — Privacy Policy</sub></td>
+    <td align="center"><img src="screenshots/public/06-impact.png" width="320" alt="Public platform impact page"><br><sub><code>/impact</code> — Public Live Impact</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/public/07-disposal.png" width="320" alt="Safe medicine disposal map"><br><sub><code>/disposal</code> — Safe Disposal Map</sub></td>
+    <td align="center"><img src="screenshots/public/08-verify-lookup.png" width="320" alt="QR verify lookup page"><br><sub><code>/verify</code> — Passport Lookup</sub></td>
+    <td align="center"><img src="screenshots/public/09-verify-passport.png" width="320" alt="Verified medicine QR passport"><br><sub><code>/verify/:medicineId</code> — SHA-256 Custody Passport</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/public/10-unauthorized.png" width="320" alt="Unauthorized 403 page"><br><sub><code>/unauthorized</code> — Access Guard</sub></td>
+    <td align="center"><img src="screenshots/public/11-not-found.png" width="320" alt="404 Not Found page"><br><sub><code>*</code> — Global 404 Page</sub></td>
+    <td></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><h3>Authentication & Account Profile (11 screenshots)</h3></summary>
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/auth/01-login.png" width="320" alt="Login page"><br><sub><code>/login</code> — Sign In & Remember Me</sub></td>
+    <td align="center"><img src="screenshots/auth/02-register-donor.png" width="320" alt="Register donor account"><br><sub><code>/register</code> — Donor Registration</sub></td>
+    <td align="center"><img src="screenshots/auth/03-register-pharmacist.png" width="320" alt="Register pharmacist account"><br><sub><code>/register</code> — Pharmacist License Form</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/auth/04-forgot-password.png" width="320" alt="Forgot password page"><br><sub><code>/forgot-password</code> — Password Reset Request</sub></td>
+    <td align="center"><img src="screenshots/auth/05-reset-password.png" width="320" alt="Reset password page"><br><sub><code>/reset-password/:token</code> — Set New Password</sub></td>
+    <td align="center"><img src="screenshots/auth/06-approval-pending.png" width="320" alt="Approval pending gate"><br><sub><code>/approval-pending</code> — Pharmacist Hold Gate</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/auth/07-profile-details.png" width="320" alt="Profile details tab"><br><sub><code>/profile</code> — Account Details</sub></td>
+    <td align="center"><img src="screenshots/auth/08-profile-security.png" width="320" alt="Profile security tab"><br><sub><code>/profile?tab=security</code> — Password & Security</sub></td>
+    <td align="center"><img src="screenshots/auth/09-profile-activity.png" width="320" alt="Profile activity tab"><br><sub><code>/profile?tab=activity</code> — Activity Timeline</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/auth/10-profile-notifications.png" width="320" alt="Profile notifications settings"><br><sub><code>/profile?tab=notifications</code> — Push & Digest Settings</sub></td>
+    <td align="center"><img src="screenshots/auth/11-notifications.png" width="320" alt="Notifications inbox"><br><sub><code>/notifications</code> — Notifications Feed</sub></td>
+    <td></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><h3>Donor Portal & Donation Wizard (19 screenshots)</h3></summary>
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/donor/01-dashboard.png" width="320" alt="Donor dashboard"><br><sub><code>/donor/dashboard</code> — Donor Home</sub></td>
+    <td align="center"><img src="screenshots/donor/02-donate-step-1.png" width="320" alt="Donate step 1"><br><sub><code>/donor/donate</code> — Step 1 Medicines</sub></td>
+    <td align="center"><img src="screenshots/donor/03-donate-ocr-scan.png" width="320" alt="On-device OCR scan panel"><br><sub>Step 1 — On-Device Tesseract OCR</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/donor/04-donate-step-2-photos.png" width="320" alt="Donate step 2 photos"><br><sub>Step 2 — Packaging Photo Upload</sub></td>
+    <td align="center"><img src="screenshots/donor/05-donate-step-3-location.png" width="320" alt="Donate step 3 pickup location"><br><sub>Step 3 — Pickup Address & Map</sub></td>
+    <td align="center"><img src="screenshots/donor/06-donate-step-4-review.png" width="320" alt="Donate step 4 review"><br><sub>Step 4 — Review & Safety Declarations</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/donor/07-donate-resume-draft.png" width="320" alt="Resume saved draft"><br><sub><code>/donor/donate/:id</code> — Resume Draft</sub></td>
+    <td align="center"><img src="screenshots/donor/08-my-donations.png" width="320" alt="My donations list"><br><sub><code>/donor/donations</code> — My Donations</sub></td>
+    <td align="center"><img src="screenshots/donor/09-my-donations-empty.png" width="320" alt="My donations empty search state"><br><sub><code>/donor/donations</code> — Empty Filter State</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/donor/10-donation-detail-screening.png" width="320" alt="Donation detail with screening result"><br><sub><code>/donor/donations/:id</code> — Screening Feedback</sub></td>
+    <td align="center"><img src="screenshots/donor/11-offer-medicines-drawer.png" width="320" alt="Offer medicines drawer"><br><sub>Donation Detail — Offer to Nearby NGO</sub></td>
+    <td align="center"><img src="screenshots/donor/12-help-assistant.png" width="320" alt="Rule-based help assistant"><br><sub>Help Widget — Deterministic FAQ Guide</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/donor/13-expiry-tracker.png" width="320" alt="Donor expiry tracker"><br><sub><code>/donor/expiry</code> — Expiry Priorities</sub></td>
+    <td align="center"><img src="screenshots/donor/14-nearby-ngos.png" width="320" alt="Nearby verified NGOs"><br><sub><code>/donor/nearby</code> — Nearby Clinics Map</sub></td>
+    <td align="center"><img src="screenshots/donor/15-matches.png" width="320" alt="Donor matches and claims"><br><sub><code>/donor/matches</code> — Claim Proposals</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/donor/16-handovers.png" width="320" alt="Donor handovers list"><br><sub><code>/donor/handovers</code> — Handovers List</sub></td>
+    <td align="center"><img src="screenshots/donor/17-handover-qr.png" width="320" alt="Donor handover QR pass"><br><sub><code>/donor/handovers/:id</code> — Live QR Pass</sub></td>
+    <td align="center"><img src="screenshots/donor/18-handover-completed-rating.png" width="320" alt="Completed handover with receipt and rating"><br><sub>Completed Handover, Receipt & Rating</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/donor/19-report-problem-modal.png" width="320" alt="Report problem modal"><br><sub>Modal — Submit Safety Report</sub></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><h3>Pharmacist Verification Portal (6 screenshots)</h3></summary>
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/pharmacist/01-dashboard.png" width="320" alt="Pharmacist dashboard"><br><sub><code>/pharmacist/dashboard</code> — Pharmacist Home</sub></td>
+    <td align="center"><img src="screenshots/pharmacist/02-verification-queue.png" width="320" alt="Verification FIFO queue"><br><sub><code>/pharmacist/verification</code> — Pending Queue</sub></td>
+    <td align="center"><img src="screenshots/pharmacist/03-verification-detail.png" width="320" alt="Pharmacist verification detail"><br><sub><code>/pharmacist/verification/:id</code> — 6-Point Checklist</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/pharmacist/04-verification-assist.png" width="320" alt="Pharmacist assist panel"><br><sub>Assist Panel — Photo vs Form Check</sub></td>
+    <td align="center"><img src="screenshots/pharmacist/05-history.png" width="320" alt="Pharmacist verification history"><br><sub><code>/pharmacist/history</code> — Decision Log</sub></td>
+    <td align="center"><img src="screenshots/pharmacist/06-expiry.png" width="320" alt="Pharmacist expiry oversight"><br><sub><code>/pharmacist/expiry</code> — Expiry Watchlist</sub></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><h3>NGO / Clinic Operations & Onboarding (13 screenshots)</h3></summary>
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/ngo/01-dashboard.png" width="320" alt="NGO dashboard"><br><sub><code>/ngo/dashboard</code> — Clinic Dashboard</sub></td>
+    <td align="center"><img src="screenshots/ngo/02-onboarding-step1.png" width="320" alt="NGO onboarding step 1"><br><sub><code>/ngo/onboarding</code> — Step 1 Details</sub></td>
+    <td align="center"><img src="screenshots/ngo/03-onboarding-step2-map.png" width="320" alt="NGO onboarding step 2 map"><br><sub>Onboarding — Step 2 Facility Pin</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/ngo/04-onboarding-step3-docs.png" width="320" alt="NGO onboarding step 3 documents"><br><sub>Onboarding — Step 3 Documents</sub></td>
+    <td align="center"><img src="screenshots/ngo/05-onboarding-step4-review.png" width="320" alt="NGO onboarding step 4 review"><br><sub>Onboarding — Step 4 Review & Submit</sub></td>
+    <td align="center"><img src="screenshots/ngo/06-find-medicines.png" width="320" alt="NGO find medicines map"><br><sub><code>/ngo/find</code> — Geo Find Medicines</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/ngo/07-requirements.png" width="320" alt="NGO requirements list"><br><sub><code>/ngo/requirements</code> — Clinic Needs</sub></td>
+    <td align="center"><img src="screenshots/ngo/08-forecast.png" width="320" alt="NGO demand forecast"><br><sub><code>/ngo/forecast</code> — Demand Forecast</sub></td>
+    <td align="center"><img src="screenshots/ngo/09-matches.png" width="320" alt="NGO matches and claims"><br><sub><code>/ngo/matches</code> — Matches & Claims</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/ngo/10-handovers.png" width="320" alt="NGO handovers list"><br><sub><code>/ngo/handovers</code> — NGO Handovers</sub></td>
+    <td align="center"><img src="screenshots/ngo/11-handover-scan.png" width="320" alt="NGO QR handover scan"><br><sub><code>/ngo/handover/scan</code> — Scan QR Intake</sub></td>
+    <td align="center"><img src="screenshots/ngo/12-handover-detail.png" width="320" alt="NGO handover detail"><br><sub><code>/ngo/handovers/:id</code> — Pickup & Receipt</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/ngo/13-inventory.png" width="320" alt="NGO FEFO inventory"><br><sub><code>/ngo/inventory</code> — Clinic FEFO Inventory</sub></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><h3>Admin Oversight, Analytics & Governance (21 screenshots)</h3></summary>
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/admin/01-dashboard.png" width="320" alt="Admin dashboard"><br><sub><code>/admin/dashboard</code> — Command Center</sub></td>
+    <td align="center"><img src="screenshots/admin/02-analytics.png" width="320" alt="Admin analytics charts"><br><sub><code>/admin/analytics</code> — Analytics & Geography</sub></td>
+    <td align="center"><img src="screenshots/admin/03-forecast.png" width="320" alt="Admin demand forecast"><br><sub><code>/admin/forecast</code> — Platform Forecast</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/admin/04-risk-list.png" width="320" alt="Admin risk monitor queue"><br><sub><code>/admin/risk</code> — Rule-Based Risk Queue</sub></td>
+    <td align="center"><img src="screenshots/admin/05-risk-similar-photos.png" width="320" alt="Admin similar photos comparison"><br><sub><code>/admin/risk/:id</code> — Side-by-Side Photo Compare</sub></td>
+    <td align="center"><img src="screenshots/admin/06-anomalies.png" width="320" alt="Admin anomaly alerts"><br><sub><code>/admin/anomalies</code> — Statistical Alerts</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/admin/07-safety-reports.png" width="320" alt="Admin safety moderation"><br><sub><code>/admin/safety</code> — Safety & Rating Moderation</sub></td>
+    <td align="center"><img src="screenshots/admin/08-reports.png" width="320" alt="Admin compliance reports"><br><sub><code>/admin/reports</code> — CSV / PDF Exports</sub></td>
+    <td align="center"><img src="screenshots/admin/09-users.png" width="320" alt="Admin users directory"><br><sub><code>/admin/users</code> — Multi-Role Directory</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/admin/10-organizations.png" width="320" alt="Admin organizations verification"><br><sub><code>/admin/organizations</code> — Clinic Approvals</sub></td>
+    <td align="center"><img src="screenshots/admin/11-pharmacists.png" width="320" alt="Admin pharmacist verification"><br><sub><code>/admin/pharmacists</code> — Pharmacist Licenses</sub></td>
+    <td align="center"><img src="screenshots/admin/12-donations.png" width="320" alt="Admin donations monitor"><br><sub><code>/admin/donations</code> — All Donations</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/admin/13-verification-log.png" width="320" alt="Admin verification log"><br><sub><code>/admin/verification</code> — Verification Oversight</sub></td>
+    <td align="center"><img src="screenshots/admin/14-expiry-unmatched.png" width="320" alt="Admin expiry worklist"><br><sub><code>/admin/expiry</code> — Expiring Unmatched Worklist</sub></td>
+    <td align="center"><img src="screenshots/admin/15-matching.png" width="320" alt="Admin matching claims"><br><sub><code>/admin/matching</code> — Claims Oversight</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/admin/16-matching-map.png" width="320" alt="Admin organizations map"><br><sub><code>/admin/matching</code> — Clinic Coverage Map</sub></td>
+    <td align="center"><img src="screenshots/admin/17-handovers-custody.png" width="320" alt="Admin handovers and custody audit"><br><sub><code>/admin/handovers</code> — SHA-256 Custody Audit</sub></td>
+    <td align="center"><img src="screenshots/admin/18-disposal-points.png" width="320" alt="Admin disposal points manager"><br><sub><code>/admin/disposal-points</code> — Take-Back Centers</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/admin/19-inventory.png" width="320" alt="Admin inventory overview"><br><sub><code>/admin/inventory</code> — Clinic Stock Totals</sub></td>
+    <td align="center"><img src="screenshots/admin/20-medicine-names.png" width="320" alt="Admin medicine names manager"><br><sub><code>/admin/names</code> — Name Aliases & Mappings</sub></td>
+    <td align="center"><img src="screenshots/admin/21-audit-log.png" width="320" alt="Admin immutable audit log"><br><sub><code>/admin/audit</code> — Immutable AuditLog</sub></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><h3>Mobile Responsive Views — 390×844 (7 screenshots)</h3></summary>
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/mobile/01-landing.png" width="220" alt="Mobile landing page"><br><sub><code>/</code> — Mobile Landing</sub></td>
+    <td align="center"><img src="screenshots/mobile/02-login.png" width="220" alt="Mobile login screen"><br><sub><code>/login</code> — Mobile Sign In</sub></td>
+    <td align="center"><img src="screenshots/mobile/03-donor-dashboard.png" width="220" alt="Mobile donor dashboard"><br><sub><code>/donor/dashboard</code> — Mobile Dashboard</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/mobile/04-donate-wizard.png" width="220" alt="Mobile donate wizard"><br><sub><code>/donor/donate</code> — Mobile Wizard</sub></td>
+    <td align="center"><img src="screenshots/mobile/05-handover-qr.png" width="220" alt="Mobile handover QR"><br><sub><code>/donor/handovers/:id</code> — Mobile QR Pass</sub></td>
+    <td align="center"><img src="screenshots/mobile/06-verification-detail.png" width="220" alt="Mobile pharmacist verification"><br><sub><code>/pharmacist/verification/:id</code> — Mobile Review</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/mobile/07-ngo-handover-scan.png" width="220" alt="Mobile NGO QR scan"><br><sub><code>/ngo/handover/scan</code> — Mobile QR Scan</sub></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><h3>Multilingual Support — Hindi & Marathi (5 screenshots)</h3></summary>
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/languages/01-landing-hi.png" width="320" alt="Landing page in Hindi"><br><sub><code>/</code> — Hindi (<code>hi</code>)</sub></td>
+    <td align="center"><img src="screenshots/languages/02-landing-mr.png" width="320" alt="Landing page in Marathi"><br><sub><code>/</code> — Marathi (<code>mr</code>)</sub></td>
+    <td align="center"><img src="screenshots/languages/03-disposal-mr.png" width="320" alt="Safe disposal page in Marathi"><br><sub><code>/disposal</code> — Marathi (<code>mr</code>)</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/languages/04-donor-dashboard-hi.png" width="320" alt="Donor dashboard in Hindi"><br><sub><code>/donor/dashboard</code> — Hindi (<code>hi</code>)</sub></td>
+    <td align="center"><img src="screenshots/languages/05-donor-dashboard-mr.png" width="320" alt="Donor dashboard in Marathi"><br><sub><code>/donor/dashboard</code> — Marathi (<code>mr</code>)</sub></td>
+    <td></td>
+  </tr>
+</table>
+</details>
+
+---
+
 ## 🚀 Tech Stack
 
 | Layer       | Technology                                      |

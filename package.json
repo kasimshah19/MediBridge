@@ -14,6 +14,9 @@
     "qa:e2e:matrix": "npm --prefix e2e test",
     "qa:a11y": "npm --prefix e2e test -- specs/accessibility.spec.js --project=chromium",
     "qa:perf": "node e2e/setup/runLighthouse.mjs",
-    "qa:all": "npm run qa:backend && npm run qa:frontend && npm run qa:security && npm run qa:e2e && npm run qa:load"
+    "qa:all": "npm run qa:backend && npm run qa:frontend && npm run qa:security && npm run qa:e2e && npm run qa:load",
+    "shots:seed": "node tools/screenshots/seed.mjs",
+    "shots:capture": "node tools/screenshots/capture.mjs",
+    "shots:check": "node tools/screenshots/check-readme.mjs"
   }
 }
