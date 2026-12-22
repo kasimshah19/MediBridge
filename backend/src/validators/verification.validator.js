@@ -63,6 +63,14 @@ export const queueQuerySchema = z.object({
     emptyToUndefined,
     z.enum(['all', 'overdue', 'due_soon', 'on_track', 'paused']).optional().default('all')
   ),
+  overdue: z.preprocess(
+    (v) => (v === true || v === 'true' ? true : undefined),
+    z.boolean().optional().default(false)
+  ),
+  due_soon: z.preprocess(
+    (v) => (v === true || v === 'true' ? true : undefined),
+    z.boolean().optional().default(false)
+  ),
   search: optionalSearch(60),
   sort: z.preprocess(
     emptyToUndefined,

@@ -17,12 +17,14 @@ export const getSummary = asyncHandler(async (req, res) => {
  */
 export const getQueue = asyncHandler(async (req, res) => {
   const querySource = req.validatedQuery || req.query;
-  const { tab, priority, risk, sla, search, sort, page, limit } = querySource;
+  const { tab, priority, risk, sla, overdue, due_soon, search, sort, page, limit } = querySource;
   const result = await verificationService.getVerificationQueue({
     tab,
     priority,
     risk,
     sla,
+    overdue,
+    due_soon,
     search,
     sort,
     page,

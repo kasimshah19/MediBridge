@@ -151,6 +151,13 @@ services:
         value: "250"
       - key: DIGEST_SEND_HOUR_IST
         value: "8"
+      # Verification SLA & Governance (operational demo defaults; NOT validated clinical thresholds)
+      - key: VERIFICATION_SLA_HOURS
+        value: "24"
+      - key: VERIFICATION_DUE_SOON_HOURS
+        value: "4"
+      - key: APPEAL_WINDOW_DAYS
+        value: "14"
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET

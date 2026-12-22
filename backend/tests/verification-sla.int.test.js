@@ -174,14 +174,31 @@ describe('Verification SLA Integration Tests', () => {
     expect(detailResumed.body.data.sla.deadlineAt).not.toBeNull();
     expect(detailResumed.body.data.items[0].sla.state).toBe('overdue');
 
-    // 6. Pharmacist summary returns null withinSlaPctLast30Days below sample=5
+    // 6. Pharmacist summary returns null withinSlaPctLast30Days below sample=5 and exposes overdueCount/dueSoonCount
     const sumRes = await request(app)
       .get('/api/verification/summary')
       .set('Authorization', `Bearer ${pharmToken}`);
     expect(sumRes.status).toBe(200);
     expect(sumRes.body.data.slaComplianceSampleSize).toBe(0);
     expect(sumRes.body.data.withinSlaPctLast30Days).toBeNull();
+    expect(sumRes.body.data.slaComplianceLast30Days).toBeNull();
     expect(sumRes.body.data.overdueInQueue).toBe(1);
+    expect(sumRes.body.data.overdueCount).toBe(1);
+    expect(sumRes.body.data.dueSoonCount).toBe(0);
+
+    // 7. Boolean query params overdue=true and due_soon=true filter queue cleanly
+    const overdueFlagRes = await request(app)
+      .get('/api/verification/queue?overdue=true&tab=all')
+      .set('Authorization', `Bearer ${pharmToken}`);
+    expect(overdueFlagRes.status).toBe(200);
+    expect(overdueFlagRes.body.data.pagination.total).toBe(1);
+    expect(overdueFlagRes.body.data.queue[0].donationCode).toBe('DON-SLA-11');
+
+    const dueSoonFlagRes = await request(app)
+      .get('/api/verification/queue?due_soon=true&tab=all')
+      .set('Authorization', `Bearer ${pharmToken}`);
+    expect(dueSoonFlagRes.status).toBe(200);
+    expect(dueSoonFlagRes.body.data.pagination.total).toBe(0);
   });
 
   test('Public config exposes verificationSla targetHours and dueSoonHours', async () => {

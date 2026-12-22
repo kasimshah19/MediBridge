@@ -1083,9 +1083,12 @@ export const getPharmacistSummary = async (pharmacistId) => {
     criticalExpiryInQueue,
     overdueInQueue,
     dueSoonInQueue,
+    overdueCount: overdueInQueue,
+    dueSoonCount: dueSoonInQueue,
     flaggedInQueue,
     avgReviewHoursLast30Days,
     withinSlaPctLast30Days,
+    slaComplianceLast30Days: withinSlaPctLast30Days,
     slaComplianceSampleSize: completedDecisionsCount,
     slaComplianceMinSample,
     activeClaims: activeClaimsFormatted,
@@ -1101,12 +1104,22 @@ export const getVerificationQueue = async ({
   priority = null,
   risk = 'all',
   sla = 'all',
+  overdue = false,
+  due_soon = false,
   search = '',
   sort = 'oldest',
   page = 1,
   limit = 10,
   pharmacistId,
 }) => {
+  const effectiveSla =
+    sla && sla !== 'all'
+      ? sla
+      : overdue === true || overdue === 'true'
+      ? VERIFICATION_SLA_STATES.OVERDUE
+      : due_soon === true || due_soon === 'true'
+      ? VERIFICATION_SLA_STATES.DUE_SOON
+      : 'all';
   const now = new Date();
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 10));
@@ -1366,8 +1379,8 @@ export const getVerificationQueue = async ({
   if (priority && priority !== 'all') {
     pipeline.push({ $match: { effectivePriority: priority } });
   }
-  if (sla && sla !== 'all') {
-    pipeline.push({ $match: { effectiveSlaState: sla } });
+  if (effectiveSla && effectiveSla !== 'all') {
+    pipeline.push({ $match: { effectiveSlaState: effectiveSla } });
   }
 
   pipeline.push({
