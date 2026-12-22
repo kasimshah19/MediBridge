@@ -23,8 +23,10 @@ import {
 let replSet;
 let pharmacist;
 let donor;
+let admin;
 let pharmToken;
 let donorToken;
+let adminToken;
 
 beforeAll(async () => {
   replSet = await MongoMemoryReplSet.create({
@@ -59,8 +61,19 @@ beforeAll(async () => {
     approvalStatus: APPROVAL_STATUS.APPROVED,
   });
 
+  admin = await User.create({
+    name: 'SLA Admin',
+    firstName: 'SlaAdmin',
+    email: 'sla.admin@test.com',
+    phone: '9876500009',
+    passwordHash: hash,
+    role: ROLES.ADMIN,
+    approvalStatus: APPROVAL_STATUS.APPROVED,
+  });
+
   pharmToken = jwt.sign({ id: pharmacist._id, role: ROLES.PHARMACIST }, env.JWT_SECRET, { expiresIn: '1h' });
   donorToken = jwt.sign({ id: donor._id, role: ROLES.DONOR }, env.JWT_SECRET, { expiresIn: '1h' });
+  adminToken = jwt.sign({ id: admin._id, role: ROLES.ADMIN }, env.JWT_SECRET, { expiresIn: '1h' });
 });
 
 afterAll(async () => {
@@ -201,12 +214,19 @@ describe('Verification SLA Integration Tests', () => {
     expect(dueSoonFlagRes.body.data.pagination.total).toBe(0);
   });
 
-  test('Public config exposes verificationSla targetHours and dueSoonHours', async () => {
+  test('Public config exposes verificationSla targetHours and dueSoonHours, and admin is blocked (403) from clinical verification decisions', async () => {
     const res = await request(app).get('/api/public/config');
     expect(res.status).toBe(200);
     expect(res.body.data.verificationSla).toEqual({
       targetHours: expect.any(Number),
       dueSoonHours: expect.any(Number),
     });
+
+    const fakeMedId = new mongoose.Types.ObjectId();
+    const adminDecideRes = await request(app)
+      .post(`/api/verification/items/${fakeMedId}/decision`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ decision: 'approved' });
+    expect(adminDecideRes.status).toBe(403);
   });
 });

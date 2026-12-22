@@ -41,15 +41,25 @@
 ### Escalation Sweep (`backend/src/jobs/verificationSla.job.js`)
 - Executes via `hourly.service.js` and `POST /api/internal/jobs/verification-sla` (`x-cron-secret`) protected by an atomic `JobRun` lock (`verification_sla_escalation`).
 - Uses atomic `findOneAndUpdate` stamps (`slaEscalations.dueSoonNotifiedAt`, `slaEscalations.overdueNotifiedAt`) so repeated runs are strictly idempotent.
-- Emits **one grouped notification** per run to active admins and one reminder to any active claim holder — with **zero donor PII** (no email, phone, street address, or coordinates) and **zero status changes**.
+- Emits **one grouped notification** per run to active admins (deduplicated via `Notification.dedupKey`) and one reminder to any active claim holder — with **zero donor PII** (no email, phone, street address, or coordinates) and **zero status changes**.
+
+### Claim Lock (`review.claimExpiresAt`) vs. SLA Clock (`slaDeadline`)
+- **Claim Lock (60 min TTL):** Exclusive short-term mutex preventing two pharmacists from reviewing the same donation concurrently. Auto-expires for takeover or can be force-released by an admin (`Reassign`) without touching donation/medicine statuses.
+- **Verification SLA (`VERIFICATION_SLA_HOURS=24`):** End-to-end active queue waiting timer from submission to final decision, pausing automatically during `more_info_requested` donor clarification windows. Reaching `overdue` never clears a valid claim automatically and never changes any clinical status.
 
 ---
 
-## 3. Manual Claim Reassignment & Admin Boundaries
+## 3. Roles, Permissions & Admin Boundaries
+
+| Actor | Can Claim / Review Items | Can Approve / Reject / Request Info | Can Force-Release Claim Lock | Can Inspect Appeals | Can Approve Appeal Directly |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Licensed Pharmacist** (Approved) | Yes (except own donations — `403` COI) | Yes (`6`-point gate + immutable `Verification`) | Releases own lock only | No | No |
+| **Admin** | No (`403`) | **Never** (`403` — cannot approve, reject, or override) | Yes (audited `VERIFICATION_ADMIN_FORCE_RELEASE`) | Yes (`under_review`, `reapproval_eligible`, `closed_ineligible`) | **Never** (`400` validation block) |
+| **Donor** (Owner) | No (`403`) | Responds to `more_info_required` | No (`403`) | Submits 1 appeal per eligible rejected item (`<= 500` chars, no PII) | No |
 
 - On `/admin/verification`, admins see the **Overdue and Due-Soon Reviews** table highlighting expiring items (`<= ROUTING_URGENT_DAYS`, default `45` days) and active claim holders (first name + minutes remaining).
-- Clicking **Reassign** invokes existing `POST /api/admin/verification/donations/:id/force-release`, clearing only the exclusive review lock (`review.claimedBy = null`, `AUDITED` as `VERIFICATION_ADMIN_FORCE_RELEASE`) so another licensed pharmacist can inspect the donation.
-- Admins **cannot** approve or reject medicines on behalf of pharmacists.
+- Clicking **Reassign** invokes existing `POST /api/admin/verification/donations/:id/force-release`, clearing only the exclusive review lock (`review.claimedBy = null`, audited as `VERIFICATION_ADMIN_FORCE_RELEASE`) so another licensed pharmacist can inspect the donation.
+- Admins **cannot** approve or reject medicines on behalf of pharmacists, and all `Verification` records remain strictly append-only (`pre('save')` on existing docs, `update*`, `replace*`, and `delete*` hooks blocked at schema level).
 
 ---
 

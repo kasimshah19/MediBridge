@@ -154,4 +154,50 @@ describe('Global Verification Queue Aggregation Sorting & Filtering (25 donation
     expect(res.body.data.queue).toHaveLength(7);
     expect(res.body.data.queue.every((c) => c.mostUrgentItem.effectivePriority === 'high')).toBe(true);
   });
+
+  test('risk_first, oldest, newest order globally across pages and aggregation match stage uses compound index (IXSCAN)', async () => {
+    const baseTime = new Date('2026-01-01T10:00:00.000Z').getTime();
+    for (let i = 0; i < 25; i++) {
+      const don = await Donation.create({
+        donorId: donor._id,
+        donationCode: `DON-RK-${String(i + 1).padStart(2, '0')}`,
+        status: DONATION_STATUS.UNDER_VERIFICATION,
+        submittedAt: new Date(baseTime + i * 3600000),
+        riskAssessment: { score: i === 24 ? 95 : i, level: i === 24 ? 'high' : 'low' },
+      });
+      const med = await Medicine.create({
+        donationId: don._id,
+        donorId: donor._id,
+        name: `RiskMed-${i + 1}`,
+        batchNumber: `R-${i + 1}`,
+        expiryDate: new Date(Date.now() + 200 * 86400000),
+        quantity: 1,
+        status: MEDICINE_STATUS.PENDING,
+      });
+      don.items = [med._id];
+      await don.save();
+    }
+
+    const riskPage1 = await request(app)
+      .get('/api/verification/queue?sort=risk_first&page=1&limit=10')
+      .set('Authorization', `Bearer ${pharmToken}`);
+    expect(riskPage1.status).toBe(200);
+    expect(riskPage1.body.data.queue[0].donationCode).toBe('DON-RK-25');
+
+    const oldestPage1 = await request(app)
+      .get('/api/verification/queue?sort=oldest&page=1&limit=10')
+      .set('Authorization', `Bearer ${pharmToken}`);
+    expect(oldestPage1.body.data.queue[0].donationCode).toBe('DON-RK-01');
+
+    const newestPage1 = await request(app)
+      .get('/api/verification/queue?sort=newest&page=1&limit=10')
+      .set('Authorization', `Bearer ${pharmToken}`);
+    expect(newestPage1.body.data.queue[0].donationCode).toBe('DON-RK-25');
+
+    const explainPlan = await Donation.collection
+      .aggregate([{ $match: { status: DONATION_STATUS.UNDER_VERIFICATION } }])
+      .explain('executionStats');
+    const serializedPlan = JSON.stringify(explainPlan);
+    expect(serializedPlan).toContain('IXSCAN');
+  });
 });
