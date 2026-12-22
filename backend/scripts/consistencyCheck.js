@@ -17,6 +17,7 @@ import User from '../src/models/User.js';
 import NameAlias from '../src/models/NameAlias.js';
 import OrgStats from '../src/models/OrgStats.js';
 import AnomalyAlert from '../src/models/AnomalyAlert.js';
+import Verification from '../src/models/Verification.js';
 import { verifyChain } from '../src/services/custody.service.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -109,7 +110,9 @@ export async function runConsistencyCheck({ uri, staleOrgStatsHours = 48 } = {})
     }
 
     // 6. Orphan medicines or claims referencing missing donation/org
-    const allMeds = await Medicine.find().select('_id medicineId donationId').lean();
+    const allMeds = await Medicine.find()
+      .select('_id medicineId donationId status rejectionSource')
+      .lean();
     for (const med of allMeds) {
       if (!donationIds.has(String(med.donationId))) {
         anomalies.push({
@@ -333,6 +336,25 @@ export async function runConsistencyCheck({ uri, staleOrgStatsHours = 48 } = {})
       }
     }
 
+    // 14. Decided medicines (approved/rejected/more_info_required by pharmacist) without a Verification record
+    const pharmacistDecidedMeds = allMeds.filter(
+      (m) =>
+        ['approved', 'rejected', 'more_info_required'].includes(m.status) &&
+        !['auto_screening', 'donor_cancelled'].includes(m.rejectionSource)
+    );
+    const medIdsWithVerification = new Set(
+      (await Verification.distinct('medicineId')).map((id) => String(id))
+    );
+    for (const m of pharmacistDecidedMeds) {
+      if (!medIdsWithVerification.has(String(m._id))) {
+        anomalies.push({
+          rule: 'ORPHAN_VERIFIED_MEDICINE',
+          entity: `Medicine:${m.medicineId || m._id}`,
+          detail: `Medicine has pharmacist decision status "${m.status}" with no corresponding append-only Verification record.`,
+        });
+      }
+    }
+
     return {
       ok: anomalies.length === 0,
       checked: {
@@ -349,6 +371,7 @@ export async function runConsistencyCheck({ uri, staleOrgStatsHours = 48 } = {})
         nameAliases: aliases.length,
         orgStats: orgStatsRows.length,
         anomalyAlerts: alerts.length,
+        verifications: medIdsWithVerification.size,
       },
       anomalies,
     };

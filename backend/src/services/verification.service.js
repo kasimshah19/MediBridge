@@ -37,7 +37,7 @@ import {
   assertNotExpired,
   getDaysLeft,
 } from './expiry.service.js';
-import { nowIST } from '../utils/dates.js';
+import { nowIST, startOfDayIST } from '../utils/dates.js';
 import { screenMedicine } from './screening.service.js';
 import {
   initSlaForDonation,
@@ -207,6 +207,10 @@ export const claimDonation = async ({
     throw new ApiError(404, 'Donation not found.');
   }
 
+  if (donation.donorId && donation.donorId.equals(pharmacistId)) {
+    throw new ApiError(403, 'Conflict of interest: you cannot review your own donation.');
+  }
+
   // Must be in reviewable state
   if (
     ![DONATION_STATUS.UNDER_VERIFICATION, DONATION_STATUS.MORE_INFO_REQUIRED].includes(
@@ -364,6 +368,10 @@ export const verifyMedicine = async ({
     throw new ApiError(404, 'Associated donation not found.');
   }
 
+  if (donation.donorId && donation.donorId.equals(pharmacistId)) {
+    throw new ApiError(403, 'Conflict of interest: you cannot review your own donation.');
+  }
+
   const now = new Date();
 
   // 1. Check Active Claim
@@ -513,8 +521,9 @@ export const verifyMedicine = async ({
     };
   }
 
-  // 7. Execute optimistic Medicine lock BEFORE creating Verification (inside a transaction when supported)
-  // Verification records are strictly append-only and never deleted on conflict.
+  // 7. Execute optimistic Medicine lock, append-only Verification, CustodyEvent, and Donation rollup
+  // inside one MongoDB transaction when supported. Verification records are strictly append-only
+  // and never deleted on conflict.
   const descType = mongoose.connection?.client?.topology?.description?.type;
   const supportsTxn =
     mongoose.connection?.readyState === 1 &&
@@ -522,6 +531,10 @@ export const verifyMedicine = async ({
 
   let updatedMedicine = null;
   let verification = null;
+  let allItems = [];
+  let derivedStatus = donation.status;
+  let previousDonationStatus = donation.status;
+  let hasRemainingPending = true;
 
   const executeLockAndRecord = async (session = null) => {
     const findOpts = session ? { new: true, session } : { new: true };
@@ -549,7 +562,104 @@ export const verifyMedicine = async ({
     } else {
       verDoc = await Verification.create(verificationPayload);
     }
-    return { medRes, verDoc };
+
+    // 7b. Record Custody Events atomically with the verification decision
+    if (decision === VERIFICATION_DECISION.APPROVED) {
+      await recordEvent({
+        medicineId: medicine._id,
+        eventType: CUSTODY_EVENT_TYPES.PHARMACIST_APPROVED,
+        actorId: pharmacistId,
+        actorRole: ROLES.PHARMACIST,
+        data: {
+          notes: (reason || '').trim(),
+          checklist,
+        },
+        session,
+      });
+
+      await recordEvent({
+        medicineId: medicine._id,
+        eventType: CUSTODY_EVENT_TYPES.QR_ISSUED,
+        actorId: pharmacistId,
+        actorRole: ROLES.PHARMACIST,
+        data: {
+          qrIdentifier: medicine.medicineId,
+        },
+        session,
+      });
+    } else if (decision === VERIFICATION_DECISION.REJECTED) {
+      await recordEvent({
+        medicineId: medicine._id,
+        eventType: CUSTODY_EVENT_TYPES.PHARMACIST_REJECTED,
+        actorId: pharmacistId,
+        actorRole: ROLES.PHARMACIST,
+        data: {
+          reasonCode,
+          reason: (reason || '').trim(),
+        },
+        session,
+      });
+    }
+
+    // 8. Recompute Donation Status inside the same atomic unit
+    const itemsList = session
+      ? await Medicine.find({ donationId: donation._id }).session(session)
+      : await Medicine.find({ donationId: donation._id });
+
+    const donDoc = session
+      ? await Donation.findById(donation._id).session(session)
+      : donation;
+
+    const nextDerivedStatus = deriveDonationStatus(itemsList);
+    const prevDonStatus = donDoc.status;
+    donDoc.status = nextDerivedStatus;
+
+    if (nextDerivedStatus === DONATION_STATUS.REJECTED) {
+      donDoc.rejectionReason = 'All medicines were rejected during pharmacist verification';
+    }
+
+    if (nextDerivedStatus === DONATION_STATUS.MORE_INFO_REQUESTED) {
+      pauseSlaForDonation(donDoc, now, 'more_info_requested');
+    } else if (nextDerivedStatus === DONATION_STATUS.UNDER_VERIFICATION) {
+      if (!donDoc.slaDeadline) {
+        initSlaForDonation(donDoc, donDoc.submittedAt || donDoc.createdAt || now);
+      } else {
+        donDoc.slaState = getVerificationSla(donDoc, now).state;
+      }
+    } else {
+      donDoc.slaState = VERIFICATION_SLA_STATES.RESOLVED;
+    }
+
+    donDoc.statusHistory.push({
+      status: nextDerivedStatus,
+      note: `${medicine.name} ${decision.replace(/_/g, ' ')} by pharmacist`,
+      at: now,
+      by: pharmacistId,
+    });
+
+    const pendingLeft = itemsList.some((i) => i.status === MEDICINE_STATUS.PENDING);
+    if (!pendingLeft) {
+      donDoc.review = {
+        claimedBy: null,
+        claimedAt: null,
+        claimExpiresAt: null,
+      };
+    }
+
+    if (session) {
+      await donDoc.save({ session });
+    } else {
+      await donDoc.save();
+    }
+
+    return {
+      medRes,
+      verDoc,
+      itemsList,
+      nextDerivedStatus,
+      prevDonStatus,
+      pendingLeft,
+    };
   };
 
   if (supportsTxn) {
@@ -561,6 +671,10 @@ export const verifyMedicine = async ({
       });
       updatedMedicine = txnResult.medRes;
       verification = txnResult.verDoc;
+      allItems = txnResult.itemsList;
+      derivedStatus = txnResult.nextDerivedStatus;
+      previousDonationStatus = txnResult.prevDonStatus;
+      hasRemainingPending = txnResult.pendingLeft;
     } catch (err) {
       if (err instanceof ApiError) throw err;
       const isWriteConflict =
@@ -581,83 +695,11 @@ export const verifyMedicine = async ({
     const seqResult = await executeLockAndRecord(null);
     updatedMedicine = seqResult.medRes;
     verification = seqResult.verDoc;
+    allItems = seqResult.itemsList;
+    derivedStatus = seqResult.nextDerivedStatus;
+    previousDonationStatus = seqResult.prevDonStatus;
+    hasRemainingPending = seqResult.pendingLeft;
   }
-
-  // 7b. Record Custody Events
-  if (decision === VERIFICATION_DECISION.APPROVED) {
-    await recordEvent({
-      medicineId: medicine._id,
-      eventType: CUSTODY_EVENT_TYPES.PHARMACIST_APPROVED,
-      actorId: pharmacistId,
-      actorRole: ROLES.PHARMACIST,
-      data: {
-        notes: (reason || '').trim(),
-        checklist,
-      },
-    });
-
-    await recordEvent({
-      medicineId: medicine._id,
-      eventType: CUSTODY_EVENT_TYPES.QR_ISSUED,
-      actorId: pharmacistId,
-      actorRole: ROLES.PHARMACIST,
-      data: {
-        qrIdentifier: medicine.medicineId,
-      },
-    });
-  } else if (decision === VERIFICATION_DECISION.REJECTED) {
-    await recordEvent({
-      medicineId: medicine._id,
-      eventType: CUSTODY_EVENT_TYPES.PHARMACIST_REJECTED,
-      actorId: pharmacistId,
-      actorRole: ROLES.PHARMACIST,
-      data: {
-        reasonCode,
-        reason: (reason || '').trim(),
-      },
-    });
-  }
-
-  // 8. Recompute Donation Status
-  const allItems = await Medicine.find({ donationId: donation._id });
-  const derivedStatus = deriveDonationStatus(allItems);
-  const previousDonationStatus = donation.status;
-  donation.status = derivedStatus;
-
-  if (derivedStatus === DONATION_STATUS.REJECTED) {
-    donation.rejectionReason = 'All medicines were rejected during pharmacist verification';
-  }
-
-  if (derivedStatus === DONATION_STATUS.MORE_INFO_REQUESTED) {
-    pauseSlaForDonation(donation, now, 'more_info_requested');
-  } else if (derivedStatus === DONATION_STATUS.UNDER_VERIFICATION) {
-    if (!donation.slaDeadline) {
-      initSlaForDonation(donation, donation.submittedAt || donation.createdAt || now);
-    } else {
-      donation.slaState = getVerificationSla(donation, now).state;
-    }
-  } else {
-    donation.slaState = VERIFICATION_SLA_STATES.RESOLVED;
-  }
-
-  donation.statusHistory.push({
-    status: derivedStatus,
-    note: `${medicine.name} ${decision.replace(/_/g, ' ')} by pharmacist`,
-    at: now,
-    by: pharmacistId,
-  });
-
-  // When no pending items remain in the donation, clear the review claim
-  const hasRemainingPending = allItems.some((i) => i.status === MEDICINE_STATUS.PENDING);
-  if (!hasRemainingPending) {
-    donation.review = {
-      claimedBy: null,
-      claimedAt: null,
-      claimExpiresAt: null,
-    };
-  }
-
-  await donation.save();
 
   // 9. Audit Logging
   let auditAction = AUDIT_ACTIONS.VERIFICATION_APPROVED;
@@ -739,7 +781,7 @@ export const verifyMedicine = async ({
   return {
     medicine: updatedMedicine,
     verification,
-    donationStatus: donation.status,
+    donationStatus: derivedStatus,
     hasRemainingPending,
   };
 };
@@ -883,7 +925,7 @@ export const respondToMoreInfo = async ({
  */
 export const getPharmacistSummary = async (pharmacistId) => {
   const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfToday = startOfDayIST(now);
 
   // 1. Awaiting Review (donations in queue unclaimed or with expired claims)
   const awaitingReviewCount = await Donation.countDocuments({
@@ -978,15 +1020,14 @@ export const getPharmacistSummary = async (pharmacistId) => {
   if (Array.isArray(recentVerifications)) {
     for (const v of recentVerifications) {
       if (v.donationId && v.donationId.submittedAt && v.verifiedAt) {
-        const diffMs = new Date(v.verifiedAt).getTime() - new Date(v.donationId.submittedAt).getTime();
-        if (diffMs >= 0) {
-          validDurations.push(diffMs / 3600000);
+        const slaCheck = isWithinSla(v.donationId, v.verifiedAt);
+        if (typeof slaCheck.activeHours === 'number' && slaCheck.activeHours >= 0) {
+          validDurations.push(slaCheck.activeHours);
           if (
             v.decision === VERIFICATION_DECISION.APPROVED ||
             v.decision === VERIFICATION_DECISION.REJECTED
           ) {
             completedDecisionsCount++;
-            const slaCheck = isWithinSla(v.donationId, v.verifiedAt);
             if (slaCheck.withinSla === true) {
               withinSlaCount++;
             }
@@ -1855,7 +1896,7 @@ export const getAdminVerificationLog = async ({
 
 export const getAdminVerificationSummary = async () => {
   const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfToday = startOfDayIST(now);
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
   // Pending in queue

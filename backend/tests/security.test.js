@@ -183,7 +183,7 @@ describe('Phase 8: Security Hardening & Session Revocation Suite', () => {
       expect(pharmUser.tokenVersion).toBe(3);
       expect(pharmUser.accountStatus).toBe('blocked');
       expect(releaseSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ 'verificationClaim.pharmacistId': pharmOid }),
+        expect.objectContaining({ 'review.claimedBy': pharmOid }),
         expect.any(Object)
       );
     });

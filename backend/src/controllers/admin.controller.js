@@ -411,6 +411,9 @@ export const reviewUser = asyncHandler(async (req, res, next) => {
 export const getOverview = asyncHandler(async (_req, res) => {
   const now = new Date();
 
+  const slaHours = env.VERIFICATION_SLA_HOURS || 24;
+  const overdueCutoff = new Date(now.getTime() - slaHours * 3600000);
+
   const [
     pendingOrganizations,
     verifiedOrganizations,
@@ -424,6 +427,7 @@ export const getOverview = asyncHandler(async (_req, res) => {
     donationsAwaitingMatch,
     pendingClaims,
     highRiskAwaitingReview,
+    overdueReviews,
   ] = await Promise.all([
     Organization.countDocuments({ verificationStatus: ORG_STATUS.PENDING }),
     Organization.countDocuments({ verificationStatus: ORG_STATUS.VERIFIED }),
@@ -444,6 +448,13 @@ export const getOverview = asyncHandler(async (_req, res) => {
     Donation.countDocuments({
       'riskAssessment.level': RISK_LEVELS.HIGH,
       'riskReview.decision': { $in: [null, undefined] },
+    }),
+    Donation.countDocuments({
+      status: DONATION_STATUS.UNDER_VERIFICATION,
+      $or: [
+        { slaDeadline: { $lte: now } },
+        { slaDeadline: null, submittedAt: { $lte: overdueCutoff } },
+      ],
     }),
   ]);
 
@@ -468,6 +479,7 @@ export const getOverview = asyncHandler(async (_req, res) => {
         donationsAwaitingMatch,
         pendingClaims,
         highRiskAwaitingReview,
+        overdueReviews,
       },
       'Admin overview retrieved successfully.'
     )
@@ -1052,6 +1064,7 @@ export const updateUserStatus = asyncHandler(async (req, res, next) => {
 
   let auditAction = null;
 
+  let releasedClaimsCount = 0;
   if (action === 'suspend') {
     targetUser.accountStatus = 'suspended';
     targetUser.statusReason = reason;
@@ -1068,25 +1081,42 @@ export const updateUserStatus = asyncHandler(async (req, res, next) => {
     targetUser.statusReason = reason;
     targetUser.tokenVersion = (targetUser.tokenVersion || 0) + 1; // Invalidate all active tokens immediately
     auditAction = AUDIT_ACTIONS.USER_BLOCKED;
+  }
 
-    // Release any active verification claims held by blocked pharmacist
-    if (targetUser.role === ROLES.PHARMACIST) {
-      await Donation.updateMany(
-        {
-          'verificationClaim.pharmacistId': targetUser._id,
-          status: DONATION_STATUS.UNDER_VERIFICATION,
+  // Release any active verification claims held by suspended or blocked pharmacist without altering donation status
+  if ((action === 'block' || action === 'suspend') && targetUser.role === ROLES.PHARMACIST) {
+    const releaseResult = await Donation.updateMany(
+      {
+        'review.claimedBy': targetUser._id,
+        status: {
+          $in: [DONATION_STATUS.UNDER_VERIFICATION, DONATION_STATUS.MORE_INFO_REQUIRED],
         },
-        {
-          $set: {
-            status: DONATION_STATUS.SUBMITTED,
-            verificationClaim: null,
-          },
-        }
-      );
-    }
+      },
+      {
+        $set: {
+          'review.claimedBy': null,
+          'review.claimedAt': null,
+          'review.claimExpiresAt': null,
+        },
+      }
+    );
+    releasedClaimsCount = releaseResult?.modifiedCount || 0;
   }
 
   await targetUser.save();
+
+  if (releasedClaimsCount > 0) {
+    await recordAuditLog({
+      userId: req.user._id,
+      action: AUDIT_ACTIONS.VERIFICATION_ADMIN_FORCE_RELEASE,
+      req,
+      meta: {
+        releasedClaimOf: targetUser._id,
+        releasedClaimsCount,
+        reason: `Automatic claim release due to pharmacist ${action}: ${reason || 'admin action'}`,
+      },
+    });
+  }
 
   // Send in-app notification & email
   await notify(targetUser._id, {

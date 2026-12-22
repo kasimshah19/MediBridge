@@ -111,9 +111,18 @@ function throwVerificationImmutableError() {
   throw new Error('Verification records are strictly append-only and immutable.');
 }
 
+verificationSchema.pre('save', function blockExistingVerificationSave() {
+  if (!this.isNew) {
+    throw new Error('Verification records are strictly append-only and immutable.');
+  }
+});
+
 verificationSchema.pre('updateOne', throwVerificationImmutableError);
 verificationSchema.pre('updateMany', throwVerificationImmutableError);
 verificationSchema.pre('findOneAndUpdate', throwVerificationImmutableError);
+verificationSchema.pre('findByIdAndUpdate', throwVerificationImmutableError);
+verificationSchema.pre('replaceOne', throwVerificationImmutableError);
+verificationSchema.pre('findOneAndReplace', throwVerificationImmutableError);
 verificationSchema.pre('deleteOne', throwVerificationImmutableError);
 verificationSchema.pre('deleteMany', throwVerificationImmutableError);
 verificationSchema.pre('findOneAndDelete', throwVerificationImmutableError);

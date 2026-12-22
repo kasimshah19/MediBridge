@@ -13,13 +13,17 @@ import User from '../src/models/User.js';
 import Donation from '../src/models/Donation.js';
 import Medicine from '../src/models/Medicine.js';
 import Verification from '../src/models/Verification.js';
-import { DONATION_STATUS, MEDICINE_STATUS, ROLES, APPROVAL_STATUS } from '../src/config/constants.js';
+import AuditLog from '../src/models/AuditLog.js';
+import { runConsistencyCheck } from '../scripts/consistencyCheck.js';
+import { DONATION_STATUS, MEDICINE_STATUS, ROLES, APPROVAL_STATUS, AUDIT_ACTIONS } from '../src/config/constants.js';
 import env from '../src/config/env.js';
 
 let replSet;
 let donor;
 let pharmacist;
+let admin;
 let pharmToken;
+let adminToken;
 
 beforeAll(async () => {
   replSet = await MongoMemoryReplSet.create({
@@ -50,7 +54,17 @@ beforeAll(async () => {
     licenseNumber: 'MH-PH-AO01',
     pharmacyName: 'Append Care',
   });
+  admin = await User.create({
+    name: 'Append Admin',
+    email: 'append.admin@example.com',
+    phone: '9000000203',
+    passwordHash: hash,
+    role: ROLES.ADMIN,
+    accountStatus: 'active',
+    approvalStatus: APPROVAL_STATUS.APPROVED,
+  });
   pharmToken = jwt.sign({ id: pharmacist._id }, env.JWT_SECRET, { expiresIn: '1h' });
+  adminToken = jwt.sign({ id: admin._id }, env.JWT_SECRET, { expiresIn: '1h' });
 }, 90000);
 
 afterAll(async () => {
@@ -63,6 +77,7 @@ beforeEach(async () => {
     Donation.deleteMany({}),
     Medicine.deleteMany({}),
     Verification.collection.deleteMany({}),
+    AuditLog.deleteMany({}),
   ]);
 });
 
@@ -108,6 +123,124 @@ describe('Append-Only Verification Safety & Concurrent Decisions', () => {
 
     await expect(Verification.findByIdAndDelete(v._id)).rejects.toThrow(/append-only/i);
     await expect(Verification.updateOne({ _id: v._id }, { $set: { reason: 'tamper' } })).rejects.toThrow(/append-only/i);
+    await expect(Verification.findByIdAndUpdate(v._id, { $set: { reason: 'tamper' } })).rejects.toThrow(/append-only/i);
+    await expect(Verification.replaceOne({ _id: v._id }, { reason: 'tamper' })).rejects.toThrow(/append-only/i);
+
+    v.reason = 'tamper-save';
+    await expect(v.save()).rejects.toThrow(/append-only/i);
+  });
+
+  test('Conflict of interest: pharmacist cannot claim or decide their own donation', async () => {
+    const ownDon = await Donation.create({
+      donorId: pharmacist._id,
+      donationCode: 'DON-COI-01',
+      status: DONATION_STATUS.UNDER_VERIFICATION,
+      submittedAt: new Date(),
+      review: {
+        claimedBy: pharmacist._id,
+        claimedAt: new Date(),
+        claimExpiresAt: new Date(Date.now() + 3600000),
+      },
+    });
+    const ownMed = await Medicine.create({
+      donationId: ownDon._id,
+      donorId: pharmacist._id,
+      medicineId: 'MED-COI-0001',
+      name: 'Cetirizine 10mg',
+      batchNumber: 'COI1',
+      expiryDate: new Date(Date.now() + 365 * 86400000),
+      quantity: 2,
+      status: MEDICINE_STATUS.PENDING,
+    });
+
+    const claimRes = await request(app)
+      .post(`/api/verification/donations/${ownDon._id}/claim`)
+      .set('Authorization', `Bearer ${pharmToken}`)
+      .send();
+    expect(claimRes.status).toBe(403);
+    expect(claimRes.body.message).toMatch(/conflict of interest/i);
+
+    const decideRes = await request(app)
+      .post(`/api/verification/items/${ownMed._id}/decision`)
+      .set('Authorization', `Bearer ${pharmToken}`)
+      .send({
+        decision: 'approved',
+        checklist: {
+          packagingIntact: true,
+          batchReadable: true,
+          expiryValid: true,
+          storageReliable: true,
+          authenticityEstablished: true,
+          policyEligible: true,
+        },
+      });
+    expect(decideRes.status).toBe(403);
+    expect(decideRes.body.message).toMatch(/conflict of interest/i);
+  });
+
+  test('Blocking or suspending a pharmacist releases review.claimedBy without altering status and writes audit log', async () => {
+    const hash = await bcrypt.hash('TestPass@123', 6);
+    const tempPharm = await User.create({
+      name: 'Temp Pharm',
+      email: 'temp.pharm@example.com',
+      phone: '9000000299',
+      passwordHash: hash,
+      role: ROLES.PHARMACIST,
+      accountStatus: 'active',
+      approvalStatus: APPROVAL_STATUS.APPROVED,
+      licenseNumber: 'MH-PH-TMP1',
+      pharmacyName: 'Temp Care',
+    });
+
+    const donBlocked = await Donation.create({
+      donorId: donor._id,
+      donationCode: 'DON-BLK-01',
+      status: DONATION_STATUS.UNDER_VERIFICATION,
+      submittedAt: new Date(),
+      review: {
+        claimedBy: tempPharm._id,
+        claimedAt: new Date(),
+        claimExpiresAt: new Date(Date.now() + 3600000),
+      },
+    });
+
+    const suspRes = await request(app)
+      .patch(`/api/admin/users/${tempPharm._id}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ action: 'suspend', reason: 'License verification pending audit' });
+    expect(suspRes.status).toBe(200);
+
+    const afterSusp = await Donation.findById(donBlocked._id);
+    expect(afterSusp.status).toBe(DONATION_STATUS.UNDER_VERIFICATION);
+    expect(afterSusp.review.claimedBy).toBeNull();
+
+    const releaseAudit = await AuditLog.findOne({ action: AUDIT_ACTIONS.VERIFICATION_ADMIN_FORCE_RELEASE });
+    expect(releaseAudit).toBeTruthy();
+
+    await User.deleteOne({ _id: tempPharm._id });
+  });
+
+  test('Consistency check flags ORPHAN_VERIFIED_MEDICINE when a pharmacist-decided item lacks Verification record', async () => {
+    const don = await Donation.create({
+      donorId: donor._id,
+      donationCode: 'DON-ORPH-01',
+      status: DONATION_STATUS.APPROVED,
+      submittedAt: new Date(),
+    });
+    await Medicine.create({
+      donationId: don._id,
+      donorId: donor._id,
+      medicineId: 'MED-ORPH-0001',
+      name: 'Ibuprofen 400mg',
+      batchNumber: 'ORPH1',
+      expiryDate: new Date(Date.now() + 300 * 86400000),
+      quantity: 2,
+      status: MEDICINE_STATUS.APPROVED,
+    });
+
+    const report = await runConsistencyCheck({ uri: replSet.getUri('medibridge_append_only_test') });
+    expect(report.ok).toBe(false);
+    expect(report.anomalies.some((a) => a.rule === 'ORPHAN_VERIFIED_MEDICINE')).toBe(true);
   });
 
   test('Parallel concurrent decisions yield strictly 1 success, 409 conflicts, and 1 append-only Verification record', async () => {
