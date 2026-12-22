@@ -11,6 +11,8 @@ import { runDailyDigestJob } from '../services/digest.service.js';
 import { runHourlyMaintenanceJob } from '../services/hourly.service.js';
 import { runVerificationSlaJob } from '../jobs/verificationSla.job.js';
 import Request from '../models/Request.js';
+import Donation from '../models/Donation.js';
+import { initSlaForDonation } from '../services/verificationSla.service.js';
 import { clearForecastCache } from '../services/forecast.service.js';
 
 const router = express.Router();
@@ -265,6 +267,39 @@ if (env.NODE_ENV !== 'production') {
       const updated = await Request.findById(requirementId);
       clearForecastCache();
       return res.status(200).json(new ApiResponse(200, updated, 'Requirement date updated for test.'));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/test/backdate-donation', verifyCronSecret, async (req, res, next) => {
+    try {
+      if (!env.ALLOW_DEV_TIME_TRAVEL) {
+        return next(new ApiError(404, 'Not found'));
+      }
+      const { donationId, submittedAt } = req.body || {};
+      const parsedDate = new Date(submittedAt);
+      if (!donationId || Number.isNaN(parsedDate.getTime())) {
+        return next(new ApiError(400, 'Valid donationId and submittedAt required'));
+      }
+      const existing = await Donation.findById(donationId);
+      if (!existing) {
+        return next(new ApiError(404, 'Donation not found'));
+      }
+      existing.submittedAt = parsedDate;
+      initSlaForDonation(existing, parsedDate);
+      await Donation.collection.updateOne(
+        { _id: existing._id },
+        {
+          $set: {
+            submittedAt: parsedDate,
+            slaDeadline: existing.slaDeadline,
+            slaState: existing.slaState,
+          },
+        }
+      );
+      const updated = await Donation.findById(donationId);
+      return res.status(200).json(new ApiResponse(200, updated, 'Donation SLA timestamps updated for test.'));
     } catch (err) {
       next(err);
     }

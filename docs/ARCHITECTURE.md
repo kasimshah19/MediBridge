@@ -384,7 +384,19 @@ stateDiagram-v2
 ## 20. Verification SLA, Global Queue Pipeline & Appeal Governance
 
 - **Global Queue Aggregation (`verification.service.js`):** `getVerificationQueue` computes `earliestExpiryDate`, `effectivePriority` (exact IST cutoffs), and `effectiveSlaState` (`paused | overdue | due_soon | on_track`) inside MongoDB `$lookup` + `$addFields` + `$facet` stages **before** `$sort`, `$skip`, and `$limit`, preventing urgent or overdue donations from remaining stranded on later pages.
-- **Verification SLA Service (`verificationSla.service.js`):** Pure `Asia/Kolkata` SLA calculator tracking active waiting time across `more_info_requested` clarification pauses (`Donation.slaPauseLog`, `slaPausedMs`, `slaDeadline`), integrated into `PharmacistDashboard`, `VerificationQueue` (`sla_first`, `"Overdue SLA"` filter), and `SlaBadge`.
-- **Escalation Sweep & Appeals:** `verificationSla.job.js` (`hourly.service.js` + `POST /api/internal/jobs/verification-sla`) dispatches idempotent grouped admin notifications + active claim holder reminders and surfaces manual `Reassign` (force-release) controls on `/admin/verification`. `VerificationAppeal` (`verificationappeals`) adds an append-only `history[]` appeal eligibility workflow (`POST /api/donations/:id/items/:itemId/appeal`, `GET /api/admin/verification/appeals`, `PATCH /api/admin/verification/appeals/:appealId/eligibility`) strictly bounded to `reapproval_eligible | closed_ineligible` without bypassing pharmacist verification. See [docs/VERIFICATION_POLICY.md](VERIFICATION_POLICY.md).
+- **Verification SLA Service (`verificationSla.service.js`):** Pure `Asia/Kolkata` SLA calculator tracking active waiting time across `more_info_requested` clarification pauses (`Donation.slaPauseLog`, `slaPausedMs`, `slaDeadline`), integrated into `PharmacistDashboard`, `VerificationQueue` (`sla_first`, `"Overdue SLA"` / `?overdue=true` / `?due_soon=true`), `AdminDashboard`, `AdminVerification`, and `SlaBadge`.
+- **SLA Clock & Escalation State Flow:**
+
+```text
+UNDER_VERIFICATION (on_track, clock running toward submittedAt + VERIFICATION_SLA_HOURS)
+   ├── remaining <= dueSoonHours ──> due_soon (SLA sweep: AuditLog + dedupKey Notification)
+   ├── active >= targetHours ──────> overdue  (SLA sweep: AuditLog + Admin Reassign visibility)
+   │                                            [Never auto-approves or auto-rejects!]
+   ├── more_info_requested ────────> paused   (pause timestamp pushed; clock frozen)
+   │     └── donor responds ───────> resumed  (pausedMs summed; deadline extended; active status restored)
+   └── all items decided ──────────> resolved (AuditLog + Verification append-only + CustodyEvent in txn)
+```
+
+- **Escalation Sweep & Appeals:** `verificationSla.job.js` (`hourly.service.js` + `POST /api/internal/jobs/verification-sla`) dispatches idempotent grouped admin notifications + active claim holder reminders with DB-level `Notification.dedupKey` protection and surfaces manual `Reassign` (force-release) controls on `/admin/verification`. `VerificationAppeal` (`verificationappeals`) adds an append-only `history[]` appeal eligibility workflow (`POST /api/donations/:id/items/:itemId/appeal`, `GET /api/admin/verification/appeals`, `PATCH /api/admin/verification/appeals/:appealId/eligibility`) strictly bounded to `under_review | reapproval_eligible | closed_ineligible` without bypassing pharmacist verification. See [docs/VERIFICATION_POLICY.md](VERIFICATION_POLICY.md).
 
 AI assists, human decides.

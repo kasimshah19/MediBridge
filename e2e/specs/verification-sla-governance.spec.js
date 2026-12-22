@@ -131,15 +131,45 @@ test.describe('Verification SLA & Governance E2E', () => {
     );
     expect(rejectRes.status()).toBe(200);
 
-    // 4. Claim donForSla so Admin sees active claim & can verify UI queue
-    await pharmCtx.post(`${API_URL}/verification/donations/${donForSla._id}/claim`);
+    const cronSecret = process.env.CRON_SECRET || 'qa_e2e_dummy_cron_secret_not_production';
 
-    // 5. Pharmacist UI: check SLA badge + sla_first sort on VerificationQueue + 360px + Axe
+    // 4. Claim donForSla, backdate submittedAt by 30h, and trigger SLA escalation sweep
+    await pharmCtx.post(`${API_URL}/verification/donations/${donForSla._id}/claim`);
+    const backdateRes = await adminCtx.post(`${API_URL}/internal/test/backdate-donation`, {
+      headers: { 'x-cron-secret': cronSecret },
+      data: {
+        donationId: donForSla._id,
+        submittedAt: new Date(Date.now() - 30 * 3600000).toISOString(),
+      },
+    });
+    expect(backdateRes.status()).toBe(200);
+
+    const slaJobRes = await adminCtx.post(`${API_URL}/internal/jobs/verification-sla`, {
+      headers: { 'x-cron-secret': cronSecret },
+      data: {},
+    });
+    expect(slaJobRes.status()).toBe(200);
+
+    // 5. Pharmacist UI: check Overdue SLA badge + sla_first sort in en/hi/mr + 360px + Axe
     await loginInBrowser(page, pharmEmail, pharmPass);
     await page.waitForURL(/\/pharmacist/);
     await page.goto('/pharmacist/verification?tab=all&sort=sla_first');
     await expect(page.getByText(donForSla.donationCode)).toBeVisible();
-    await expect(page.locator('[data-testid="sla-badge"]').first()).toBeVisible();
+    const firstSlaBadge = page.locator('[data-testid="sla-badge"]').first();
+    await expect(firstSlaBadge).toBeVisible();
+    await expect(firstSlaBadge).toContainText(/Overdue/i);
+
+    const switcher = page.getByTestId('language-switcher').first();
+    for (const [langCode, expectedBadge] of [
+      ['hi', /अतिदेय/],
+      ['mr', /अतिदेय/],
+    ]) {
+      await switcher.selectOption(langCode);
+      await expect(page.locator('html')).toHaveAttribute('lang', langCode);
+      await expect(page.locator('[data-testid="sla-badge"]').first()).toContainText(expectedBadge);
+    }
+    await switcher.selectOption('en');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
     await page.setViewportSize({ width: 360, height: 800 });
     await expect(page.getByText(donForSla.donationCode)).toBeVisible();
@@ -154,11 +184,11 @@ test.describe('Verification SLA & Governance E2E', () => {
     expect(pharmAxe.violations).toEqual([]);
     await page.setViewportSize({ width: 1280, height: 800 });
 
-    // 6. Donor UI: submit appeal request on rejected donation + Axe
+    // 6. Donor UI: submit appeal request on rejected donation ("Request a review") + Axe
     await loginInBrowser(page, donorEmail, donorPass);
     await page.waitForURL(/\/donor/);
     await page.goto(`/donor/donations/${donForAppeal._id}`);
-    await page.getByRole('button', { name: /Request review appeal/i }).click();
+    await page.getByRole('button', { name: /Request a review/i }).click();
     await page
       .getByPlaceholder(/merit an administrative eligibility check/i)
       .fill('The batch number imprint is sharp on the upper reverse strip corner.');
@@ -171,10 +201,16 @@ test.describe('Verification SLA & Governance E2E', () => {
       .analyze();
     expect(donorAxe.violations).toEqual([]);
 
-    // 7. Admin UI: review appeal eligibility on /admin/verification (no approve action) + Axe
+    // 7. Admin UI: verify SLA table Reassign (force-release) + review appeal eligibility + Axe
     await loginInBrowser(page, ADMIN_EMAIL, ADMIN_PASSWORD);
     await page.waitForURL(/\/admin/);
     await page.goto('/admin/verification');
+    await expect(page.getByText(donForSla.donationCode).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Reassign$/i }).first()).toBeVisible();
+    await page.getByRole('button', { name: /^Reassign$/i }).first().click();
+    await page.getByRole('button', { name: /^Force Release$/i }).click();
+    await expect(page.getByText(/Force-released claim/i)).toBeVisible();
+
     await expect(page.getByText(donForAppeal.donationCode).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /Mark Reapproval Eligible/i }).first()).toBeVisible();
     await page.getByRole('button', { name: /Mark Reapproval Eligible/i }).first().click();
@@ -187,6 +223,15 @@ test.describe('Verification SLA & Governance E2E', () => {
       .withTags(['wcag2a', 'wcag2aa'])
       .analyze();
     expect(adminAxe.violations).toEqual([]);
+
+    // 8. Public About policy section accessibility
+    await page.goto('/about#verification-policy');
+    await expect(page.getByText(/Verification Governance & Review SLA/i)).toBeVisible();
+    const aboutAxe = await new AxeBuilder({ page })
+      .include('main')
+      .withTags(['wcag2a', 'wcag2aa'])
+      .analyze();
+    expect(aboutAxe.violations).toEqual([]);
 
     await adminCtx.dispose();
     await donorCtx.dispose();
