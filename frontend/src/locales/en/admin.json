@@ -353,6 +353,7 @@
       "subtitle": "Eligibility check only — admins never approve or override clinical pharmacist decisions",
       "empty": "No verification appeal requests submitted yet.",
       "notePrefix": "Admin note:",
+      "markUnderReviewBtn": "Mark Under Review",
       "markEligibleBtn": "Mark Reapproval Eligible",
       "closeIneligibleBtn": "Close Ineligible",
       "noteMinError": "Please enter an admin note of at least 5 characters.",

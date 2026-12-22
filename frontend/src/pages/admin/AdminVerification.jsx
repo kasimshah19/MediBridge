@@ -433,7 +433,20 @@ export default function AdminVerification() {
                   </div>
 
                   {isOpen && (
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {appeal.status === 'requested' && (
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          onClick={() => {
+                            setAppealTarget({ appeal, outcome: 'under_review' });
+                            setAppealNote('');
+                          }}
+                          className="border-amber-300 text-amber-800 hover:bg-amber-50 text-xs"
+                        >
+                          {t('admin:verification.appeals.markUnderReviewBtn')}
+                        </Button>
+                      )}
                       <Button
                         size="xs"
                         variant="outline"

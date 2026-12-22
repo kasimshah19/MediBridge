@@ -55,11 +55,12 @@
 
 ## 4. Rejection Appeals (Eligibility Review Only)
 
-- **Donor Entry (`POST /api/donations/:id/items/:itemId/appeal`):** Allowed once per item (`VerificationAppeal.itemId` unique index) by the owning donor for `pharmacist`-rejected items within `APPEAL_WINDOW_DAYS=14` IST calendar days, with a minimum 20-character reason.
+- **Donor Entry (`POST /api/donations/:id/items/:itemId/appeal`):** Allowed once per item (`VerificationAppeal.itemId` unique index) by the owning donor for `pharmacist`-rejected items within `APPEAL_WINDOW_DAYS=14` IST calendar days, with a 20–500 character reason (`assertNoPiiInText` rejects emails, phone numbers, URLs, Aadhaar-like digits, and profanity with `422`).
 - **Hard Non-Appealable Exclusions:**
   - Items rejected by automated safety screening (`rejectionSource = 'auto_screening'`)
   - Expired items or items below `MIN_REMAINING_SHELF_LIFE_DAYS` (`90` days)
   - Unsealed or damaged packaging (`packagingCondition !== 'sealed'` or `PACKAGING_COMPROMISED`)
   - Controlled / Schedule H or X items
   - Suspected counterfeit or tampered medicines (`SUSPECTED_COUNTERFEIT_OR_TAMPERED`)
-- **Admin Eligibility Action (`PATCH /api/admin/verification/appeals/:appealId/eligibility`):** Admins may mark open appeals **strictly** as `reapproval_eligible` or `closed_ineligible` with a required audit note (`history[]` append-only log, delete-protected). Neither action approves the medicine or bypasses pharmacist verification.
+- **Admin Eligibility Action (`PATCH /api/admin/verification/appeals/:appealId/eligibility`):** Admins may transition open appeals through `under_review` and strictly resolve as `reapproval_eligible` or `closed_ineligible` with a required audit note (`history[]` append-only log, delete-protected). Neither action approves the medicine or bypasses pharmacist verification.
+- **Future Governance TODO (Phase B):** Dedicated independent second-pharmacist re-review workflow (excluding the original deciding `pharmacistId`) for items marked `reapproval_eligible` without reopening directly by admin.

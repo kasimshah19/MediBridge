@@ -175,7 +175,10 @@
       { "bold": "4. Dual-party QR handover:", "rest": "Transfer completes when donor and receiving clinic verify matching QR tokens." }
     ],
     "disclaimerBold": "Academic and regulatory note:",
-    "disclaimerBody": "MediBridge is an academic healthcare exchange architecture demonstrating verifiable medicine redistribution workflows. Controlled substances, unsealed units, and cold-chain items are prohibited."
+    "disclaimerBody": "MediBridge is an academic healthcare exchange architecture demonstrating verifiable medicine redistribution workflows. Controlled substances, unsealed units, and cold-chain items are prohibited.",
+    "policyTitle": "Verification Governance & Review SLA",
+    "policyBody": "All accepted items require at least 90 days remaining shelf life and must pass a 6-point licensed pharmacist inspection checklist. Active submissions follow a 24-hour review SLA target strictly for queue visibility and admin escalation—overdue timers never auto-approve or auto-reject medicines.",
+    "policyAppealNote": "Donors may request an administrative eligibility check within 14 days when an eligible pharmacist rejection may have been misread. Safety exclusions (expired, <90 days shelf life, unsealed, cold-chain, controlled, or suspected tampering) are permanent and non-appealable."
   },
   "forNgos": {
     "metaTitle": "For NGOs & Clinics",

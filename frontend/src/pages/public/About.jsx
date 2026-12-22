@@ -67,6 +67,15 @@ export default function About() {
         </div>
       </section>
 
+      <section id="verification-policy" className="bg-white p-6 sm:p-8 rounded-2xl border border-neutral-900/8 max-w-4xl space-y-3 scroll-mt-24">
+        <div className="flex items-center gap-2 text-[#0F766E]">
+          <ShieldCheck size={18} strokeWidth={1.5} aria-hidden="true" />
+          <h2 className="text-lg font-medium text-[#171717]">{t('about.policyTitle')}</h2>
+        </div>
+        <p className="text-sm text-[#525252] leading-relaxed">{t('about.policyBody')}</p>
+        <p className="text-xs text-[#525252] leading-relaxed">{t('about.policyAppealNote')}</p>
+      </section>
+
       <section className="p-5 rounded-xl bg-white border border-neutral-900/8 max-w-4xl text-xs text-[#525252] leading-relaxed">
         <strong className="font-medium text-[#171717]">{t('about.disclaimerBold')}</strong>{' '}
         {t('about.disclaimerBody')}

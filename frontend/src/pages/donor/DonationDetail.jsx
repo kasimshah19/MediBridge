@@ -323,7 +323,7 @@ function ItemAppealBox({ donationId, item, onSubmitted }) {
         value={reason}
         onChange={(e) => setReason(e.target.value)}
         placeholder={t('detail.appeal.placeholder')}
-        maxLength={1000}
+        maxLength={500}
         required
         className="w-full text-xs p-2.5 rounded-xl bg-white border border-amber-300 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20"
       />

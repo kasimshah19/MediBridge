@@ -344,7 +344,7 @@
     "rejectedGuidance": "This medicine cannot be accepted for distribution under safety guidelines. We recommend safe local pharmaceutical disposal.",
     "donateAnother": "Donate another medicine",
     "appeal": {
-      "requestBtn": "Request review appeal",
+      "requestBtn": "Request a review",
       "reasonLabel": "Why should eligibility be reconsidered?",
       "placeholder": "Explain why this rejection may merit an administrative eligibility check (e.g. packaging photo misread)...",
       "policyHint": "Administrators only review eligibility — medicines still require licensed pharmacist verification.",

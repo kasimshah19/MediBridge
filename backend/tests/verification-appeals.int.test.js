@@ -295,4 +295,51 @@ describe('Verification Appeal Governance Tests', () => {
       .send({ reason });
     expect(r6.status).toBe(409);
   });
+
+  test('Rejects PII (phone/email) with 422, rejects >500 chars with 400, and supports under_review -> closed_ineligible without status change', async () => {
+    const { don, med } = await createRejectedFixture();
+
+    const piiRes = await request(app)
+      .post(`/api/donations/${don._id}/items/${med._id}/appeal`)
+      .set('Authorization', `Bearer ${donorToken}`)
+      .send({ reason: 'Please call me back on 9876543210 regarding this rejected medicine item.' });
+    expect(piiRes.status).toBe(422);
+
+    const longRes = await request(app)
+      .post(`/api/donations/${don._id}/items/${med._id}/appeal`)
+      .set('Authorization', `Bearer ${donorToken}`)
+      .send({ reason: 'x'.repeat(501) });
+    expect(longRes.status).toBe(400);
+
+    const okSubmit = await request(app)
+      .post(`/api/donations/${don._id}/items/${med._id}/appeal`)
+      .set('Authorization', `Bearer ${donorToken}`)
+      .send({ reasonText: 'Submitted additional clarity on the manufacturer foil batch stamp.' });
+    expect(okSubmit.status).toBe(201);
+    const appealId = okSubmit.body.data._id;
+
+    const underReviewRes = await request(app)
+      .patch(`/api/admin/verification/appeals/${appealId}/eligibility`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        outcome: APPEAL_STATUSES.UNDER_REVIEW,
+        note: 'Inspecting submitted appeal details against policy.',
+      });
+    expect(underReviewRes.status).toBe(200);
+    expect(underReviewRes.body.data.status).toBe(APPEAL_STATUSES.UNDER_REVIEW);
+
+    const closedRes = await request(app)
+      .patch(`/api/admin/verification/appeals/${appealId}/eligibility`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        outcome: APPEAL_STATUSES.CLOSED_INELIGIBLE,
+        note: 'Packaging evidence did not meet shelf-life legibility policy.',
+      });
+    expect(closedRes.status).toBe(200);
+    expect(closedRes.body.data.status).toBe(APPEAL_STATUSES.CLOSED_INELIGIBLE);
+    expect(closedRes.body.data.history).toHaveLength(3);
+
+    const reloadedMed = await Medicine.findById(med._id);
+    expect(reloadedMed.status).toBe(MEDICINE_STATUS.REJECTED);
+  });
 });

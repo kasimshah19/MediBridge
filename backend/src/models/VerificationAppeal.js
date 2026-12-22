@@ -52,7 +52,7 @@ const verificationAppealSchema = new mongoose.Schema(
       required: true,
       trim: true,
       minlength: 20,
-      maxlength: 1000,
+      maxlength: 500,
     },
     status: {
       type: String,

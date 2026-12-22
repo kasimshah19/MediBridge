@@ -21,6 +21,7 @@ import { calendarDaysBetweenIST } from '../utils/dates.js';
 import { getDaysLeft } from './expiry.service.js';
 import { notify } from './notification.service.js';
 import recordAuditLog from './audit.service.js';
+import { assertNoPiiInText } from '../utils/piiFilter.js';
 
 const HARD_EXCLUDED_SCREENING_CODES = new Set([
   SCREENING_CODES.EXPIRED,
@@ -161,6 +162,8 @@ export const submitAppeal = async ({
   reason,
   req = null,
 }) => {
+  assertNoPiiInText(reason, 'Appeal reason', { allowCodes: true, checkProfanity: true });
+
   const donation = await Donation.findById(donationId).select('_id donorId donationCode status');
   if (!donation) {
     throw new ApiError(404, 'Donation record not found.');
@@ -363,13 +366,19 @@ export const updateAppealEligibility = async ({
   req = null,
 }) => {
   if (
-    ![APPEAL_STATUSES.REAPPROVAL_ELIGIBLE, APPEAL_STATUSES.CLOSED_INELIGIBLE].includes(outcome)
+    ![
+      APPEAL_STATUSES.UNDER_REVIEW,
+      APPEAL_STATUSES.REAPPROVAL_ELIGIBLE,
+      APPEAL_STATUSES.CLOSED_INELIGIBLE,
+    ].includes(outcome)
   ) {
     throw new ApiError(
       400,
-      'Outcome must strictly be reapproval_eligible or closed_ineligible.'
+      'Outcome must strictly be under_review, reapproval_eligible, or closed_ineligible.'
     );
   }
+
+  assertNoPiiInText(note, 'Administrator review note', { allowCodes: true, checkProfanity: true });
 
   const appeal = await VerificationAppeal.findById(appealId);
   if (!appeal) {
@@ -417,24 +426,26 @@ export const updateAppealEligibility = async ({
     },
   });
 
-  await notify(appeal.donorId, {
-    type: NOTIFICATION_TYPES.VERIFICATION_APPEAL,
-    i18nKey: 'notifications.donorAppealReviewed',
-    params: {
-      donationCode: donation?.donationCode || '',
-      medicineName: medicine?.name || 'Medicine',
-      outcome,
-    },
-    title:
-      outcome === APPEAL_STATUSES.REAPPROVAL_ELIGIBLE
-        ? 'Appeal Marked Eligible for Resubmission'
-        : 'Verification Appeal Closed',
-    message:
-      outcome === APPEAL_STATUSES.REAPPROVAL_ELIGIBLE
-        ? `Your appeal for ${medicine?.name || 'your item'} (${donation?.donationCode || ''}) was marked eligible for a fresh pharmacist review upon resubmission.`
-        : `Your appeal for ${medicine?.name || 'your item'} (${donation?.donationCode || ''}) was reviewed and closed as ineligible.`,
-    link: `/donor/donations/${appeal.donationId}`,
-  });
+  if (outcome !== APPEAL_STATUSES.UNDER_REVIEW) {
+    await notify(appeal.donorId, {
+      type: NOTIFICATION_TYPES.VERIFICATION_APPEAL,
+      i18nKey: 'notifications.donorAppealReviewed',
+      params: {
+        donationCode: donation?.donationCode || '',
+        medicineName: medicine?.name || 'Medicine',
+        outcome,
+      },
+      title:
+        outcome === APPEAL_STATUSES.REAPPROVAL_ELIGIBLE
+          ? 'Appeal Marked Eligible for Resubmission'
+          : 'Verification Appeal Closed',
+      message:
+        outcome === APPEAL_STATUSES.REAPPROVAL_ELIGIBLE
+          ? `Your appeal for ${medicine?.name || 'your item'} (${donation?.donationCode || ''}) was marked eligible for a fresh pharmacist review upon resubmission.`
+          : `Your appeal for ${medicine?.name || 'your item'} (${donation?.donationCode || ''}) was reviewed and closed as ineligible.`,
+      link: `/donor/donations/${appeal.donationId}`,
+    });
+  }
 
   return appeal;
 };
