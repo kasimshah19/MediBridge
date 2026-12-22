@@ -33,6 +33,11 @@ const notificationSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    dedupKey: {
+      type: String,
+      trim: true,
+      default: null,
+    },
     i18n: {
       key: {
         type: String,
@@ -52,6 +57,10 @@ const notificationSchema = new mongoose.Schema(
 
 // Compound index for high-performance notification querying
 notificationSchema.index({ userId: 1, isRead: 1, createdAt: -1 });
+notificationSchema.index(
+  { userId: 1, dedupKey: 1 },
+  { unique: true, partialFilterExpression: { dedupKey: { $type: 'string' } } }
+);
 
 const Notification = mongoose.model('Notification', notificationSchema);
 

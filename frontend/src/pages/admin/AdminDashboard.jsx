@@ -175,6 +175,15 @@ export default function AdminDashboard() {
           />
         </Link>
 
+        <Link to="/admin/verification" className="block">
+          <StatCard
+            title={t('admin:dashboard.kpis.overdueReviews')}
+            value={overview?.overdueReviews ?? '—'}
+            description={t('admin:dashboard.kpis.overdueReviewsDesc')}
+            className="h-full hover:border-neutral-900/20 transition-colors"
+          />
+        </Link>
+
         <Link to="/admin/risk" className="block">
           <StatCard
             title={t('admin:dashboard.kpis.highRiskToReview')}

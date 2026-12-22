@@ -136,9 +136,16 @@ export async function processVerificationSlaEscalations({
     const overdueCodes = newlyOverdue.map((d) => d.donationCode).filter(Boolean);
     const dueSoonCodes = newlyDueSoon.map((d) => d.donationCode).filter(Boolean);
     const previewCodes = [...overdueCodes, ...dueSoonCodes].slice(0, 6).join(', ');
+    const adminDedupKey = `sla:admin:${[
+      ...overdueCodes.map((c) => `o:${c}`),
+      ...dueSoonCodes.map((c) => `d:${c}`),
+    ]
+      .sort()
+      .join('|')
+      .slice(0, 140)}`;
 
     for (const admin of admins) {
-      await notify(admin._id, {
+      const notifRes = await notify(admin._id, {
         type: NOTIFICATION_TYPES.VERIFICATION_SLA_ESCALATION,
         i18nKey: 'notifications.adminVerificationSlaEscalation',
         params: {
@@ -149,8 +156,9 @@ export async function processVerificationSlaEscalations({
         title: 'Verification SLA Attention Needed',
         message: `${newlyOverdue.length} overdue and ${newlyDueSoon.length} due-soon donation(s) require pharmacist review visibility (${previewCodes}).`,
         link: '/admin/verification',
+        dedupKey: adminDedupKey,
       });
-      notificationsCreated++;
+      if (!notifRes?.skipped) notificationsCreated++;
     }
 
     // 2. Notify active claim holder if any newly escalated donation has an unexpired claim
@@ -171,7 +179,7 @@ export async function processVerificationSlaEscalations({
     }
 
     for (const entry of claimHolderTargets.values()) {
-      await notify(entry.review.claimedBy, {
+      const claimNotifRes = await notify(entry.review.claimedBy, {
         type: NOTIFICATION_TYPES.VERIFICATION_SLA_ESCALATION,
         i18nKey: 'notifications.pharmacistSlaReminder',
         params: {
@@ -187,8 +195,9 @@ export async function processVerificationSlaEscalations({
             ? `Donation ${entry.donationCode} you claimed has passed the target review window. Please complete inspection or release the claim.`
             : `Donation ${entry.donationCode} you claimed is nearing the target review window.`,
         link: `/pharmacist/verification/${entry.donationId}`,
+        dedupKey: `sla:claim:${String(entry.donationId)}:${entry.escalatedState}`,
       });
-      notificationsCreated++;
+      if (!claimNotifRes?.skipped) notificationsCreated++;
     }
   }
 

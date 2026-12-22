@@ -25,6 +25,8 @@
       "daysRemaining": "≤ 30 दिन शेष",
       "highRiskToReview": "समीक्षा हेतु उच्च-जोखिम",
       "flaggedAwaitingCheck": "जांच प्रतीक्षारत चिह्नित दान",
+      "overdueReviews": "अतिदेय समीक्षाएं",
+      "overdueReviewsDesc": "लक्ष्य SLA समयसीमा से अधिक प्रतीक्षारत",
       "totalDonors": "कुल दाता",
       "fromUsers": "{{count}} उपयोगकर्ताओं में से",
       "demandOutlook": "मांग दृष्टिकोण",
@@ -318,7 +320,14 @@
       "todayTitle": "आज के निर्णय",
       "todayDesc": "आज पूर्ण हुई क्लिनिकल समीक्षाएं",
       "approvalRateTitle": "30-दिन की स्वीकृति दर",
-      "approvalRateDesc": "स्वीकृत बनाम अस्वीकृत दवाइयां"
+      "approvalRateDesc": "स्वीकृत बनाम अस्वीकृत दवाइयां",
+      "overdueTitle": "अतिदेय",
+      "overdueDesc": "लक्ष्य समीक्षा अवधि से अधिक",
+      "dueSoonTitle": "शीघ्र देय",
+      "dueSoonDesc": "लक्ष्य समयसीमा के करीब",
+      "slaComplianceTitle": "30-दिन SLA अनुपालन",
+      "slaComplianceDesc": "{{count}} पूर्ण समीक्षाओं में से",
+      "slaComplianceInsufficient": "पर्याप्त डेटा नहीं (<{{min}} निर्णित)"
     },
     "activeClaims": {
       "title": "प्रगति में सक्रिय फार्मासिस्ट दावे ({{count}})",
@@ -333,6 +342,7 @@
       "subtitle": "{{overdue}} अतिदेय · {{dueSoon}} शीघ्र देय (केवल दृश्यता व एस्केलेशन)",
       "empty": "सत्यापन कतार में कोई दान शीघ्र-देय या अतिदेय नहीं है।",
       "expiringSoon": "{{days}} दिन में समाप्ति",
+      "expiringAndOverdue": "शीघ्र समाप्त ({{days}} दिन) और समीक्षा अतिदेय है",
       "waitingInfo": "सक्रिय प्रतीक्षा {{hours}} घंटे",
       "claimedBy": "{{name}} द्वारा दावाकृत ({{minutes}} मिनट शेष)",
       "unclaimed": "कतार में अदावाकृत",

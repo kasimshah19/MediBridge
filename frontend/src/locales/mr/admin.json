@@ -25,6 +25,8 @@
       "daysRemaining": "≤ 30 दिवस शिल्लक",
       "highRiskToReview": "तपासणीसाठी उच्च-जोखीम",
       "flaggedAwaitingCheck": "तपासणी प्रतीक्षेत चिन्हांकित देणग्या",
+      "overdueReviews": "अतिदेय तपासण्या",
+      "overdueReviewsDesc": "लक्ष्य SLA मुदतीपेक्षा जास्त प्रलंबित",
       "totalDonors": "एकूण दाते",
       "fromUsers": "{{count}} वापरकर्त्यांपैकी",
       "demandOutlook": "मागणी कल",
@@ -318,7 +320,14 @@
       "todayTitle": "आजचे निर्णय",
       "todayDesc": "आज पूर्ण झालेल्या क्लिनिकल तपासण्या",
       "approvalRateTitle": "30-दिवसांचा मंजुरी दर",
-      "approvalRateDesc": "मंजूर विरुद्ध नाकारलेली औषधे"
+      "approvalRateDesc": "मंजूर विरुद्ध नाकारलेली औषधे",
+      "overdueTitle": "अतिदेय",
+      "overdueDesc": "लक्ष्य तपासणी वेळेपलीकडे",
+      "dueSoonTitle": "लवकर देय",
+      "dueSoonDesc": "लक्ष्य वेळेच्या जवळ",
+      "slaComplianceTitle": "30-दिवस SLA पालन",
+      "slaComplianceDesc": "{{count}} पूर्ण तपासण्यांवर आधारित",
+      "slaComplianceInsufficient": "पुरेसा इतिहास नाही (<{{min}} निर्णय)"
     },
     "activeClaims": {
       "title": "सक्रिय फार्मासिस्ट दावे सुरू आहेत ({{count}})",
@@ -333,6 +342,7 @@
       "subtitle": "{{overdue}} अतिदेय · {{dueSoon}} लवकर देय (फक्त दृश्यमानता आणि वाढ)",
       "empty": "पडताळणी रांगेत कोणतेही दान लवकर-मुदत किंवा अतिदेय नाही.",
       "expiringSoon": "{{days}} दिवसांत कालबाह्य",
+      "expiringAndOverdue": "लवकर कालबाह्य ({{days}} दि.) आणि तपासणी अतिदेय आहे",
       "waitingInfo": "सक्रिय प्रतीक्षा {{hours}} तास",
       "claimedBy": "{{name}} यांनी घेतलेले ({{minutes}} मि. शिल्लक)",
       "unclaimed": "रांगेत दावा न केलेले",

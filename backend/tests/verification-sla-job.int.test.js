@@ -18,6 +18,7 @@ import AuditLog from '../src/models/AuditLog.js';
 import JobRun from '../src/models/JobRun.js';
 import env from '../src/config/env.js';
 import { runVerificationSlaJob } from '../src/jobs/verificationSla.job.js';
+import { notify } from '../src/services/notification.service.js';
 import {
   ROLES,
   APPROVAL_STATUS,
@@ -43,6 +44,7 @@ beforeAll(async () => {
     Donation.syncIndexes(),
     Medicine.syncIndexes(),
     JobRun.syncIndexes(),
+    Notification.syncIndexes(),
   ]);
 
   const hash = await bcrypt.hash('TestPass@123', 6);
@@ -204,7 +206,28 @@ describe('Verification SLA Escalation Job & Admin Visibility Tests', () => {
     expect(urgentRow).toBeTruthy();
     expect(urgentRow.isExpiringUrgent).toBe(true);
     expect(urgentRow.activeClaim.claimedByName).toBe('Claim');
+    expect(sumRes.body.data.slaComplianceLast30Days).toBeNull();
+    expect(sumRes.body.data.slaComplianceMinSample).toBe(5);
     expect(JSON.stringify(sumRes.body.data.overdueAndDueSoon)).not.toContain('donor.secret.pii@test.com');
+
+    // Notification DB dedupKey prevents duplicate insertion even on direct replay
+    const firstDedup = await notify(admin._id, {
+      type: NOTIFICATION_TYPES.VERIFICATION_SLA_ESCALATION,
+      title: 'Dedup test',
+      message: 'First notification with dedup key.',
+      dedupKey: 'sla:test:unique-key-1',
+    });
+    const secondDedup = await notify(admin._id, {
+      type: NOTIFICATION_TYPES.VERIFICATION_SLA_ESCALATION,
+      title: 'Dedup test',
+      message: 'Replay notification with identical dedup key.',
+      dedupKey: 'sla:test:unique-key-1',
+    });
+    expect(firstDedup?.dedupKey).toBe('sla:test:unique-key-1');
+    expect(secondDedup).toMatchObject({ skipped: true, duplicate: true });
+    expect(
+      await Notification.countDocuments({ userId: admin._id, dedupKey: 'sla:test:unique-key-1' })
+    ).toBe(1);
   });
 
   test('Parallel JobRun lock prevents concurrent execution of runVerificationSlaJob', async () => {

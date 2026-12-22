@@ -25,6 +25,8 @@
       "daysRemaining": "≤ 30 days remaining",
       "highRiskToReview": "High-risk to review",
       "flaggedAwaitingCheck": "Flagged donations awaiting check",
+      "overdueReviews": "Overdue reviews",
+      "overdueReviewsDesc": "Reviews past target SLA deadline",
       "totalDonors": "Total donors",
       "fromUsers": "From {{count}} users",
       "demandOutlook": "Demand outlook",
@@ -318,7 +320,14 @@
       "todayTitle": "Decisions Today",
       "todayDesc": "Clinical reviews completed today",
       "approvalRateTitle": "30-Day Approval Rate",
-      "approvalRateDesc": "Approved vs rejected medicines"
+      "approvalRateDesc": "Approved vs rejected medicines",
+      "overdueTitle": "Overdue",
+      "overdueDesc": "Donations past review target",
+      "dueSoonTitle": "Due soon",
+      "dueSoonDesc": "Within due-soon threshold",
+      "slaComplianceTitle": "30-Day SLA Compliance",
+      "slaComplianceDesc": "Across {{count}} decided reviews",
+      "slaComplianceInsufficient": "Not enough history (<{{min}} decided)"
     },
     "activeClaims": {
       "title": "Active Pharmacist Claims in Progress ({{count}})",
@@ -333,6 +342,7 @@
       "subtitle": "{{overdue}} overdue · {{dueSoon}} due soon (escalation & visibility only)",
       "empty": "No donations are due soon or overdue in the verification queue.",
       "expiringSoon": "Expiring in {{days}}d",
+      "expiringAndOverdue": "Expires soon ({{days}}d) and review is overdue",
       "waitingInfo": "Active wait {{hours}}h",
       "claimedBy": "Claimed by {{name}} ({{minutes}}m left)",
       "unclaimed": "Unclaimed in queue",

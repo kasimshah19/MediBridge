@@ -217,6 +217,40 @@ export default function AdminVerification() {
         />
       </div>
 
+      {/* SLA Governance Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <StatCard
+          title={t('admin:verification.kpis.overdueTitle')}
+          value={summary?.slaCounts?.overdue ?? 0}
+          description={t('admin:verification.kpis.overdueDesc')}
+          color="danger"
+        />
+        <StatCard
+          title={t('admin:verification.kpis.dueSoonTitle')}
+          value={summary?.slaCounts?.dueSoon ?? 0}
+          description={t('admin:verification.kpis.dueSoonDesc')}
+          color="warning"
+        />
+        <StatCard
+          title={t('admin:verification.kpis.slaComplianceTitle')}
+          value={
+            typeof summary?.slaComplianceLast30Days === 'number'
+              ? `${summary.slaComplianceLast30Days}%`
+              : '—'
+          }
+          description={
+            typeof summary?.slaComplianceLast30Days === 'number'
+              ? t('admin:verification.kpis.slaComplianceDesc', {
+                  count: summary?.slaComplianceSampleSize ?? 0,
+                })
+              : t('admin:verification.kpis.slaComplianceInsufficient', {
+                  min: summary?.slaComplianceMinSample ?? 5,
+                })
+          }
+          color="info"
+        />
+      </div>
+
       {/* Overdue and Due-Soon SLA Visibility */}
       <Card className="p-5 bg-white border border-slate-200 shadow-soft space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
@@ -254,7 +288,9 @@ export default function AdminVerification() {
                     {item.isExpiringUrgent && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-800 border border-rose-200">
                         <Flame size={11} aria-hidden="true" />
-                        {t('admin:verification.slaTable.expiringSoon', { days: item.minDaysLeft })}
+                        {item.sla?.state === 'overdue'
+                          ? t('admin:verification.slaTable.expiringAndOverdue', { days: item.minDaysLeft })
+                          : t('admin:verification.slaTable.expiringSoon', { days: item.minDaysLeft })}
                       </span>
                     )}
                   </div>

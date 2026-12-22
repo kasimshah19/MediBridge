@@ -2050,11 +2050,42 @@ export const getAdminVerificationSummary = async () => {
     return aDead - bDead;
   });
 
+  // 30-day platform SLA compliance (denominator >= 5 completed decisions)
+  const platformRecentDecisions = await Verification.find({
+    verifiedAt: { $gte: thirtyDaysAgo },
+    decision: { $in: [VERIFICATION_DECISION.APPROVED, VERIFICATION_DECISION.REJECTED] },
+  })
+    .populate('donationId', 'submittedAt createdAt slaPausedMs slaPauseLog slaDeadline status')
+    .select('verifiedAt donationId decision');
+
+  const slaComplianceMinSample = 5;
+  let slaSampleCount = 0;
+  let slaWithinCount = 0;
+  if (Array.isArray(platformRecentDecisions)) {
+    for (const v of platformRecentDecisions) {
+      if (v.donationId && (v.donationId.submittedAt || v.donationId.createdAt) && v.verifiedAt) {
+        const slaCheck = isWithinSla(v.donationId, v.verifiedAt);
+        if (typeof slaCheck.withinSla === 'boolean') {
+          slaSampleCount++;
+          if (slaCheck.withinSla) slaWithinCount++;
+        }
+      }
+    }
+  }
+
+  const slaComplianceLast30Days =
+    slaSampleCount >= slaComplianceMinSample
+      ? Math.round((slaWithinCount / slaSampleCount) * 100)
+      : null;
+
   return {
     pendingInQueue,
     oldestWaitingHours,
     decisionsToday,
     approvalRate30Days,
+    slaComplianceLast30Days,
+    slaComplianceSampleSize: slaSampleCount,
+    slaComplianceMinSample,
     activeClaims,
     slaCounts: {
       overdue: overdueCount,

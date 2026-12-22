@@ -245,6 +245,7 @@ export const notify = async (
     title = '',
     message = '',
     link = null,
+    dedupKey = null,
     push = false,
     session = null,
   } = {}
@@ -260,15 +261,24 @@ export const notify = async (
     title: resolved.title,
     message: resolved.message,
     link: link || null,
+    dedupKey: dedupKey ? String(dedupKey).trim() : null,
     i18n: {
       key: i18nKey || null,
       params: cleanParams,
     },
   };
 
-  const created = session
-    ? (await Notification.create([doc], { session }))[0]
-    : await Notification.create(doc);
+  let created;
+  try {
+    created = session
+      ? (await Notification.create([doc], { session }))[0]
+      : await Notification.create(doc);
+  } catch (err) {
+    if (err?.code === 11000 && doc.dedupKey) {
+      return { skipped: true, duplicate: true, dedupKey: doc.dedupKey };
+    }
+    throw err;
+  }
 
   if (env.NODE_ENV !== 'test' || process.env.VAPID_PUBLIC_KEY) {
     enqueuePushDelivery({
