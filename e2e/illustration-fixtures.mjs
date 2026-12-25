@@ -13,7 +13,10 @@ export async function installIllustrationFixtures(page, state) {
   const pagination = { page: 1, total: 0, totalPages: 1, pages: 1, limit: 10 };
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
-    if (url.hostname !== 'localhost' || url.port !== '5000') return route.continue();
+    const isFixtureApiOrigin =
+      (url.hostname === 'localhost' && url.port === '5000') ||
+      (url.hostname === '127.0.0.1' && url.port === '5055');
+    if (!isFixtureApiOrigin || !url.pathname.startsWith('/api/')) return route.continue();
     const path = url.pathname.replace(/^\/api/, '');
     let data = { pagination, counts: {}, notifications: [], unreadCount: 0, logs: [], items: [], queue: [], history: [], claims: [], transfers: [], organizations: [], pharmacists: [], users: [], requirements: [], donations: [], activeClaims: [], recentActivity: [], recentClaims: [], documents: [] };
     if (path.startsWith('/auth/')) data = { user: state.role ? fixtureUser(state.role, state.approval || 'approved') : null };

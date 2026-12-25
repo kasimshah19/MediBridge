@@ -13,10 +13,10 @@ export const claims = donations.map((d, i) => ({ _id: `claim-${i}`, claimCode: `
 
 export async function installAuditFixtures(page, state) {
   await installIllustrationFixtures(page, state);
-  await page.route('http://localhost:5000/api/**', async route => {
+  await page.route('**/api/**', async route => {
     const request = route.request();
     const url = new URL(request.url());
-    const path = url.pathname.replace('/api', '');
+    const path = url.pathname.replace(/^\/api/, '');
     if (path.startsWith('/auth/') && request.method() === 'GET') {
       return route.fulfill({ json: { success: true, data: { user: state.role ? { ...donor, ...fixtureUser(state.role, state.approval || 'approved'), firstName: 'Audit', lastName: 'Reviewer', email: 'audit@example.invalid', address: 'Audit pickup address', ngoContact: { organizationName: organizations[0].name } } : null } } });
     }

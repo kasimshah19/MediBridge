@@ -3,6 +3,7 @@ import {
   API_URL,
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
+  VALID_PNG_BUFFER,
   loginViaApi,
   registerUserViaApi,
   uniqueTag,
@@ -100,7 +101,17 @@ test.describe('E2E: Security Controls, Suspension & PII Privacy', () => {
         },
       });
       expect(draft.status()).toBe(201);
-      const donationId = (await draft.json()).data._id;
+      const draftData = (await draft.json()).data;
+      const donationId = draftData._id;
+      const itemId = draftData.items[0]._id;
+
+      const photoUp = await donorCtx.post(`${API_URL}/donations/${donationId}/items/${itemId}/photos`, {
+        headers: { Authorization: `Bearer ${donor.token}` },
+        multipart: {
+          photo: { name: 'strip.png', mimeType: 'image/png', buffer: VALID_PNG_BUFFER },
+        },
+      });
+      expect(photoUp.status()).toBe(201);
 
       const subRes = await donorCtx.post(`${API_URL}/donations/${donationId}/submit`, {
         headers: { Authorization: `Bearer ${donor.token}` },

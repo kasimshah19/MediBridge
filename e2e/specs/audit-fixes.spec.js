@@ -103,7 +103,7 @@ for (const width of [360, 768, 1440]) {
         }
         expect(await page.locator('main').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
         if (route === '/admin/matching') {
-          await expect(page.locator('td[data-label="Organization"]').first()).toContainText('Seva Community Health');
+          await expect(page.locator('td[data-label^="Organization"]').first()).toContainText('Seva Community Health');
           await expect(page.locator('td[data-label="Donor"]').first()).toContainText('Audit donor');
         }
         if (route === '/admin/handovers') {
@@ -182,7 +182,7 @@ for (const width of [360, 768, 1440]) {
           for (const checkbox of await page.getByRole('checkbox').all()) await checkbox.check();
         } else if (outcome === 'rejected') {
           await page.getByRole('button', { name: 'Reject', exact: true }).click();
-          await page.getByRole('combobox').selectOption('PACKAGING_DAMAGED');
+          await page.getByLabel('Rejection Reason Code').selectOption('PACKAGING_DAMAGED');
         } else await page.getByRole('button', { name: 'Not Presented', exact: true }).click();
         await page.getByRole('button', { name: 'Confirm Physical Receipt', exact: true }).click();
         await expect(page.getByRole('heading', { name: 'Receipt decisions recorded', exact: true })).toBeVisible();

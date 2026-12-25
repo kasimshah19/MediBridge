@@ -359,7 +359,7 @@ test.describe('E2E Leaflet Primary Default & Dondaicha Address Accuracy', () => 
 
       await page.getByRole('button', { name: /Next: Documents/i }).click();
       await page.getByText(/Step 3:/i).waitFor({ timeout: 15000 });
-      const docSelect = page.locator('select').first();
+      const docSelect = page.locator('main select').first();
       const fileInput = page.locator('input[type="file"]').first();
       await docSelect.selectOption('registration_certificate');
       await fileInput.setInputFiles({ name: 'reg.png', mimeType: 'image/png', buffer: VALID_PNG_BUFFER });

@@ -39,7 +39,7 @@ export default function Navbar() {
             <Logo size="md" />
           </div>
 
-          <nav className="hidden md:flex items-center gap-5 lg:gap-6" aria-label={t('nav.mainNavAria')}>
+          <nav className="hidden lg:flex items-center gap-5 lg:gap-6" aria-label={t('nav.mainNavAria')}>
             {navLinks.map((item) =>
               item.path.startsWith('/#') ? (
                 <a
@@ -66,7 +66,7 @@ export default function Navbar() {
             )}
           </nav>
 
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <LanguageSwitcher variant="compact" />
             {!user ? (
               <>
@@ -144,7 +144,7 @@ export default function Navbar() {
             )}
           </div>
 
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center gap-2">
             <LanguageSwitcher variant="compact" />
             <button
               type="button"

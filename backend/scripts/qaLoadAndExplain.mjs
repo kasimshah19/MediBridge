@@ -65,6 +65,7 @@ async function main() {
   const { default: Organization } = await import('../src/models/Organization.js');
   const { default: Donation } = await import('../src/models/Donation.js');
   const { default: Medicine } = await import('../src/models/Medicine.js');
+  const { default: Verification } = await import('../src/models/Verification.js');
   const { default: AuditLog } = await import('../src/models/AuditLog.js');
   const { runConsistencyCheck } = await import('./consistencyCheck.js');
 
@@ -72,6 +73,7 @@ async function main() {
     Organization.syncIndexes(),
     Donation.syncIndexes(),
     Medicine.syncIndexes(),
+    Verification.syncIndexes(),
     AuditLog.syncIndexes(),
   ]);
 
@@ -85,6 +87,18 @@ async function main() {
     city: 'Mumbai',
     accountStatus: 'active',
     approvalStatus: 'approved',
+  });
+  const pharmacist = await User.create({
+    name: 'Load Pharmacist',
+    email: 'load.pharm@test.local',
+    phone: '9876500002',
+    passwordHash: pwHash,
+    role: 'pharmacist',
+    city: 'Mumbai',
+    accountStatus: 'active',
+    approvalStatus: 'approved',
+    licenseNumber: 'MH-LOAD-001',
+    pharmacyName: 'Load Verification Pharmacy',
   });
   const donor = await User.create({
     name: 'Load Donor',
@@ -127,6 +141,14 @@ async function main() {
   }
 
   let sampleMedCode = 'MED-LOAD-0001';
+  const checklistAllTrue = {
+    packagingIntact: true,
+    batchReadable: true,
+    expiryValid: true,
+    storageReliable: true,
+    authenticityEstablished: true,
+    policyEligible: true,
+  };
   for (let i = 0; i < 40; i++) {
     const don = await Donation.create({
       donorId: donor._id,
@@ -136,13 +158,15 @@ async function main() {
       location: { type: 'Point', coordinates: [72.8777, 19.076] },
       contactPhone: donor.phone,
     });
+    const expiryDate = new Date(Date.now() + (100 + i) * 86400000);
+    const verificationId = new mongoose.Types.ObjectId();
     const med = await Medicine.create({
       donationId: don._id,
       donorId: donor._id,
       medicineId: `MED-LOAD-${String(i + 1).padStart(4, '0')}`,
       name: `Paracetamol ${i}`,
       batchNumber: `B-${i}`,
-      expiryDate: new Date(Date.now() + (100 + i) * 86400000),
+      expiryDate,
       quantity: 10,
       unit: 'strip',
       medicineType: 'tablet',
@@ -150,6 +174,28 @@ async function main() {
       storageCondition: 'room_temperature',
       status: 'approved',
       priority: 'normal',
+      verificationState: {
+        latestVerificationId: verificationId,
+        round: 1,
+        lastDecisionAt: new Date(),
+      },
+    });
+    await Verification.create({
+      _id: verificationId,
+      medicineId: med._id,
+      donationId: don._id,
+      pharmacistId: pharmacist._id,
+      decision: 'approved',
+      checklist: checklistAllTrue,
+      snapshot: {
+        name: med.name,
+        batchNumber: med.batchNumber,
+        expiryDate,
+        quantity: med.quantity,
+        packagingCondition: med.packagingCondition,
+      },
+      round: 1,
+      verifiedAt: new Date(),
     });
     don.items = [med._id];
     await don.save();

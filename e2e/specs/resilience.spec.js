@@ -3,6 +3,7 @@ import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
   API_URL,
+  VALID_PNG_BUFFER,
   loginInBrowser,
   loginViaApi,
   registerUserViaApi,
@@ -92,7 +93,15 @@ test.describe('E2E Section D: Network Resilience, Pending Approvals & Pharmacist
           contactPhone: '9876533002',
         },
       });
-      const donId = (await draft.json()).data._id;
+      const draftData = (await draft.json()).data;
+      const donId = draftData._id;
+      const itemId = draftData.items[0]._id;
+      await donorCtx.post(`${API_URL}/donations/${donId}/items/${itemId}/photos`, {
+        headers: { Authorization: `Bearer ${donorAuth.token}` },
+        multipart: {
+          photo: { name: 'strip.png', mimeType: 'image/png', buffer: VALID_PNG_BUFFER },
+        },
+      });
       await donorCtx.post(`${API_URL}/donations/${donId}/submit`, {
         headers: { Authorization: `Bearer ${donorAuth.token}` },
         data: { declarations: { sealedAndUnused: true, storedProperly: true, notControlled: true, genuineInfo: true } },

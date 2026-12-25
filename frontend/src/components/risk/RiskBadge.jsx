@@ -51,7 +51,7 @@ export default function RiskBadge({
       <Icon size={13} aria-hidden="true" className="shrink-0" />
       <span>{text}</span>
       {Number.isFinite(score) && (
-        <span className="font-mono text-[11px] opacity-80">({score}/100)</span>
+        <span className="font-mono text-[11px] font-semibold">({score}/100)</span>
       )}
     </span>
   );
