@@ -284,6 +284,10 @@
     "title": "दावाकृत समीक्षा SLA अनुस्मारक",
     "message": "दान {{donationCode}} लक्ष्य समीक्षा समय के सापेक्ष {{state}} स्थिति में है।"
   },
+  "pharmacistClaimForceReleased": {
+    "title": "सत्यापन दावा रिलीज़ किया गया",
+    "message": "प्रशासक ने दान {{donationCode}} पर आपका सक्रिय समीक्षा दावा वापस कतार में रिलीज़ कर दिया है।"
+  },
   "adminAppealRequested": {
     "title": "सत्यापन अपील जमा हुई",
     "message": "एक दाता ने {{medicineName}} ({{donationCode}}) के लिए सत्यापन अपील जमा की है।"

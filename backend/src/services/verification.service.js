@@ -208,6 +208,17 @@ export const claimDonation = async ({
   }
 
   if (donation.donorId && donation.donorId.equals(pharmacistId)) {
+    recordAuditLog({
+      userId: pharmacistId,
+      action: AUDIT_ACTIONS.VERIFICATION_CLAIMED,
+      req,
+      meta: {
+        donationId: donation._id,
+        donationCode: donation.donationCode,
+        denied: true,
+        deniedReason: 'conflict_of_interest',
+      },
+    }).catch(() => {});
     throw new ApiError(403, 'Conflict of interest: you cannot review your own donation.');
   }
 
@@ -303,7 +314,13 @@ export const claimDonation = async ({
 /**
  * Releases a verification claim. Only the holding pharmacist or an admin can release.
  */
-export const releaseDonation = async ({ donationId, userId, isAdmin = false, req = null }) => {
+export const releaseDonation = async ({
+  donationId,
+  userId,
+  isAdmin = false,
+  reason = '',
+  req = null,
+}) => {
   const donation = await Donation.findById(donationId);
   if (!donation) {
     throw new ApiError(404, 'Donation not found.');
@@ -317,6 +334,9 @@ export const releaseDonation = async ({ donationId, userId, isAdmin = false, req
   if (!isAdmin && !currentClaim.claimedBy.equals(userId)) {
     throw new ApiError(403, 'You can only release donations that you have claimed.');
   }
+
+  const displacedPharmacistId = currentClaim.claimedBy;
+  const cleanReason = typeof reason === 'string' ? reason.trim() : '';
 
   donation.review = {
     claimedBy: null,
@@ -334,9 +354,21 @@ export const releaseDonation = async ({ donationId, userId, isAdmin = false, req
     meta: {
       donationId: donation._id,
       donationCode: donation.donationCode,
-      releasedClaimOf: currentClaim.claimedBy,
+      releasedClaimOf: displacedPharmacistId,
+      ...(cleanReason ? { reason: cleanReason } : {}),
     },
   });
+
+  if (isAdmin && displacedPharmacistId && !displacedPharmacistId.equals(userId)) {
+    await notify(displacedPharmacistId, {
+      type: NOTIFICATION_TYPES.VERIFICATION_SLA_ESCALATION,
+      i18nKey: 'notifications.pharmacistClaimForceReleased',
+      params: { donationCode: donation.donationCode },
+      title: 'Verification Claim Released',
+      message: `An administrator released your active review claim on donation ${donation.donationCode} back to the queue.`,
+      link: '/pharmacist/verification',
+    }).catch(() => {});
+  }
 
   return { released: true, message: 'Claim released successfully.' };
 };
@@ -369,6 +401,17 @@ export const verifyMedicine = async ({
   }
 
   if (donation.donorId && donation.donorId.equals(pharmacistId)) {
+    recordAuditLog({
+      userId: pharmacistId,
+      action: AUDIT_ACTIONS.VERIFICATION_CLAIMED,
+      req,
+      meta: {
+        donationId: donation._id,
+        donationCode: donation.donationCode,
+        denied: true,
+        deniedReason: 'conflict_of_interest',
+      },
+    }).catch(() => {});
     throw new ApiError(403, 'Conflict of interest: you cannot review your own donation.');
   }
 
@@ -825,57 +868,101 @@ export const respondToMoreInfo = async ({
 
   const now = new Date();
 
-  // Update item
-  medicine.status = MEDICINE_STATUS.PENDING;
-  medicine.rejectionReasonText = null;
-  medicine.rejectionSource = null;
+  const applyClarificationUpdate = async (session = null) => {
+    const donDoc = session
+      ? await Donation.findOne({ _id: donationId, donorId }).session(session)
+      : donation;
+    const medDoc = session
+      ? await Medicine.findOne({ _id: itemId, donationId: donDoc._id }).session(session)
+      : medicine;
 
-  medicine.verificationState = medicine.verificationState || {};
-  medicine.verificationState.moreInfo = medicine.verificationState.moreInfo || {};
-  medicine.verificationState.moreInfo.donorResponse = {
-    message: cleanMessage,
-    respondedAt: now,
+    // Update item
+    medDoc.status = MEDICINE_STATUS.PENDING;
+    medDoc.rejectionReasonText = null;
+    medDoc.rejectionSource = null;
+
+    medDoc.verificationState = medDoc.verificationState || {};
+    medDoc.verificationState.moreInfo = medDoc.verificationState.moreInfo || {};
+    medDoc.verificationState.moreInfo.donorResponse = {
+      message: cleanMessage,
+      respondedAt: now,
+    };
+
+    if (batchNumber && batchNumber.trim().length >= 3) {
+      medDoc.batchNumber = batchNumber.toUpperCase().trim();
+    }
+
+    if (storageHistory && storageHistory.trim().length > 0) {
+      medDoc.storageHistory = storageHistory.trim();
+    }
+
+    medDoc.statusHistory.push({
+      status: MEDICINE_STATUS.PENDING,
+      note: `Donor clarified: ${cleanMessage.slice(0, 100)}`,
+      at: now,
+      by: donorId,
+    });
+
+    medDoc.version = (medDoc.version || 0) + 1;
+    if (session) {
+      await medDoc.save({ session });
+    } else {
+      await medDoc.save();
+    }
+
+    // Recompute donation status (becomes under_verification because this item is now pending)
+    const allItems = session
+      ? await Medicine.find({ donationId: donDoc._id }).session(session)
+      : await Medicine.find({ donationId: donDoc._id });
+    const nextDerivedStatus = deriveDonationStatus(allItems);
+    donDoc.status = nextDerivedStatus;
+
+    if (nextDerivedStatus === DONATION_STATUS.UNDER_VERIFICATION) {
+      resumeSlaForDonation(donDoc, now);
+    }
+
+    donDoc.statusHistory.push({
+      status: nextDerivedStatus,
+      note: `Donor submitted clarification for ${medDoc.name}`,
+      at: now,
+      by: donorId,
+    });
+
+    if (session) {
+      await donDoc.save({ session });
+    } else {
+      await donDoc.save();
+    }
+    return { updatedMed: medDoc, updatedDon: donDoc };
   };
 
-  if (batchNumber && batchNumber.trim().length >= 3) {
-    medicine.batchNumber = batchNumber.toUpperCase().trim();
+  const descType = mongoose.connection?.client?.topology?.description?.type;
+  const supportsTxn =
+    mongoose.connection?.readyState === 1 &&
+    (descType === 'ReplicaSetWithPrimary' || descType === 'ReplicaSetNoPrimary' || descType === 'Sharded');
+
+  let finalMed = medicine;
+  let finalDon = donation;
+  if (supportsTxn) {
+    const session = await mongoose.startSession();
+    try {
+      await session.withTransaction(async () => {
+        const res = await applyClarificationUpdate(session);
+        finalMed = res.updatedMed;
+        finalDon = res.updatedDon;
+      });
+    } finally {
+      await session.endSession();
+    }
+  } else {
+    const res = await applyClarificationUpdate(null);
+    finalMed = res.updatedMed;
+    finalDon = res.updatedDon;
   }
-
-  if (storageHistory && storageHistory.trim().length > 0) {
-    medicine.storageHistory = storageHistory.trim();
-  }
-
-  medicine.statusHistory.push({
-    status: MEDICINE_STATUS.PENDING,
-    note: `Donor clarified: ${cleanMessage.slice(0, 100)}`,
-    at: now,
-    by: donorId,
-  });
-
-  medicine.version = (medicine.version || 0) + 1;
-  await medicine.save();
-
-  // Recompute donation status (becomes under_verification because this item is now pending)
-  const allItems = await Medicine.find({ donationId: donation._id });
-  const derivedStatus = deriveDonationStatus(allItems);
-  donation.status = derivedStatus;
-
-  if (derivedStatus === DONATION_STATUS.UNDER_VERIFICATION) {
-    resumeSlaForDonation(donation, now);
-  }
-
-  donation.statusHistory.push({
-    status: derivedStatus,
-    note: `Donor submitted clarification for ${medicine.name}`,
-    at: now,
-    by: donorId,
-  });
-
-  await donation.save();
 
   // Fail-safe risk recomputation after donor clarification
   await assessAndSaveDonationRisk({
-    donationId: donation._id,
+    donationId: finalDon._id,
     trigger: 'submit',
     actorId: donorId,
   });
@@ -886,31 +973,31 @@ export const respondToMoreInfo = async ({
     action: AUDIT_ACTIONS.DONOR_MORE_INFO_RESPONDED,
     req,
     meta: {
-      donationId: donation._id,
-      donationCode: donation.donationCode,
-      medicineId: medicine._id,
-      medicineName: medicine.name,
-      round: medicine.verificationState.round,
+      donationId: finalDon._id,
+      donationCode: finalDon.donationCode,
+      medicineId: finalMed._id,
+      medicineName: finalMed.name,
+      round: finalMed.verificationState?.round,
     },
   });
 
   // Notify the pharmacist who requested the information
-  const requestedBy = medicine.verificationState.moreInfo.requestedBy;
+  const requestedBy = finalMed.verificationState?.moreInfo?.requestedBy;
   if (requestedBy) {
     await notify(requestedBy, {
       type: NOTIFICATION_TYPES.VERIFICATION_NEW_REQUEST,
       i18nKey: 'notifications.verificationClarificationReceived',
-      params: { medicineName: medicine.name, donationCode: donation.donationCode },
+      params: { medicineName: finalMed.name, donationCode: finalDon.donationCode },
       title: 'Clarification Received',
-      message: `Donor responded for ${medicine.name} (${donation.donationCode}): "${cleanMessage.slice(0, 60)}..."`,
-      link: `/pharmacist/verification/${donation._id}`,
+      message: `Donor responded for ${finalMed.name} (${finalDon.donationCode}): "${cleanMessage.slice(0, 60)}..."`,
+      link: `/pharmacist/verification/${finalDon._id}`,
       push: true,
     });
   }
 
   return {
-    donation: stripRiskAndHashFields(donation),
-    medicine: stripRiskAndHashFields(medicine),
+    donation: stripRiskAndHashFields(finalDon),
+    medicine: stripRiskAndHashFields(finalMed),
   };
 };
 
@@ -1917,16 +2004,17 @@ export const getAdminVerificationSummary = async () => {
     status: DONATION_STATUS.UNDER_VERIFICATION,
   });
 
-  // Oldest waiting donation
+  // Oldest waiting donation (pause-adjusted active hours)
   const oldestDonation = await Donation.findOne({
     status: DONATION_STATUS.UNDER_VERIFICATION,
   })
     .sort({ submittedAt: 1 })
-    .select('submittedAt');
+    .select('submittedAt createdAt slaDeadline slaPausedMs slaPauseLog status');
 
-  const oldestWaitingHours = oldestDonation && oldestDonation.submittedAt
-    ? Math.max(0, Math.floor((now.getTime() - new Date(oldestDonation.submittedAt).getTime()) / 3600000))
-    : 0;
+  const oldestWaitingHours =
+    oldestDonation && (oldestDonation.submittedAt || oldestDonation.createdAt)
+      ? Math.max(0, Math.floor(getVerificationSla(oldestDonation, now).activeWaitingHours))
+      : 0;
 
   // Decisions today
   const decisionsToday = await Verification.countDocuments({

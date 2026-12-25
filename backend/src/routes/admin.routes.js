@@ -34,6 +34,7 @@ import {
   reviewOrgSchema,
   reviewUserSchema,
   updateUserStatusSchema,
+  forceReleaseSchema,
 } from '../validators/admin.validator.js';
 import { runJobSchema } from '../validators/expiry.validator.js';
 import { claimCancelSchema } from '../validators/matching.validator.js';
@@ -158,7 +159,7 @@ router.post('/jobs/expiry/run', validate(runJobSchema), runAdminExpiryCheck);
 // Verification monitoring & claim force-release
 router.get('/verification/summary', getVerificationSummary);
 router.get('/verification/log', validate(adminListQuerySchema, 'query'), getVerificationLog);
-router.post('/verification/donations/:id/force-release', forceReleaseDonation);
+router.post('/verification/donations/:id/force-release', validate(forceReleaseSchema), forceReleaseDonation);
 router.get(
   '/verification/appeals',
   validate(adminAppealsQuerySchema, 'query'),

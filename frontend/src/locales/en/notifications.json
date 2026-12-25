@@ -284,6 +284,10 @@
     "title": "Claimed Review SLA Reminder",
     "message": "Donation {{donationCode}} is {{state}} against the target review window."
   },
+  "pharmacistClaimForceReleased": {
+    "title": "Verification Claim Released",
+    "message": "An administrator released your active review claim on donation {{donationCode}} back to the queue."
+  },
   "adminAppealRequested": {
     "title": "Verification Appeal Submitted",
     "message": "A donor submitted a verification appeal for {{medicineName}} ({{donationCode}})."

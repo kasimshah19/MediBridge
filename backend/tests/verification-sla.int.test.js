@@ -12,6 +12,8 @@ import app from '../src/app.js';
 import User from '../src/models/User.js';
 import Donation from '../src/models/Donation.js';
 import Medicine from '../src/models/Medicine.js';
+import Notification from '../src/models/Notification.js';
+import AuditLog from '../src/models/AuditLog.js';
 import env from '../src/config/env.js';
 import {
   ROLES,
@@ -82,7 +84,12 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await Promise.all([Donation.deleteMany({}), Medicine.deleteMany({})]);
+  await Promise.all([
+    Donation.deleteMany({}),
+    Medicine.deleteMany({}),
+    Notification.deleteMany({}),
+    AuditLog.deleteMany({}),
+  ]);
 });
 
 describe('Verification SLA Integration Tests', () => {
@@ -228,5 +235,50 @@ describe('Verification SLA Integration Tests', () => {
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ decision: 'approved' });
     expect(adminDecideRes.status).toBe(403);
+  });
+
+  test('Force-release validates ObjectId, notifies displaced pharmacist, and admin oldestWaitingHours excludes paused SLA time', async () => {
+    const now = new Date();
+    const submittedAt = new Date(now.getTime() - 40 * 3600000);
+    const pausedMs = 30 * 3600000;
+    const don = await Donation.create({
+      donorId: donor._id,
+      donationCode: 'DON-PAUSE-ADMIN-1',
+      status: DONATION_STATUS.UNDER_VERIFICATION,
+      submittedAt,
+      slaPausedMs: pausedMs,
+      slaDeadline: new Date(submittedAt.getTime() + (24 + 30) * 3600000),
+      review: {
+        claimedBy: pharmacist._id,
+        claimedAt: now,
+        claimExpiresAt: new Date(now.getTime() + 3600000),
+      },
+    });
+
+    const badIdRes = await request(app)
+      .post('/api/admin/verification/donations/not-an-object-id/force-release')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({});
+    expect(badIdRes.status).toBe(400);
+
+    const releaseRes = await request(app)
+      .post(`/api/admin/verification/donations/${don._id}/force-release`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ reason: 'Pharmacist unavailable during peak shift' });
+    expect(releaseRes.status).toBe(200);
+
+    const pharmNotif = await Notification.findOne({
+      userId: pharmacist._id,
+      'i18n.key': 'notifications.pharmacistClaimForceReleased',
+    });
+    expect(pharmNotif).toBeTruthy();
+
+    const adminSum = await request(app)
+      .get('/api/admin/verification/summary')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(adminSum.status).toBe(200);
+    // 40h elapsed minus 30h paused = ~10h active wait (must NOT be 40h)
+    expect(adminSum.body.data.oldestWaitingHours).toBeLessThanOrEqual(11);
+    expect(adminSum.body.data.oldestWaitingHours).toBeGreaterThanOrEqual(9);
   });
 });

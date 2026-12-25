@@ -60,8 +60,13 @@ export const updateUserStatusSchema = z
     }
   );
 
+export const forceReleaseSchema = z.object({
+  reason: z.string().trim().max(300, 'Reason cannot exceed 300 characters').optional().default(''),
+});
+
 export default {
   reviewOrgSchema,
   reviewUserSchema,
   updateUserStatusSchema,
+  forceReleaseSchema,
 };

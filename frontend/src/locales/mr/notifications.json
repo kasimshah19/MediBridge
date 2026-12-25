@@ -284,6 +284,10 @@
     "title": "दावा केलेल्या तपासणीचे SLA स्मरणपत्र",
     "message": "देणगी {{donationCode}} लक्ष्य तपासणी कालावधीनुसार {{state}} स्थितीत आहे."
   },
+  "pharmacistClaimForceReleased": {
+    "title": "पडताळणी दावा मुक्त केला",
+    "message": "प्रशासकाने देणगी {{donationCode}} वरील तुमचा सक्रिय तपासणी दावा पुन्हा रांगेत मुक्त केला आहे."
+  },
   "adminAppealRequested": {
     "title": "पडताळणी अपील सादर झाले",
     "message": "एका देणगीदाराने {{medicineName}} ({{donationCode}}) साठी पडताळणी अपील सादर केले आहे."

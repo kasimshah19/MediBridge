@@ -209,6 +209,10 @@ const FALLBACK_TEMPLATES = {
     title: 'Safe medicine disposal reminder',
     message: `You have ${count || 1} expired or rejected item(s) eligible for safe disposal (${days || 14}+ days). See local guidance and take-back points.`,
   }),
+  'notifications.pharmacistClaimForceReleased': ({ donationCode }) => ({
+    title: 'Verification Claim Released',
+    message: `An administrator released your active review claim on donation ${donationCode || ''} back to the queue.`,
+  }),
 };
 
 function resolveEnglishFallback({ i18nKey, params, title, message }) {

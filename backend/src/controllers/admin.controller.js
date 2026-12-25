@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { DateTime } from 'luxon';
 import asyncHandler from '../middleware/asyncHandler.js';
 import Organization from '../models/Organization.js';
@@ -492,10 +493,15 @@ export const getOverview = asyncHandler(async (_req, res) => {
  */
 export const forceReleaseDonation = asyncHandler(async (req, res) => {
   const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new ApiError(400, 'Invalid donation ID format.');
+  }
+  const reason = (req.validated || req.body)?.reason || '';
   const result = await verificationService.releaseDonation({
     donationId: id,
     userId: req.user._id,
     isAdmin: true,
+    reason,
     req,
   });
 
