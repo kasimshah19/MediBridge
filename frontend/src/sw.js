@@ -85,6 +85,9 @@ registerRoute(
         maxAgeSeconds: 90 * 24 * 60 * 60,
         purgeOnQuotaError: true,
       }),
+      {
+        handlerDidError: async () => Response.error(),
+      },
     ],
   })
 );

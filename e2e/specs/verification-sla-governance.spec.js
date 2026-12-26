@@ -153,7 +153,8 @@ test.describe('Verification SLA & Governance E2E', () => {
     // 5. Pharmacist UI: check Overdue SLA badge + sla_first sort in en/hi/mr + 360px + Axe
     await loginInBrowser(page, pharmEmail, pharmPass);
     await page.waitForURL(/\/pharmacist/);
-    await page.goto('/pharmacist/verification?tab=all&sort=sla_first');
+    await expect(page.getByRole('heading').first()).toBeVisible({ timeout: 10000 });
+    await page.goto('/pharmacist/verification?tab=all&sort=sla_first', { waitUntil: 'domcontentloaded' });
     await expect(page.getByText(donForSla.donationCode)).toBeVisible();
     const firstSlaBadge = page.locator('[data-testid="sla-badge"]').first();
     await expect(firstSlaBadge).toBeVisible();
@@ -187,7 +188,8 @@ test.describe('Verification SLA & Governance E2E', () => {
     // 6. Donor UI: submit appeal request on rejected donation ("Request a review") + Axe
     await loginInBrowser(page, donorEmail, donorPass);
     await page.waitForURL(/\/donor/);
-    await page.goto(`/donor/donations/${donForAppeal._id}`);
+    await expect(page.getByRole('heading').first()).toBeVisible({ timeout: 10000 });
+    await page.goto(`/donor/donations/${donForAppeal._id}`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: /Request a review/i }).click();
     await page
       .getByPlaceholder(/merit an administrative eligibility check/i)
@@ -204,7 +206,8 @@ test.describe('Verification SLA & Governance E2E', () => {
     // 7. Admin UI: verify SLA table Reassign (force-release) + review appeal eligibility + Axe
     await loginInBrowser(page, ADMIN_EMAIL, ADMIN_PASSWORD);
     await page.waitForURL(/\/admin/);
-    await page.goto('/admin/verification');
+    await expect(page.getByRole('heading').first()).toBeVisible({ timeout: 10000 });
+    await page.goto('/admin/verification', { waitUntil: 'domcontentloaded' });
     await expect(page.getByText(donForSla.donationCode).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /^Reassign$/i }).first()).toBeVisible();
     await page.getByRole('button', { name: /^Reassign$/i }).first().click();

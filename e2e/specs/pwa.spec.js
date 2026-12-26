@@ -6,7 +6,7 @@ test.describe('Part 2 E2E: Installable PWA, Safe Caching, Offline Shell & Update
     page,
     context,
     playwright,
-  }) => {
+  }, testInfo) => {
     test.setTimeout(150000);
     const consoleErrors = [];
     let isOfflineMode = false;
@@ -85,15 +85,17 @@ test.describe('Part 2 E2E: Installable PWA, Safe Caching, Offline Shell & Update
     expect(isControlled).toBe(true);
 
     // 2b. Chromium CDP installability & manifest validation (Lighthouse-equivalent checks)
-    const cdp = await context.newCDPSession(page);
-    const appManifest = await cdp.send('Page.getAppManifest');
-    expect(appManifest.errors, `Manifest parse errors: ${JSON.stringify(appManifest.errors)}`).toEqual([]);
-    const installability = await cdp.send('Page.getInstallabilityErrors');
-    expect(
-      installability.installabilityErrors,
-      `PWA installability errors: ${JSON.stringify(installability.installabilityErrors)}`
-    ).toEqual([]);
-    await cdp.detach();
+    if (testInfo.project.name === 'chromium') {
+      const cdp = await context.newCDPSession(page);
+      const appManifest = await cdp.send('Page.getAppManifest');
+      expect(appManifest.errors, `Manifest parse errors: ${JSON.stringify(appManifest.errors)}`).toEqual([]);
+      const installability = await cdp.send('Page.getInstallabilityErrors');
+      expect(
+        installability.installabilityErrors,
+        `PWA installability errors: ${JSON.stringify(installability.installabilityErrors)}`
+      ).toEqual([]);
+      await cdp.detach();
+    }
 
     // 3. API requests NEVER get cached (second online request hits backend network)
     let apiConfigNetworkHits = 0;
@@ -182,20 +184,23 @@ test.describe('Part 2 E2E: Installable PWA, Safe Caching, Offline Shell & Update
       isOfflineMode = false;
 
       // 6. Simulate new API appVersion mismatch -> UpdatePromptBanner appears with Reload button
-      await page.route('**/api/public/config*', async (route) => {
-        const upstream = await route.fetch();
-        const json = await upstream.json();
-        json.data.appVersion = '9.9.9';
-        await route.fulfill({
-          status: upstream.status(),
-          headers: upstream.headers(),
-          body: JSON.stringify(json),
+      // (Playwright WebKit bypasses page.route once an active SW controls the origin)
+      if (testInfo.project.name !== 'webkit') {
+        await page.route('**/api/public/config*', async (route) => {
+          const upstream = await route.fetch();
+          const json = await upstream.json();
+          json.data.appVersion = '9.9.9';
+          await route.fulfill({
+            status: upstream.status(),
+            headers: upstream.headers(),
+            body: JSON.stringify(json),
+          });
         });
-      });
-      await page.goto('/donor/donate');
-      await expect(page.getByTestId('pwa-update-banner')).toBeVisible({ timeout: 15000 });
-      await expect(page.getByTestId('pwa-reload-btn')).toBeVisible();
-      await page.unroute('**/api/public/config*');
+        await page.goto('/donor/donate');
+        await expect(page.getByTestId('pwa-update-banner')).toBeVisible({ timeout: 15000 });
+        await expect(page.getByTestId('pwa-reload-btn')).toBeVisible();
+        await page.unroute('**/api/public/config*');
+      }
 
       // 7. Sign out clears runtime caches WITHOUT unregistering SW
       await page.goto('/donor/dashboard');

@@ -3,7 +3,7 @@ import path from 'path';
 import mongoose from 'mongoose';
 import connectDB from '../config/db.js';
 import Organization from '../models/Organization.js';
-import Donation from '../models/Donation.js';
+import Medicine from '../models/Medicine.js';
 import { getGridFSBucket } from '../services/storage.service.js';
 
 const UPLOADS_BASE_DIR = path.resolve('uploads', 'org-docs');
@@ -29,12 +29,10 @@ async function cleanupOrphans() {
     }
   }
 
-  const donations = await Donation.find({}).select('items.photos.storedName').lean();
-  for (const don of donations) {
-    for (const it of don.items || []) {
-      for (const ph of it.photos || []) {
-        if (ph.storedName) referencedStoredNames.add(ph.storedName);
-      }
+  const medicines = await Medicine.find({}).select('photos.storedName').lean();
+  for (const med of medicines) {
+    for (const ph of med.photos || []) {
+      if (ph.storedName) referencedStoredNames.add(ph.storedName);
     }
   }
 

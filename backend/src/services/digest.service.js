@@ -99,7 +99,7 @@ export async function computeActionableDigestItems(user, now = new Date()) {
     const [pendingOffers, moreInfoCount, scheduledHandovers, expiringSoon] = await Promise.all([
       Claim.countDocuments({
         donorId: user._id,
-        initiator: CLAIM_INITIATOR.NGO,
+        initiatedBy: CLAIM_INITIATOR.NGO,
         status: CLAIM_STATUS.PENDING,
       }),
       Donation.countDocuments({
@@ -134,14 +134,14 @@ export async function computeActionableDigestItems(user, now = new Date()) {
       Donation.countDocuments({
         status: DONATION_STATUS.UNDER_VERIFICATION,
         $or: [
-          { claimedBy: null },
-          { claimExpiresAt: { $lte: now } },
+          { 'review.claimedBy': null },
+          { 'review.claimExpiresAt': { $lte: now } },
         ],
       }),
-      Verification.countDocuments({
-        pharmacistId: user._id,
-        status: 'in_progress',
-        claimExpiresAt: { $gt: now, $lte: in20Mins },
+      Donation.countDocuments({
+        status: DONATION_STATUS.UNDER_VERIFICATION,
+        'review.claimedBy': user._id,
+        'review.claimExpiresAt': { $gt: now, $lte: in20Mins },
       }).catch(() => 0),
     ]);
 
@@ -155,7 +155,7 @@ export async function computeActionableDigestItems(user, now = new Date()) {
     const [incomingOffers, scheduledHandovers, expiringReserved] = await Promise.all([
       Claim.countDocuments({
         organizationId: user.organizationId,
-        initiator: CLAIM_INITIATOR.DONOR,
+        initiatedBy: CLAIM_INITIATOR.DONOR,
         status: CLAIM_STATUS.PENDING,
       }),
       Transfer.countDocuments({
@@ -163,7 +163,7 @@ export async function computeActionableDigestItems(user, now = new Date()) {
         status: TRANSFER_STATUS.SCHEDULED,
       }),
       Medicine.countDocuments({
-        reservedForOrganizationId: user.organizationId,
+        'reservation.organizationId': user.organizationId,
         status: MEDICINE_STATUS.RESERVED,
         expiryDate: { $gt: now, $lte: in30Days },
       }),

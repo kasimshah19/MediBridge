@@ -80,7 +80,7 @@ test.describe('Remember Me 30-Day Persistence, Session Cookie & Logout E2E', () 
       // Open 360px mobile sidebar drawer and click Sign out
       await page2.getByRole('button', { name: /Open menu/i }).click();
       await page2.locator('aside').getByRole('button', { name: /Sign out/i }).click();
-      await page2.waitForURL(/\/login/, { timeout: 15000 });
+      await expect(page2).toHaveURL(/\/login/, { timeout: 15000 });
 
       const afterSidebarLogoutCookies = await ctx2.cookies();
       expect(afterSidebarLogoutCookies.find((c) => c.name === 'mb_token')).toBeUndefined();
@@ -92,7 +92,8 @@ test.describe('Remember Me 30-Day Persistence, Session Cookie & Logout E2E', () 
       expect(replayRes.status()).toBe(401);
 
       // Reload stays on /login; browser Back does not reveal dashboard data
-      await page2.reload();
+      await expect(page2.getByRole('heading', { name: /Sign in/i })).toBeVisible({ timeout: 10000 });
+      await page2.reload({ waitUntil: 'domcontentloaded' });
       await expect(page2).toHaveURL(/\/login/);
       await page2.goBack().catch(() => {});
       await page2.waitForTimeout(300);
@@ -111,7 +112,7 @@ test.describe('Remember Me 30-Day Persistence, Session Cookie & Logout E2E', () 
 
       await page3.getByRole('button', { name: /Account menu/i }).click();
       await page3.getByRole('button', { name: /Sign out/i }).first().click();
-      await page3.waitForURL(/\/login/, { timeout: 15000 });
+      await expect(page3).toHaveURL(/\/login/, { timeout: 15000 });
       expect((await ctx3.cookies()).find((c) => c.name === 'mb_token')).toBeUndefined();
       await ctx3.close();
     } finally {
@@ -211,7 +212,7 @@ test.describe('Remember Me 30-Day Persistence, Session Cookie & Logout E2E', () 
       expect(mbCookie.expires).toBe(-1);
 
       await page.locator('aside').getByRole('button', { name: /Sign out/i }).click();
-      await page.waitForURL(/\/login/, { timeout: 15000 });
+      await expect(page).toHaveURL(/\/login/, { timeout: 15000 });
       expect((await ctx.cookies()).find((c) => c.name === 'mb_token')).toBeUndefined();
       await ctx.close();
     } finally {

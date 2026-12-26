@@ -104,19 +104,21 @@ export const DonorHandoverDetailPage = () => {
             </Link>
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl font-semibold text-slate-900 tracking-tight font-mono">
-                {transfer.transferCode}
+                {transfer.transferCode || transfer._id || t('handoverDetail.pageTitle')}
               </h1>
               <TransferStatusBadge status={transfer.status} />
             </div>
-            <p className="text-xs text-slate-500 mt-1">
-              {t('handoverDetail.createdOn', {
-                date: new Date(transfer.createdAt).toLocaleString(intlLocale, {
-                  timeZone: 'Asia/Kolkata',
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                }),
-              })}
-            </p>
+            {transfer.createdAt && (
+              <p className="text-xs text-slate-500 mt-1">
+                {t('handoverDetail.createdOn', {
+                  date: new Date(transfer.createdAt).toLocaleString(intlLocale, {
+                    timeZone: 'Asia/Kolkata',
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  }),
+                })}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

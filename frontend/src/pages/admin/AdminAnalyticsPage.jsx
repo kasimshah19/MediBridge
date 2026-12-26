@@ -59,6 +59,16 @@ const PRIORITY_COLORS = {
   normal: '#16A34A',
 };
 
+const toFiniteNumber = (value) => {
+  const num = Number(value);
+  return Number.isFinite(num) ? num : 0;
+};
+
+const formatSignedPercent = (value) => {
+  const num = toFiniteNumber(value);
+  return num >= 0 ? `+${num}%` : `${num}%`;
+};
+
 export default function AdminAnalyticsPage() {
   const { t, i18n } = useTranslation(['admin', 'common']);
   usePageMeta({ title: t('admin:analytics.pageTitle'), noIndex: true });
@@ -415,13 +425,13 @@ export default function AdminAnalyticsPage() {
             {formatNumberIndian(curr.donationsSubmitted)}
           </div>
           <div className="flex items-center gap-1 mt-1 text-xs">
-            {chg.donationsSubmitted >= 0 ? (
+            {toFiniteNumber(chg.donationsSubmitted) >= 0 ? (
               <span className="text-emerald-700 font-semibold flex items-center">
-                <TrendingUp className="w-3 h-3 mr-0.5" /> +{chg.donationsSubmitted}%
+                <TrendingUp className="w-3 h-3 mr-0.5" /> {formatSignedPercent(chg.donationsSubmitted)}
               </span>
             ) : (
               <span className="text-rose-600 font-semibold flex items-center">
-                <TrendingDown className="w-3 h-3 mr-0.5" /> {chg.donationsSubmitted}%
+                <TrendingDown className="w-3 h-3 mr-0.5" /> {formatSignedPercent(chg.donationsSubmitted)}
               </span>
             )}
             <span className="text-text-muted text-xs">{t('admin:analytics.kpis.vsPrev')}</span>
@@ -434,10 +444,10 @@ export default function AdminAnalyticsPage() {
             <span className="text-xs font-medium">{t('admin:analytics.kpis.approvalRate')}</span>
             <CheckCircle2 className="w-4 h-4 text-indigo-600" />
           </div>
-          <div className="text-xl font-semibold text-slate-900">{curr.pharmacistApprovalRate}%</div>
+          <div className="text-xl font-semibold text-slate-900">{toFiniteNumber(curr.pharmacistApprovalRate)}%</div>
           <div className="flex items-center gap-1 mt-1 text-xs">
-            <span className={chg.pharmacistApprovalRate >= 0 ? 'text-emerald-700' : 'text-rose-600'}>
-              {chg.pharmacistApprovalRate >= 0 ? `+${chg.pharmacistApprovalRate}%` : `${chg.pharmacistApprovalRate}%`}
+            <span className={toFiniteNumber(chg.pharmacistApprovalRate) >= 0 ? 'text-emerald-700' : 'text-rose-600'}>
+              {formatSignedPercent(chg.pharmacistApprovalRate)}
             </span>
             <span className="text-text-muted text-xs">{t('admin:analytics.kpis.diff')}</span>
           </div>
@@ -453,8 +463,8 @@ export default function AdminAnalyticsPage() {
             {formatNumberIndian(curr.handoversCompleted)}
           </div>
           <div className="flex items-center gap-1 mt-1 text-xs">
-            <span className={chg.handoversCompleted >= 0 ? 'text-emerald-700' : 'text-rose-600'}>
-              {chg.handoversCompleted >= 0 ? `+${chg.handoversCompleted}%` : `${chg.handoversCompleted}%`}
+            <span className={toFiniteNumber(chg.handoversCompleted) >= 0 ? 'text-emerald-700' : 'text-rose-600'}>
+              {formatSignedPercent(chg.handoversCompleted)}
             </span>
             <span className="text-text-muted text-xs">{t('admin:analytics.kpis.vsPrev')}</span>
           </div>
@@ -564,13 +574,13 @@ export default function AdminAnalyticsPage() {
             {formatNumberIndian(curr.medicinesSubmitted)}
           </div>
           <div className="flex items-center gap-1 mt-1 text-xs">
-            {chg.medicinesSubmitted >= 0 ? (
+            {toFiniteNumber(chg.medicinesSubmitted) >= 0 ? (
               <span className="text-emerald-700 font-semibold flex items-center">
-                <TrendingUp className="w-3 h-3 mr-0.5" /> +{chg.medicinesSubmitted}%
+                <TrendingUp className="w-3 h-3 mr-0.5" /> {formatSignedPercent(chg.medicinesSubmitted)}
               </span>
             ) : (
               <span className="text-rose-600 font-semibold flex items-center">
-                <TrendingDown className="w-3 h-3 mr-0.5" /> {chg.medicinesSubmitted}%
+                <TrendingDown className="w-3 h-3 mr-0.5" /> {formatSignedPercent(chg.medicinesSubmitted)}
               </span>
             )}
             <span className="text-text-muted text-xs">{t('admin:analytics.kpis.vsPrev')}</span>
@@ -583,10 +593,10 @@ export default function AdminAnalyticsPage() {
             <span className="text-xs font-medium">{t('admin:analytics.kpis.screeningPass')}</span>
             <ShieldCheck className="w-4 h-4 text-emerald-700" />
           </div>
-          <div className="text-xl font-semibold text-slate-900">{curr.screeningPassRate}%</div>
+          <div className="text-xl font-semibold text-slate-900">{toFiniteNumber(curr.screeningPassRate)}%</div>
           <div className="flex items-center gap-1 mt-1 text-xs">
-            <span className={chg.screeningPassRate >= 0 ? 'text-emerald-700' : 'text-rose-600'}>
-              {chg.screeningPassRate >= 0 ? `+${chg.screeningPassRate}%` : `${chg.screeningPassRate}%`}
+            <span className={toFiniteNumber(chg.screeningPassRate) >= 0 ? 'text-emerald-700' : 'text-rose-600'}>
+              {formatSignedPercent(chg.screeningPassRate)}
             </span>
             <span className="text-text-muted text-xs">{t('admin:analytics.kpis.diff')}</span>
           </div>
@@ -602,8 +612,8 @@ export default function AdminAnalyticsPage() {
             {formatNumberIndian(curr.medicinesMatched)}
           </div>
           <div className="flex items-center gap-1 mt-1 text-xs">
-            <span className={chg.medicinesMatched >= 0 ? 'text-emerald-700' : 'text-rose-600'}>
-              {chg.medicinesMatched >= 0 ? `+${chg.medicinesMatched}%` : `${chg.medicinesMatched}%`}
+            <span className={toFiniteNumber(chg.medicinesMatched) >= 0 ? 'text-emerald-700' : 'text-rose-600'}>
+              {formatSignedPercent(chg.medicinesMatched)}
             </span>
             <span className="text-text-muted text-xs">{t('admin:analytics.kpis.vsPrev')}</span>
           </div>
@@ -615,7 +625,7 @@ export default function AdminAnalyticsPage() {
             <span className="text-xs font-medium">{t('admin:analytics.kpis.avgVerification')}</span>
             <Clock className="w-4 h-4 text-sky-600" />
           </div>
-          <div className="text-xl font-semibold text-slate-900">{t('admin:analytics.kpis.hoursValue', { hours: curr.avgVerificationHours })}</div>
+          <div className="text-xl font-semibold text-slate-900">{t('admin:analytics.kpis.hoursValue', { hours: toFiniteNumber(curr.avgVerificationHours) })}</div>
           <div className="text-xs text-text-muted mt-1">{t('admin:analytics.kpis.submitToDecision')}</div>
         </div>
 

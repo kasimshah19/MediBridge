@@ -229,10 +229,10 @@ export const closeRequirement = asyncHandler(async (req, res) => {
   }
 
   const { reason = 'Closed by user' } = req.body;
-  requirement.status = REQUEST_STATUS.CANCELLED;
+  requirement.status = REQUEST_STATUS.CLOSED;
   requirement.closedReason = reason;
   requirement.statusHistory.push({
-    status: REQUEST_STATUS.CANCELLED,
+    status: REQUEST_STATUS.CLOSED,
     note: `Closed: ${reason}`,
     at: new Date(),
     by: req.user._id,

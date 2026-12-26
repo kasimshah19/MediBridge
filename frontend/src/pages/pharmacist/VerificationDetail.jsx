@@ -189,7 +189,7 @@ export default function VerificationDetail() {
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-xl sm:text-2xl font-mono font-medium text-slate-900 tracking-tight">
-              {donation.donationCode}
+              {donation.donationCode || donation._id || t('detail.pageTitle')}
             </h1>
             <StatusBadge status={donation.status} size="sm" />
             <RiskBadge level={donation.risk?.level} compact />

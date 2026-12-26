@@ -1,191 +1,322 @@
 # MediBridge Route Inventory
 
-Generated from direct inspection of `backend/src/app.js`, `backend/src/routes/index.js`, `backend/src/routes/*.js`, and `frontend/src/routes/AppRoutes.jsx`.
+Generated from live route inspection of `backend/src/app.js`, `backend/src/routes/index.js`, `backend/src/routes/*.js`, `backend/src/middleware/featureFlag.middleware.js`, and `frontend/src/routes/AppRoutes.jsx`.
+
+- **Total Backend Route Registrations:** 237 (includes mounted aliases: `/api/verification` & `/api/verifications`, `/api/requirements` & `/api/requests`, `/api/abuse-reports` & `/api/safety-reports`, and non-production `/api/internal/test/*` fixtures)
+- **Total Frontend Routes:** 65
 
 ---
 
-## 1. Backend API Routes (`backend/src/routes/`)
+## 1. Backend API Routes (237 endpoints)
 
-Base prefix: `/api` (plus root `GET /` in `backend/src/app.js`).
-
-| # | Method | Path | Middleware / Auth | Allowed Roles / Access Scope | Source File |
-|---|---|---|---|---|---|
-| 1 | `GET` | `/` | None | Public (API welcome JSON) | `src/app.js` |
-| 2 | `GET` | `/api/health` | None | Public | `health.routes.js` |
-| 3 | `GET` | `/api/health/ready` | None | Public | `health.routes.js` |
-| 4 | `POST` | `/api/auth/register` | `authLimiter`, `validate(registerSchema)` | Public (`donor`, `pharmacist`, `ngo` only; `admin` blocked) | `auth.routes.js` |
-| 5 | `POST` | `/api/auth/login` | `authLimiter`, `validate(loginSchema)` | Public | `auth.routes.js` |
-| 6 | `POST` | `/api/auth/forgot-password` | `authLimiter`, `validate(forgotPasswordSchema)` | Public | `auth.routes.js` |
-| 7 | `POST` | `/api/auth/reset-password/:token` | `authLimiter`, `validate(resetPasswordSchema)` | Public (single-use token) | `auth.routes.js` |
-| 8 | `POST` | `/api/auth/logout` | `protect` | Any authenticated user | `auth.routes.js` |
-| 9 | `GET` | `/api/auth/me` | `protect` | Any authenticated user | `auth.routes.js` |
-| 10 | `GET` | `/api/auth/test/donor` | `protect`, `authorizeRoles('donor')` | `donor` | `auth.routes.js` |
-| 11 | `GET` | `/api/auth/test/pharmacist` | `protect`, `authorizeRoles('pharmacist')` | `pharmacist` | `auth.routes.js` |
-| 12 | `GET` | `/api/auth/test/ngo` | `protect`, `authorizeRoles('ngo')` | `ngo` | `auth.routes.js` |
-| 13 | `GET` | `/api/auth/test/admin` | `protect`, `authorizeRoles('admin')` | `admin` | `auth.routes.js` |
-| 14 | `PATCH` | `/api/users/me` | `protect`, `validate(updateProfileSchema)` | Any authenticated user | `user.routes.js` |
-| 15 | `PATCH` | `/api/users/me/password` | `protect`, `validate(changePasswordSchema)` | Any authenticated user | `user.routes.js` |
-| 16 | `GET` | `/api/users/me/audit` | `protect` | Any authenticated user (self only) | `user.routes.js` |
-| 17 | `GET` | `/api/organizations/:orgId/documents/:docId/file` | `protect` | Owner NGO or `admin` (controller-enforced) | `organization.routes.js` |
-| 18 | `POST` | `/api/organizations` | `protect`, `authorizeRoles('ngo')`, `validate(createOrganizationSchema)` | `ngo` | `organization.routes.js` |
-| 19 | `GET` | `/api/organizations/me` | `protect`, `authorizeRoles('ngo')` | `ngo` | `organization.routes.js` |
-| 20 | `PATCH` | `/api/organizations/me` | `protect`, `authorizeRoles('ngo')`, `validate(updateOrganizationSchema)` | `ngo` | `organization.routes.js` |
-| 21 | `POST` | `/api/organizations/me/documents` | `protect`, `authorizeRoles('ngo')`, `uploadDocumentMiddleware('file')`, `validate(uploadDocumentSchema)` | `ngo` | `organization.routes.js` |
-| 22 | `DELETE` | `/api/organizations/me/documents/:docId` | `protect`, `authorizeRoles('ngo')` | `ngo` | `organization.routes.js` |
-| 23 | `POST` | `/api/organizations/me/submit` | `protect`, `authorizeRoles('ngo')` | `ngo` | `organization.routes.js` |
-| 24 | `GET` | `/api/donations/:donationId/items/:itemId/photos/:photoId/file` | `protect` | Owner donor, `admin`, or approved `pharmacist` (controller-enforced) | `donation.routes.js` |
-| 25 | `GET` | `/api/donations/:id` | `protect` | Owner donor, `admin`, or approved `pharmacist` (controller-enforced) | `donation.routes.js` |
-| 26 | `GET` | `/api/donations/:id/labels.pdf` | `protect` | Owner donor or `admin` (controller-enforced) | `donation.routes.js` |
-| 27 | `GET` | `/api/donations/:id/nearby-organizations` | `protect` | Owner donor or `admin` (controller-enforced) | `donation.routes.js` |
-| 28 | `POST` | `/api/donations` | `protect`, `authorizeRoles('donor')`, `validate(createDonationSchema)` | `donor` | `donation.routes.js` |
-| 29 | `GET` | `/api/donations/my/summary` | `protect`, `authorizeRoles('donor')` | `donor` | `donation.routes.js` |
-| 30 | `GET` | `/api/donations/my` | `protect`, `authorizeRoles('donor')` | `donor` | `donation.routes.js` |
-| 31 | `PATCH` | `/api/donations/:id` | `protect`, `authorizeRoles('donor')`, `validate(updateDonationSchema)` | `donor` (owner) | `donation.routes.js` |
-| 32 | `DELETE` | `/api/donations/:id` | `protect`, `authorizeRoles('donor')` | `donor` (owner draft only) | `donation.routes.js` |
-| 33 | `POST` | `/api/donations/:id/items/:itemId/photos` | `protect`, `authorizeRoles('donor')`, `photoUploadLimiter`, `uploadPhotoMiddleware('photo')` | `donor` (owner) | `donation.routes.js` |
-| 34 | `DELETE` | `/api/donations/:id/items/:itemId/photos/:photoId` | `protect`, `authorizeRoles('donor')` | `donor` (owner) | `donation.routes.js` |
-| 35 | `POST` | `/api/donations/:id/submit` | `protect`, `authorizeRoles('donor')`, `submitLimiter` | `donor` (owner) | `donation.routes.js` |
-| 36 | `POST` | `/api/donations/:id/cancel` | `protect`, `authorizeRoles('donor')`, `validate(cancelDonationSchema)` | `donor` (owner) | `donation.routes.js` |
-| 37 | `POST` | `/api/donations/:id/items/:itemId/respond` | `protect`, `authorizeRoles('donor')`, `validate(donorRespondSchema)` | `donor` (owner) | `donation.routes.js` |
-| 38 | `GET` | `/api/medicines/:medicineId/qr` | `authenticate` | Owner donor, `admin`, approved `pharmacist`, or claimed/transferred NGO (controller-enforced) | `medicine.routes.js` |
-| 39 | `GET` | `/api/medicines/:medicineId` | `authenticate` | Authorized stakeholders (controller-enforced) | `medicine.routes.js` |
-| 40 | `GET` | `/api/verification/summary` (+ `/api/verifications/summary`) | `protect`, `requireApprovedPharmacist` | Approved `pharmacist` | `verification.routes.js` |
-| 41 | `GET` | `/api/verification/queue` (+ `/api/verifications/queue`) | `protect`, `requireApprovedPharmacist`, `validate(queueQuerySchema, 'query')` | Approved `pharmacist` | `verification.routes.js` |
-| 42 | `GET` | `/api/verification/donations/:id` (+ `/api/verifications/donations/:id`) | `protect`, `requireApprovedPharmacist` | Approved `pharmacist` | `verification.routes.js` |
-| 43 | `POST` | `/api/verification/donations/:id/claim` (+ `/api/verifications/donations/:id/claim`) | `protect`, `requireApprovedPharmacist` | Approved `pharmacist` | `verification.routes.js` |
-| 44 | `POST` | `/api/verification/donations/:id/release` (+ `/api/verifications/donations/:id/release`) | `protect`, `requireApprovedPharmacist` | Approved `pharmacist` | `verification.routes.js` |
-| 45 | `POST` | `/api/verification/items/:medicineId/decision` (+ `/api/verifications/items/:medicineId/decision`) | `protect`, `requireApprovedPharmacist`, `validate(decisionSchema)` | Approved `pharmacist` | `verification.routes.js` |
-| 46 | `GET` | `/api/verification/history` (+ `/api/verifications/history`) | `protect`, `requireApprovedPharmacist`, `validate(historyQuerySchema, 'query')` | Approved `pharmacist` | `verification.routes.js` |
-| 47 | `POST` | `/api/requirements` (+ `/api/requests`) | `authenticate`, `requireVerifiedNgo`, `validate(createRequirementSchema, 'body')` | Verified `ngo` | `requirement.routes.js` |
-| 48 | `GET` | `/api/requirements/my` (+ `/api/requests/my`) | `authenticate`, `requireVerifiedNgo` | Verified `ngo` | `requirement.routes.js` |
-| 49 | `GET` | `/api/requirements/:id` (+ `/api/requests/:id`) | `authenticate` | Authenticated (owner NGO / admin / matching access in controller) | `requirement.routes.js` |
-| 50 | `PATCH` | `/api/requirements/:id` (+ `/api/requests/:id`) | `authenticate`, `requireVerifiedNgo`, `validate(updateRequirementSchema, 'body')` | Verified `ngo` (owner) | `requirement.routes.js` |
-| 51 | `POST` | `/api/requirements/:id/close` (+ `/api/requests/:id/close`) | `authenticate`, `requireVerifiedNgo`, `validate(closeRequirementSchema, 'body')` | Verified `ngo` (owner) | `requirement.routes.js` |
-| 52 | `POST` | `/api/claims` | `authenticate`, `validate(createClaimSchema, 'body')` | `donor` or verified `ngo` (controller-enforced) | `claim.routes.js` |
-| 53 | `GET` | `/api/claims/my` | `authenticate` | `donor` or `ngo` | `claim.routes.js` |
-| 54 | `GET` | `/api/claims/:id` | `authenticate` | Participating `donor`, `ngo`, or `admin` | `claim.routes.js` |
-| 55 | `GET` | `/api/claims/:id/handover-details` | `authenticate` | Participating `donor` / `ngo` after acceptance (`admin`) | `claim.routes.js` |
-| 56 | `POST` | `/api/claims/:id/accept` | `authenticate`, `validate(claimAcceptSchema, 'body')` | Counterparty (`donor` or verified `ngo`) | `claim.routes.js` |
-| 57 | `POST` | `/api/claims/:id/decline` | `authenticate`, `validate(claimDeclineSchema, 'body')` | Counterparty | `claim.routes.js` |
-| 58 | `POST` | `/api/claims/:id/withdraw` | `authenticate` | Initiator | `claim.routes.js` |
-| 59 | `POST` | `/api/claims/:id/cancel` | `authenticate`, `validate(claimCancelSchema, 'body')` | Participating party / `admin` | `claim.routes.js` |
-| 60 | `GET` | `/api/ngo/summary` | `authenticate`, `requireVerifiedNgo` | Verified `ngo` | `ngo.routes.js` |
-| 61 | `GET` | `/api/ngo/available` | `authenticate`, `requireVerifiedNgo` | Verified `ngo` | `ngo.routes.js` |
-| 62 | `GET` | `/api/geo/organizations/nearby` | `validate(nearbyQuerySchema, 'query')` | Note: currently unauthenticated route (check `geo.controller.js`) | `geo.routes.js` |
-| 63 | `GET` | `/api/transfers/my` | `authenticate` | `donor` or `ngo` | `transfer.routes.js` |
-| 64 | `POST` | `/api/transfers/handover/lookup` | `authenticate` | Verified `ngo` | `transfer.routes.js` |
-| 65 | `GET` | `/api/transfers/:id` | `authenticate` | Participating `donor`, `ngo`, or `admin` | `transfer.routes.js` |
-| 66 | `POST` | `/api/transfers/:id/handover-token` | `authenticate` | Participating `donor` | `transfer.routes.js` |
-| 67 | `POST` | `/api/transfers/:id/receive` | `authenticate` | Participating verified `ngo` | `transfer.routes.js` |
-| 68 | `GET` | `/api/transfers/:id/receipt.pdf` | `authenticate` | Participating `donor`, `ngo`, or `admin` | `transfer.routes.js` |
-| 69 | `GET` | `/api/custody/medicines/:medicineId` | `authenticate` | Stakeholder / `admin` | `custody.routes.js` |
-| 70 | `GET` | `/api/custody/donations/:id` | `authenticate` | Stakeholder / `admin` | `custody.routes.js` |
-| 71 | `GET` | `/api/admin/overview` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 72 | `GET` | `/api/admin/organizations/map` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 73 | `GET` | `/api/admin/organizations` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 74 | `GET` | `/api/admin/organizations/:id` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 75 | `PATCH` | `/api/admin/organizations/:id/review` | `protect`, `authorizeRoles('admin')`, `validate(reviewOrgSchema)` | `admin` | `admin.routes.js` |
-| 76 | `GET` | `/api/admin/users/all` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 77 | `PATCH` | `/api/admin/users/:id/status` | `protect`, `authorizeRoles('admin')`, `validate(updateUserStatusSchema)` | `admin` | `admin.routes.js` |
-| 78 | `GET` | `/api/admin/users` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 79 | `PATCH` | `/api/admin/users/:id/review` | `protect`, `authorizeRoles('admin')`, `validate(reviewUserSchema)` | `admin` | `admin.routes.js` |
-| 80 | `GET` | `/api/admin/audit/export.csv` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 81 | `GET` | `/api/admin/audit` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 82 | `GET` | `/api/admin/jobs/expiry` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 83 | `POST` | `/api/admin/jobs/expiry/run` | `protect`, `authorizeRoles('admin')`, `validate(runJobSchema)` | `admin` | `admin.routes.js` |
-| 84 | `GET` | `/api/admin/verification/summary` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 85 | `GET` | `/api/admin/verification/log` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 86 | `POST` | `/api/admin/verification/donations/:id/force-release` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 87 | `GET` | `/api/admin/matching/summary` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 88 | `GET` | `/api/admin/claims` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 89 | `POST` | `/api/admin/claims/:id/cancel` | `protect`, `authorizeRoles('admin')`, `validate(claimCancelSchema)` | `admin` | `admin.routes.js` |
-| 90 | `GET` | `/api/admin/requirements` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 91 | `GET` | `/api/admin/transfers/summary` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 92 | `GET` | `/api/admin/transfers` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 93 | `GET` | `/api/admin/custody/:medicineId` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 94 | `POST` | `/api/admin/custody/verify` | `protect`, `authorizeRoles('admin')` | `admin` | `admin.routes.js` |
-| 95 | `GET` | `/api/admin/analytics/overview` | `protect`, `authorize('admin')`, `analyticsLimiter` | `admin` | `analytics.routes.js` |
-| 96 | `GET` | `/api/admin/analytics/timeseries` | `protect`, `authorize('admin')`, `analyticsLimiter` | `admin` | `analytics.routes.js` |
-| 97 | `GET` | `/api/admin/analytics/funnel` | `protect`, `authorize('admin')`, `analyticsLimiter` | `admin` | `analytics.routes.js` |
-| 98 | `GET` | `/api/admin/analytics/rejections` | `protect`, `authorize('admin')`, `analyticsLimiter` | `admin` | `analytics.routes.js` |
-| 99 | `GET` | `/api/admin/analytics/expiry` | `protect`, `authorize('admin')`, `analyticsLimiter` | `admin` | `analytics.routes.js` |
-| 100 | `GET` | `/api/admin/analytics/top-medicines` | `protect`, `authorize('admin')`, `analyticsLimiter` | `admin` | `analytics.routes.js` |
-| 101 | `GET` | `/api/admin/analytics/organizations` | `protect`, `authorize('admin')`, `analyticsLimiter` | `admin` | `analytics.routes.js` |
-| 102 | `GET` | `/api/admin/analytics/pharmacists` | `protect`, `authorize('admin')`, `analyticsLimiter` | `admin` | `analytics.routes.js` |
-| 103 | `GET` | `/api/admin/analytics/geo` | `protect`, `authorize('admin')`, `analyticsLimiter` | `admin` | `analytics.routes.js` |
-| 104 | `GET` | `/api/admin/analytics/system` | `protect`, `authorize('admin')`, `analyticsLimiter` | `admin` | `analytics.routes.js` |
-| 105 | `GET` | `/api/admin/reports/:type` | `protect`, `authorize('admin')`, `reportLimiter` | `admin` | `report.routes.js` |
-| 106 | `GET` | `/api/notifications` | `protect` | Any authenticated user (self) | `notification.routes.js` |
-| 107 | `PATCH` | `/api/notifications/read-all` | `protect` | Any authenticated user (self) | `notification.routes.js` |
-| 108 | `DELETE` | `/api/notifications` | `protect` | Any authenticated user (self read) | `notification.routes.js` |
-| 109 | `PATCH` | `/api/notifications/:id/read` | `protect` | Any authenticated user (self) | `notification.routes.js` |
-| 110 | `DELETE` | `/api/notifications/:id` | `protect` | Any authenticated user (self) | `notification.routes.js` |
-| 111 | `GET` | `/api/geocode/search` | `protect`, `geocodeLimiter` | Any authenticated user | `geocode.routes.js` |
-| 112 | `GET` | `/api/geocode/reverse` | `protect`, `geocodeLimiter` | Any authenticated user | `geocode.routes.js` |
-| 113 | `GET` | `/api/public/stats` | None | Public | `public.routes.js` |
-| 114 | `GET` | `/api/public/organizations` | None | Public | `public.routes.js` |
-| 115 | `GET` | `/api/public/config` | None | Public | `public.routes.js` |
-| 116 | `GET` | `/api/public/verify/:medicineId` | None | Public (token/query gated for full reveal) | `public.routes.js` |
-| 117 | `GET` | `/api/expiry/summary` | `protect` | `donor`, `admin`, approved `pharmacist` (controller-scoped) | `expiry.routes.js` |
-| 118 | `GET` | `/api/expiry/items` | `protect`, `validate(expiryQuerySchema, 'query')` | `donor`, `admin`, approved `pharmacist` (controller-scoped) | `expiry.routes.js` |
-| 119 | `GET` | `/api/expiry/timeline` | `protect` | `donor`, `admin`, approved `pharmacist` (controller-scoped) | `expiry.routes.js` |
-| 120 | `POST` | `/api/internal/jobs/expiry` | `internalJobLimiter`, `verifyCronSecret` | Internal Cron (`x-cron-secret` timing-safe check) | `internal.routes.js` |
-
-*(Note: `request.routes.js` is an empty legacy stub; `/api/requests` mounts `requirement.routes.js` directly.)*
+| # | Method | Path | Allowed Roles / Auth | Rate Limiter | Feature Flag | Source File | Automated Coverage / Baseline Result |
+|---|---|---|---|---|---|---|---|
+| 1 | `GET` | `/` | Public | `None` | None | `app.js` | **PASS** (app.js (root)) |
+| 2 | `GET` | `/api/health` | Public | `globalLimiter` | None | `health.routes.js` | **PASS** (BE:health.test.js, BE:integration/analytics-reports-security.int.test.js, BE:security.test.js +1) |
+| 3 | `GET` | `/api/health/ready` | Public | `globalLimiter` | None | `health.routes.js` | **PASS** (E2E: `security.spec.js`) |
+| 4 | `POST` | `/api/auth/register` | Public | `globalLimiter + authLimiter` | None | `auth.routes.js` | **PASS** (BE:auth.test.js, BE:integration/auth-org-users.int.test.js, BE:part1-i18n.test.js +3) |
+| 5 | `POST` | `/api/auth/login` | Public | `globalLimiter + authLimiter` | None | `auth.routes.js` | **PASS** (BE:auth.test.js, BE:integration/analytics-reports-security.int.test.js, BE:integration/auth-org-users.int.test.js +5) |
+| 6 | `POST` | `/api/auth/forgot-password` | Public | `globalLimiter + passwordResetLimiter` | None | `auth.routes.js` | **PASS** (BE:auth.test.js, BE:integration/auth-org-users.int.test.js) |
+| 7 | `POST` | `/api/auth/reset-password/:token` | Public | `globalLimiter + passwordResetLimiter` | None | `auth.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js) |
+| 8 | `POST` | `/api/auth/logout` | Public | `globalLimiter` | None | `auth.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:integration/remember-me.int.test.js, BE:part3-push-digest.test.js +3) |
+| 9 | `GET` | `/api/auth/session` | Public | `globalLimiter` | None | `auth.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js) |
+| 10 | `GET` | `/api/auth/me` | Any authenticated | `globalLimiter` | None | `auth.routes.js` | **PASS** (BE:auth.test.js, BE:integration/auth-org-users.int.test.js, BE:integration/remember-me.int.test.js +3) |
+| 11 | `GET` | `/api/auth/test/donor` | donor | `globalLimiter` | None | `auth.routes.js` | **PASS** (BE: `auth.test.js`) |
+| 12 | `GET` | `/api/auth/test/pharmacist` | pharmacist | `globalLimiter` | None | `auth.routes.js` | **PASS** (BE: `auth.test.js`) |
+| 13 | `GET` | `/api/auth/test/ngo` | ngo | `globalLimiter` | None | `auth.routes.js` | **PASS** (BE: `auth.test.js`) |
+| 14 | `GET` | `/api/auth/test/admin` | admin | `globalLimiter` | None | `auth.routes.js` | **PASS** (BE:auth.test.js) |
+| 15 | `PATCH` | `/api/users/me` | Any authenticated (self) | `globalLimiter` | None | `user.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:integration/remember-me.int.test.js, BE:integration/security-probes.int.test.js +5) |
+| 16 | `PATCH` | `/api/users/me/password` | Any authenticated (self) | `globalLimiter` | None | `user.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:integration/remember-me.int.test.js) |
+| 17 | `GET` | `/api/users/me/audit` | Any authenticated (self) | `globalLimiter` | None | `user.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js) |
+| 18 | `GET` | `/api/users/me/notification-preferences` | Any authenticated (self) | `globalLimiter` | None | `user.routes.js` | **PASS** (BE:part3-push-digest.test.js, E2E:push-notifications.spec.js) |
+| 19 | `PATCH` | `/api/users/me/notification-preferences` | Any authenticated (self) | `globalLimiter` | None | `user.routes.js` | **PASS** (BE:part3-push-digest.test.js, E2E:push-notifications.spec.js) |
+| 20 | `GET` | `/api/organizations/:orgId/documents/:docId/file` | ngo (owner) / admin | `globalLimiter` | None | `organization.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:organization.test.js) |
+| 21 | `POST` | `/api/organizations` | ngo | `globalLimiter` | None | `organization.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:integration/security-probes.int.test.js, BE:organization.test.js) |
+| 22 | `GET` | `/api/organizations/me` | ngo | `globalLimiter` | None | `organization.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:integration/security-probes.int.test.js, BE:organization.test.js) |
+| 23 | `PATCH` | `/api/organizations/me` | ngo | `globalLimiter` | None | `organization.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:integration/security-probes.int.test.js, BE:organization.test.js) |
+| 24 | `POST` | `/api/organizations/me/documents` | ngo | `globalLimiter` | None | `organization.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:organization.test.js) |
+| 25 | `DELETE` | `/api/organizations/me/documents/:docId` | ngo | `globalLimiter` | None | `organization.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 26 | `POST` | `/api/organizations/me/submit` | ngo | `globalLimiter` | None | `organization.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:organization.test.js) |
+| 27 | `GET` | `/api/donations/my/summary` | donor | `globalLimiter` | None | `donation.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js) |
+| 28 | `GET` | `/api/donations/my` | donor | `globalLimiter` | None | `donation.routes.js` | **PASS** (BE:aiAssistPart1.test.js, BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/risk-detection.int.test.js +3) |
+| 29 | `POST` | `/api/donations/duplicate-check` | donor | `globalLimiter + duplicateCheckLimiter` | `FEATURE_DUP_WARNING` | `donation.routes.js` | **PASS** (BE:aiAssistPart11.test.js, BE:aiAssistPart2.test.js) |
+| 30 | `GET` | `/api/donations/:donationId/items/:itemId/photos/:photoId/file` | donor (owner) / pharmacist (approved) / admin | `globalLimiter` | None | `donation.routes.js` | **PASS** (BE:donation.test.js, BE:integration/donations-verification-expiry.int.test.js) |
+| 31 | `GET` | `/api/donations/:id` | donor (owner) / pharmacist (approved) / admin | `globalLimiter` | None | `donation.routes.js` | **PASS** (BE:aiAssistPart1.test.js, BE:aiAssistPart11.test.js, BE:aiAssistPart2.test.js +16) |
+| 32 | `GET` | `/api/donations/:id/labels.pdf` | donor (owner) / admin | `globalLimiter` | None | `donation.routes.js` | **PASS** (BE:integration/geo-claims-custody.int.test.js) |
+| 33 | `GET` | `/api/donations/:id/nearby-organizations` | donor (owner) / admin | `globalLimiter` | None | `donation.routes.js` | **PASS** (BE:aiAssistPart5.test.js, BE:integration/geo-claims-custody.int.test.js, BE:integration/services-depth.int.test.js) |
+| 34 | `POST` | `/api/donations` | donor | `globalLimiter` | None | `donation.routes.js` | **PASS** (BE:aiAssistPart1.test.js, BE:aiAssistPart11.test.js, BE:aiAssistPart2.test.js +17) |
+| 35 | `PATCH` | `/api/donations/:id` | donor | `globalLimiter` | None | `donation.routes.js` | **PASS** (BE:aiAssistPart1.test.js, BE:aiAssistPart11.test.js, BE:aiAssistPart2.test.js +16) |
+| 36 | `DELETE` | `/api/donations/:id` | donor | `globalLimiter` | None | `donation.routes.js` | **PASS** (BE:aiAssistPart1.test.js, BE:aiAssistPart11.test.js, BE:aiAssistPart2.test.js +16) |
+| 37 | `POST` | `/api/donations/:id/items/:itemId/photos` | donor | `globalLimiter + photoUploadLimiter` | None | `donation.routes.js` | **PASS** (BE:aiAssistPart3.test.js, BE:donation.test.js, BE:integration/donations-verification-expiry.int.test.js +4) |
+| 38 | `DELETE` | `/api/donations/:id/items/:itemId/photos/:photoId` | donor | `globalLimiter` | None | `donation.routes.js` | **PASS** (BE:donation.test.js, BE:integration/donations-verification-expiry.int.test.js) |
+| 39 | `POST` | `/api/donations/:id/submit` | donor | `globalLimiter + submitLimiter` | None | `donation.routes.js` | **PASS** (BE:aiAssistPart2.test.js, BE:aiAssistPart9.test.js, BE:donation.test.js +3) |
+| 40 | `POST` | `/api/donations/:id/cancel` | donor | `globalLimiter` | None | `donation.routes.js` | **PASS** (BE:donation.test.js, BE:integration/donations-verification-expiry.int.test.js) |
+| 41 | `POST` | `/api/donations/:id/items/:itemId/respond` | donor | `globalLimiter` | None | `donation.routes.js` | **PASS** (BE:integration/donations-verification-expiry.int.test.js, BE:integration/donations-visibility-and-lists.int.test.js, BE:verification-sla.int.test.js +1) |
+| 42 | `POST` | `/api/donations/:id/items/:itemId/appeal` | donor | `globalLimiter + appealLimiter` | None | `donation.routes.js` | **PASS** (BE:verification-appeals.int.test.js) |
+| 43 | `GET` | `/api/medicines/suggest` | donor | `globalLimiter + medicineSuggestLimiter` | None | `medicine.routes.js` | **PASS** (BE:aiAssistPart1.test.js, BE:aiAssistPart9.test.js, BE:integration/ocr-placeholder-and-fieldsources.int.test.js) |
+| 44 | `GET` | `/api/medicines/category-suggest` | donor,pharmacist,admin | `globalLimiter + medicineSuggestLimiter` | `FEATURE_CATEGORIES` | `medicine.routes.js` | **PASS** (BE:aiAssistPart11.test.js, BE:aiAssistPart9.test.js) |
+| 45 | `GET` | `/api/medicines/:medicineId/qr` | donor (owner) / pharmacist (approved) / ngo (claimant) / admin | `globalLimiter` | None | `medicine.routes.js` | **PASS** (BE: `integration/geo-claims-custody.int.test.js`) |
+| 46 | `GET` | `/api/medicines/:medicineId` | donor (owner) / pharmacist (approved) / ngo (stakeholder) / admin | `globalLimiter` | None | `medicine.routes.js` | **PASS** (BE:aiAssistPart1.test.js, BE:aiAssistPart11.test.js, BE:aiAssistPart9.test.js +1) |
+| 47 | `GET` | `/api/verification/summary` | pharmacist (approved) | `globalLimiter` | None | `verification.routes.js` | **PASS** (BE:integration/risk-detection.int.test.js, BE:integration/services-depth.int.test.js, BE:verification-sla.int.test.js +1) |
+| 48 | `GET` | `/api/verification/queue` | pharmacist (approved) | `globalLimiter` | None | `verification.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/risk-detection.int.test.js +5) |
+| 49 | `GET` | `/api/verification/donations/:id` | pharmacist (approved) | `globalLimiter` | None | `verification.routes.js` | **PASS** (BE:aiAssistPart3.test.js, BE:aiAssistPart9.test.js, BE:integration/donations-verification-expiry.int.test.js +6) |
+| 50 | `POST` | `/api/verification/donations/:id/claim` | pharmacist (approved) | `globalLimiter` | None | `verification.routes.js` | **PASS** (BE:integration/donations-verification-expiry.int.test.js, BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/services-depth.int.test.js +3) |
+| 51 | `POST` | `/api/verification/donations/:id/release` | pharmacist (approved) | `globalLimiter` | None | `verification.routes.js` | **PASS** (BE:integration/services-depth.int.test.js, BE:verification.test.js) |
+| 52 | `POST` | `/api/verification/items/:medicineId/decision` | pharmacist (approved) | `globalLimiter` | None | `verification.routes.js` | **PASS** (BE:integration/donations-verification-expiry.int.test.js, BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/services-depth.int.test.js +3) |
+| 53 | `GET` | `/api/verification/history` | pharmacist (approved) | `globalLimiter` | None | `verification.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/services-depth.int.test.js) |
+| 54 | `POST` | `/api/verification/assist-used` | pharmacist (approved) | `globalLimiter + assistAuditLimiter` | `FEATURE_PHARMACIST_ASSIST` | `verification.routes.js` | **PASS** (BE:aiAssistPart4.test.js) |
+| 55 | `GET` | `/api/verifications/summary` | pharmacist (approved) | `globalLimiter` | None | `verification.routes.js` | **PASS (Alias of `/api/verification/summary`)** |
+| 56 | `GET` | `/api/verifications/queue` | pharmacist (approved) | `globalLimiter` | None | `verification.routes.js` | **PASS (Alias of `/api/verification/queue`)** |
+| 57 | `GET` | `/api/verifications/donations/:id` | pharmacist (approved) | `globalLimiter` | None | `verification.routes.js` | **PASS (Alias of `/api/verification/donations/:id`)** |
+| 58 | `POST` | `/api/verifications/donations/:id/claim` | pharmacist (approved) | `globalLimiter` | None | `verification.routes.js` | **PASS (Alias of `/api/verification/donations/:id/claim`)** |
+| 59 | `POST` | `/api/verifications/donations/:id/release` | pharmacist (approved) | `globalLimiter` | None | `verification.routes.js` | **PASS (Alias of `/api/verification/donations/:id/release`)** |
+| 60 | `POST` | `/api/verifications/items/:medicineId/decision` | pharmacist (approved) | `globalLimiter` | None | `verification.routes.js` | **PASS (Alias of `/api/verification/items/:medicineId/decision`)** |
+| 61 | `GET` | `/api/verifications/history` | pharmacist (approved) | `globalLimiter` | None | `verification.routes.js` | **PASS (Alias of `/api/verification/history`)** |
+| 62 | `POST` | `/api/verifications/assist-used` | pharmacist (approved) | `globalLimiter + assistAuditLimiter` | `FEATURE_PHARMACIST_ASSIST` | `verification.routes.js` | **PASS (Alias of `/api/verification/assist-used`)** |
+| 63 | `GET` | `/api/requests/suggest` | ngo (verified) | `globalLimiter + medicineSuggestLimiter` | `FEATURE_NAME_NORMALIZATION` | `requirement.routes.js` | **PASS (Alias of `/api/requirements/suggest`)** |
+| 64 | `POST` | `/api/requests` | ngo (verified) | `globalLimiter` | None | `requirement.routes.js` | **PASS (Alias of `/api/requirements`)** |
+| 65 | `GET` | `/api/requests/my` | ngo (verified) | `globalLimiter` | None | `requirement.routes.js` | **PASS (Alias of `/api/requirements/my`)** |
+| 66 | `GET` | `/api/requests/:id` | Authenticated (ngo owner / admin / donor / verified ngo) | `globalLimiter` | None | `requirement.routes.js` | **PASS (Alias of `/api/requirements/:id`)** |
+| 67 | `PATCH` | `/api/requests/:id` | ngo (verified) | `globalLimiter` | None | `requirement.routes.js` | **PASS (Alias of `/api/requirements/:id`)** |
+| 68 | `POST` | `/api/requests/:id/close` | ngo (verified) | `globalLimiter` | None | `requirement.routes.js` | **PASS (Alias of `/api/requirements/:id/close`)** |
+| 69 | `GET` | `/api/requirements/suggest` | ngo (verified) | `globalLimiter + medicineSuggestLimiter` | `FEATURE_NAME_NORMALIZATION` | `requirement.routes.js` | **PASS** (BE:aiAssistPart1.test.js) |
+| 70 | `POST` | `/api/requirements` | ngo (verified) | `globalLimiter` | None | `requirement.routes.js` | **PASS** (BE:aiAssistPart1.test.js, BE:integration/auth-org-users.int.test.js, BE:integration/donations-visibility-and-lists.int.test.js +2) |
+| 71 | `GET` | `/api/requirements/my` | ngo (verified) | `globalLimiter` | None | `requirement.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/security-probes.int.test.js) |
+| 72 | `GET` | `/api/requirements/:id` | Authenticated (ngo owner / admin / donor / verified ngo) | `globalLimiter` | None | `requirement.routes.js` | **PASS** (BE:aiAssistPart1.test.js, BE:integration/auth-org-users.int.test.js, BE:integration/donations-visibility-and-lists.int.test.js +2) |
+| 73 | `PATCH` | `/api/requirements/:id` | ngo (verified) | `globalLimiter` | None | `requirement.routes.js` | **PASS** (BE:aiAssistPart1.test.js, BE:integration/auth-org-users.int.test.js, BE:integration/donations-visibility-and-lists.int.test.js +2) |
+| 74 | `POST` | `/api/requirements/:id/close` | ngo (verified) | `globalLimiter` | None | `requirement.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 75 | `POST` | `/api/claims` | donor / ngo (verified) | `globalLimiter` | None | `claim.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/geo-claims-custody.int.test.js, BE:integration/risk-detection.int.test.js +1) |
+| 76 | `GET` | `/api/claims/my` | donor / ngo | `globalLimiter` | None | `claim.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/risk-detection.int.test.js, BE:integration/security-probes.int.test.js) |
+| 77 | `GET` | `/api/claims/:id` | donor (party) / ngo (party) / admin | `globalLimiter` | None | `claim.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/geo-claims-custody.int.test.js, BE:integration/risk-detection.int.test.js +1) |
+| 78 | `GET` | `/api/claims/:id/handover-details` | donor (party) / ngo (party) / admin | `globalLimiter` | None | `claim.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/geo-claims-custody.int.test.js) |
+| 79 | `POST` | `/api/claims/:id/accept` | donor (counterparty) / ngo (verified counterparty) | `globalLimiter` | None | `claim.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/geo-claims-custody.int.test.js) |
+| 80 | `POST` | `/api/claims/:id/decline` | donor (counterparty) / ngo (counterparty) | `globalLimiter` | None | `claim.routes.js` | **PASS** (BE:integration/geo-claims-custody.int.test.js) |
+| 81 | `POST` | `/api/claims/:id/withdraw` | donor / ngo (initiator) | `globalLimiter` | None | `claim.routes.js` | **PASS** (BE:integration/geo-claims-custody.int.test.js) |
+| 82 | `POST` | `/api/claims/:id/cancel` | donor (party) / ngo (party) / admin | `globalLimiter` | None | `claim.routes.js` | **PASS** (BE:integration/geo-claims-custody.int.test.js) |
+| 83 | `GET` | `/api/ngo/summary` | ngo (verified) | `globalLimiter` | None | `ngo.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 84 | `GET` | `/api/ngo/response-stats` | ngo (verified) | `globalLimiter` | `FEATURE_MATCH_RANKING` | `ngo.routes.js` | **PASS** (BE:aiAssistPart5.test.js) |
+| 85 | `GET` | `/api/ngo/available` | ngo (verified) | `globalLimiter` | None | `ngo.routes.js` | **PASS** (BE:aiAssistPart1.test.js, BE:aiAssistPart6.test.js, BE:aiAssistPart9.test.js +6) |
+| 86 | `GET` | `/api/geo/organizations/nearby` | Public | `globalLimiter` | None | `geo.routes.js` | **PASS** (BE:aiAssistPart5.test.js, BE:integration/geo-claims-custody.int.test.js, BE:integration/security-probes.int.test.js +2) |
+| 87 | `GET` | `/api/transfers/my` | donor / ngo | `globalLimiter` | None | `transfer.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/risk-detection.int.test.js, BE:integration/security-probes.int.test.js +1) |
+| 88 | `POST` | `/api/transfers/handover/lookup` | ngo (verified) | `globalLimiter + lookupLimiter` | None | `transfer.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/geo-claims-custody.int.test.js, BE:integration/handover-realtime-states.int.test.js +1) |
+| 89 | `POST` | `/api/transfers/handover/release` | ngo (scanner holder) | `globalLimiter` | None | `transfer.routes.js` | **PASS** (BE:integration/handover-realtime-states.int.test.js) |
+| 90 | `GET` | `/api/transfers/:id` | donor (party) / ngo (party) / admin | `globalLimiter + transferPollLimiter` | None | `transfer.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/geo-claims-custody.int.test.js, BE:integration/handover-realtime-states.int.test.js +5) |
+| 91 | `POST` | `/api/transfers/:id/handover-token` | donor (party) | `globalLimiter + tokenLimiter` | None | `transfer.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/geo-claims-custody.int.test.js, BE:integration/handover-realtime-states.int.test.js) |
+| 92 | `POST` | `/api/transfers/:id/receive` | ngo (verified party) | `globalLimiter` | None | `transfer.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/geo-claims-custody.int.test.js, BE:integration/handover-realtime-states.int.test.js +1) |
+| 93 | `GET` | `/api/transfers/:id/receipt.pdf` | donor (party) / ngo (party) / admin | `globalLimiter` | None | `transfer.routes.js` | **PASS** (BE:integration/geo-claims-custody.int.test.js, BE:integration/security-probes.int.test.js) |
+| 94 | `GET` | `/api/pickups/my` | donor / ngo | `globalLimiter` | `FEATURE_PICKUPS` | `pickup.routes.js` | **PASS** (BE:part4-pickups.test.js, BE:part9-integration.test.js) |
+| 95 | `GET` | `/api/pickups/:transferId/calendar.ics` | donor (party) / ngo (party) / admin | `globalLimiter` | `FEATURE_PICKUPS` | `pickup.routes.js` | **PASS** (BE:part4-pickups.test.js) |
+| 96 | `GET` | `/api/pickups/:transferId` | donor (party) / ngo (party) / admin | `globalLimiter` | `FEATURE_PICKUPS` | `pickup.routes.js` | **PASS** (BE:part4-pickups.test.js, BE:part9-integration.test.js, E2E:part4-pickups.spec.js) |
+| 97 | `POST` | `/api/pickups/:transferId/propose` | donor (party) / ngo (party) | `globalLimiter` | `FEATURE_PICKUPS` | `pickup.routes.js` | **PASS** (BE:part4-pickups.test.js) |
+| 98 | `POST` | `/api/pickups/:transferId/confirm` | donor (party) / ngo (party) | `globalLimiter` | `FEATURE_PICKUPS` | `pickup.routes.js` | **PASS** (BE:part4-pickups.test.js) |
+| 99 | `POST` | `/api/pickups/:transferId/decline` | donor (party) / ngo (party) | `globalLimiter` | `FEATURE_PICKUPS` | `pickup.routes.js` | **PASS** (BE:part4-pickups.test.js) |
+| 100 | `POST` | `/api/pickups/:transferId/reschedule` | donor (party) / ngo (party) | `globalLimiter` | `FEATURE_PICKUPS` | `pickup.routes.js` | **PASS** (BE:part4-pickups.test.js) |
+| 101 | `POST` | `/api/pickups/:transferId/no-show` | donor (party) / ngo (party) | `globalLimiter` | `FEATURE_PICKUPS` | `pickup.routes.js` | **PASS** (BE:part4-pickups.test.js) |
+| 102 | `GET` | `/api/custody/medicines/:medicineId` | Authenticated stakeholder / admin (role-redacted) | `globalLimiter` | None | `custody.routes.js` | **PASS** (BE:integration/services-depth.int.test.js) |
+| 103 | `GET` | `/api/custody/donations/:id` | Authenticated stakeholder / admin (role-redacted) | `globalLimiter` | None | `custody.routes.js` | **PASS** (BE:integration/risk-detection.int.test.js, BE:integration/services-depth.int.test.js) |
+| 104 | `GET` | `/api/admin/analytics/overview` | admin | `globalLimiter + analyticsLimiter` | None | `analytics.routes.js` | **PASS** (BE:analytics.test.js, BE:integration/analytics-reports-security.int.test.js, BE:integration/risk-detection.int.test.js +1) |
+| 105 | `GET` | `/api/admin/analytics/timeseries` | admin | `globalLimiter + analyticsLimiter` | None | `analytics.routes.js` | **PASS** (BE:integration/analytics-reports-security.int.test.js) |
+| 106 | `GET` | `/api/admin/analytics/funnel` | admin | `globalLimiter + analyticsLimiter` | None | `analytics.routes.js` | **PASS** (BE:integration/analytics-reports-security.int.test.js) |
+| 107 | `GET` | `/api/admin/analytics/rejections` | admin | `globalLimiter + analyticsLimiter` | None | `analytics.routes.js` | **PASS** (BE:integration/analytics-reports-security.int.test.js) |
+| 108 | `GET` | `/api/admin/analytics/expiry` | admin | `globalLimiter + analyticsLimiter` | None | `analytics.routes.js` | **PASS** (BE:integration/analytics-reports-security.int.test.js) |
+| 109 | `GET` | `/api/admin/analytics/top-medicines` | admin | `globalLimiter + analyticsLimiter` | None | `analytics.routes.js` | **PASS** (BE:integration/analytics-reports-security.int.test.js) |
+| 110 | `GET` | `/api/admin/analytics/organizations` | admin | `globalLimiter + analyticsLimiter` | None | `analytics.routes.js` | **PASS** (BE:aiAssistPart5.test.js, BE:integration/analytics-reports-security.int.test.js) |
+| 111 | `GET` | `/api/admin/analytics/pharmacists` | admin | `globalLimiter + analyticsLimiter` | None | `analytics.routes.js` | **PASS** (BE:integration/analytics-reports-security.int.test.js) |
+| 112 | `GET` | `/api/admin/analytics/geo` | admin | `globalLimiter + analyticsLimiter` | None | `analytics.routes.js` | **PASS** (BE:integration/analytics-reports-security.int.test.js) |
+| 113 | `GET` | `/api/admin/analytics/system` | admin | `globalLimiter + analyticsLimiter` | None | `analytics.routes.js` | **PASS** (BE:integration/analytics-reports-security.int.test.js) |
+| 114 | `GET` | `/api/admin/analytics/categories` | admin | `globalLimiter + analyticsLimiter` | `FEATURE_CATEGORIES` | `analytics.routes.js` | **PASS** (BE:aiAssistPart11.test.js, BE:aiAssistPart9.test.js) |
+| 115 | `GET` | `/api/admin/reports/:type` | admin | `globalLimiter + reportLimiter` | None | `report.routes.js` | **PASS** (BE:integration/analytics-reports-security.int.test.js, BE:integration/risk-detection.int.test.js, BE:integration/security-probes.int.test.js +1) |
+| 116 | `GET` | `/api/admin/overview` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/security-probes.int.test.js, BE:integration/services-depth.int.test.js) |
+| 117 | `GET` | `/api/admin/donations` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js) |
+| 118 | `GET` | `/api/admin/donations/:id` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js) |
+| 119 | `GET` | `/api/admin/organizations/map` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 120 | `GET` | `/api/admin/organizations` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:integration/donations-visibility-and-lists.int.test.js, BE:organization.test.js) |
+| 121 | `GET` | `/api/admin/organizations/:id` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:organization.test.js) |
+| 122 | `PATCH` | `/api/admin/organizations/:id/review` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:organization.test.js) |
+| 123 | `GET` | `/api/admin/users/all` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:integration/donations-visibility-and-lists.int.test.js) |
+| 124 | `PATCH` | `/api/admin/users/:id/status` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:security.test.js, BE:verification-append-only.int.test.js) |
+| 125 | `GET` | `/api/admin/users` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:integration/donations-visibility-and-lists.int.test.js, BE:security.test.js +1) |
+| 126 | `PATCH` | `/api/admin/users/:id/review` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 127 | `GET` | `/api/admin/audit/export.csv` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js) |
+| 128 | `GET` | `/api/admin/audit` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/auth-org-users.int.test.js, BE:integration/security-probes.int.test.js, BE:security.test.js) |
+| 129 | `GET` | `/api/admin/jobs/expiry` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:expiry.test.js) |
+| 130 | `POST` | `/api/admin/jobs/expiry/run` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:expiry.test.js) |
+| 131 | `GET` | `/api/admin/verification/summary` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/services-depth.int.test.js, BE:verification-sla-job.int.test.js, BE:verification-sla.int.test.js) |
+| 132 | `GET` | `/api/admin/verification/log` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/services-depth.int.test.js) |
+| 133 | `POST` | `/api/admin/verification/donations/:id/force-release` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/donations-verification-expiry.int.test.js, BE:verification-sla.int.test.js, BE:verification.test.js) |
+| 134 | `GET` | `/api/admin/verification/appeals` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:verification-appeals.int.test.js) |
+| 135 | `PATCH` | `/api/admin/verification/appeals/:appealId/eligibility` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:verification-appeals.int.test.js) |
+| 136 | `GET` | `/api/admin/matching/summary` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 137 | `GET` | `/api/admin/claims` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js) |
+| 138 | `POST` | `/api/admin/claims/:id/cancel` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 139 | `GET` | `/api/admin/requirements` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js) |
+| 140 | `GET` | `/api/admin/transfers/summary` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 141 | `GET` | `/api/admin/transfers` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js) |
+| 142 | `GET` | `/api/admin/pickups` | admin | `globalLimiter` | `FEATURE_PICKUPS` | `admin.routes.js` | **PASS** (BE:part4-pickups.test.js, BE:part9-integration.test.js) |
+| 143 | `GET` | `/api/admin/inventory/overview` | admin | `globalLimiter` | `FEATURE_INVENTORY` | `admin.routes.js` | **PASS** (BE:part5-inventory.test.js, BE:part9-integration.test.js) |
+| 144 | `GET` | `/api/admin/ratings` | admin | `globalLimiter` | `FEATURE_RATINGS` | `admin.routes.js` | **PASS** (BE:part6-ratings-safety.test.js) |
+| 145 | `PATCH` | `/api/admin/ratings/:id/hide` | admin | `globalLimiter` | `FEATURE_RATINGS` | `admin.routes.js` | **PASS** (BE:part6-ratings-safety.test.js) |
+| 146 | `GET` | `/api/admin/abuse-reports` | admin | `globalLimiter` | `FEATURE_ABUSE_REPORTS` | `admin.routes.js` | **PASS (Alias of `/api/admin/safety-reports`; `part6-ratings-safety.test.js`)** |
+| 147 | `GET` | `/api/admin/abuse-reports/:id` | admin | `globalLimiter` | `FEATURE_ABUSE_REPORTS` | `admin.routes.js` | **PASS (Alias of `/api/admin/safety-reports/:id`)** |
+| 148 | `PATCH` | `/api/admin/abuse-reports/:id` | admin | `globalLimiter` | `FEATURE_ABUSE_REPORTS` | `admin.routes.js` | **PASS (Alias of `/api/admin/safety-reports/:id`; `part6-ratings-safety.test.js`)** |
+| 149 | `GET` | `/api/admin/safety-reports` | admin | `globalLimiter` | `FEATURE_ABUSE_REPORTS` | `admin.routes.js` | **PASS** (BE:part6-ratings-safety.test.js) |
+| 150 | `GET` | `/api/admin/safety-reports/:id` | admin | `globalLimiter` | `FEATURE_ABUSE_REPORTS` | `admin.routes.js` | **PASS** (BE:part6-ratings-safety.test.js) |
+| 151 | `PATCH` | `/api/admin/safety-reports/:id` | admin | `globalLimiter` | `FEATURE_ABUSE_REPORTS` | `admin.routes.js` | **PASS** (BE:part6-ratings-safety.test.js) |
+| 152 | `GET` | `/api/admin/disposal-points` | admin | `globalLimiter` | `FEATURE_DISPOSAL` | `admin.routes.js` | **PASS** (BE:part7-disposal.test.js) |
+| 153 | `POST` | `/api/admin/disposal-points` | admin | `globalLimiter` | `FEATURE_DISPOSAL` | `admin.routes.js` | **PASS** (BE:part7-disposal.test.js) |
+| 154 | `PATCH` | `/api/admin/disposal-points/:id` | admin | `globalLimiter` | `FEATURE_DISPOSAL` | `admin.routes.js` | **PASS** (BE:part7-disposal.test.js) |
+| 155 | `DELETE` | `/api/admin/disposal-points/:id` | admin | `globalLimiter` | `FEATURE_DISPOSAL` | `admin.routes.js` | **PASS** (BE:part7-disposal.test.js) |
+| 156 | `GET` | `/api/admin/disposal/summary` | admin | `globalLimiter` | `FEATURE_DISPOSAL` | `admin.routes.js` | **PASS** (BE:part7-disposal.test.js, BE:part9-integration.test.js) |
+| 157 | `GET` | `/api/admin/custody/:medicineId` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (BE:part5-inventory.test.js) |
+| 158 | `POST` | `/api/admin/custody/verify` | admin | `globalLimiter` | None | `admin.routes.js` | **PASS** (E2E: `happy-path.spec.js`) |
+| 159 | `GET` | `/api/admin/risk/summary` | admin | `globalLimiter + riskLimiter` | None | `admin.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 160 | `GET` | `/api/admin/risk/donations` | admin | `globalLimiter + riskLimiter` | None | `admin.routes.js` | **PASS** (BE:aiAssistPart11.test.js, BE:integration/risk-detection.int.test.js) |
+| 161 | `GET` | `/api/admin/risk/donations/:id` | admin | `globalLimiter + riskLimiter` | None | `admin.routes.js` | **PASS** (BE:aiAssistPart11.test.js, BE:integration/risk-detection.int.test.js) |
+| 162 | `GET` | `/api/admin/risk/donations/:id/similar-photos` | admin | `globalLimiter + riskLimiter` | `FEATURE_PHOTO_COMPARE` | `admin.routes.js` | **PASS** (BE:aiAssistPart11.test.js) |
+| 163 | `GET` | `/api/admin/risk/donations/:donationId/items/:itemId/photos/:photoId/file` | admin | `globalLimiter + riskLimiter` | `FEATURE_PHOTO_COMPARE` | `admin.routes.js` | **PASS** (BE:aiAssistPart11.test.js) |
+| 164 | `PATCH` | `/api/admin/risk/donations/:id/review` | admin | `globalLimiter + riskActionLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/risk-detection.int.test.js) |
+| 165 | `POST` | `/api/admin/risk/donations/:id/review` | admin | `globalLimiter + riskActionLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/risk-detection.int.test.js) |
+| 166 | `POST` | `/api/admin/risk/donations/:id/recompute` | admin | `globalLimiter + riskActionLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/risk-detection.int.test.js) |
+| 167 | `GET` | `/api/admin/risk/donors/:donorId` | admin | `globalLimiter + riskLimiter` | None | `admin.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 168 | `GET` | `/api/admin/forecast/summary` | admin | `globalLimiter + forecastLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/forecast.int.test.js) |
+| 169 | `GET` | `/api/admin/forecast/medicines` | admin | `globalLimiter + forecastLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/forecast.int.test.js) |
+| 170 | `GET` | `/api/admin/forecast/medicines/:nameKey` | admin | `globalLimiter + forecastLimiter` | None | `admin.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 171 | `GET` | `/api/admin/forecast/geo` | admin | `globalLimiter + forecastLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/forecast.int.test.js) |
+| 172 | `GET` | `/api/admin/forecast/export.csv` | admin | `globalLimiter + forecastLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/forecast.int.test.js) |
+| 173 | `GET` | `/api/admin/name-aliases` | admin | `globalLimiter` | `FEATURE_NAME_NORMALIZATION` | `admin.routes.js` | **PASS** (BE:aiAssistPart1.test.js) |
+| 174 | `GET` | `/api/admin/name-aliases/unmapped` | admin | `globalLimiter` | `FEATURE_NAME_NORMALIZATION` | `admin.routes.js` | **PASS** (BE:aiAssistPart1.test.js) |
+| 175 | `GET` | `/api/admin/name-aliases/audit` | admin | `globalLimiter` | `FEATURE_NAME_NORMALIZATION` | `admin.routes.js` | **PASS** (BE:aiAssistPart1.test.js) |
+| 176 | `GET` | `/api/admin/name-aliases/export.csv` | admin | `globalLimiter` | `FEATURE_NAME_NORMALIZATION` | `admin.routes.js` | **PASS** (BE:aiAssistPart1.test.js) |
+| 177 | `POST` | `/api/admin/name-aliases` | admin | `globalLimiter` | `FEATURE_NAME_NORMALIZATION` | `admin.routes.js` | **PASS** (BE:aiAssistPart1.test.js) |
+| 178 | `PATCH` | `/api/admin/name-aliases/:id` | admin | `globalLimiter` | `FEATURE_NAME_NORMALIZATION` | `admin.routes.js` | **PASS** (BE:aiAssistPart1.test.js) |
+| 179 | `PATCH` | `/api/admin/name-aliases/:id/status` | admin | `globalLimiter` | `FEATURE_NAME_NORMALIZATION` | `admin.routes.js` | **PASS** (BE:aiAssistPart1.test.js) |
+| 180 | `GET` | `/api/admin/routing/worklist` | admin | `globalLimiter + analyticsLimiter` | `FEATURE_ROUTING_SUGGESTIONS` | `admin.routes.js` | **PASS** (BE:aiAssistPart11.test.js, BE:aiAssistPart6.test.js) |
+| 181 | `GET` | `/api/admin/anomalies` | admin | `globalLimiter + analyticsLimiter` | `FEATURE_ANOMALY_ALERTS` | `admin.routes.js` | **PASS** (BE:aiAssistPart11.test.js, BE:aiAssistPart7.test.js) |
+| 182 | `PATCH` | `/api/admin/anomalies/:id` | admin | `globalLimiter + riskActionLimiter` | `FEATURE_ANOMALY_ALERTS` | `admin.routes.js` | **PASS** (BE:aiAssistPart7.test.js) |
+| 183 | `GET` | `/api/admin/help/stats` | admin | `globalLimiter + analyticsLimiter` | `FEATURE_HELP_ASSISTANT` | `admin.routes.js` | **PASS** (BE:aiAssistPart10.test.js, BE:aiAssistPart11.test.js) |
+| 184 | `GET` | `/api/notifications` | Any authenticated (self) | `globalLimiter` | None | `notification.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/security-probes.int.test.js, BE:part6-ratings-safety.test.js) |
+| 185 | `PATCH` | `/api/notifications/read-all` | Any authenticated (self) | `globalLimiter` | None | `notification.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 186 | `DELETE` | `/api/notifications` | Any authenticated (self) | `globalLimiter` | None | `notification.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/security-probes.int.test.js, BE:part6-ratings-safety.test.js) |
+| 187 | `PATCH` | `/api/notifications/:id/read` | Any authenticated (self) | `globalLimiter` | None | `notification.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 188 | `DELETE` | `/api/notifications/:id` | Any authenticated (self) | `globalLimiter` | None | `notification.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 189 | `POST` | `/api/push/subscribe` | Any authenticated (self) | `globalLimiter` | `FEATURE_PUSH` | `push.routes.js` | **PASS** (BE:part3-push-digest.test.js, E2E:push-notifications.spec.js) |
+| 190 | `DELETE` | `/api/push/subscribe` | Any authenticated (self) | `globalLimiter` | `FEATURE_PUSH` | `push.routes.js` | **PASS** (BE:part3-push-digest.test.js, E2E:push-notifications.spec.js) |
+| 191 | `GET` | `/api/push/devices` | Any authenticated (self) | `globalLimiter` | `FEATURE_PUSH` | `push.routes.js` | **PASS** (BE:part3-push-digest.test.js, BE:part9-integration.test.js) |
+| 192 | `DELETE` | `/api/push/devices/:id` | Any authenticated (self) | `globalLimiter` | `FEATURE_PUSH` | `push.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 193 | `GET` | `/api/geocode/search` | Any authenticated (self) | `globalLimiter + geocodeLimiter` | None | `geocode.routes.js` | **PASS** (BE:geocode.test.js, BE:integration/services-depth.int.test.js, E2E:leaflet-maps-app-wide.spec.js) |
+| 194 | `GET` | `/api/geocode/reverse` | Any authenticated (self) | `globalLimiter + geocodeLimiter` | None | `geocode.routes.js` | **PASS** (BE:geocode.test.js, BE:integration/services-depth.int.test.js, E2E:donations-visibility-admin.spec.js +1) |
+| 195 | `GET` | `/api/public/stats` | Public | `globalLimiter` | None | `public.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 196 | `GET` | `/api/public/impact` | Public | `globalLimiter + publicVerifyLimiter` | `FEATURE_IMPACT_PUBLIC` | `public.routes.js` | **PASS** (BE:part8-impact.test.js, BE:part9-integration.test.js, E2E:part8-impact.spec.js) |
+| 197 | `GET` | `/api/public/impact.csv` | Public | `globalLimiter + publicVerifyLimiter` | `FEATURE_IMPACT_PUBLIC` | `public.routes.js` | **PASS** (BE:part8-impact.test.js) |
+| 198 | `GET` | `/api/public/organizations` | Public | `globalLimiter` | None | `public.routes.js` | **PASS** (BE:organization.test.js) |
+| 199 | `GET` | `/api/public/config` | Public | `globalLimiter` | None | `public.routes.js` | **PASS** (BE:aiAssistPart0.test.js, BE:donation.test.js, BE:integration/forecast.int.test.js +10) |
+| 200 | `GET` | `/api/public/disposal-points` | Public | `globalLimiter + publicVerifyLimiter` | `FEATURE_DISPOSAL` | `public.routes.js` | **PASS** (BE:part7-disposal.test.js, BE:part9-integration.test.js) |
+| 201 | `GET` | `/api/public/verify/:medicineId` | Public | `globalLimiter` | None | `public.routes.js` | **PASS** (BE:integration/geo-claims-custody.int.test.js, BE:part5-inventory.test.js, E2E:resilience.spec.js) |
+| 202 | `GET` | `/api/public/digest/unsubscribe` | Public | `globalLimiter` | None | `public.routes.js` | **PASS** (BE:part3-push-digest.test.js) |
+| 203 | `POST` | `/api/public/digest/unsubscribe` | Public | `globalLimiter` | None | `public.routes.js` | **PASS** (BE:part3-push-digest.test.js) |
+| 204 | `GET` | `/api/expiry/summary` | donor / pharmacist (approved) / admin | `globalLimiter` | None | `expiry.routes.js` | **PASS** (BE:expiry.test.js, BE:integration/donations-verification-expiry.int.test.js) |
+| 205 | `GET` | `/api/expiry/items` | donor / pharmacist (approved) / admin | `globalLimiter` | None | `expiry.routes.js` | **PASS** (BE:expiry.test.js, BE:integration/donations-verification-expiry.int.test.js, BE:integration/donations-visibility-and-lists.int.test.js) |
+| 206 | `GET` | `/api/expiry/timeline` | donor / pharmacist (approved) / admin | `globalLimiter` | None | `expiry.routes.js` | **PASS** (BE:integration/donations-verification-expiry.int.test.js) |
+| 207 | `GET` | `/api/forecast/ngo/summary` | ngo (verified) | `globalLimiter + forecastLimiter` | None | `forecast.routes.js` | **PASS** (BE:integration/forecast.int.test.js) |
+| 208 | `GET` | `/api/forecast/ngo/medicines` | ngo (verified) | `globalLimiter + forecastLimiter` | None | `forecast.routes.js` | **PASS** (BE:integration/forecast.int.test.js) |
+| 209 | `GET` | `/api/forecast/ngo/medicines/:nameKey` | ngo (verified) | `globalLimiter + forecastLimiter` | None | `forecast.routes.js` | **PASS** (BE:integration/forecast.int.test.js) |
+| 210 | `GET` | `/api/inventory/summary` | ngo | `globalLimiter` | `FEATURE_INVENTORY` | `inventory.routes.js` | **PASS** (BE:part5-inventory.test.js) |
+| 211 | `GET` | `/api/inventory/report` | ngo | `globalLimiter` | `FEATURE_INVENTORY` | `inventory.routes.js` | **PASS** (BE:part5-inventory.test.js) |
+| 212 | `GET` | `/api/inventory/lots` | ngo | `globalLimiter` | `FEATURE_INVENTORY` | `inventory.routes.js` | **PASS** (BE:part5-inventory.test.js, BE:part7-disposal.test.js, BE:part9-integration.test.js) |
+| 213 | `GET` | `/api/inventory/lots/:id` | ngo | `globalLimiter` | `FEATURE_INVENTORY` | `inventory.routes.js` | **PASS** (BE:part5-inventory.test.js, BE:part7-disposal.test.js) |
+| 214 | `POST` | `/api/inventory/lots/:id/dispense` | ngo | `globalLimiter` | `FEATURE_INVENTORY` | `inventory.routes.js` | **PASS** (BE:part5-inventory.test.js) |
+| 215 | `POST` | `/api/inventory/lots/:id/write-off` | ngo | `globalLimiter` | `FEATURE_INVENTORY` | `inventory.routes.js` | **PASS** (BE:part5-inventory.test.js, BE:part7-disposal.test.js) |
+| 216 | `POST` | `/api/inventory/movements/:id/reverse` | ngo | `globalLimiter` | `FEATURE_INVENTORY` | `inventory.routes.js` | **PASS** (BE:part5-inventory.test.js) |
+| 217 | `GET` | `/api/ratings/pending` | donor / ngo | `globalLimiter` | `FEATURE_RATINGS` | `rating.routes.js` | **PASS** (BE:part6-ratings-safety.test.js) |
+| 218 | `GET` | `/api/ratings/my-organization` | ngo | `globalLimiter` | `FEATURE_RATINGS` | `rating.routes.js` | **PASS** (BE:part6-ratings-safety.test.js, BE:part9-integration.test.js) |
+| 219 | `GET` | `/api/ratings/transfer/:transferId` | donor (party) / ngo (party) / admin | `globalLimiter` | `FEATURE_RATINGS` | `rating.routes.js` | **PASS** (BE:part6-ratings-safety.test.js) |
+| 220 | `POST` | `/api/ratings` | donor,ngo | `globalLimiter` | `FEATURE_RATINGS` | `rating.routes.js` | **PASS** (BE:part6-ratings-safety.test.js, BE:part9-integration.test.js) |
+| 221 | `PATCH` | `/api/ratings/:id` | donor,ngo | `globalLimiter` | `FEATURE_RATINGS` | `rating.routes.js` | **PASS** (BE:part6-ratings-safety.test.js, BE:part9-integration.test.js) |
+| 222 | `GET` | `/api/abuse-reports/my` | Authenticated (reporter) | `globalLimiter` | `FEATURE_ABUSE_REPORTS` | `abuseReport.routes.js` | **PASS** (BE:part6-ratings-safety.test.js) |
+| 223 | `POST` | `/api/abuse-reports` | Authenticated (reporter) | `globalLimiter` | `FEATURE_ABUSE_REPORTS` | `abuseReport.routes.js` | **PASS** (BE:part6-ratings-safety.test.js, BE:part7-disposal.test.js) |
+| 224 | `GET` | `/api/safety-reports/my` | Authenticated (reporter) | `globalLimiter` | `FEATURE_ABUSE_REPORTS` | `abuseReport.routes.js` | **PASS** (BE:part9-integration.test.js) |
+| 225 | `POST` | `/api/safety-reports` | Authenticated (reporter) | `globalLimiter` | `FEATURE_ABUSE_REPORTS` | `abuseReport.routes.js` | **PASS** (BE:part9-integration.test.js) |
+| 226 | `GET` | `/api/disposal/eligible` | donor | `globalLimiter` | `FEATURE_DISPOSAL` | `disposal.routes.js` | **PASS** (BE:part7-disposal.test.js) |
+| 227 | `GET` | `/api/disposal/records/my` | donor,ngo | `globalLimiter` | `FEATURE_DISPOSAL` | `disposal.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
+| 228 | `POST` | `/api/disposal/records` | donor | `globalLimiter` | `FEATURE_DISPOSAL` | `disposal.routes.js` | **PASS** (BE:part7-disposal.test.js) |
+| 229 | `GET` | `/api/routing/suggestions/:donationId` | donor,admin | `globalLimiter + analyticsLimiter` | `FEATURE_ROUTING_SUGGESTIONS` | `routing.routes.js` | **PASS** (BE:aiAssistPart6.test.js) |
+| 230 | `POST` | `/api/help/ask` | donor / ngo / pharmacist / admin (role-scoped) | `globalLimiter + helpAskLimiter` | `FEATURE_HELP_ASSISTANT` | `help.routes.js` | **PASS** (BE:aiAssistPart10.test.js, BE:aiAssistPart11.test.js) |
+| 231 | `POST` | `/api/help/feedback` | Any authenticated user | `globalLimiter + helpAskLimiter` | `FEATURE_HELP_ASSISTANT` | `help.routes.js` | **PASS** (BE:aiAssistPart10.test.js) |
+| 232 | `POST` | `/api/internal/jobs/expiry` | Internal Cron (`x-cron-secret`) | `globalLimiter + internalJobLimiter` | None | `internal.routes.js` | **PASS** (BE:expiry.test.js, BE:integration/donations-verification-expiry.int.test.js, BE:integration/security-probes.int.test.js) |
+| 233 | `POST` | `/api/internal/jobs/daily-digest` | Internal Cron (`x-cron-secret`) | `globalLimiter + internalJobLimiter` | None | `internal.routes.js` | **PASS** (BE:part3-push-digest.test.js) |
+| 234 | `POST` | `/api/internal/jobs/hourly` | Internal Cron (`x-cron-secret`) | `globalLimiter + internalJobLimiter` | None | `internal.routes.js` | **PASS** (BE:part3-push-digest.test.js) |
+| 235 | `POST` | `/api/internal/jobs/verification-sla` | Internal Cron (`x-cron-secret`) | `globalLimiter + internalJobLimiter` | None | `internal.routes.js` | **PASS** (BE:verification-sla-job.int.test.js) |
+| 236 | `POST` | `/api/internal/test/backdate-requirement` | Dev/Test Only (`NODE_ENV!=production`, `ALLOW_DEV_TIME_TRAVEL=true`, `x-cron-secret`) | `globalLimiter` | None | `internal.routes.js` | **PASS** (E2E: `forecast.spec.js`) |
+| 237 | `POST` | `/api/internal/test/backdate-donation` | Dev/Test Only (`NODE_ENV!=production`, `ALLOW_DEV_TIME_TRAVEL=true`, `x-cron-secret`) | `globalLimiter` | None | `internal.routes.js` | **PASS** (E2E: `verification-sla-governance.spec.js`) |
 
 ---
 
-## 2. Frontend Routes (`frontend/src/routes/AppRoutes.jsx`)
+## 2. Frontend Routes (65 routes)
 
-| # | Path | Layout / Guard | Allowed Roles | Component |
+| # | Path | Allowed Roles / Guard | Component | Automated Coverage / Baseline Result |
 |---|---|---|---|---|
-| 1 | `/` | `PublicLayout` | Public | `Home` |
-| 2 | `/for-ngos` | `PublicLayout` | Public | `ForNgos` |
-| 3 | `/about` | `PublicLayout` | Public | `About` |
-| 4 | `/terms` | `PublicLayout` | Public | `Terms` |
-| 5 | `/privacy` | `PublicLayout` | Public | `Privacy` |
-| 6 | `/unauthorized` | `PublicLayout` | Public | `Unauthorized` |
-| 7 | `/verify` | `PublicLayout` | Public | `VerifyPage` |
-| 8 | `/verify/:medicineId` | `PublicLayout` | Public | `VerifyPage` |
-| 9 | `/login` | `PublicOnlyRoute` | Unauthenticated only (redirects to dashboard if signed in) | `Login` |
-| 10 | `/register` | `PublicOnlyRoute` | Unauthenticated only | `Register` |
-| 11 | `/forgot-password` | `PublicOnlyRoute` | Unauthenticated only | `ForgotPassword` |
-| 12 | `/reset-password/:token` | `PublicOnlyRoute` | Unauthenticated only | `ResetPassword` |
-| 13 | `/approval-pending` | `ProtectedRoute` | Any authenticated user | `ApprovalPending` |
-| 14 | `/profile` | `ProtectedRoute` + `DashboardLayout` | Any authenticated user | `Profile` |
-| 15 | `/notifications` | `ProtectedRoute` + `DashboardLayout` | Any authenticated user | `NotificationsPage` |
-| 16 | `/donor/dashboard` | `ProtectedRoute(['donor', 'admin'])` | `donor`, `admin` | `DonorDashboard` |
-| 17 | `/donor/donate` | `ProtectedRoute(['donor', 'admin'])` | `donor`, `admin` | `DonateWizard` |
-| 18 | `/donor/donate/:id` | `ProtectedRoute(['donor', 'admin'])` | `donor`, `admin` | `DonateWizard` |
-| 19 | `/donor/donations` | `ProtectedRoute(['donor', 'admin'])` | `donor`, `admin` | `MyDonations` |
-| 20 | `/donor/donations/:id` | `ProtectedRoute(['donor', 'admin'])` | `donor`, `admin` | `DonationDetail` |
-| 21 | `/donor/expiry` | `ProtectedRoute(['donor', 'admin'])` | `donor`, `admin` | `DonorExpiry` |
-| 22 | `/donor/nearby` | `ProtectedRoute(['donor', 'admin'])` | `donor`, `admin` | `DonorNearby` |
-| 23 | `/donor/matches` | `ProtectedRoute(['donor', 'admin'])` | `donor`, `admin` | `DonorMatches` |
-| 24 | `/donor/handovers` | `ProtectedRoute(['donor', 'admin'])` | `donor`, `admin` | `DonorHandoversPage` |
-| 25 | `/donor/handovers/:id` | `ProtectedRoute(['donor', 'admin'])` | `donor`, `admin` | `DonorHandoverDetailPage` |
-| 26 | `/pharmacist/dashboard` | `ProtectedRoute(['pharmacist', 'admin'])` | `pharmacist`, `admin` | `PharmacistDashboard` |
-| 27 | `/pharmacist/verification` | `ProtectedRoute(['pharmacist', 'admin'])` | `pharmacist`, `admin` | `VerificationQueue` |
-| 28 | `/pharmacist/verification/:donationId` | `ProtectedRoute(['pharmacist', 'admin'])` | `pharmacist`, `admin` | `VerificationDetail` |
-| 29 | `/pharmacist/history` | `ProtectedRoute(['pharmacist', 'admin'])` | `pharmacist`, `admin` | `PharmacistHistory` |
-| 30 | `/pharmacist/expiry` | `ProtectedRoute(['pharmacist', 'admin'])` | `pharmacist`, `admin` | `PharmacistExpiry` |
-| 31 | `/ngo/dashboard` | `ProtectedRoute(['ngo', 'admin'])` | `ngo`, `admin` | `NgoDashboard` |
-| 32 | `/ngo/onboarding` | `ProtectedRoute(['ngo', 'admin'])` | `ngo`, `admin` | `NgoOnboarding` |
-| 33 | `/ngo/requirements` | `ProtectedRoute(['ngo', 'admin'])` | `ngo`, `admin` | `NgoRequirements` |
-| 34 | `/ngo/find` | `ProtectedRoute(['ngo', 'admin'])` | `ngo`, `admin` | `NgoFindMedicines` |
-| 35 | `/ngo/matches` | `ProtectedRoute(['ngo', 'admin'])` | `ngo`, `admin` | `NgoMatches` |
-| 36 | `/ngo/handovers` | `ProtectedRoute(['ngo', 'admin'])` | `ngo`, `admin` | `NgoHandoversPage` |
-| 37 | `/ngo/handovers/:id` | `ProtectedRoute(['ngo', 'admin'])` | `ngo`, `admin` | `NgoHandoverDetailPage` |
-| 38 | `/ngo/handover/scan` | `ProtectedRoute(['ngo', 'admin'])` | `ngo`, `admin` | `NgoHandoverScanPage` |
-| 39 | `/admin/dashboard` | `ProtectedRoute(['admin'])` | `admin` | `AdminDashboard` |
-| 40 | `/admin/analytics` | `ProtectedRoute(['admin'])` | `admin` | `AdminAnalyticsPage` |
-| 41 | `/admin/reports` | `ProtectedRoute(['admin'])` | `admin` | `AdminReportsPage` |
-| 42 | `/admin/users` | `ProtectedRoute(['admin'])` | `admin` | `AdminUsersPage` |
-| 43 | `/admin/organizations` | `ProtectedRoute(['admin'])` | `admin` | `AdminOrganizations` |
-| 44 | `/admin/pharmacists` | `ProtectedRoute(['admin'])` | `admin` | `AdminPharmacists` |
-| 45 | `/admin/verification` | `ProtectedRoute(['admin'])` | `admin` | `AdminVerification` |
-| 46 | `/admin/expiry` | `ProtectedRoute(['admin'])` | `admin` | `AdminExpiry` |
-| 47 | `/admin/matching` | `ProtectedRoute(['admin'])` | `admin` | `AdminMatching` |
-| 48 | `/admin/handovers` | `ProtectedRoute(['admin'])` | `admin` | `AdminHandoversPage` |
-| 49 | `/admin/audit` | `ProtectedRoute(['admin'])` | `admin` | `AdminAuditPage` |
-| 50 | `*` | `PublicLayout` | Public (404 fallback) | `NotFound` |
+| 1 | `/` | Public (PublicLayout) | `Home` | **PASS** (FE:part2-pwa.test.jsx, FE:part3-push-notifications.test.jsx, FE:part8-impact.test.jsx +2) |
+| 2 | `/for-ngos` | Public (PublicLayout) | `ForNgos` | **PASS** (FE:part8-impact.test.jsx, E2E:accessibility.spec.js, E2E:app-wide-google-maps.spec.js +3) |
+| 3 | `/about` | Public (PublicLayout) | `About` | **PASS** (FE:forecast-ui.test.jsx, E2E:accessibility.spec.js, E2E:app-wide-google-maps.spec.js +5) |
+| 4 | `/terms` | Public (PublicLayout) | `Terms` | **PASS** (FE:ai-assist-part1.test.jsx, FE:part1-i18n.test.jsx, E2E:full-roles-and-visuals.spec.js +2) |
+| 5 | `/privacy` | Public (PublicLayout) | `Privacy` | **PASS** (FE:part1-i18n.test.jsx, E2E:full-roles-and-visuals.spec.js, E2E:i18n.spec.js +2) |
+| 6 | `/unauthorized` | Public (PublicLayout) | `Unauthorized` | **PASS** (FE:routes-auth-forms.test.jsx) |
+| 7 | `/verify` | Public (PublicLayout) | `VerifyPage` | **PASS** (FE:part8-impact.test.jsx, E2E:accessibility.spec.js, E2E:audit-fixes.spec.js +6) |
+| 8 | `/verify/:medicineId` | Public (PublicLayout) | `VerifyPage` | **PASS** (E2E:happy-path.spec.js, E2E:resilience.spec.js) |
+| 9 | `/disposal` | Public (PublicLayout) | `DisposalPage` | **PASS** (FE:ai-assist-part10.test.jsx, FE:ai-assist-part6.test.jsx, FE:part7-disposal.test.jsx +1) |
+| 10 | `/impact` | Public (PublicLayout) | `ImpactPage` | **PASS** (FE:part8-impact.test.jsx, E2E:part8-impact.spec.js) |
+| 11 | `/login` | Unauthenticated only (PublicOnlyRoute) | `Login` | **PASS** (FE:part1-i18n.test.jsx, FE:remember-me.test.jsx, FE:routes-auth-forms.test.jsx +9) |
+| 12 | `/register` | Unauthenticated only (PublicOnlyRoute) | `Register` | **PASS** (FE:part2-pwa.test.jsx, FE:part8-impact.test.jsx, FE:routes-auth-forms.test.jsx +15) |
+| 13 | `/forgot-password` | Unauthenticated only (PublicOnlyRoute) | `ForgotPassword` | **PASS** (FE:routes-auth-forms.test.jsx) |
+| 14 | `/reset-password/:token` | Unauthenticated only (PublicOnlyRoute) | `ResetPassword` | **PASS** (FE:routes-auth-forms.test.jsx, E2E:audit-fixes.spec.js) |
+| 15 | `/approval-pending` | Any authenticated (ProtectedRoute) | `ApprovalPending` | **PASS** (FE:routes-auth-forms.test.jsx, E2E:resilience.spec.js) |
+| 16 | `/profile` | Any authenticated (ProtectedRoute) | `Profile` | **PASS** (FE:part1-all-pages-i18n.test.jsx, E2E:accessibility.spec.js, E2E:audit-fixes.spec.js +3) |
+| 17 | `/notifications` | Any authenticated (ProtectedRoute) | `NotificationsPage` | **PASS** (E2E:audit-fixes.spec.js, E2E:full-roles-and-visuals.spec.js, E2E:responsive.spec.js) |
+| 18 | `/donor/dashboard` | donor, admin | `DonorDashboard` | **PASS** (FE:donations-list-and-admin.test.jsx, FE:handover-realtime.test.jsx, FE:part1-all-pages-i18n.test.jsx +9) |
+| 19 | `/donor/donate` | donor, admin | `DonateWizard` | **PASS** (FE:ai-assist-part2.test.jsx, FE:ai-assist-part3.test.jsx, FE:ai-assist-part9.test.jsx +14) |
+| 20 | `/donor/donate/:id` | donor, admin | `DonateWizard` | **PASS** (FE:ai-assist-part2.test.jsx, FE:ai-assist-part3.test.jsx, FE:ai-assist-part9.test.jsx +4) |
+| 21 | `/donor/donations` | donor, admin | `MyDonations` | **PASS** (FE:ai-assist-part2.test.jsx, FE:ai-assist-part6.test.jsx, FE:donations-list-and-admin.test.jsx +12) |
+| 22 | `/donor/donations/:id` | donor, admin | `DonationDetail` | **PASS** (FE:ai-assist-part2.test.jsx, FE:ai-assist-part4.test.jsx, FE:ai-assist-part6.test.jsx +9) |
+| 23 | `/donor/expiry` | donor, admin | `DonorExpiry` | **PASS** (E2E:accessibility.spec.js, E2E:full-roles-and-visuals.spec.js) |
+| 24 | `/donor/nearby` | donor, admin | `DonorNearby` | **PASS** (FE:ai-assist-part10.test.jsx, FE:google-maps-app-wide.test.jsx, FE:ngo-offer-guidance.test.jsx +11) |
+| 25 | `/donor/matches` | donor, admin | `DonorMatches` | **PASS** (FE:ngo-offer-guidance.test.jsx, E2E:full-roles-and-visuals.spec.js) |
+| 26 | `/donor/handovers` | donor, admin | `DonorHandoversPage` | **PASS** (FE:handover-realtime.test.jsx, FE:ngo-offer-guidance.test.jsx, E2E:audit-fixes.spec.js +4) |
+| 27 | `/donor/handovers/:id` | donor, admin | `DonorHandoverDetailPage` | **PASS** (FE:handover-realtime.test.jsx, FE:ngo-offer-guidance.test.jsx, E2E:handover-realtime.spec.js +2) |
+| 28 | `/pharmacist/dashboard` | pharmacist, admin | `PharmacistDashboard` | **PASS** (FE:audit-regressions.test.jsx, E2E:audit-fixes.spec.js, E2E:full-roles-and-visuals.spec.js) |
+| 29 | `/pharmacist/verification` | pharmacist, admin | `VerificationQueue` | **PASS** (FE:ai-assist-part4.test.jsx, FE:risk-ui.test.jsx, FE:routes-auth-forms.test.jsx +9) |
+| 30 | `/pharmacist/verification/:donationId` | pharmacist, admin | `VerificationDetail` | **PASS** (FE:ai-assist-part4.test.jsx, FE:risk-ui.test.jsx, E2E:ai-assist-part4.spec.js +2) |
+| 31 | `/pharmacist/history` | pharmacist, admin | `PharmacistHistory` | **PASS** (E2E:audit-fixes.spec.js, E2E:full-roles-and-visuals.spec.js) |
+| 32 | `/pharmacist/expiry` | pharmacist, admin | `PharmacistExpiry` | **PASS** (E2E:accessibility.spec.js, E2E:full-roles-and-visuals.spec.js) |
+| 33 | `/ngo/dashboard` | ngo, admin | `NgoDashboard` | **PASS** (FE:ai-assist-part5.test.jsx, E2E:audit-fixes.spec.js, E2E:full-roles-and-visuals.spec.js +2) |
+| 34 | `/ngo/onboarding` | ngo, admin | `NgoOnboarding` | **PASS** (FE:google-maps-app-wide.test.jsx, FE:routes-auth-forms.test.jsx, FE:wizards-and-axios.test.jsx +2) |
+| 35 | `/ngo/requirements` | ngo, admin | `NgoRequirements` | **PASS** (FE:forecast-ui.test.jsx, FE:routes-auth-forms.test.jsx, FE:wizards-and-axios.test.jsx +3) |
+| 36 | `/ngo/forecast` | ngo, admin | `NgoForecastPage` | **PASS** (FE:forecast-ui.test.jsx, E2E:forecast.spec.js) |
+| 37 | `/ngo/find` | ngo, admin | `NgoFindMedicines` | **PASS** (FE:ai-assist-part6.test.jsx, FE:ai-assist-part9.test.jsx, FE:radius-500km.test.jsx +6) |
+| 38 | `/ngo/matches` | ngo, admin | `NgoMatches` | **PASS** (E2E:app-wide-google-maps.spec.js, E2E:full-roles-and-visuals.spec.js) |
+| 39 | `/ngo/handovers` | ngo, admin | `NgoHandoversPage` | **PASS** (FE:part2-pwa.test.jsx, E2E:audit-fixes.spec.js, E2E:full-roles-and-visuals.spec.js +3) |
+| 40 | `/ngo/handovers/:id` | ngo, admin | `NgoHandoverDetailPage` | **PASS** (FE:part2-pwa.test.jsx, E2E:audit-fixes.spec.js, E2E:i18n.spec.js +2) |
+| 41 | `/ngo/handover/scan` | ngo, admin | `NgoHandoverScanPage` | **PASS** (FE:handover-realtime.test.jsx, FE:part2-pwa.test.jsx, FE:wizards-and-axios.test.jsx +5) |
+| 42 | `/ngo/handover-scan` | ngo, admin | `NgoHandoverScanPage` | **PASS** (FE:handover-realtime.test.jsx, FE:wizards-and-axios.test.jsx) |
+| 43 | `/ngo/inventory` | ngo, admin | `NgoInventoryPage` | **PASS** (FE:part5-inventory.test.jsx, E2E:part5-inventory.spec.js) |
+| 44 | `/admin/dashboard` | admin | `AdminDashboard` | **PASS** (FE:audit-regressions.test.jsx, FE:donations-list-and-admin.test.jsx, E2E:audit-fixes.spec.js +2) |
+| 45 | `/admin/analytics` | admin | `AdminAnalyticsPage` | **PASS** (FE:ai-assist-part10.test.jsx, FE:ai-assist-part5.test.jsx, FE:ai-assist-part9.test.jsx +10) |
+| 46 | `/admin/forecast` | admin | `AdminForecastPage` | **PASS** (FE:forecast-ui.test.jsx, E2E:forecast.spec.js) |
+| 47 | `/admin/risk` | admin | `AdminRiskPage` | **PASS** (FE:ai-assist-part11.test.jsx, FE:risk-ui.test.jsx, E2E:ai-assist-part11.spec.js +1) |
+| 48 | `/admin/risk/:donationId` | admin | `AdminRiskPage` | **PASS** (FE:ai-assist-part11.test.jsx, FE:risk-ui.test.jsx, E2E:ai-assist-part11.spec.js +1) |
+| 49 | `/admin/anomalies` | admin | `AdminAnomaliesPage` | **PASS** (FE:ai-assist-part7.test.jsx) |
+| 50 | `/admin/safety` | admin | `AdminSafetyPage` | **PASS** (FE:part6-ratings-safety.test.jsx, E2E:part6-ratings-safety.spec.js) |
+| 51 | `/admin/reports` | admin | `AdminReportsPage` | **PASS** (FE:part1-i18n.test.jsx, E2E:accessibility.spec.js, E2E:full-roles-and-visuals.spec.js +1) |
+| 52 | `/admin/users` | admin | `AdminUsersPage` | **PASS** (FE:part6-ratings-safety.test.jsx, FE:routes-auth-forms.test.jsx, E2E:accessibility.spec.js +18) |
+| 53 | `/admin/organizations` | admin | `AdminOrganizations` | **PASS** (E2E:app-wide-google-maps.spec.js, E2E:donor-ngo-guidance.spec.js, E2E:forecast.spec.js +10) |
+| 54 | `/admin/pharmacists` | admin | `AdminPharmacists` | **PASS** (E2E:full-roles-and-visuals.spec.js) |
+| 55 | `/admin/donations` | admin | `AdminDonations` | **PASS** (FE:donations-list-and-admin.test.jsx, E2E:audit-fixes.spec.js, E2E:donations-visibility-admin.spec.js) |
+| 56 | `/admin/verification` | admin | `AdminVerification` | **PASS** (FE:ai-assist-part7.test.jsx, E2E:full-roles-and-visuals.spec.js, E2E:verification-sla-governance.spec.js) |
+| 57 | `/admin/expiry` | admin | `AdminExpiry` | **PASS** (FE:ai-assist-part6.test.jsx, E2E:full-roles-and-visuals.spec.js) |
+| 58 | `/admin/matching` | admin | `AdminMatching` | **PASS** (FE:part6-ratings-safety.test.jsx, E2E:app-wide-google-maps.spec.js, E2E:audit-fixes.spec.js +2) |
+| 59 | `/admin/handovers` | admin | `AdminHandoversPage` | **PASS** (E2E:audit-fixes.spec.js, E2E:full-roles-and-visuals.spec.js) |
+| 60 | `/admin/disposal-points` | admin | `AdminDisposalPage` | **PASS** (FE:part7-disposal.test.jsx, E2E:part7-disposal.spec.js) |
+| 61 | `/admin/disposal` | admin | `AdminDisposalPage` | **PASS** (FE:part7-disposal.test.jsx, E2E:part7-disposal.spec.js) |
+| 62 | `/admin/inventory` | admin | `AdminInventoryPage` | **PASS** (FE:part5-inventory.test.jsx, E2E:part5-inventory.spec.js) |
+| 63 | `/admin/names` | admin | `AdminNamesPage` | **PASS** (FE:ai-assist-part1.test.jsx) |
+| 64 | `/admin/audit` | admin | `AdminAuditPage` | **PASS** (E2E:accessibility.spec.js, E2E:full-roles-and-visuals.spec.js, E2E:responsive.spec.js) |
+| 65 | `*` | Public (PublicLayout) | `NotFound` | **PASS** (FE:part1-all-pages-i18n.test.jsx across `en`/`hi`/`mr`/`en-XA`) |

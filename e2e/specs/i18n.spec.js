@@ -1,4 +1,6 @@
+import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {
@@ -12,8 +14,10 @@ import {
   uniqueTag,
 } from '../helpers/e2eHelper.js';
 
-const SCRATCH_DIR =
-  'C:/Users/kasim/.gemini/antigravity/brain/71894445-f94d-4b19-be54-74a0c51310bb/scratch';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const SCRATCH_DIR = path.resolve(__dirname, '../../docs/test/screenshots');
+fs.mkdirSync(SCRATCH_DIR, { recursive: true });
 
 async function assertNoHorizontalOverflow(page, label) {
   const dims = await page.evaluate(() => ({
@@ -84,7 +88,7 @@ async function checkRouteMultiLang({
   if (loggedIn) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.evaluate(() => localStorage.removeItem('mb_lang'));
-    await page.goto(route);
+    await page.goto(route, { waitUntil: 'domcontentloaded' });
     await page.locator('h1:visible, h2:visible').first().waitFor({ timeout: 15000 });
   }
 
@@ -354,6 +358,7 @@ test.describe('Part 1 E2E: Multi-Language (en, hi, mr, en-XA)', () => {
       // B) Pharmacist: Verification Detail
       await loginInBrowser(page, pharmEmail, password);
       await page.waitForURL(/\/pharmacist/, { timeout: 15000 });
+      await page.locator('h1').first().waitFor({ timeout: 15000 });
       await checkRouteMultiLang({
         page,
         route: `/pharmacist/verification/${donationId}`,
@@ -364,12 +369,14 @@ test.describe('Part 1 E2E: Multi-Language (en, hi, mr, en-XA)', () => {
       // C) Verified NGO: Find Medicines + Handover Scan
       await loginInBrowser(page, ngoEmail, password);
       await page.waitForURL(/\/ngo\/dashboard/, { timeout: 15000 });
+      await page.locator('h1').first().waitFor({ timeout: 15000 });
       await checkRouteMultiLang({ page, route: '/ngo/find', slug: 'ngo-find', loggedIn: true });
       await checkRouteMultiLang({ page, route: '/ngo/handovers/scan', slug: 'handover-scan', loggedIn: true });
 
       // D) Admin: Analytics
       await loginInBrowser(page, ADMIN_EMAIL, ADMIN_PASSWORD);
       await page.waitForURL(/\/admin/, { timeout: 15000 });
+      await page.locator('h1').first().waitFor({ timeout: 15000 });
       await checkRouteMultiLang({ page, route: '/admin/analytics', slug: 'admin-analytics', loggedIn: true });
     } finally {
       // Restore seeded admin preferredLanguage to 'en' so subsequent specs start in English

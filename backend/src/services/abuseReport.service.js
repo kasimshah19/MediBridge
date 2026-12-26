@@ -86,15 +86,17 @@ async function resolveVisibleReportTarget({ user, targetType, targetId }) {
         );
       }
       if (user.role === ROLES.DONOR && targetUser.role === ROLES.PHARMACIST) {
+        const donorDonations = await Donation.find({ donorId: user._id }).distinct('_id');
         sharedFilters.push(
-          Verification.exists({ pharmacistId: targetUser._id, donorId: user._id }),
-          Donation.exists({ donorId: user._id, claimedBy: targetUser._id })
+          Verification.exists({ pharmacistId: targetUser._id, donationId: { $in: donorDonations } }),
+          Donation.exists({ donorId: user._id, 'review.claimedBy': targetUser._id })
         );
       }
       if (user.role === ROLES.PHARMACIST && targetUser.role === ROLES.DONOR) {
+        const targetDonorDonations = await Donation.find({ donorId: targetUser._id }).distinct('_id');
         sharedFilters.push(
-          Verification.exists({ pharmacistId: user._id, donorId: targetUser._id }),
-          Donation.exists({ donorId: targetUser._id, claimedBy: user._id })
+          Verification.exists({ pharmacistId: user._id, donationId: { $in: targetDonorDonations } }),
+          Donation.exists({ donorId: targetUser._id, 'review.claimedBy': user._id })
         );
       }
 

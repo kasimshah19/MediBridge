@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
@@ -19,12 +20,19 @@ import OrgStats from '../src/models/OrgStats.js';
 import AnomalyAlert from '../src/models/AnomalyAlert.js';
 import Verification from '../src/models/Verification.js';
 import { verifyChain } from '../src/services/custody.service.js';
+import { deriveDonationStatus } from '../src/services/verification.service.js';
+import { getGridFSBucket } from '../src/services/storage.service.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
-export async function runConsistencyCheck({ uri, staleOrgStatsHours = 48 } = {}) {
+export async function runConsistencyCheck({
+  uri,
+  staleOrgStatsHours = 48,
+  checkLocalUploads = process.env.STORAGE_DRIVER === 'local',
+  uploadsBaseDir = path.resolve(__dirname, '../uploads'),
+} = {}) {
   const targetUri = uri || process.env.TEST_MONGODB_URI || process.env.MONGODB_URI;
   if (!targetUri) {
     throw new Error('MONGODB_URI or TEST_MONGODB_URI must be set.');
@@ -40,12 +48,12 @@ export async function runConsistencyCheck({ uri, staleOrgStatsHours = 48 } = {})
   const now = new Date();
 
   try {
-    // 1. Reserved medicines without an active Claim (pending or accepted) or active Transfer
+    // 1. Reserved medicines without an accepted Claim or active Transfer
     const reservedMeds = await Medicine.find({ status: 'reserved' }).lean();
     for (const med of reservedMeds) {
       const claim = await Claim.findOne({
         medicineIds: med._id,
-        status: { $in: ['pending', 'accepted'] },
+        status: 'accepted',
       }).lean();
       const activeTransfer = await Transfer.findOne({
         'items.medicineId': med._id,
@@ -55,25 +63,41 @@ export async function runConsistencyCheck({ uri, staleOrgStatsHours = 48 } = {})
         anomalies.push({
           rule: 'RESERVED_WITHOUT_ACTIVE_CLAIM_OR_TRANSFER',
           entity: `Medicine:${med.medicineId || med._id}`,
-          detail: 'Medicine has status=reserved but no active Claim or Transfer references it.',
+          detail: 'Medicine has status=reserved but no accepted Claim or active Transfer references it.',
         });
       }
     }
 
-    // 3. Completed transfers whose received items are not marked transferred/received
-    const completedTransfers = await Transfer.find({ status: 'completed' }).lean();
-    for (const tr of completedTransfers) {
+    // 2. Transferred medicines without received transfer lines AND completed transfers mismatch
+    const allTransfers = await Transfer.find().lean();
+    const receivedMedIds = new Set();
+    for (const tr of allTransfers) {
       for (const item of tr.items || []) {
         if (item.status === 'received') {
-          const med = await Medicine.findById(item.medicineId).lean();
-          if (!med || med.status !== 'transferred') {
-            anomalies.push({
-              rule: 'COMPLETED_TRANSFER_MEDICINE_STATUS_MISMATCH',
-              entity: `Transfer:${tr.transferCode}`,
-              detail: `Item ${item.medicineCode} received in Transfer but Medicine.status=${med?.status || 'missing'}.`,
-            });
+          receivedMedIds.add(String(item.medicineId));
+          if (tr.status === 'completed') {
+            const med = await Medicine.findById(item.medicineId).lean();
+            if (!med || med.status !== 'transferred') {
+              anomalies.push({
+                rule: 'COMPLETED_TRANSFER_MEDICINE_STATUS_MISMATCH',
+                entity: `Transfer:${tr.transferCode}`,
+                detail: `Item ${item.medicineCode} received in Transfer but Medicine.status=${med?.status || 'missing'}.`,
+              });
+            }
           }
         }
+      }
+    }
+    const transferredMeds = await Medicine.find({ status: 'transferred' })
+      .select('_id medicineId')
+      .lean();
+    for (const med of transferredMeds) {
+      if (!receivedMedIds.has(String(med._id))) {
+        anomalies.push({
+          rule: 'TRANSFERRED_WITHOUT_RECEIVED_LINE',
+          entity: `Medicine:${med.medicineId || med._id}`,
+          detail: 'Medicine status=transferred has no Transfer line with status=received.',
+        });
       }
     }
 
@@ -111,10 +135,14 @@ export async function runConsistencyCheck({ uri, staleOrgStatsHours = 48 } = {})
 
     // 6. Orphan medicines or claims referencing missing donation/org
     const allMeds = await Medicine.find()
-      .select('_id medicineId donationId status rejectionSource')
+      .select('_id medicineId donationId status rejectionSource photos.storedName')
       .lean();
+    const medsByDonation = new Map();
     for (const med of allMeds) {
-      if (!donationIds.has(String(med.donationId))) {
+      const dKey = String(med.donationId);
+      if (!medsByDonation.has(dKey)) medsByDonation.set(dKey, []);
+      medsByDonation.get(dKey).push(med);
+      if (!donationIds.has(dKey)) {
         anomalies.push({
           rule: 'ORPHAN_MEDICINE',
           entity: `Medicine:${med.medicineId || med._id}`,
@@ -123,7 +151,26 @@ export async function runConsistencyCheck({ uri, staleOrgStatsHours = 48 } = {})
       }
     }
 
+    // 5b. Donations whose derived status mismatches items (skip draft, screening_rejected, cancelled)
+    for (const don of donations) {
+      if (['draft', 'screening_rejected', 'cancelled'].includes(don.status)) continue;
+      const items = medsByDonation.get(String(don._id)) || [];
+      if (items.length === 0) continue;
+      const expected = deriveDonationStatus(items);
+      const acceptable =
+        don.status === expected ||
+        (don.status === 'submitted' && expected === 'under_verification');
+      if (!acceptable) {
+        anomalies.push({
+          rule: 'DONATION_STATUS_MISMATCH',
+          entity: `Donation:${don.donationCode || don._id}`,
+          detail: `Donation.status=${don.status} mismatches derived item status=${expected}.`,
+        });
+      }
+    }
+
     const claims = await Claim.find().lean();
+    const transferClaimIds = new Set(allTransfers.map((t) => String(t.claimId)));
     const orgIds = new Set((await Organization.find().select('_id').lean()).map((o) => String(o._id)));
     for (const claim of claims) {
       if (!donationIds.has(String(claim.donationId)) || !orgIds.has(String(claim.organizationId))) {
@@ -131,6 +178,13 @@ export async function runConsistencyCheck({ uri, staleOrgStatsHours = 48 } = {})
           rule: 'ORPHAN_CLAIM_REFERENCE',
           entity: `Claim:${claim.claimCode}`,
           detail: 'References non-existent Donation or Organization.',
+        });
+      }
+      if (claim.status === 'accepted' && !transferClaimIds.has(String(claim._id))) {
+        anomalies.push({
+          rule: 'ACCEPTED_CLAIM_WITHOUT_TRANSFER',
+          entity: `Claim:${claim.claimCode}`,
+          detail: 'Claim is accepted but has no Transfer document.',
         });
       }
     }
@@ -336,15 +390,48 @@ export async function runConsistencyCheck({ uri, staleOrgStatsHours = 48 } = {})
       }
     }
 
-    // 14. Decided medicines (approved/rejected/more_info_required by pharmacist) without a Verification record
+    // 14. Decided medicines without Verification AND Verification records without matching Medicine decision
     const pharmacistDecidedMeds = allMeds.filter(
       (m) =>
         ['approved', 'rejected', 'more_info_required'].includes(m.status) &&
         !['auto_screening', 'donor_cancelled'].includes(m.rejectionSource)
     );
-    const medIdsWithVerification = new Set(
-      (await Verification.distinct('medicineId')).map((id) => String(id))
-    );
+    const medsById = new Map(allMeds.map((m) => [String(m._id), m]));
+    const allVerifications = await Verification.find()
+      .select('_id medicineId decision verifiedAt createdAt')
+      .sort({ verifiedAt: 1, createdAt: 1, _id: 1 })
+      .lean();
+    const medIdsWithVerification = new Set(allVerifications.map((v) => String(v.medicineId)));
+    const latestVerifByMed = new Map();
+    for (const v of allVerifications) {
+      const mId = String(v.medicineId);
+      if (!medsById.has(mId)) {
+        anomalies.push({
+          rule: 'VERIFICATION_WITHOUT_MEDICINE',
+          entity: `Verification:${v._id}`,
+          detail: `Verification references non-existent Medicine ${v.medicineId}.`,
+        });
+      } else {
+        latestVerifByMed.set(mId, v);
+      }
+    }
+    for (const [mId, latest] of latestVerifByMed.entries()) {
+      const med = medsById.get(mId);
+      if (!med) continue;
+      const decisionToExpected = {
+        approved: new Set(['approved', 'reserved', 'transferred', 'expired', 'disposed']),
+        rejected: new Set(['rejected', 'disposed']),
+        more_info_required: new Set(['more_info_required', 'pending', 'rejected', 'expired', 'disposed']),
+      };
+      const allowed = decisionToExpected[latest.decision];
+      if (allowed && !allowed.has(med.status)) {
+        anomalies.push({
+          rule: 'VERIFICATION_DECISION_MISMATCH',
+          entity: `Verification:${latest._id}`,
+          detail: `Latest Verification decision=${latest.decision} mismatches Medicine.status=${med.status}.`,
+        });
+      }
+    }
     for (const m of pharmacistDecidedMeds) {
       if (!medIdsWithVerification.has(String(m._id))) {
         anomalies.push({
@@ -355,13 +442,72 @@ export async function runConsistencyCheck({ uri, staleOrgStatsHours = 48 } = {})
       }
     }
 
+    // 15. Orphan storage files (GridFS + optional local uploads)
+    const referencedStoredNames = new Set();
+    const orgDocsRows = await Organization.find().select('documents.storedName').lean();
+    for (const org of orgDocsRows) {
+      for (const doc of org.documents || []) {
+        if (doc.storedName) referencedStoredNames.add(doc.storedName);
+      }
+    }
+    for (const med of allMeds) {
+      for (const ph of med.photos || []) {
+        if (ph.storedName) referencedStoredNames.add(ph.storedName);
+      }
+    }
+
+    let orphanStorageFiles = 0;
+    try {
+      const bucket = getGridFSBucket();
+      const gridFiles = await bucket.find({}).toArray();
+      for (const gf of gridFiles) {
+        if (!referencedStoredNames.has(gf.filename)) {
+          orphanStorageFiles++;
+          anomalies.push({
+            rule: 'ORPHAN_STORAGE_FILE',
+            entity: `GridFS:${gf.filename}`,
+            detail: `GridFS object "${gf.filename}" (${gf.length} bytes) is unreferenced by any Organization or Medicine.`,
+          });
+        }
+      }
+    } catch {
+      // Ignore GridFS listing failure only when bucket is absent/not applicable
+    }
+
+    if (checkLocalUploads && uploadsBaseDir && fs.existsSync(uploadsBaseDir)) {
+      const scanSubdirs = ['org-docs', 'medicine-photos'];
+      const walkFiles = (dir) => {
+        if (!fs.existsSync(dir)) return [];
+        const out = [];
+        for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+          const p = path.join(dir, ent.name);
+          if (ent.isDirectory()) out.push(...walkFiles(p));
+          else if (ent.name !== '.gitkeep') out.push(p);
+        }
+        return out;
+      };
+      for (const sub of scanSubdirs) {
+        for (const filePath of walkFiles(path.join(uploadsBaseDir, sub))) {
+          const base = path.basename(filePath);
+          if (!referencedStoredNames.has(base)) {
+            orphanStorageFiles++;
+            anomalies.push({
+              rule: 'ORPHAN_STORAGE_FILE',
+              entity: `LocalFile:${path.relative(uploadsBaseDir, filePath).replace(/\\/g, '/')}`,
+              detail: `Local upload "${base}" is unreferenced by any Organization or Medicine.`,
+            });
+          }
+        }
+      }
+    }
+
     return {
       ok: anomalies.length === 0,
       checked: {
         donations: donations.length,
         medicines: allMeds.length,
         claims: claims.length,
-        transfers: await Transfer.countDocuments(),
+        transfers: allTransfers.length,
         custodyChains: medIdsWithCustody.length,
         inventoryLots: lots.length,
         inventoryMovements: allMovements.length,
@@ -371,7 +517,8 @@ export async function runConsistencyCheck({ uri, staleOrgStatsHours = 48 } = {})
         nameAliases: aliases.length,
         orgStats: orgStatsRows.length,
         anomalyAlerts: alerts.length,
-        verifications: medIdsWithVerification.size,
+        verifications: allVerifications.length,
+        orphanStorageFiles,
       },
       anomalies,
     };

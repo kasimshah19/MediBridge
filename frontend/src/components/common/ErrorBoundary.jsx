@@ -14,7 +14,7 @@ export class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     this.setState({ errorInfo });
-    console.error('Captured in ErrorBoundary:', error, errorInfo);
+    console.error('Captured in ErrorBoundary:', error?.message || String(error), error, errorInfo);
   }
 
   handleReload = () => {

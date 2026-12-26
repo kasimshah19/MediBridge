@@ -9,7 +9,7 @@ import {
 test.describe('E2E: Strict Role-Based Access Control (RBAC)', () => {
   test('unauthenticated users are redirected from protected dashboard routes to login', async ({ page }) => {
     for (const route of ['/admin/dashboard', '/donor/dashboard', '/pharmacist/verification', '/ngo/requirements']) {
-      await page.goto(route);
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
       await expect(page).toHaveURL(/.*login/);
     }
   });

@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Globe } from 'lucide-react';
+import { Globe, ChevronDown } from 'lucide-react';
 import AuthContext from '../../context/AuthContext';
 import {
   SUPPORTED_LANGUAGES,
@@ -65,9 +65,9 @@ export default function LanguageSwitcher({ variant = 'compact', inverted = false
 
   return (
     <label
-      className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs transition-colors ${
+      className={`relative inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs transition-colors ${
         inverted
-          ? 'bg-white/10 border-white/15 text-[#EDEDED]'
+          ? 'bg-[#1F2D2A] border-white/15 text-[#EDEDED]'
           : 'bg-white border-neutral-900/12 text-[#171717]'
       } ${className}`}
     >
@@ -77,8 +77,10 @@ export default function LanguageSwitcher({ variant = 'compact', inverted = false
         data-testid="language-switcher"
         value={SUPPORTED_LANGUAGES.some((l) => l.code === current) ? current : 'en'}
         onChange={(e) => handleSelectLanguage(e.target.value)}
-        className={`bg-transparent text-xs font-medium outline-none cursor-pointer pr-1 py-0.5 ${
-          inverted ? 'text-white [&>option]:text-[#171717]' : 'text-[#171717]'
+        className={`appearance-none bg-transparent text-xs font-medium outline-none cursor-pointer pr-4 py-0.5 ${
+          inverted
+            ? 'text-white [&>option]:bg-white [&>option]:text-[#171717]'
+            : 'text-[#171717]'
         }`}
       >
         {SUPPORTED_LANGUAGES.map((lang) => (
@@ -87,6 +89,7 @@ export default function LanguageSwitcher({ variant = 'compact', inverted = false
           </option>
         ))}
       </select>
+      <ChevronDown size={12} strokeWidth={1.75} aria-hidden="true" className="pointer-events-none absolute right-2 opacity-75" />
     </label>
   );
 }

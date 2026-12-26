@@ -92,7 +92,7 @@ export default function NotificationsSettingsTab() {
       setPushEnv(envState);
 
       if (pushFeatureAvailable) {
-        const hash = await getCurrentPushEndpointHash().catch(() => '');
+        const hash = envState.supported ? await getCurrentPushEndpointHash().catch(() => '') : '';
         setCurrentEndpointHash(hash);
         const devRes = await listPushDevices(hash).catch(() => null);
         setDevices(devRes?.data?.devices || []);
@@ -104,7 +104,7 @@ export default function NotificationsSettingsTab() {
     } finally {
       setLoading(false);
     }
-  }, [pushFeatureAvailable, t]);
+  }, [pushFeatureAvailable]);
 
   useEffect(() => {
     loadData();

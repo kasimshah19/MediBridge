@@ -22,7 +22,7 @@ const lazyWithRetry = (importer) =>
     } catch (err) {
       const msg = err?.message || '';
       const isChunkError =
-        /Failed to fetch dynamically imported module|Importing a module script failed|ChunkLoadError/i.test(
+        /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Unable to preload CSS|ChunkLoadError/i.test(
           msg
         );
       if (isChunkError && typeof sessionStorage !== 'undefined' && !sessionStorage.getItem(reloadKey)) {

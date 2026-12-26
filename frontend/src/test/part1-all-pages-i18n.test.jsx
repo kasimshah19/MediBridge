@@ -194,6 +194,20 @@ describe('Part 1: All-Pages Render Audit Across en, hi, mr, and en-XA', () => {
         ).not.toMatch(
           /\b(?:common|auth|donor|pharmacist|ngo|admin|public|errors|notifications|emails-preview):[a-zA-Z0-9_.-]+/
         );
+        expect(text, `Page ${name} (${lng}) rendered literal "undefined"`).not.toMatch(
+          /\bundefined\b/
+        );
+        expect(text, `Page ${name} (${lng}) rendered literal "NaN"`).not.toMatch(/\bNaN\b/);
+        expect(text, `Page ${name} (${lng}) rendered "[object Object]"`).not.toContain(
+          '[object Object]'
+        );
+        const headings = [...container.querySelectorAll('h1, h2, h3, h4')];
+        for (const h of headings) {
+          expect(
+            h.textContent?.trim(),
+            `Page ${name} (${lng}) rendered an empty <${h.tagName.toLowerCase()}> heading`
+          ).not.toBe('');
+        }
         unmount();
       }
     }

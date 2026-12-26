@@ -1,5 +1,6 @@
 import 'dotenv/config';
-import connectDB, { disconnectDB } from '../config/db.js';
+import mongoose from 'mongoose';
+import connectDB from '../config/db.js';
 import { backfillInventoryFromTransfers } from '../services/inventory.service.js';
 
 const run = async () => {
@@ -8,11 +9,11 @@ const run = async () => {
     console.log('Running idempotent NGO inventory backfill from received transfers...');
     const result = await backfillInventoryFromTransfers();
     console.log('Backfill complete:', JSON.stringify(result, null, 2));
-    await disconnectDB();
+    await mongoose.disconnect();
     process.exit(0);
   } catch (err) {
     console.error('Inventory backfill failed:', err);
-    await disconnectDB().catch(() => {});
+    await mongoose.disconnect().catch(() => {});
     process.exit(1);
   }
 };

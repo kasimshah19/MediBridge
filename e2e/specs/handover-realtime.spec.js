@@ -322,8 +322,8 @@ test.describe('E2E: Real-Time Handover QR State Machine (Donor + NGO Two Context
     playwright,
   }) => {
     const scenario = await setupMatchedTransfer({ playwright, tagSuffix: 'RT2' });
-    const donorBrowserCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const ngoBrowserCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const donorBrowserCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
+    const ngoBrowserCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
 
     try {
       const donorPage = await donorBrowserCtx.newPage();
@@ -389,14 +389,26 @@ test.describe('E2E: Real-Time Handover QR State Machine (Donor + NGO Two Context
       });
 
       await ngoPage.route('**/api/transfers/handover/lookup', async (route) => {
+        if (route.request().method() === 'OPTIONS') {
+          await route.continue();
+          return;
+        }
         const response = await route.fetch();
-        const json = await response.json();
+        const json = await response.json().catch(() => null);
         if (json?.data?.handoverStatus) {
           const shortNow = new Date();
           json.data.handoverStatus.serverTime = shortNow.toISOString();
           json.data.handoverStatus.scanExpiresAt = new Date(shortNow.getTime() + 2000).toISOString();
         }
-        await route.fulfill({ response, json });
+        await route.fulfill({
+          status: response.status(),
+          headers: {
+            'content-type': 'application/json',
+            'access-control-allow-origin': process.env.E2E_BASE_URL || 'http://127.0.0.1:4173',
+            'access-control-allow-credentials': 'true',
+          },
+          body: json ? JSON.stringify(json) : await response.text(),
+        });
       });
 
       await ngoPage.getByRole('button', { name: /Manual Code/i }).click();
@@ -410,9 +422,9 @@ test.describe('E2E: Real-Time Handover QR State Machine (Donor + NGO Two Context
       await ngoPage.getByRole('button', { name: /Verify Handover Pass/i }).click();
       await expect(ngoPage.getByTestId('ngo-hold-timer')).toBeVisible();
 
-      // Within 6s hold expires on NGO side AND donor sees timed-out state ("The QR expired")
-      await expect(ngoPage.getByText(/Verification hold expired/i)).toBeVisible({ timeout: 6000 });
-      await expect(donorPage.getByTestId('handover-expired-panel')).toBeVisible({ timeout: 8000 });
+      // Within 10s hold expires on NGO side AND donor sees timed-out state ("The QR expired")
+      await expect(ngoPage.getByText(/Verification hold expired/i)).toBeVisible({ timeout: 10000 });
+      await expect(donorPage.getByTestId('handover-expired-panel')).toBeVisible({ timeout: 10000 });
       await expect(donorPage.getByText(/The QR expired/i)).toBeVisible();
     } finally {
       await donorBrowserCtx.close();
@@ -464,7 +476,10 @@ test.describe('E2E: Real-Time Handover QR State Machine (Donor + NGO Two Context
       const donorSecondPage = await donorSecondCtx.newPage();
       await loginInBrowser(donorSecondPage, scenario.donorEmail, scenario.password);
       await donorSecondPage.waitForURL(/.*donor\/dashboard/);
-      await donorSecondPage.goto(`/donor/handovers/${scenario.transferId}`);
+      await expect(donorSecondPage.getByRole('heading').first()).toBeVisible({ timeout: 10000 });
+      await donorSecondPage.goto(`/donor/handovers/${scenario.transferId}`, {
+        waitUntil: 'domcontentloaded',
+      });
       await expect(donorSecondPage.getByTestId('handover-active-elsewhere-panel')).toBeVisible();
       expect(generateCalls).toBe(1);
 

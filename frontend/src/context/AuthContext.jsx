@@ -48,10 +48,12 @@ export function AuthProvider({ children }) {
   const [sessionExpiresAt, setSessionExpiresAt] = useState(null);
   const [loading, setLoading] = useState(true);
   const isLoggingOutRef = useRef(false);
+  const authEpochRef = useRef(0);
   const logoutChannelRef = useRef(null);
   const navigate = useNavigate();
 
   const clearAuthState = useCallback(() => {
+    authEpochRef.current += 1;
     clearAxiosAuth();
     setUser(null);
     setRememberMe(false);
@@ -66,9 +68,10 @@ export function AuthProvider({ children }) {
     if (isLoggingOutRef.current) {
       return null;
     }
+    const requestEpoch = authEpochRef.current;
     try {
       const response = typeof getSession === 'function' ? await getSession() : await getMe();
-      if (isLoggingOutRef.current) {
+      if (isLoggingOutRef.current || authEpochRef.current !== requestEpoch) {
         return null;
       }
       const data = response?.data;
@@ -81,13 +84,13 @@ export function AuthProvider({ children }) {
       }
       clearAuthState();
     } catch (err) {
-      if (isLoggingOutRef.current) {
+      if (isLoggingOutRef.current || authEpochRef.current !== requestEpoch) {
         return null;
       }
       if (err?.response?.status === 404 && typeof getMe === 'function') {
         try {
           const fallback = await getMe();
-          if (isLoggingOutRef.current) return null;
+          if (isLoggingOutRef.current || authEpochRef.current !== requestEpoch) return null;
           const fbData = fallback?.data;
           if (fbData?.user) {
             setUser(fbData.user);
@@ -172,6 +175,7 @@ export function AuthProvider({ children }) {
 
   const login = async (credentials) => {
     isLoggingOutRef.current = false;
+    authEpochRef.current += 1;
     if (typeof window !== 'undefined') {
       window.__mbLoggingOut = false;
     }
@@ -195,6 +199,7 @@ export function AuthProvider({ children }) {
 
   const register = async (userData) => {
     isLoggingOutRef.current = false;
+    authEpochRef.current += 1;
     if (typeof window !== 'undefined') {
       window.__mbLoggingOut = false;
     }
@@ -215,22 +220,28 @@ export function AuthProvider({ children }) {
   const logout = async () => {
     if (isLoggingOutRef.current) return;
     isLoggingOutRef.current = true;
+    authEpochRef.current += 1;
     if (typeof window !== 'undefined') {
       window.__mbLoggingOut = true;
       window.dispatchEvent(new CustomEvent('api-logged-out'));
     }
 
     try {
-      const pushEndpoint = await Promise.race([
-        getCurrentPushEndpoint(),
-        new Promise((resolve) => {
-          setTimeout(() => resolve(''), 300);
-        }),
-      ]).catch(() => '');
+      const canHavePushSubscription =
+        typeof Notification !== 'undefined' && Notification.permission === 'granted';
+      const pushEndpoint = canHavePushSubscription
+        ? await Promise.race([
+            getCurrentPushEndpoint(),
+            new Promise((resolve) => {
+              setTimeout(() => resolve(''), 300);
+            }),
+          ]).catch(() => '')
+        : '';
       await apiLogout(pushEndpoint ? { pushEndpoint } : {});
     } catch {
       // Logout must still clear client state and navigate even on 4xx/5xx/network failures
     } finally {
+      navigate('/login', { replace: true });
       clearAuthState();
       clearRuntimeCachesOnLogout().catch(() => {});
 
@@ -257,7 +268,6 @@ export function AuthProvider({ children }) {
       }
 
       toast.success(i18n.t('common:signedOut', { defaultValue: 'Signed out' }), { id: 'signed-out-toast' });
-      navigate('/login', { replace: true });
       isLoggingOutRef.current = false;
       if (typeof window !== 'undefined') {
         window.__mbLoggingOut = false;

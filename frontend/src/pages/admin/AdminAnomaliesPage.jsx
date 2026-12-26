@@ -219,22 +219,22 @@ export default function AdminAnomaliesPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title={t('admin:anomalies.stats.openTitle')}
-          value={loading ? '—' : summary.open}
+          value={loading ? '—' : (summary.open ?? 0)}
           description={t('admin:anomalies.stats.openDesc')}
         />
         <StatCard
           title={t('admin:anomalies.stats.criticalTitle')}
-          value={loading ? '—' : summary.criticalOpen}
+          value={loading ? '—' : (summary.criticalOpen ?? 0)}
           description={t('admin:anomalies.stats.criticalDesc')}
         />
         <StatCard
           title={t('admin:anomalies.stats.ackTitle')}
-          value={loading ? '—' : summary.acknowledged}
+          value={loading ? '—' : (summary.acknowledged ?? 0)}
           description={t('admin:anomalies.stats.ackDesc')}
         />
         <StatCard
           title={t('admin:anomalies.stats.resolvedTitle')}
-          value={loading ? '—' : summary.resolved + summary.autoResolved}
+          value={loading ? '—' : ((summary.resolved ?? 0) + (summary.autoResolved ?? 0))}
           description={t('admin:anomalies.stats.resolvedDesc')}
         />
       </div>

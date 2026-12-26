@@ -63,9 +63,9 @@ export function getPushEnvironmentState() {
     };
   }
 
-  const hasNotification = typeof Notification !== 'undefined';
+  const hasNotification = typeof Notification !== 'undefined' && Boolean(Notification);
   const hasServiceWorker = 'serviceWorker' in navigator;
-  const hasPushManager = 'PushManager' in window;
+  const hasPushManager = 'PushManager' in window && Boolean(window.PushManager);
 
   if (!hasNotification || !hasServiceWorker || !hasPushManager) {
     return {
@@ -97,7 +97,12 @@ export async function getActiveServiceWorkerRegistration(timeoutMs = 2000) {
 
   try {
     if (typeof navigator.serviceWorker.getRegistration === 'function') {
-      const existing = await navigator.serviceWorker.getRegistration();
+      const existing = await Promise.race([
+        navigator.serviceWorker.getRegistration(),
+        new Promise((resolve) => {
+          setTimeout(() => resolve(null), Math.min(800, timeoutMs));
+        }),
+      ]).catch(() => null);
       if (existing) return existing;
     }
 
@@ -107,7 +112,7 @@ export async function getActiveServiceWorkerRegistration(timeoutMs = 2000) {
         new Promise((resolve) => {
           setTimeout(() => resolve(null), timeoutMs);
         }),
-      ]);
+      ]).catch(() => null);
       return ready || null;
     }
   } catch {
@@ -126,7 +131,14 @@ export async function getCurrentPushSubscription() {
     return null;
   }
   try {
-    return (await reg.pushManager.getSubscription()) || null;
+    return (
+      (await Promise.race([
+        reg.pushManager.getSubscription(),
+        new Promise((resolve) => {
+          setTimeout(() => resolve(null), 1200);
+        }),
+      ])) || null
+    );
   } catch {
     return null;
   }

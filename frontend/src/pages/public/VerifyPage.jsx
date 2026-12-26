@@ -46,7 +46,9 @@ export const VerifyPage = () => {
       setVerificationData(res?.data || null);
       setShowScanner(false);
     } catch (err) {
-      console.error('Public verification error:', err);
+      if (!err?.response || err.response.status >= 500) {
+        console.error('Public verification error:', err);
+      }
       setError(getApiErrorMessage(err, t('public:verify.notFoundDefault')));
       setVerificationData(null);
     } finally {
