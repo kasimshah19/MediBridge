@@ -1,4 +1,4 @@
-.donation-journey { position: relative; isolation: isolate; }
+.donation-journey { position: relative; isolation: isolate; min-height: 320px; }
 .journey-stages { position: relative; display: grid; gap: 16px; }
 .journey-stage { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; min-height: 96px; }
 .journey-object { width: 112px; height: 96px; object-fit: contain; animation: artwork-arrive 480ms var(--ease-ui) both; animation-delay: calc(var(--stage) * 240ms); }

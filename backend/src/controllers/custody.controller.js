@@ -1,5 +1,7 @@
 import Medicine from '../models/Medicine.js';
 import Donation from '../models/Donation.js';
+import Claim from '../models/Claim.js';
+import Transfer from '../models/Transfer.js';
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import { ROLES, APPROVAL_STATUS } from '../config/constants.js';
@@ -21,6 +23,34 @@ export const getMedicineCustody = async (req, res, next) => {
 
     if (!medicine) {
       throw new ApiError(404, 'Medicine record not found.');
+    }
+
+    const isOwner = medicine.donorId && medicine.donorId.equals(req.user._id);
+    const isAdmin = req.user.role === ROLES.ADMIN;
+    const isApprovedPharmacist =
+      req.user.role === ROLES.PHARMACIST && req.user.approvalStatus === APPROVAL_STATUS.APPROVED;
+
+    let isAuthorizedNgo = false;
+    if (req.user.role === ROLES.NGO && req.user.organizationId) {
+      if (medicine.reservation?.organizationId?.equals(req.user.organizationId)) {
+        isAuthorizedNgo = true;
+      } else {
+        const [hasClaim, hasTransfer] = await Promise.all([
+          Claim.exists({
+            organizationId: req.user.organizationId,
+            medicineIds: medicine._id,
+          }),
+          Transfer.exists({
+            organizationId: req.user.organizationId,
+            'items.medicineId': medicine._id,
+          }),
+        ]);
+        isAuthorizedNgo = Boolean(hasClaim || hasTransfer);
+      }
+    }
+
+    if (!isOwner && !isAdmin && !isApprovedPharmacist && !isAuthorizedNgo) {
+      throw new ApiError(403, 'You do not have permission to view custody traces for this medicine.');
     }
 
     const trace = await buildTrace(medicine._id, req.user.role);

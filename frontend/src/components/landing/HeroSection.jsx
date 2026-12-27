@@ -9,7 +9,7 @@ export default function HeroSection() {
   return (
     <section className="bg-bg-paper py-12 sm:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 items-center">
-        <div>
+        <div className="min-h-[430px] sm:min-h-[320px] lg:min-h-0 flex flex-col justify-center">
           <h1 className="text-4xl sm:text-5xl font-medium leading-tight tracking-tight">{t('hero.title')}</h1>
           <p className="mt-6 text-lg leading-relaxed max-w-xl">{t('hero.subtitle')}</p>
           <div className="mt-8 flex flex-col sm:flex-row gap-4 sm:items-center">

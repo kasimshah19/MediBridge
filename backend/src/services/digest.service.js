@@ -235,26 +235,40 @@ export async function runDailyDigestJob({
     };
   }
 
-  const lockCutoff = new Date(now.getTime() - LOCK_WINDOW_MS);
+  const asOfMs = now instanceof Date && !Number.isNaN(now.getTime()) ? now.getTime() : Date.now();
+  const staleCutoff = new Date(Math.min(Date.now(), asOfMs) - LOCK_WINDOW_MS);
   const existingRunning = await JobRun.findOne({
     name: 'daily_digest',
     status: 'running',
-    startedAt: { $gte: lockCutoff },
+    startedAt: { $gte: staleCutoff },
   });
   if (existingRunning) {
     return { skipped: true, reason: 'Daily digest job is already running.' };
   }
 
+  await JobRun.updateMany(
+    { name: 'daily_digest', status: 'running', startedAt: { $lt: staleCutoff } },
+    { $set: { status: 'failed', finishedAt: new Date(), error: 'Timed out stale lock' } }
+  );
+
   const startTime = Date.now();
-  const jobRun = await JobRun.create({
-    name: 'daily_digest',
-    trigger,
-    triggeredBy,
-    dryRun: Boolean(dryRun),
-    asOf: now,
-    status: 'running',
-    startedAt: new Date(),
-  });
+  let jobRun;
+  try {
+    jobRun = await JobRun.create({
+      name: 'daily_digest',
+      trigger,
+      triggeredBy,
+      dryRun: Boolean(dryRun),
+      asOf: now,
+      status: 'running',
+      startedAt: new Date(),
+    });
+  } catch (err) {
+    if (err?.code === 11000) {
+      return { skipped: true, reason: 'Daily digest job is already running.' };
+    }
+    throw err;
+  }
 
   const stats = {
     scanned: 0,

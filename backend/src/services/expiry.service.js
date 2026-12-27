@@ -216,24 +216,35 @@ export const runExpiryCheck = async ({
     }
   );
 
-  // 2. Create JobRun
-  const jobRun = await JobRun.create({
-    name: 'expiry-check',
-    trigger,
-    triggeredBy,
-    dryRun,
-    asOf: executionAsOf,
-    status: 'running',
-    startedAt,
-    stats: {
-      scanned: 0,
-      priorityChanged: 0,
-      newlyExpired: 0,
-      notificationsCreated: 0,
-      notificationsPurged: 0,
-      donationsAffected: 0,
-    },
-  });
+  // 2. Acquire atomic JobRun lock cleanly (handle concurrent E11000 race)
+  let jobRun;
+  try {
+    jobRun = await JobRun.create({
+      name: 'expiry-check',
+      trigger,
+      triggeredBy,
+      dryRun,
+      asOf: executionAsOf,
+      status: 'running',
+      startedAt,
+      stats: {
+        scanned: 0,
+        priorityChanged: 0,
+        newlyExpired: 0,
+        notificationsCreated: 0,
+        notificationsPurged: 0,
+        donationsAffected: 0,
+      },
+    });
+  } catch (err) {
+    if (err?.code === 11000) {
+      return {
+        skipped: true,
+        reason: 'already_running',
+      };
+    }
+    throw err;
+  }
 
   try {
     let scanned = 0;

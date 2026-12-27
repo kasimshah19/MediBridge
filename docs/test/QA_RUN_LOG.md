@@ -26,7 +26,9 @@ See also Section A artifacts:
 | Frontend Vitest Unit & Section C Suite (`npm --prefix frontend test`) | **PASS** (after **BUG-36**–**BUG-39** fixes) | **`42/42` files, `272/272` tests passed** (`76.16s`), including `part1-all-pages-i18n.test.jsx` (`60` pages x `4` locales = `240` renders) & `sectionC-coverage.test.jsx` (`4` tests) | Covers Auth logout/BroadcastChannel/storage race (`BUG-39`), language switch, `SlaBadge`, 4-role `Sidebar` (`en`/`hi`/`mr`), `InstallPrompt`, `OfflineBanner`, `ServerWakingBanner`, `ErrorBoundary`, `OcrScanPanel`, `HandoverPassPanel`, `NotificationsSettingsTab`, no `undefined`/`NaN`/`[object Object]`/empty headings |
 | Frontend Production Build, PWA & Static Hygiene (`vite build` + static scans) | **PASS** | `vite build` clean (`15.80s`, `dist/sw.js` `273` precache entries / `5360.70 KiB`); `console.log` = `0`; `leaflet` imports outside `components/maps/leaflet/` = `0`; leftover UI `"Coming soon"`/`"Phase N"`/`"Roadmap"` = `0`; `dist/**/*` non-binary secret hits = `0` | `depcheck` flags `@tesseract.js-data/{eng,hin,mar}` (used by `scripts/copy-ocr-assets.mjs`), `tailwindcss` (used by `@tailwindcss/vite`), and unused `devDependency` `@testing-library/user-event` (`BUG-23`) |
 | Playwright E2E Chromium Matrix (`npm --prefix e2e test -- --project=chromium`) | **PASS** (after **BUG-26**–**BUG-29** fixes) | **`77 passed, 7 skipped, 0 failed`** (`10.6m`) across all `32` `.spec.js` files | `7` skipped are optional `VITE_GOOGLE_MAPS_API_KEY` tests when Leaflet default is active (verified intentionally via `test.skip`) |
-| Lighthouse Perf & Accessibility (`npm run qa:perf`) | **PASS** | Exited `0`; Desktop Perf `94`/`99`, A11y `98`/`98`, Mobile Perf `63` (LCP `5396ms`), A11y `98` | Reports updated under `docs/test/lighthouse/` |
+| Lighthouse Perf & Accessibility (`npm run qa:perf`) | **PASS** | Exited `0`; Desktop Perf `94`/`99`, A11y `98`/`98`, Mobile Perf `63` (LCP `5396ms`), A11y `98` | Pre-fix baseline; improved in Section E.3 below |
+| Section E: Non-Functional (Load, Explain, Free-Tier, Lighthouse, Cron & Workflows) | **PASS** (after **BUG-47**–**BUG-52** fixes) | Landing Mobile **Perf `86`, A11y `98`, BP `100`, SEO `100`**, Desktop **Perf `97`**, PWA installable (`sw.js` active, valid manifest/icons); Idle RAM `181.9 MB`, Load RAM `385.4 MB`; `0` `COLLSCAN` on indexed/selective queries; `3/3` cron jobs idempotent & parallel-locked | Full Section E post-fix backend/frontend/E2E verification: Vitest `42/42 (272/272)`, `i18n:check` & `lint` 0 errors, `11/11` Chromium E2E (`pwa`, `happy-path`, `responsive`, `i18n`, `sectionD-completeness`), Backend `62/63` (`387/388` + `3/3` `verification-sla-job` standalone re-runs) |
+| Section F: Security Probes (`local, test DB`) | **PASS** (after **BUG-53**–**BUG-56** fixes) | `8/8` security Jest suites (**46/46** tests, `9/9` snapshots), expanded `sectionF-adversarial.int.test.js` (**6/6** tests), Playwright `security.spec.js` (**3/3**), production `lookupLimiter` (`30x 400 + 3x 429`), `security:check` PASS, git history (`116` commits) `0` real secrets, `frontend/dist` `0` leaked secret keys | Covers IDOR across 15+ resource endpoints, POST/PATCH mass assignment, `alg:none`/forged JWT, email HTML escaping, live PDF receipts/reports, React XSS (`0` `dangerouslySetInnerHTML`), CSV formula/`\r`, path traversal, oversized/malformed JSON, multipart field/EXE spoofing, HPP, SSRF (`push/subscribe`), open redirect, token replay & `429` brute-force limits, enumeration, CSRF, clickjacking, PII & live push payload/unsubscribe hardening |
 | Production Dependency Audit (`npm audit --omit=dev`) | **FAIL (Maint.)** (**BUG-30**) | Backend: `1` moderate (`axios`); Frontend: `1` moderate (`axios`), `1` high (`zod < 4.6.6`) | No breaking `--force` upgrade performed during freeze; logged in [BUGS.md](BUGS.md) |
 | Standalone Live Atlas CLI (`qa:consistency`, `custody:verify`) | **BLOCKED (Safety Rule A)** | Not run against `.env` production Atlas URI per ground rule `"TEST DATABASE ONLY"` | Covered via `runConsistencyCheck` & `verifyChain` on `MongoMemoryReplSet` (`qa:load` & `59/59` Jest suites) |
 
@@ -178,4 +180,124 @@ Final Post-Edit Frontend Static & Unit Check:
   i18n:check -> PASSED (10 namespaces; hi, mr, en-XA; 18 warnings)
   eslint .   -> exited 0 (0 errors)
   vitest run -> Test Files 42 passed (42) | Tests 272 passed (272)
+```
+
+---
+
+### 9. Section E: Non-Functional Verification (Load, Explain, Free-Tier, Lighthouse, Cron & Workflows)
+
+#### E.1 Load Benchmarks (`autocannon`, isolated `medibridge_section_e_test` & `medibridge_perf_test`)
+```text
+GET  /api/health                     -> 2067 req/s | p50: 17ms  | p95: 64ms   | 6200/6200 2xx | 0% err
+GET  /api/geo/organizations/nearby   ->  125 req/s | p50: 60ms  | p95: 155ms  |  250/250  2xx | 0% err
+GET  /api/expiry/items               ->   83 req/s | p50: 158ms | p95: 266ms  |  250/250  2xx | 0% err
+GET  /api/verification/queue         ->   67 req/s | p50: 147ms | p95: 224ms  |  200/200  2xx | 0% err
+GET  /api/admin/analytics/overview   ->  200 req/s | p50: 25ms  | p95: 229ms  |  200/200  2xx | 0% err
+GET  /api/public/impact              ->  200 req/s | p50: 5ms   | p95: 105ms  |  200/200  2xx | 0% err
+POST /api/help/ask (auth, { text })  ->    3 req/s | p50: 621ms | p95: 1424ms |   15/15   2xx | 0% err (Atlas remote RTT)
+POST /api/auth/login (25-req burst)  ->   25 req/s | p50: 11ms  | p95: 20ms   |   25/25   4xx (exact rate-limit burst check: 15x 401, 10x 429, 0x 5xx/errors)
+
+Query explain('executionStats') Plans (post-BUG-47 indexes):
+- geoNear                     -> $geoNearCursor
+- queueAggregation            -> SORT -> FETCH -> IXSCAN[status_1]
+- expiryList                  -> LIMIT -> PROJECTION_DEFAULT -> FETCH -> SORT_MERGE -> IXSCAN[status_1_expiryDate_1]
+- analyticsDonationsCreatedAt -> PROJECTION_SIMPLE -> FETCH -> IXSCAN[createdAt_1_status_1]  (added in BUG-47)
+- forecastRequestsCreatedAt   -> PROJECTION_SIMPLE -> FETCH -> IXSCAN[createdAt_1_medicineNameLower_1] (3/3 on -30d selective window)
+- similarPhotoLookup          -> PROJECTION_DEFAULT -> FETCH -> IXSCAN[donorId_1]
+- nameSearchSuggest           -> PROJECTION_DEFAULT -> FETCH -> IXSCAN[status_1] (plus compound status+name/nameLower added in BUG-47)
+```
+
+#### E.2 Free-Tier Fit (Memory, Storage Sizing & TTL Indexes)
+```text
+Backend Node Memory:
+- Idle RSS: 181.9 MB (heapUsed: 81.7 MB) | Under load RSS: 385.4 MB (heapUsed: 173.4 MB) -> below 512 MB Render tier
+
+Per-Donation Storage & Atlas M0 Capacity Estimate:
+- Raw sample PNG photo: 16,032 B -> Sharp compressed WebP photo: 1,180 B
+- Doc metadata avg: 4,804 B -> Estimated per donation (3 photos + metadata): 8,344 B (~8.15 KB)
+- Atlas M0 (512 MB) estimated capacity at benchmark sample size: ~64,342 donations (real 100 KB camera photos compressed to ~40-60 KB fit ~3,000-4,000 donations per M0 quota)
+
+Collection Sizes & Retention / TTL Indexes:
+- deliveries    -> 265 B/doc | TTL: createdAt_1 (expireAfterSeconds: 1209600 = 14d)
+- anomalyalerts -> 465 B/doc | TTL: resolvedAt_1 (expireAfterSeconds: 15552000 = 180d)
+- revokedtokens -> TTL: expireAt_1 (expireAfterSeconds: 0)
+- orgstats      -> 229 B/doc | Bounded 1 doc per verified organization (0 TTL needed)
+- notifications -> 202 B/doc | 0 TTL index (intentional Phase 8 rule in expiry.service.js:825: purges read >90d via cron while never purging unread)
+- jobruns       -> 0 TTL index (lightweight job lock/history table)
+```
+
+#### E.3 Lighthouse (Before/After), PWA Installability & Bundle Audit (`Lighthouse 13.9.1`, `medibridge_perf_test`)
+```text
+Before Fixes (baseline):
+- landing-desktop        -> Perf 94, A11y 98, BP 96, SEO 100 | LCP 1.1s
+- landing-mobile         -> Perf 63, A11y 98, BP 96, SEO 100 | LCP 5.4s | FCP 2.0s | TBT 590ms
+
+After Fixes (BUG-49..BUG-52, built with VITE_API_URL=/api against local proxy):
+- landing-desktop        -> Perf 97, A11y 98, BP 100, SEO 100 | FCP 0.6s | LCP 1.2s | TBT 10ms  | CLS 0.014
+- landing-mobile         -> Perf 86, A11y 98, BP 100, SEO 100 | FCP 3.0s | LCP 3.0s | TBT 150ms | CLS 0.084
+- impact-desktop         -> Perf 100, A11y 98, BP 100, SEO 100 | FCP 0.6s | LCP 0.6s | TBT 0ms  | CLS 0.003
+- impact-mobile          -> Perf 88, A11y 98, BP 96, SEO 100  | FCP 3.0s | LCP 3.0s | TBT 120ms | CLS 0
+- login-desktop          -> Perf 78, A11y 100, BP 100, SEO 63* | FCP 0.6s | LCP 3.9s | TBT 0ms  | CLS 0.077
+- login-mobile           -> Perf 87, A11y 100, BP 100, SEO 63* | FCP 3.0s | LCP 3.0s | TBT 130ms | CLS 0.058
+- donor-dashboard-desktop-> Perf 94, A11y 98, BP 100, SEO 63* | FCP 0.6s | LCP 1.6s | TBT 0ms  | CLS 0.011
+- donor-dashboard-mobile -> Perf 64, A11y 98, BP 100, SEO 63* | FCP 3.0s | LCP 7.6s | TBT 190ms | CLS 0.122
+- admin-analytics-desktop-> Perf 87, A11y 98, BP 100, SEO 63* | FCP 0.6s | LCP 1.9s | TBT 0ms  | CLS 0
+- admin-analytics-mobile -> Perf 57, A11y 98, BP 100, SEO 63* | FCP 3.0s | LCP 10.6s| TBT 460ms | CLS 0
+(*SEO 63 on /login, /donor/dashboard, /admin/analytics is expected: private/auth routes intentionally set noindex, nofollow.)
+
+PWA & Lazy Bundle Verification (/):
+- manifest.webmanifest (200 OK): name="MediBridge", display="standalone", start_url="/", 4 icons (192, 512, maskable-512, monochrome-512) all 200 OK; sw.js (200 OK, activated cleanly); installable=true (confirmed also in e2e/specs/pwa.spec.js).
+- Initial JS chunks on / (7 files, 0 forbidden): index-BpGbzahJ.js (298.13 kB / 89.69 kB gzip), react-vendor (214.96 kB / 70.30 kB gzip), motion (130.03 kB / 42.74 kB gzip), common, errors, notifications, public (CSS: 118.14 kB / 19.91 kB gzip).
+- Confirmed NOT in initial bundle (lazy-loaded on demand): charts (426.09 kB / 114.03 kB gzip), qr (351.57 kB / 106.14 kB gzip), leaflet-maps (161.85 kB / 50.51 kB gzip), google-maps (68.02 kB / 22.81 kB gzip), useOcrEngine (49.85 kB) + 23 /ocr/* assets, hi/mr/donor/pharmacist/ngo/admin locale JSON chunks & Devanagari font weights.
+```
+
+#### E.4 Cron Jobs, GitHub Workflows & Post-Fix Regression
+```text
+Cron Execution Checks (BUG-48 fixed, isolated test DB):
+- expiry        -> dryRun supported | parallel Promise.all lock skipped 1/2 cleanly
+- hourly        -> dryRun supported | run1 -> run2 idempotent (disposal: 1->0, anomaly created: 2->0, SLA overdue: 1->0, notifCreated: 1->0) | parallel skipped 1/2 | +20d time-travel: SLA newlyOverdue=24
+- daily-digest  -> dryRun supported | run1 -> run2 idempotent | parallel skipped 1/2
+
+GitHub Workflows (.github/workflows/*.yml):
+- ci.yml, expiry-check.yml (/api/internal/jobs/expiry), hourly-jobs.yml (/api/internal/jobs/hourly), daily-digest.yml (/api/internal/jobs/daily-digest) -> all valid YAML referencing BACKEND_URL & CRON_SECRET.
+
+Post-Fix Regression Verification:
+- backend Jest (targeted post-BUG-48): 5/5 suites, 35/35 passed (digest-and-safety-coverage, part3-push-digest, expiry, jobs-cron-coverage, verificationSla.unit)
+- backend Jest (full suite post-BUG-48): 62/63 suites, 387/388 passed (486.8s); single failure was empty-DB Promise.all micro-timing race in verification-sla-job.int.test.js:234 (passes 3/3 consecutive standalone runs in 9.5–12.7s)
+- frontend checks (post-BUG-49..52): i18n:check PASSED (10 namespaces, 18 warnings), eslint 0 errors, vitest 42/42 files / 272/272 passed
+- security:check: PASSED (exit 0)
+- Playwright Chromium regression (post-BUG-49..52): 11/11 passed (happy-path, i18n, pwa, responsive, sectionD-completeness)
+```
+
+---
+
+### 10. Section F: Security Probes Per-Probe Record (Local Test DB)
+
+| Probe Category | Result | Target / Details |
+| :--- | :---: | :--- |
+| IDOR (15+ resource endpoints) | **PASS** (**BUG-55** fixed) | `donations`, `photos`, `claims`, `transfers`, `receipt.pdf`, `custody` (`/medicines/:id` & `/donations/:id` `403`), `pickups`, `inventorylots` (`403`), `ratings` (`PATCH` `403`, transfer `403`), `safety-reports/my` (`0` leak), `disposal`, `admin/risk`, `forecast` (`403`), `routing/suggestions` (`403`/`404`), `help/ask` (scoped to caller) |
+| Privilege escalation & mass assignment | **PASS** | `POST /api/auth/register` rejects `admin`; `PATCH /api/users/me` ignores `role`/`accountStatus`/`tokenVersion`; `POST`/`PATCH /api/donations` keep `'draft'` & `donorId=caller`; `POST`/`PATCH /api/organizations` reject `409` on verified and keep `'draft'` & `ownerId=caller` on draft; `POST /api/requirements` keeps `'open'` & caller `orgId` |
+| JWT `alg:none` & tampering | **PASS** (**BUG-56** hardened) | `alg: "none"`, wrong secret, truncated token, expired/revoked JTI, old `tokenVersion` all rejected `401` (`algorithms: ['HS256']` pinned in `auth.middleware.js`) |
+| XSS in free text (UI, PDF, CSV, Email) | **PASS** (**BUG-53** fixed) | `0` `dangerouslySetInnerHTML` in React UI; spoofed SVG/EXE uploads rejected; `email.service.js` escapes `< > & " '` across transactional + digest templates & URLs; receipt PDF & admin donation PDF with `<script>` strings emit clean `%PDF-` binary documents |
+| CSV formula & CR injection | **PASS** (**BUG-56** fixed) | `sanitizeCsvCell` neutralizes `=`, `+`, `-`, `@`, `\t`, `\r` (`=CMD\|calc` -> `'=CMD\|calc`, `+SUM(1,1)` -> `"'"+SUM(1,1)"`, `@SUM(1,1)` -> `"'@SUM(1,1)"`, quotes embedded `\r`) |
+| Path traversal on file endpoints | **PASS** | Traversal paths rejected `400`/`404`; `storage.service.js` sanitizes IDs + `path.basename` + base-dir prefix assertion |
+| Oversized/malformed JSON, Content-Type, multipart | **PASS** | `130 KB` JSON -> `413`; malformed JSON -> `400` (no stack in prod); `text/plain` -> `400`; wrong multipart field name (`evilField`), SVG spoof, and `.php.jpg` MZ/EXE header rejected `400`/`415` |
+| SSRF via URL fields | **PASS** (**BUG-54** fixed) | `POST /api/push/subscribe` rejects `http://`, `localhost`, `127.0.0.1`, `169.254.169.254`, `10.x`, `192.168.x`, `[::1]` (`400`); accepts `https://fcm.googleapis.com/...` (`201`); `organization.website` restricted to `http(s)://` and never fetched server-side |
+| Open redirect (`next` / links) | **PASS** | `Login.jsx` & `ProtectedRoute.jsx` block `//` and external URLs; `pushService.sanitizeInternalUrl` resets `//evil.com`/`https://`/`javascript:` to `/notifications`; email `safeHref` restricts to `https?://` or `/` |
+| HTTP Parameter Pollution (`hpp`) | **PASS** | Repeated `?status=...&status=...&limit=10&limit=15` -> `200`; `?limit=10&limit=999999` -> bounded `400` (`0` array `500` crashes) |
+| Replay & brute force of handover/login tokens | **PASS** | Single-use handover token lookup & receive replay rejected (`409` / `400`); production `auth/login` burst (`15x 401 + 10x 429`), production `transfers/handover/lookup` burst (`30x 400 + 3x 429`, header `891`), `RateLimit`/`Retry-After` headers tested in `security.test.js` |
+| User enumeration | **PASS** | `POST /api/auth/login` (unknown email vs wrong pass -> identical `401`), `POST /api/auth/forgot-password` (identical `200`), `POST /api/transfers/handover/lookup` (`org`-scoped), `/api/public/verify` (no PII) |
+| CSRF & CORS with foreign `Origin` | **PASS** | Cookie-authenticated mutations from `https://evil-attacker.example.com` blocked `403` in production with no `Access-Control-Allow-Origin` (`originCheck.js` + `cors` allowlist; wildcard `*.vercel.app` documented) |
+| Clickjacking & Helmet security headers | **PASS** | `X-Frame-Options: DENY`, `CSP: default-src 'none'; frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` on API; `X-Frame-Options: DENY` & HSTS in `frontend/vercel.json` |
+| Stack trace & Mongo error leakage | **PASS** | Unhandled `500` in `NODE_ENV=production` returns safe generic message + `requestId` (`stack` omitted, internal Mongo details hidden); malformed JSON -> clean `400` |
+| Role PII deep scan & hashes | **PASS** | Recursive key scan (`contactPhone`, `email`, `pickupAddress`, `phash`, `phashChunks`, `riskAssessment`) passes on pharmacist queue & `/verification/donations/:id`, `/api/public/verify`, NGO pre-claim `/ngo/available` & masked transfers, and admin analytics; `security.spec.js` passes |
+| Unsubscribe token tampering & push payload | **PASS** | HMAC-tampered `digest/unsubscribe` token returns `400` without disabling digest; `dispatchDelivery` live push wire payload (`getPrivacySafePushCopy`) omits phone, email, street address, password, and raw tokens |
+| Git history & built bundle secret scan | **PASS** | `116` commits (`git log --all -p`) -> `0` real `mongodb+srv`, PEM key, `AIza`, or `ghp_` leaks (`0` tracked `.env`/key files); `frontend/dist` scan -> `0` hits for `JWT_SECRET`, `CRON_SECRET`, `QR_SIGNING_SECRET`, `VAPID_PRIVATE_KEY`, `SMTP_PASS`, `ADMIN_PASSWORD`, `mongodb+srv://` |
+
+Verification runs after Section E & F edits:
+- Full Backend Jest suite (`npm --prefix backend test`): **`64 passed, 64 total` | `394 passed, 394 total` | `9 passed snapshots` (`546.53s`)**
+- Frontend checks (`i18n:check`, `eslint .`, `vitest run`): **PASSED** (`10` namespaces / `18` warnings, `0` errors, **`42/42` files / `272/272` tests passed**)
+- Expanded `tests/integration/sectionF-adversarial.int.test.js` (`6/6` passed, `16.03s`) + `security:check` (`exit 0`)
+- Production `lookupLimiter` probe (`POST /api/transfers/handover/lookup`): `30x 400 + 3x 429` (`retryAfterHeader: 891`)
+- Playwright Chromium E2E post-Section-E+F edits (`happy-path.spec.js`, `pwa.spec.js`, `security.spec.js`, `i18n.spec.js`): **`7/7` passed (`2.1m`)**; earlier Section E matrix (`responsive.spec.js`, `sectionD-completeness.spec.js`, `happy-path`, `pwa`, `i18n`): `11/11` passed (`2.4m`)
 ```

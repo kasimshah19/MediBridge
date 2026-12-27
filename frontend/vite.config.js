@@ -104,14 +104,58 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          charts: ['recharts'],
-          'leaflet-maps': ['leaflet', 'react-leaflet'],
-          'google-maps': ['@vis.gl/react-google-maps', '@googlemaps/markerclusterer'],
-          motion: ['framer-motion'],
-          qr: ['html5-qrcode', 'qrcode.react'],
-          ocr: ['tesseract.js'],
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          const normalized = id.replace(/\\/g, '/');
+          if (
+            normalized.includes('/node_modules/react/') ||
+            normalized.includes('/node_modules/react-dom/') ||
+            normalized.includes('/node_modules/react-router-dom/') ||
+            normalized.includes('/node_modules/react-router/') ||
+            normalized.includes('/node_modules/scheduler/') ||
+            normalized.includes('/node_modules/clsx/') ||
+            normalized.includes('/node_modules/tailwind-merge/') ||
+            normalized.includes('/node_modules/react-is/') ||
+            normalized.includes('/node_modules/prop-types/')
+          ) {
+            return 'react-vendor';
+          }
+          if (
+            normalized.includes('/node_modules/recharts/') ||
+            normalized.includes('/node_modules/d3-') ||
+            normalized.includes('/node_modules/victory-vendor/') ||
+            normalized.includes('/node_modules/recharts-scale/')
+          ) {
+            return 'charts';
+          }
+          if (
+            normalized.includes('/node_modules/leaflet/') ||
+            normalized.includes('/node_modules/react-leaflet/')
+          ) {
+            return 'leaflet-maps';
+          }
+          if (
+            normalized.includes('/node_modules/@vis.gl/react-google-maps/') ||
+            normalized.includes('/node_modules/@googlemaps/markerclusterer/')
+          ) {
+            return 'google-maps';
+          }
+          if (
+            normalized.includes('/node_modules/framer-motion/') ||
+            normalized.includes('/node_modules/motion-')
+          ) {
+            return 'motion';
+          }
+          if (
+            normalized.includes('/node_modules/html5-qrcode/') ||
+            normalized.includes('/node_modules/qrcode.react/')
+          ) {
+            return 'qr';
+          }
+          if (normalized.includes('/node_modules/tesseract.js/')) {
+            return 'ocr';
+          }
+          return undefined;
         },
       },
     },

@@ -13,7 +13,9 @@ const journeyAssets = [donor, inspection, clinic];
 export function DonationJourney() {
   const { t } = useTranslation('public');
   const journey = t('artwork.journey', { returnObjects: true }) || [];
-  const items = Array.isArray(journey) ? journey : [];
+  const items = Array.isArray(journey) && journey.length > 0
+    ? journey
+    : [{ title: '', detail: '' }, { title: '', detail: '' }, { title: '', detail: '' }];
 
   return (
     <div className="donation-journey" data-artwork="journey">
@@ -24,7 +26,19 @@ export function DonationJourney() {
         {items.map(({ title, detail }, index) => (
           <li key={index} className="journey-stage" style={{ '--stage': index }}>
             <img className="journey-object" src={journeyAssets[index]} width="112" height="96" alt="" fetchPriority="high" />
-            <div><h3 className="font-medium text-[#171717]">{title}</h3><p className="text-sm mt-1 leading-relaxed">{detail}</p></div>
+            <div>
+              {title ? (
+                <>
+                  <h3 className="font-medium text-[#171717]">{title}</h3>
+                  <p className="text-sm mt-1 leading-relaxed">{detail}</p>
+                </>
+              ) : (
+                <div aria-hidden="true" className="space-y-2 py-1">
+                  <div className="h-5 w-40 rounded bg-neutral-200/70" />
+                  <div className="h-4 w-56 rounded bg-neutral-100" />
+                </div>
+              )}
+            </div>
           </li>
         ))}
       </ol>

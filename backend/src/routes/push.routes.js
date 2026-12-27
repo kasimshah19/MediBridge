@@ -10,12 +10,19 @@ import {
   deletePushDevice,
 } from '../controllers/push.controller.js';
 import { SUPPORTED_LANGUAGES } from '../config/constants.js';
+import { isSafePublicPushEndpoint } from '../services/push.service.js';
 
 const router = Router();
 
 const subscribeSchema = z.object({
   subscription: z.object({
-    endpoint: z.string().url('Valid push endpoint URL is required').max(2048),
+    endpoint: z
+      .string()
+      .url('Valid push endpoint URL is required')
+      .max(2048)
+      .refine((val) => isSafePublicPushEndpoint(val), {
+        message: 'Push endpoint must be a public HTTPS URL',
+      }),
     keys: z.object({
       p256dh: z.string().min(10, 'p256dh key is required').max(512),
       auth: z.string().min(8, 'auth key is required').max(256),

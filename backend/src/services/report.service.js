@@ -27,12 +27,12 @@ export const REPORT_TYPES = [
 export const sanitizeCsvCell = (val) => {
   if (val === null || val === undefined) return '';
   let str = String(val).trim();
-  // If field starts with =, +, -, @, or tab
-  if (/^[=+\-@\t]/.test(str)) {
+  // Neutralize formula prefixes (=, +, -, @, tab, CR)
+  if (/^[=+\-@\t\r]/.test(str)) {
     str = `'${str}`;
   }
-  // Escape quotes if containing commas or quotes or newlines
-  if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+  // Quote if containing commas, quotes, LF, or CR
+  if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
     str = `"${str.replace(/"/g, '""')}"`;
   }
   return str;

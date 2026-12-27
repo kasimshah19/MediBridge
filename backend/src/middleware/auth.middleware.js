@@ -32,10 +32,10 @@ export const resolveAuthenticatedUser = async (req) => {
     return { hadToken: false, error: new ApiError(401, 'Authentication required. Please sign in.') };
   }
 
-  // 2. Verify token
+  // 2. Verify token (explicit HS256 algorithm pinning)
   let decoded;
   try {
-    decoded = jwt.verify(token, env.JWT_SECRET);
+    decoded = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
   } catch (err) {
     if (err.name === 'TokenExpiredError') {
       return { hadToken: true, error: new ApiError(401, 'Your session has expired. Please sign in again.') };

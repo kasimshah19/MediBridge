@@ -1,9 +1,28 @@
 import nodemailer from 'nodemailer';
+import mongoose from 'mongoose';
 import env from '../config/env.js';
 import { getEmailDictionary } from '../i18n/emailDictionaries.js';
 import { getDigestDictionary } from '../i18n/digestDictionaries.js';
 import DailyEmailQuota from '../models/DailyEmailQuota.js';
 import { nowIST } from '../utils/dates.js';
+
+export const escapeHtml = (val) => {
+  if (val === null || val === undefined) return '';
+  return String(val)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+
+const safeHref = (url) => {
+  const raw = String(url || '').trim();
+  if (!/^https?:\/\//i.test(raw) && !raw.startsWith('/')) {
+    return '#';
+  }
+  return escapeHtml(raw);
+};
 
 let mailSenderOverride = null;
 
@@ -28,6 +47,7 @@ export async function getRemainingDigestEmailQuota(now = new Date()) {
 }
 
 async function incrementDailyEmailQuota(now = new Date()) {
+  if (mongoose.connection.readyState !== 1) return;
   try {
     const dateIst = getTodayIstKey(now);
     await DailyEmailQuota.findOneAndUpdate(
@@ -134,13 +154,13 @@ export const buildTransactionalEmailLayout = ({
     <div class="container">
       <div class="logo">🏥 MediBridge</div>
       ${badge ? `<div><span class="badge">${badge}</span></div>` : ''}
-      <h2>${heading}</h2>
-      <p>${dict.greeting(name)}</p>
+      <h2>${escapeHtml(heading)}</h2>
+      <p>${dict.greeting(escapeHtml(name))}</p>
       ${alertBoxHtml ? `<div class="alert-box">${alertBoxHtml}</div>` : ''}
       ${contentHtml}
       ${buttonText && buttonUrl ? `
       <div style="text-align: center; margin: 24px 0;">
-        <a href="${buttonUrl}" class="btn" target="_blank">${buttonText}</a>
+        <a href="${safeHref(buttonUrl)}" class="btn" target="_blank">${escapeHtml(buttonText)}</a>
       </div>` : ''}
       <div class="footer">
         <p><strong>${dict.footerTitle}</strong></p>
@@ -164,7 +184,7 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
   switch (templateKey) {
     case 'passwordReset': {
       const t = dict.passwordReset;
-      const resetUrl = `${env.CLIENT_URL}/reset-password/${params.resetToken || ''}`;
+      const resetUrl = `${env.CLIENT_URL}/reset-password/${encodeURIComponent(params.resetToken || '')}`;
       return {
         lang: safeLang,
         subject: t.subject,
@@ -186,6 +206,8 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
     case 'orgVerified': {
       const t = dict.orgVerified;
       const dashboardUrl = `${env.CLIENT_URL}/ngo/dashboard`;
+      const safeOrgName = escapeHtml(params.orgName || '');
+      const safeName = escapeHtml(params.name || 'Partner');
       return {
         lang: safeLang,
         subject: t.subject(params.orgName || ''),
@@ -194,9 +216,9 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
           badge: t.badge,
           badgeBg: '#ECFDF5',
           badgeColor: '#047857',
-          heading: t.heading(params.name),
+          heading: t.heading(safeName),
           name: params.name || 'Partner',
-          contentHtml: `<p>${t.body1(params.orgName || '')}</p><p>${t.body2}</p>`,
+          contentHtml: `<p>${t.body1(safeOrgName)}</p><p>${t.body2}</p>`,
           buttonText: t.button,
           buttonUrl: dashboardUrl,
           buttonColor: '#0D9488',
@@ -207,6 +229,8 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
     case 'orgRejected': {
       const t = dict.orgRejected;
       const onboardingUrl = `${env.CLIENT_URL}/ngo/onboarding`;
+      const safeOrgName = escapeHtml(params.orgName || '');
+      const safeNote = escapeHtml(params.note || t.defaultNote);
       return {
         lang: safeLang,
         subject: t.subject(params.orgName || ''),
@@ -215,9 +239,9 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
           badge: t.badge,
           badgeBg: '#FFF1F2',
           badgeColor: '#BE123C',
-          heading: t.heading(params.orgName || ''),
+          heading: t.heading(safeOrgName),
           name: params.name || 'Partner',
-          alertBoxHtml: `<strong>${t.noteLabel}</strong><br />${params.note || t.defaultNote}`,
+          alertBoxHtml: `<strong>${t.noteLabel}</strong><br />${safeNote}`,
           contentHtml: `<p>${t.body1}</p><p>${t.body2}</p>`,
           buttonText: t.button,
           buttonUrl: onboardingUrl,
@@ -228,7 +252,10 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
 
     case 'userApproved': {
       const t = dict.userApproved;
-      const dashboardUrl = `${env.CLIENT_URL}/${params.role || 'pharmacist'}/dashboard`;
+      const safeRoleSlug = ['donor', 'pharmacist', 'ngo', 'admin'].includes(params.role)
+        ? params.role
+        : 'pharmacist';
+      const dashboardUrl = `${env.CLIENT_URL}/${safeRoleSlug}/dashboard`;
       return {
         lang: safeLang,
         subject: t.subject,
@@ -237,7 +264,7 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
           badge: t.badge,
           badgeBg: '#ECFDF5',
           badgeColor: '#047857',
-          heading: t.heading(params.name || 'Partner'),
+          heading: t.heading(escapeHtml(params.name || 'Partner')),
           name: params.name || 'Partner',
           contentHtml: `<p>${t.body1}</p><p>${t.body2}</p>`,
           buttonText: t.button,
@@ -249,6 +276,8 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
 
     case 'userRejected': {
       const t = dict.userRejected;
+      const safeNote = escapeHtml(params.note || t.defaultNote);
+      const safeRole = escapeHtml(params.role || '');
       return {
         lang: safeLang,
         subject: t.subject,
@@ -259,8 +288,8 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
           badgeColor: '#BE123C',
           heading: t.heading,
           name: params.name || 'Applicant',
-          alertBoxHtml: `<strong>${t.noteLabel}</strong><br />${params.note || t.defaultNote}`,
-          contentHtml: `<p>${t.body1(params.role || '')}</p><p>${t.body2}</p>`,
+          alertBoxHtml: `<strong>${t.noteLabel}</strong><br />${safeNote}`,
+          contentHtml: `<p>${t.body1(safeRole)}</p><p>${t.body2}</p>`,
         }),
       };
     }
@@ -289,7 +318,9 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
 
     case 'verificationDecision': {
       const t = dict.verificationDecision;
-      const donationUrl = `${env.CLIENT_URL}/donor/donations/${params.donationId || ''}`;
+      const safeDonationId = encodeURIComponent(params.donationId || '');
+      const donationUrl = `${env.CLIENT_URL}/donor/donations/${safeDonationId}`;
+      const safeDonationCode = escapeHtml(params.donationCode || '');
       return {
         lang: safeLang,
         subject: t.subject(params.donationCode || ''),
@@ -300,8 +331,8 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
           badgeColor: '#065F46',
           heading: t.heading,
           name: params.name || 'Donor',
-          alertBoxHtml: `<strong>${t.approvedLabel}</strong> ${params.approvedCount ?? 0}<br /><strong>${t.rejectedLabel}</strong> ${params.rejectedCount ?? 0}`,
-          contentHtml: `<p>${t.body1(params.donationCode || '')}</p><p>${t.body2}</p>`,
+          alertBoxHtml: `<strong>${t.approvedLabel}</strong> ${Number(params.approvedCount ?? 0)}<br /><strong>${t.rejectedLabel}</strong> ${Number(params.rejectedCount ?? 0)}`,
+          contentHtml: `<p>${t.body1(safeDonationCode)}</p><p>${t.body2}</p>`,
           buttonText: t.button,
           buttonUrl: donationUrl,
           buttonColor: '#0D9488',
@@ -311,7 +342,11 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
 
     case 'verificationMoreInfo': {
       const t = dict.verificationMoreInfo;
-      const donationUrl = `${env.CLIENT_URL}/donor/donations/${params.donationId || ''}`;
+      const safeDonationId = encodeURIComponent(params.donationId || '');
+      const donationUrl = `${env.CLIENT_URL}/donor/donations/${safeDonationId}`;
+      const safeMedicineName = escapeHtml(params.medicineName || '');
+      const safeDonationCode = escapeHtml(params.donationCode || '');
+      const safeQuestion = escapeHtml(params.question || '');
       return {
         lang: safeLang,
         subject: t.subject(params.medicineName || '', params.donationCode || ''),
@@ -322,8 +357,8 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
           badgeColor: '#92400E',
           heading: t.heading,
           name: params.name || 'Donor',
-          alertBoxHtml: `<strong>${t.questionLabel}</strong><br />"${params.question || ''}"`,
-          contentHtml: `<p>${t.body1(params.medicineName || '', params.donationCode || '')}</p><p>${t.body2}</p>`,
+          alertBoxHtml: `<strong>${t.questionLabel}</strong><br />"${safeQuestion}"`,
+          contentHtml: `<p>${t.body1(safeMedicineName, safeDonationCode)}</p><p>${t.body2}</p>`,
           buttonText: t.button,
           buttonUrl: donationUrl,
           buttonColor: '#D97706',
@@ -334,7 +369,7 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
     case 'accountStatusChanged': {
       const t = dict.accountStatusChanged;
       const action = params.action;
-      const reason = params.reason;
+      const safeReason = escapeHtml(params.reason || '');
       let title = t.updatedTitle;
       let badgeBg = '#E0F2FE';
       let badgeColor = '#0369A1';
@@ -344,12 +379,12 @@ export function renderTransactionalEmail(templateKey, params = {}, lang = 'en') 
         title = t.suspendedTitle;
         badgeBg = '#FEF3C7';
         badgeColor = '#92400E';
-        message = t.suspendedMsg(reason);
+        message = t.suspendedMsg(safeReason);
       } else if (action === 'block') {
         title = t.blockedTitle;
         badgeBg = '#FFE4E6';
         badgeColor = '#BE123C';
-        message = t.blockedMsg(reason);
+        message = t.blockedMsg(safeReason);
       } else if (action === 'reactivate') {
         title = t.reactivatedTitle;
         badgeBg = '#ECFDF5';
@@ -507,15 +542,17 @@ export const renderDailyDigestEmail = ({
   const safeClient = (env.CLIENT_URL || 'https://medi-bridge-taupe.vercel.app').replace(/\/+$/, '');
   const listHtml = items
     .map((item) => {
-      const targetUrl = `${safeClient}${item.path || '/'}`;
-      return `<li style="margin:8px 0;color:#334155;"><span>${item.text}</span> &nbsp;<a href="${targetUrl}" style="color:#0D9488;font-weight:600;text-decoration:none;">${d.openLink} &rarr;</a></li>`;
+      const rawPath = String(item.path || '/');
+      const safePath = rawPath.startsWith('/') && !rawPath.startsWith('//') ? rawPath : '/';
+      const targetUrl = `${safeClient}${safePath}`;
+      return `<li style="margin:8px 0;color:#334155;"><span>${escapeHtml(item.text)}</span> &nbsp;<a href="${safeHref(targetUrl)}" style="color:#0D9488;font-weight:600;text-decoration:none;">${d.openLink} &rarr;</a></li>`;
     })
     .join('');
 
   const footerExtraHtml = `<p style="margin-top:14px;font-size:12px;color:#64748B;">
-    <a href="${preferencesUrl}" style="color:#0D9488;text-decoration:underline;">${d.managePrefsLink}</a>
+    <a href="${safeHref(preferencesUrl)}" style="color:#0D9488;text-decoration:underline;">${d.managePrefsLink}</a>
     &nbsp;|&nbsp;
-    <a href="${unsubscribeUrl}" style="color:#64748B;text-decoration:underline;">${d.unsubscribeLink}</a>
+    <a href="${safeHref(unsubscribeUrl)}" style="color:#64748B;text-decoration:underline;">${d.unsubscribeLink}</a>
   </p>`;
 
   const html = buildTransactionalEmailLayout({

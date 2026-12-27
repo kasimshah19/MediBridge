@@ -20,7 +20,16 @@ export function usePageMeta({
   noIndex = false,
   ogImage = '/og-image.svg',
 } = {}) {
-  const { t, i18n } = useTranslation(['common', 'public', 'auth', 'donor', 'pharmacist', 'ngo', 'admin']);
+  const neededNamespaces = ['common'];
+  for (const key of [titleKey, descriptionKey]) {
+    if (typeof key === 'string' && key.includes(':')) {
+      const ns = key.split(':')[0];
+      if (ns && !neededNamespaces.includes(ns)) {
+        neededNamespaces.push(ns);
+      }
+    }
+  }
+  const { t, i18n } = useTranslation(neededNamespaces);
 
   useEffect(() => {
     const appName = t('common:brandName', { defaultValue: 'MediBridge' });

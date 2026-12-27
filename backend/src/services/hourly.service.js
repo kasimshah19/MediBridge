@@ -20,26 +20,40 @@ export async function runHourlyMaintenanceJob({
   trigger = 'cron',
   triggeredBy = null,
 } = {}) {
-  const lockCutoff = new Date(now.getTime() - HOURLY_LOCK_WINDOW_MS);
+  const asOfMs = now instanceof Date && !Number.isNaN(now.getTime()) ? now.getTime() : Date.now();
+  const staleCutoff = new Date(Math.min(Date.now(), asOfMs) - HOURLY_LOCK_WINDOW_MS);
   const existingRunning = await JobRun.findOne({
     name: 'hourly_maintenance',
     status: 'running',
-    startedAt: { $gte: lockCutoff },
+    startedAt: { $gte: staleCutoff },
   });
   if (existingRunning) {
     return { skipped: true, reason: 'Hourly maintenance job is already running.' };
   }
 
+  await JobRun.updateMany(
+    { name: 'hourly_maintenance', status: 'running', startedAt: { $lt: staleCutoff } },
+    { $set: { status: 'failed', finishedAt: new Date(), error: 'Timed out stale lock' } }
+  );
+
   const startTime = Date.now();
-  const jobRun = await JobRun.create({
-    name: 'hourly_maintenance',
-    trigger,
-    triggeredBy,
-    dryRun: Boolean(dryRun),
-    asOf: now,
-    status: 'running',
-    startedAt: new Date(),
-  });
+  let jobRun;
+  try {
+    jobRun = await JobRun.create({
+      name: 'hourly_maintenance',
+      trigger,
+      triggeredBy,
+      dryRun: Boolean(dryRun),
+      asOf: now,
+      status: 'running',
+      startedAt: new Date(),
+    });
+  } catch (err) {
+    if (err?.code === 11000) {
+      return { skipped: true, reason: 'Hourly maintenance job is already running.' };
+    }
+    throw err;
+  }
 
   try {
     const pushStats = await processDuePushDeliveries({ now, dryRun: Boolean(dryRun) });

@@ -394,6 +394,8 @@ medicineSchema.index({ status: 1, updatedAt: 1, nameNormalized: 1 });
 medicineSchema.index({ status: 1, medicineKey: 1 });
 medicineSchema.index({ status: 1, genericKey: 1 });
 medicineSchema.index({ status: 1, category: 1 });
+medicineSchema.index({ status: 1, name: 1 });
+medicineSchema.index({ status: 1, nameLower: 1 });
 medicineSchema.index({ status: 1, disposalReminderSentAt: 1, updatedAt: 1 });
 
 const Medicine = mongoose.models.Medicine || mongoose.model('Medicine', medicineSchema);

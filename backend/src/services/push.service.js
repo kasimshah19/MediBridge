@@ -95,6 +95,49 @@ export function sanitizeInternalUrl(url) {
   return trimmed.slice(0, 200);
 }
 
+/**
+ * Validates that a Web Push subscription endpoint is HTTPS and does not target
+ * loopback, private LAN, link-local, or cloud metadata hosts (SSRF guard).
+ */
+export function isSafePublicPushEndpoint(urlStr) {
+  if (typeof urlStr !== 'string') return false;
+  let parsed;
+  try {
+    parsed = new URL(urlStr.trim());
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:') return false;
+  const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (!host) return false;
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    host === '0.0.0.0' ||
+    host === '::' ||
+    host === '::1'
+  ) {
+    return false;
+  }
+  if (
+    host.includes(':') &&
+    (host.startsWith('::ffff:') || /^(fe80|fc[0-9a-f]{2}|fd[0-9a-f]{2}):/i.test(host))
+  ) {
+    return false;
+  }
+  const ipv4Match = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4Match) {
+    const [, a, b] = ipv4Match.map(Number);
+    if (a === 10 || a === 127 || a === 0) return false;
+    if (a === 169 && b === 254) return false;
+    if (a === 192 && b === 168) return false;
+    if (a === 172 && b >= 16 && b <= 31) return false;
+  }
+  return true;
+}
+
 export function getCategoryForNotificationType(type) {
   return NOTIFICATION_TYPE_TO_CATEGORY[type] || NOTIFICATION_CATEGORIES.SYSTEM;
 }
@@ -146,7 +189,7 @@ export function getNextQuietHoursEndIST(quietHours, now = new Date()) {
 export async function subscribeUserDevice({ userId, subscription, userAgentRaw = '', language }) {
   const endpoint = subscription?.endpoint;
   const keys = subscription?.keys;
-  if (!endpoint || !keys?.p256dh || !keys?.auth) {
+  if (!endpoint || !keys?.p256dh || !keys?.auth || !isSafePublicPushEndpoint(endpoint)) {
     throw new Error('Invalid push subscription payload');
   }
 

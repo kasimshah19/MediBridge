@@ -49,6 +49,19 @@ export function normalizeLanguageCode(raw) {
   return 'en';
 }
 
+let devanagariFontsRequested = false;
+
+function ensureDevanagariFontsLoaded() {
+  if (devanagariFontsRequested || typeof window === 'undefined') return;
+  devanagariFontsRequested = true;
+  Promise.all([
+    import('@fontsource/noto-sans-devanagari/400.css'),
+    import('@fontsource/noto-sans-devanagari/500.css'),
+    import('@fontsource/noto-sans-devanagari/600.css'),
+    import('@fontsource/noto-sans-devanagari/700.css'),
+  ]).catch(() => {});
+}
+
 export function applyDocumentLanguage(lng) {
   if (typeof document === 'undefined') return;
   const normalized = normalizeLanguageCode(lng);
@@ -59,6 +72,9 @@ export function applyDocumentLanguage(lng) {
   } else {
     htmlEl.lang = normalized;
     htmlEl.removeAttribute('data-pseudo-locale');
+    if (normalized === 'hi' || normalized === 'mr') {
+      ensureDevanagariFontsLoaded();
+    }
   }
 }
 

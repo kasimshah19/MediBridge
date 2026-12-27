@@ -224,6 +224,7 @@ donationSchema.index({ status: 1, slaDeadline: 1 });
 donationSchema.index({ 'riskAssessment.level': 1, submittedAt: -1 });
 donationSchema.index({ 'riskReview.decision': 1 });
 donationSchema.index({ donorId: 1, status: 1, submittedAt: -1 });
+donationSchema.index({ createdAt: 1, status: 1 });
 
 const Donation = mongoose.models.Donation || mongoose.model('Donation', donationSchema);
 
