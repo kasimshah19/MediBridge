@@ -326,4 +326,37 @@ Targets: Frontend `https://medi-bridge-taupe.vercel.app` (`Vercel`), Backend `ht
 | **G.6** | Photo Upload (`GridFS`), Map Tiles, CSV/PDF, Public Verify, Cron `401` & Camera QR | **PASS** (partial **MANUAL-NEEDED**) | `render.yaml` sets `STORAGE_DRIVER=gridfs` (persists across Render container restarts in MongoDB `medibridge_files`). Draft creation (`201`), synthetic PNG photo upload (`201`), and JPEG stream (`GET .../file` -> `200`, `527` bytes) succeeded via Vercel `/api` proxy cookie (`donation` stayed `draft`, so live Render restart survival could not be triggered non-destructively; `labels.pdf` returned `400` as expected on unapproved draft, while `GET /api/public/impact.csv` returned `200` `text/csv`). `/donor/nearby` loaded `9/9` OSM map tiles `200 OK`. `GET /api/public/verify/MB-QA-NONEXISTENT` returned safe `404` & `/verify` UI rendered cleanly. All `4` unauth `POST /api/internal/jobs/*` returned `401`. **HTTPS QR Camera Scan**: `MANUAL-NEEDED` on physical mobile/webcam device. |
 | **G.7** | GitHub Actions Workflows (`CI`, `expiry-check`, `hourly-jobs`, `daily-digest`) | **FAIL** (**BUG-58**, **BUG-59**) | `MediBridge CI Pipeline` on `617ea03` (run `52115529983`): `Backend Test Suite & Security Check` **PASS**, `Frontend Build & Type Check` **FAIL** at Step 5 (`Run Frontend Unit & Component Tests`) because OCR Node tests require `../../../backend/node_modules/sharp` (`MODULE_NOT_FOUND` when only `frontend ci` runs). Scheduled `Daily expiry check`, `Hourly maintenance jobs`, `Daily email digest` remain **FAIL** on GitHub Actions Step 2 webhook trigger (`BACKEND_URL`/`CRON_SECRET` repo secrets not set/matched). |
 | **G.8** | Password-Reset Email & Push (`Android Chrome` / `iOS PWA`) | **MANUAL-NEEDED** | `POST https://medi-bridge-taupe.vercel.app/api/auth/forgot-password` for `qa.test.donor.1798378696737@example.com` returned `200` (`"If an account exists with that email address, a password reset link has been sent."`), confirming API acceptance; actual SMTP inbox delivery cannot be verified with `@example.com` (**MANUAL-NEEDED** against a real inbox). Live `GET /api/public/config` shows `features.push: false` (**BUG-59**: VAPID env not enabled on Render); Android Chrome & iOS installed PWA push steps marked **MANUAL-NEEDED**. |
+
+---
+
+### 12. Section I: Final Post-Fix Green Verification Sweep
+
+All checks executed AFTER finalizing `.github/workflows/ci.yml` (`BUG-58`), `ocr-ui.test.jsx` timeout hardening, `accessibility.spec.js` mobile timeout, and root QA scripts (`package.json`):
+
+```text
+Backend 3-Run & 3-Timezone Sweep (npm --prefix backend test):
+- Run 1 (Asia/Kolkata, --coverage): 64/64 suites, 394/394 tests, 9/9 snapshots (657.87s) | 85.00% Stmts, 63.80% Branch, 85.06% Funcs, 86.69% Lines
+- Run 2 (TZ=UTC):                   64/64 suites, 394/394 tests, 9/9 snapshots (475.001s)
+- Run 3 (TZ=America/Los_Angeles):   64/64 suites, 394/394 tests, 9/9 snapshots (559.952s)
+
+Frontend, Consistency, Custody, i18n & Security (qa:frontend + qa:consistency + qa:custody + qa:i18n + qa:security):
+- Vitest (npm --prefix frontend test): 42/42 files, 272/272 tests passed (108.25s)
+- i18n:check: PASSED (10 namespaces, 18 placeholder warnings)
+- eslint .: PASSED (0 errors)
+- vite build: PASSED (24.05s; landing initial JS: 628.06 KiB / 643.14 kB SI / 202.73 kB gzip; dist/sw.js 276 entries / 5360.03 KiB)
+- qa:consistency: PASS (ok: true, anomalies: []) | qa:custody: PASS (brokenChains: 0) | qa:security: PASS (exit 0)
+
+Playwright Full Cross-Browser, Mobile & Axe Matrix:
+- chromium (all 33 specs): 81 passed, 7 skipped (optional VITE_GOOGLE_MAPS_API_KEY), 0 failed (13.6m)
+- qa:a11y (chromium):       2 passed, 0 failed (44.5s)
+- firefox + webkit (11 key specs each): 48 passed, 2 skipped, 0 failed (19.4m)
+- pixel-5 + iphone-12 (7 mobile specs each): 26 passed, 0 failed
+- mobile-360 (7 mobile specs, post accessibility.spec.js timeout fix): 13 passed, 0 failed (1.5m)
+
+Load, Lighthouse & Safe Live Smoke:
+- npm run qa:load: PASS (health 1733 req/s p95 142ms; verify 1357 req/s p95 146ms; nearby 125 req/s; overview 125 req/s; login burst 15x401+5x429; RSS 190.0 -> 380.7 MB; 40/40 consistency ok:true)
+- npm run qa:perf (Lighthouse): landing-desktop Perf 93 / A11y 98 / BP 96 / SEO 100 / LCP 1164ms; landing-mobile Perf 83 / A11y 98 / BP 96 / SEO 100 / LCP 2133ms / CLS 0; admin-analytics-desktop Perf 99 / A11y 100 / BP 96 / SEO 63 / LCP 602ms / CLS 0
+- npm run qa:smoke (read-only live Render+Vercel): PASS (health/ready 200, appVersion 1.0.0+2dde3bd, 6x admin 401, 4x cron 401, foreign origin 403)
+```
+
 ```

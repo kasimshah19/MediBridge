@@ -1,36 +1,58 @@
 # MediBridge Quality Assurance & Testing Guide
 
-How to run every automated test, security check, performance audit, and consistency verification safely against isolated test databases.
+How to run every automated test, accessibility audit, security check, performance audit, database consistency check, and read-only live smoke test safely without touching production data.
 
-## Database Safety Guarantee
+---
 
-- **Backend unit & integration tests** (`backend/tests/helpers/mongoTestDb.js`) start an ephemeral in-memory MongoDB replica set (`MongoMemoryReplSet`, `dbName: 'medibridge_test'`). They never read or write to `backend/.env` (`medibridge` production Atlas database).
-- **Playwright E2E runner** (`e2e/setup/startQaServers.mjs`) starts an isolated `MongoMemoryReplSet` (`dbName: 'medibridge_e2e_test'`, `STORAGE_DRIVER=gridfs`), seeds `admin@medibridge.local`, builds `frontend/dist-e2e` pointing exclusively to `http://127.0.0.1:5055/api`, and tears everything down cleanly on exit.
-- **Load & index explain runner** (`backend/scripts/qaLoadAndExplain.mjs`) starts an isolated `MongoMemoryReplSet` (`dbName: 'medibridge_load_test'`) with dummy test secrets.
-- **Standalone E2E DB seed** (`e2e/setup/seedE2E.js`) refuses to run unless `E2E_MONGODB_URI` database name contains `"e2e"` or `"test"`.
+## 1. Prerequisites
 
-## Root Commands
+- **Node.js:** `v24.x` (tested on `v24.19.0`) and `npm`
+- **Install dependencies across all workspaces:**
+  ```bash
+  npm --prefix backend ci
+  npm --prefix frontend ci
+  npm --prefix e2e ci
+  npx --prefix e2e playwright install
+  ```
+- **MongoDB / Test Database Setup:**
+  - Zero local external `mongod` service is required for default runs: backend Jest suites (`backend/tests/helpers/mongoTestDb.js`), E2E (`e2e/setup/startQaServers.mjs`), load tests (`backend/scripts/qaLoadAndExplain.mjs`), Lighthouse (`e2e/setup/runLighthouse.mjs`), and root `qa:consistency` / `qa:custody` (`backend/scripts/qaVerifyDb.mjs`) automatically spin up isolated ephemeral `MongoMemoryReplSet` / `MongoMemoryServer` instances with `"test"` database names (`medibridge_test`, `medibridge_e2e_test`, `medibridge_load_test`, `medibridge_perf_test`, `medibridge_qa_verify_test`).
+  - Optional external test database: set `TEST_MONGODB_URI` / `E2E_MONGODB_URI` containing `"test"` or `"e2e"` in its database name. Safety guards refuse any URI that omits `"test"` / `"e2e"` so `backend/.env` production Atlas (`medibridge`) is never modified or wiped.
+- **Test Secrets:** Test runners inject isolated dummy secrets (`JWT_SECRET`, `CRON_SECRET`, `QR_SIGNING_SECRET`) automatically in memory. Never commit `.env` files or print production credentials.
+
+---
+
+## 2. Root QA Commands
 
 Run from repository root (`d:\MediBridge`):
 
 ```bash
-npm run qa:backend      # Backend Jest unit + real-DB integration suite with coverage
-npm run qa:frontend     # Frontend Vitest component/form tests + ESLint + production build
-npm run qa:security     # Backend security header/secret/middleware script checks
-npm run qa:e2e          # Self-contained Chromium E2E + Axe accessibility + visual sweep
-npm run qa:e2e:matrix   # Cross-browser (Chromium, Firefox, WebKit) & mobile (Pixel 5, iPhone 12, 360px)
+npm run qa:all          # Backend Jest (+coverage), Frontend Vitest/i18n/lint/build, Consistency, Custody, i18n, Security
+npm run qa:backend      # Backend Jest unit & integration suite with coverage report
+npm run qa:frontend     # Frontend Vitest suite + i18n:check + ESLint + production build
+npm run qa:i18n         # Verify en/hi/mr/en-XA translation keys, placeholders, and backend ERROR_CODES
+npm run qa:security     # Verify git hygiene (zero tracked .env/secrets/media)
+npm run qa:consistency  # Run 12 referential/state-machine checks in isolated test DB (or TEST_MONGODB_URI)
+npm run qa:custody      # Verify SHA-256 hash chains in isolated test DB (or TEST_MONGODB_URI)
+npm run qa:e2e          # Self-contained Chromium Playwright E2E suite (33 specs, 88 tests)
+npm run qa:e2e:matrix   # Cross-browser & mobile Playwright E2E across Chromium, Firefox, WebKit, Pixel 5, iPhone 12, mobile-360
 npm run qa:a11y         # WCAG 2.1 AA automated audit via @axe-core/playwright
-npm run qa:load         # Local autocannon throughput/rate-limit, Sharp sizing, Mongo explain(), consistency
-npm run qa:perf         # Lighthouse CLI desktop & mobile audit against local vite preview
-npm run qa:consistency  # DB referential/state-machine & SHA-256 custody hash-chain verification
-npm run qa:all          # Full backend + frontend + security + Chromium E2E + load suite
+npm run qa:perf         # Lighthouse desktop & mobile performance, accessibility, SEO, Best Practices & PWA audit
+npm run qa:load         # Local autocannon throughput/429 rate-limit burst, Sharp sizing, Mongo explain(), consistency
+npm run qa:smoke        # Safe read-only deployed-site smoke test (Render + Vercel; zero DB writes)
 ```
 
-## QA Artifacts
+> Override live targets for `qa:smoke` if needed using `QA_FRONTEND_URL` and `QA_BACKEND_URL`.
 
-- [`../TEST_REPORT.md`](../TEST_REPORT.md) — Executive QA pass/fail verdict, coverage, metrics, and Go/No-Go sign-off.
-- [`BUGS.md`](BUGS.md) — Full defect log with root causes, fixes, changed files, and verification status.
-- [`MANUAL_TEST_MATRIX.md`](MANUAL_TEST_MATRIX.md) — Phase 0–8 feature verification matrix across every route and workflow.
-- [`route-inventory.md`](route-inventory.md) — Complete backend (120 endpoints) and frontend (50 routes) inventory.
-- [`../api-collection.json`](../api-collection.json) — Postman v2.1 API collection for manual verification.
-- [`screenshots/`](screenshots/) — Full-page Playwright visual screenshots (desktop & 360px mobile).
+---
+
+## 3. QA Documentation & Artifacts
+
+- [`../TEST_REPORT_PHASE_B.md`](../TEST_REPORT_PHASE_B.md) — Phase B final stabilization & QA report, executive summary, metrics, full bug list, and GO / NO-GO decision.
+- [`../TEST_REPORT.md`](../TEST_REPORT.md) — Baseline Phases 0–8 QA report.
+- [`BUGS.md`](BUGS.md) — Complete defect log (`BUG-01`–`BUG-59`) with root causes, fixes, and statuses.
+- [`MANUAL_TEST_MATRIX.md`](MANUAL_TEST_MATRIX.md) — 122-row three-language (`en`/`hi`/`mr`) manual and automated matrix across all roles and journeys.
+- [`QA_RUN_LOG.md`](QA_RUN_LOG.md) — Full raw/trimmed chronological test outputs across Sections A–G.
+- [`route-inventory.md`](route-inventory.md) — Verified inventory of all 237 backend API endpoints and 65 frontend routes.
+- [`feature-inventory.md`](feature-inventory.md) — Feature flags (`FEATURE_*`), env vars, crons, workflows, and CLI scripts.
+- [`baseline-snapshot.md`](baseline-snapshot.md) — Pre-fix baseline flakiness, coverage, and bundle size snapshot.
+- [`screenshots/`](screenshots/) — Desktop & 360px mobile visual captures across `en`, `hi`, and `mr`.
