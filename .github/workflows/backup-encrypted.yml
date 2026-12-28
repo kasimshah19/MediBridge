@@ -1,0 +1,80 @@
+name: MediBridge Encrypted Backup & Restore Drill
+
+on:
+  schedule:
+    # Daily at 02:00 UTC (07:30 IST)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restore-drill:
+    name: Automated Encrypted Backup & Restore Drill (Test DB)
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install Backend Dependencies
+        run: npm --prefix backend ci
+
+      - name: Run Encrypted Backup & Restore Drill Test
+        run: npm --prefix backend test -- tests/integration/phaseC-backup-restore.int.test.js
+        env:
+          NODE_ENV: test
+          MONGODB_URI: mongodb://localhost:27017/medibridge_ci_restore_drill_test
+          JWT_SECRET: ci_test_jwt_secret_must_be_at_least_32_bytes_long!!
+          CRON_SECRET: ci_test_cron_secret_min_24_chars!!
+          QR_SIGNING_SECRET: ci_test_qr_signing_secret_min_32_bytes_long!!
+
+  scheduled-encrypted-backup:
+    name: Encrypted MongoDB Atlas Backup (AES-256-GCM)
+    runs-on: ubuntu-latest
+    # Runs only when repository secrets MONGODB_URI and BACKUP_PASSPHRASE are configured
+    if: ${{ secrets.MONGODB_URI != '' && secrets.BACKUP_PASSPHRASE != '' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install Backend Dependencies
+        run: npm --prefix backend ci
+
+      - name: Export & Encrypt Database Archive
+        run: npm --prefix backend run backup:encrypted -- --out /tmp/medibridge-backup.mbkp.enc
+        env:
+          NODE_ENV: test
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          JWT_SECRET: ci_placeholder_not_used_for_backup_export_32chars!!
+
+      - name: Upload Encrypted Backup Artifact (14-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: medibridge-encrypted-backup-${{ github.run_number }}
+          path: /tmp/medibridge-backup.mbkp.enc
+          retention-days: 14
+          if-no-files-found: error
