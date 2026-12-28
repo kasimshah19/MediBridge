@@ -192,6 +192,14 @@ export const updateAdminAppealEligibility = async (appealId, payload) => {
   return response.data;
 };
 
+/**
+ * Get Atlas M0 (512 MB) storage & TTL index visibility metrics.
+ */
+export const getAdminSystemStorage = async () => {
+  const response = await api.get('/admin/system/storage');
+  return response.data;
+};
+
 export default {
   getAdminOrganizations,
   getAdminOrganizationById,
@@ -217,5 +225,6 @@ export default {
   getAdminDonationById,
   getAdminVerificationAppeals,
   updateAdminAppealEligibility,
+  getAdminSystemStorage,
 };
 

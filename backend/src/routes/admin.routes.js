@@ -26,6 +26,7 @@ import {
   verifyAllCustodyChains,
   getAdminDonations,
   getAdminDonationById,
+  getSystemStorage,
 } from '../controllers/admin.controller.js';
 import { protect } from '../middleware/auth.middleware.js';
 import { authorizeRoles } from '../middleware/role.middleware.js';
@@ -388,5 +389,8 @@ router.get(
   validate(adminHelpStatsQuerySchema, 'query'),
   getHelpStats
 );
+
+// Phase C — Atlas M0 (512 MB) storage & TTL index visibility
+router.get('/system/storage', analyticsLimiter, getSystemStorage);
 
 export default router;

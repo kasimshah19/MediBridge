@@ -65,6 +65,17 @@
       "emptyDescription": "प्लॅटफॉर्मवरील घडामोडी येथे दिसतील.",
       "systemUser": "सिस्टम",
       "systemRole": "सिस्टम"
+    },
+    "storage": {
+      "title": "डेटाबेस साठवण क्षमता (Atlas M0)",
+      "subtitle": "इंडेक्स आणि GridFS फाइल्ससह 512 MB फ्री-टियर मर्यादा वापर",
+      "tierOk": "सुस्थितीत",
+      "tierWarning": "मर्यादेजवळ",
+      "tierCritical": "कोटा मर्यादेजवळ",
+      "usedOfQuota": "{{usedMb}} एमबी / {{quotaMb}} एमबी ({{percent}}%)",
+      "gridfsFiles": "GridFS मीडिया: {{count}} फाइल्स ({{mb}} MB)",
+      "indexesSize": "इंडेक्स: {{mb}} MB",
+      "ttlIndexesActive": "{{count}} TTL स्वयं-स्वच्छता इंडेक्स सक्रिय"
     }
   },
   "organizations": {

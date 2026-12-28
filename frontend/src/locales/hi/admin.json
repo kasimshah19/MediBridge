@@ -65,6 +65,17 @@
       "emptyDescription": "प्लेटफ़ॉर्म गतिविधि यहां दिखाई देगी।",
       "systemUser": "सिस्टम",
       "systemRole": "सिस्टम"
+    },
+    "storage": {
+      "title": "डेटाबेस संग्रहण क्षमता (Atlas M0)",
+      "subtitle": "इंडेक्स और GridFS फ़ाइलों सहित 512 MB फ़्री-टियर कोटा उपयोग",
+      "tierOk": "सामान्य",
+      "tierWarning": "सीमा के निकट",
+      "tierCritical": "कोटा सीमा के बहुत करीब",
+      "usedOfQuota": "{{usedMb}} एमबी / {{quotaMb}} एमबी ({{percent}}%)",
+      "gridfsFiles": "GridFS मीडिया: {{count}} फ़ाइलें ({{mb}} MB)",
+      "indexesSize": "इंडेक्स: {{mb}} MB",
+      "ttlIndexesActive": "{{count}} TTL स्वतः-सफ़ाई इंडेक्स सक्रिय"
     }
   },
   "organizations": {

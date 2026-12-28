@@ -2,12 +2,12 @@
 
 Generated from live route inspection of `backend/src/app.js`, `backend/src/routes/index.js`, `backend/src/routes/*.js`, `backend/src/middleware/featureFlag.middleware.js`, and `frontend/src/routes/AppRoutes.jsx`.
 
-- **Total Backend Route Registrations:** 237 (includes mounted aliases: `/api/verification` & `/api/verifications`, `/api/requirements` & `/api/requests`, `/api/abuse-reports` & `/api/safety-reports`, and non-production `/api/internal/test/*` fixtures)
+- **Total Backend Route Registrations:** 238 (includes mounted aliases: `/api/verification` & `/api/verifications`, `/api/requirements` & `/api/requests`, `/api/abuse-reports` & `/api/safety-reports`, `/api/admin/system/storage`, and non-production `/api/internal/test/*` fixtures)
 - **Total Frontend Routes:** 65
 
 ---
 
-## 1. Backend API Routes (237 endpoints)
+## 1. Backend API Routes (238 endpoints)
 
 | # | Method | Path | Allowed Roles / Auth | Rate Limiter | Feature Flag | Source File | Automated Coverage / Baseline Result |
 |---|---|---|---|---|---|---|---|
@@ -194,6 +194,7 @@ Generated from live route inspection of `backend/src/app.js`, `backend/src/route
 | 181 | `GET` | `/api/admin/anomalies` | admin | `globalLimiter + analyticsLimiter` | `FEATURE_ANOMALY_ALERTS` | `admin.routes.js` | **PASS** (BE:aiAssistPart11.test.js, BE:aiAssistPart7.test.js) |
 | 182 | `PATCH` | `/api/admin/anomalies/:id` | admin | `globalLimiter + riskActionLimiter` | `FEATURE_ANOMALY_ALERTS` | `admin.routes.js` | **PASS** (BE:aiAssistPart7.test.js) |
 | 183 | `GET` | `/api/admin/help/stats` | admin | `globalLimiter + analyticsLimiter` | `FEATURE_HELP_ASSISTANT` | `admin.routes.js` | **PASS** (BE:aiAssistPart10.test.js, BE:aiAssistPart11.test.js) |
+| 183a | `GET` | `/api/admin/system/storage` | admin | `globalLimiter + analyticsLimiter` | None | `admin.routes.js` | **PASS** (BE:integration/phaseC-storage-visibility.int.test.js) |
 | 184 | `GET` | `/api/notifications` | Any authenticated (self) | `globalLimiter` | None | `notification.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/security-probes.int.test.js, BE:part6-ratings-safety.test.js) |
 | 185 | `PATCH` | `/api/notifications/read-all` | Any authenticated (self) | `globalLimiter` | None | `notification.routes.js` | **PASS** (BE: `integration/routed-endpoints-coverage.int.test.js`) |
 | 186 | `DELETE` | `/api/notifications` | Any authenticated (self) | `globalLimiter` | None | `notification.routes.js` | **PASS** (BE:integration/donations-visibility-and-lists.int.test.js, BE:integration/security-probes.int.test.js, BE:part6-ratings-safety.test.js) |

@@ -65,6 +65,17 @@
       "emptyDescription": "Platform activity will appear here.",
       "systemUser": "System",
       "systemRole": "system"
+    },
+    "storage": {
+      "title": "Database storage capacity (Atlas M0)",
+      "subtitle": "512 MB free-tier quota utilization including indexes & GridFS files",
+      "tierOk": "Healthy",
+      "tierWarning": "Approaching limit",
+      "tierCritical": "Near quota limit",
+      "usedOfQuota": "{{usedMb}} MB / {{quotaMb}} MB ({{percent}}%)",
+      "gridfsFiles": "GridFS media: {{count}} files ({{mb}} MB)",
+      "indexesSize": "Indexes: {{mb}} MB",
+      "ttlIndexesActive": "{{count}} TTL auto-cleanup indexes active"
     }
   },
   "organizations": {

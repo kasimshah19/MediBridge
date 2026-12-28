@@ -18,6 +18,11 @@ How to run every automated test, accessibility audit, security check, performanc
   - Zero local external `mongod` service is required for default runs: backend Jest suites (`backend/tests/helpers/mongoTestDb.js`), E2E (`e2e/setup/startQaServers.mjs`), load tests (`backend/scripts/qaLoadAndExplain.mjs`), Lighthouse (`e2e/setup/runLighthouse.mjs`), and root `qa:consistency` / `qa:custody` (`backend/scripts/qaVerifyDb.mjs`) automatically spin up isolated ephemeral `MongoMemoryReplSet` / `MongoMemoryServer` instances with `"test"` database names (`medibridge_test`, `medibridge_e2e_test`, `medibridge_load_test`, `medibridge_perf_test`, `medibridge_qa_verify_test`).
   - Optional external test database: set `TEST_MONGODB_URI` / `E2E_MONGODB_URI` containing `"test"` or `"e2e"` in its database name. Safety guards refuse any URI that omits `"test"` / `"e2e"` so `backend/.env` production Atlas (`medibridge`) is never modified or wiped.
 - **Test Secrets:** Test runners inject isolated dummy secrets (`JWT_SECRET`, `CRON_SECRET`, `QR_SIGNING_SECRET`) automatically in memory. Never commit `.env` files or print production credentials.
+- **Encrypted Backups & Restore Drills (Phase C):**
+  - `npm --prefix backend run backup:encrypted -- --out <path.mbkp.enc>` exports all collections (including GridFS files/chunks & indexes) using gzip + AES-256-GCM + SHA-256 integrity (`BACKUP_PASSPHRASE` >= 12 chars required).
+  - `npm --prefix backend run restore:test -- --in <path.mbkp.enc> --uri <TEST_MONGODB_URI>` strictly refuses any target URI whose database name does not contain `"test"`.
+  - Scheduled daily workflow: [`.github/workflows/backup-encrypted.yml`](../../.github/workflows/backup-encrypted.yml).
+- **Optional Free Error Monitoring:** Set `SENTRY_DSN` (free Sentry tier) in deployment environment to enable PII-scrubbed 5xx server error reporting; remains completely disabled when unset.
 
 ---
 

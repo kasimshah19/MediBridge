@@ -29,6 +29,7 @@ import {
   sendAccountStatusChangedEmail,
 } from '../services/email.service.js';
 import { sanitizeCsvCell } from '../services/report.service.js';
+import { getAtlasStorageUsage } from '../services/systemStorage.service.js';
 import recordAuditLog from '../services/audit.service.js';
 import env from '../config/env.js';
 import {
@@ -1547,6 +1548,17 @@ export const getAdminDonationById = asyncHandler(async (req, res, next) => {
   );
 });
 
+/**
+ * Get Atlas M0 (512 MiB) database & GridFS storage usage visibility for admins.
+ * @route GET /api/admin/system/storage
+ */
+export const getSystemStorage = asyncHandler(async (req, res) => {
+  const storage = await getAtlasStorageUsage();
+  res
+    .status(200)
+    .json(new ApiResponse(200, storage, 'Atlas storage usage summary retrieved.'));
+});
+
 export default {
   getOrganizations,
   getOrganizationById,
@@ -1574,5 +1586,6 @@ export default {
   verifyAllCustodyChains,
   getAdminDonations,
   getAdminDonationById,
+  getSystemStorage,
 };
 
