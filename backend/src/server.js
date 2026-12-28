@@ -1,4 +1,5 @@
 import env from './config/env.js';
+import { initErrorMonitoring, captureExceptionSafe } from './config/monitoring.js';
 import connectDB from './config/db.js';
 import syncDatabaseCollections from './config/syncDatabase.js';
 import { initExpiryJob, runStartupCatchupIfRequired } from './jobs/expiry.job.js';
@@ -17,6 +18,8 @@ const PORT = env.PORT;
  * 3. Start listening on the designated PORT
  */
 const startServer = async () => {
+  initErrorMonitoring();
+
   // Connect to MongoDB
   const conn = await connectDB();
 
@@ -38,6 +41,7 @@ const startServer = async () => {
   // Handle unhandled promise rejections
   process.on('unhandledRejection', (err) => {
     console.error('❌ Unhandled Rejection:', err.message);
+    captureExceptionSafe(err, { statusCode: 500, route: 'process.unhandledRejection' });
     server.close(() => {
       process.exit(1);
     });

@@ -129,6 +129,10 @@ const envSchema = z.object({
   NOTIFICATION_RETENTION_DAYS: z.string().default('90').transform(Number),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 
+  // Optional free error monitoring (strictly disabled unless SENTRY_DSN is set)
+  SENTRY_DSN: z.string().trim().optional().default(''),
+  SENTRY_RELEASE: z.string().trim().optional().default(''),
+
   // Future optional Gemini OCR (NOT USED YET, reserved for a future optional feature)
   OCR_GEMINI_ENABLED: z
     .string()
