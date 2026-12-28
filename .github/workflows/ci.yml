@@ -66,6 +66,9 @@ jobs:
       - name: Install Frontend Dependencies
         run: npm --prefix frontend ci
 
+      - name: Install Sharp Dependency (Backend Lockfile) for Node OCR Tests
+        run: npm --prefix backend ci
+
       - name: Run Frontend Unit & Component Tests
         run: npm --prefix frontend test
 

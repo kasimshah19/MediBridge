@@ -13,7 +13,12 @@ import {
 } from '../utils/ocr/preprocess';
 
 const require = createRequire(import.meta.url);
-const sharp = require('../../../backend/node_modules/sharp');
+let sharp;
+try {
+  sharp = require('sharp');
+} catch {
+  sharp = require('../../../backend/node_modules/sharp');
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ocrAssetsDir = path.resolve(__dirname, '../../public/ocr');
