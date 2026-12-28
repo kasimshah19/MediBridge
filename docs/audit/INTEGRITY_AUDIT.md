@@ -98,3 +98,11 @@
 | **Security & Integrity Proof Audits** | Critical action proofs tied tightly to state transitions (`ORG_VERIFIED`, `USER_SUSPENDED`/`USER_BLOCKED`, `RATING_HIDDEN`) | **Inside transaction (preferred where cheap) or paired atomically; non-blocking auxiliary audits post-commit** |
 | **Durable External / Cross-Boundary Side Effects (Outbox Pattern)** | Critical in-app notifications (`notify`), email dispatches (`sendOrgVerifiedEmail`, `sendAccountStatusChangedEmail`), Web Push triggers that must not silently disappear on crash | **Enqueue `OutboxEvent` INSIDE the transaction -> attempt immediate best-effort flush AFTER commit -> retry pending items in `runHourlyMaintenanceJob` with TTL cleanup** |
 | **Ephemeral / Cache / Advisory** | `assessAndSaveDonationRisk`, analytics cache invalidation, `orgStats` refresh | **Post-commit best-effort** |
+
+---
+
+## 5. Step 2 Post-Fix Guarantees (`633def4`)
+
+- **Monotonic Sequential Counters ([`generateId.js`](../../backend/src/utils/generateId.js)):** `generateSequentialId()` increments `Counter` atomically via `$inc` + `upsert: true` outside roll-backable multi-document transaction sessions. Aborted transactions therefore leave benign numbering gaps rather than rolling back and risking code reuse or cross-transaction `Counter` lock contention.
+- **Verification Append-Only Safety ([`verification.service.js`](../../backend/src/services/verification.service.js), [`consistencyCheck.js`](../../backend/scripts/consistencyCheck.js)):** Inside ACID transactions, `Medicine`, `Verification`, `CustodyEvent`, and `Donation` commit/roll back atomically; in standalone compensation mode, conditional `Medicine` lock runs first, `Donation` status updates next, and append-only `Verification` is written last (never deleted), backed by idempotent `qa:consistency` (`--repair`).
+- **Outbox Delivery & Cleanup ([`OutboxEvent.js`](../../backend/src/models/OutboxEvent.js), [`hourly.service.js`](../../backend/src/services/hourly.service.js)):** `outbox` stores `{ type, template, payload (zero PII), dedupKey (unique), status: pending|processing|done|failed, attempts, nextAttemptAt, completedAt }` with a partial 14-day TTL index after completion, retried idempotently by `runHourlyMaintenanceJob`.
