@@ -260,7 +260,8 @@ export async function createRating({ user, payload, req = null, now = new Date()
           await recomputeOrganizationRatingSummary(targetOrganizationId, { session });
           if (targetUserId) {
             queuedOutbox = await enqueueOutboxEvent({
-              eventType: 'notify',
+              type: 'notify',
+              dedupKey: `rating:received:${created._id}:${targetUserId}`,
               payload: {
                 recipientId: targetUserId,
                 options: {

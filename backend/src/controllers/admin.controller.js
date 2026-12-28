@@ -226,7 +226,8 @@ export const reviewOrganization = asyncHandler(async (req, res, next) => {
         });
 
         const nEvt = await enqueueOutboxEvent({
-          eventType: 'notify',
+          type: 'notify',
+          dedupKey: `org_review:verified:notify:${orgDoc._id}:${ownerDoc._id}`,
           payload: {
             recipientId: ownerDoc._id,
             options: {
@@ -241,13 +242,12 @@ export const reviewOrganization = asyncHandler(async (req, res, next) => {
           session,
         });
         const eEvt = await enqueueOutboxEvent({
-          eventType: 'email',
+          type: 'email',
           template: 'org_verified',
+          dedupKey: `org_review:verified:email:${orgDoc._id}:${ownerDoc._id}`,
           payload: {
-            to: ownerDoc.email,
-            name: ownerDoc.name,
+            userId: ownerDoc._id,
             orgName: orgDoc.name,
-            lang: ownerDoc.preferredLanguage || 'en',
           },
           session,
         });
@@ -272,7 +272,8 @@ export const reviewOrganization = asyncHandler(async (req, res, next) => {
         });
 
         const nEvt = await enqueueOutboxEvent({
-          eventType: 'notify',
+          type: 'notify',
+          dedupKey: `org_review:rejected:notify:${orgDoc._id}:${ownerDoc._id}:${reviewedAt.getTime()}`,
           payload: {
             recipientId: ownerDoc._id,
             options: {
@@ -287,14 +288,13 @@ export const reviewOrganization = asyncHandler(async (req, res, next) => {
           session,
         });
         const eEvt = await enqueueOutboxEvent({
-          eventType: 'email',
+          type: 'email',
           template: 'org_rejected',
+          dedupKey: `org_review:rejected:email:${orgDoc._id}:${ownerDoc._id}:${reviewedAt.getTime()}`,
           payload: {
-            to: ownerDoc.email,
-            name: ownerDoc.name,
+            userId: ownerDoc._id,
             orgName: orgDoc.name,
             note,
-            lang: ownerDoc.preferredLanguage || 'en',
           },
           session,
         });
@@ -1240,7 +1240,8 @@ export const updateUserStatus = asyncHandler(async (req, res, next) => {
       });
 
       const nEvt = await enqueueOutboxEvent({
-        eventType: 'notify',
+        type: 'notify',
+        dedupKey: `user_status:${action}:notify:${userDoc._id}:v${userDoc.tokenVersion || 0}`,
         payload: {
           recipientId: userDoc._id,
           options: {
@@ -1257,14 +1258,13 @@ export const updateUserStatus = asyncHandler(async (req, res, next) => {
 
       if (userDoc.email) {
         const eEvt = await enqueueOutboxEvent({
-          eventType: 'email',
+          type: 'email',
           template: 'account_status_changed',
+          dedupKey: `user_status:${action}:email:${userDoc._id}:v${userDoc.tokenVersion || 0}`,
           payload: {
-            to: userDoc.email,
-            name: userDoc.name,
+            userId: userDoc._id,
             action,
             reason,
-            lang: userDoc.preferredLanguage || 'en',
           },
           session,
         });

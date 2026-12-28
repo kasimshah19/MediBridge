@@ -841,7 +841,8 @@ export const runExpiryCheck = async ({
               }
 
               trOutbox = await enqueueOutboxEvent({
-                eventType: 'notify',
+                type: 'notify',
+                dedupKey: `expiry:stale_transfer:${txTr._id}`,
                 payload: {
                   recipientId: txTr.donorId,
                   options: {

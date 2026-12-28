@@ -28,6 +28,7 @@ import { recordEvent } from './custody.service.js';
 import { assessAndSaveDonationRisk } from './risk.service.js';
 import { stripRiskAndHashFields } from '../utils/phash.js';
 import { withTransaction } from '../utils/withTransaction.js';
+import { maybeInjectFailure } from '../utils/testFailureHook.js';
 import {
   sendVerificationDecisionEmail,
   sendVerificationMoreInfoEmail,
@@ -594,12 +595,27 @@ export const verifyMedicine = async ({
       );
     }
 
-    let verDoc;
+    await maybeInjectFailure('verification.decision.after_medicine_update', {
+      medicineId: medicine._id,
+      session: Boolean(session),
+    });
+
+    const appendVerificationDoc = async () => {
+      if (session) {
+        const createdArr = await Verification.create([verificationPayload], { session });
+        return createdArr[0];
+      }
+      return Verification.create(verificationPayload);
+    };
+
+    let verDoc = null;
     if (session) {
-      const createdArr = await Verification.create([verificationPayload], { session });
-      verDoc = createdArr[0];
-    } else {
-      verDoc = await Verification.create(verificationPayload);
+      // Inside ACID transaction: Verification insert rolls back atomically on any downstream failure
+      verDoc = await appendVerificationDoc();
+      await maybeInjectFailure('verification.decision.after_verification_insert', {
+        medicineId: medicine._id,
+        verificationId: verDoc._id,
+      });
     }
 
     // 7b. Record Custody Events atomically with the verification decision
@@ -685,10 +701,24 @@ export const verifyMedicine = async ({
       };
     }
 
+    await maybeInjectFailure('verification.decision.before_donation_save', {
+      donationId: donation._id,
+      session: Boolean(session),
+    });
+
     if (session) {
       await donDoc.save({ session });
     } else {
       await donDoc.save();
+    }
+
+    if (!session) {
+      // Compensation mode: conditional medicine update first, Donation rollup saved, append-only Verification LAST (never deleted)
+      verDoc = await appendVerificationDoc();
+      await maybeInjectFailure('verification.decision.after_verification_insert', {
+        medicineId: medicine._id,
+        verificationId: verDoc._id,
+      });
     }
 
     return {

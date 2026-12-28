@@ -44,6 +44,7 @@ import {
 import { sanitizePublicOrganizationSummary } from '../services/rating.service.js';
 import { stripRiskAndHashFields } from '../utils/phash.js';
 import { withTransaction, createDoc } from '../utils/withTransaction.js';
+import { maybeInjectFailure } from '../utils/testFailureHook.js';
 import { checkDonorDuplicates } from '../services/duplicateWarning.service.js';
 import {
   getMergedAliasMap,
@@ -1231,7 +1232,16 @@ export const submitDonation = async (req, res, next) => {
             },
             session,
           });
+
+          await maybeInjectFailure('donation.submit.after_custody_insert', {
+            donationId: txDonation._id,
+            medicineId: med._id,
+          });
         }
+
+        await maybeInjectFailure('donation.submit.after_medicines_update', {
+          donationId: txDonation._id,
+        });
 
         if (passed === 0) {
           txDonation.status = DONATION_STATUS.SCREENING_REJECTED;

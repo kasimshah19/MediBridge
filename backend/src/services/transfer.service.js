@@ -44,6 +44,7 @@ import {
   cancelPickupForTransfer,
 } from './pickup.service.js';
 import { withTransaction } from '../utils/withTransaction.js';
+import { maybeInjectFailure } from '../utils/testFailureHook.js';
 
 /**
  * Creates a Transfer document when a Claim is accepted.
@@ -1194,6 +1195,11 @@ export const receiveTransferItems = async ({
             now,
             session,
           });
+
+          await maybeInjectFailure('transfer.receive.after_lot_create', {
+            transferId: consumedLock._id,
+            medicineId: med._id,
+          });
         } else if (decision === RECEIPT_DECISION.REJECTED) {
           const { reasonCode, note } = plan;
           transferItem.status = TRANSFER_ITEM_STATUS.REJECTED;
@@ -1287,6 +1293,10 @@ export const receiveTransferItems = async ({
         });
         await donation.save({ session });
       }
+
+      await maybeInjectFailure('transfer.receive.after_claim_update', {
+        transferId: consumedLock._id,
+      });
 
       return { savedTransfer: consumedLock, receivedCount: receivedItems.length };
     },

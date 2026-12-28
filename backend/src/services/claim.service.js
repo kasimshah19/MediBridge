@@ -32,6 +32,7 @@ import { recordEvent } from './custody.service.js';
 import { createTransferForClaim, cancelTransferForClaim } from './transfer.service.js';
 import { withTransaction } from '../utils/withTransaction.js';
 import { enqueueOutboxEvent, flushOutboxBestEffort } from './outbox.service.js';
+import { maybeInjectFailure } from '../utils/testFailureHook.js';
 
 /**
  * Finds the best matching OPEN requirement for a set of claimed medicines using
@@ -435,6 +436,12 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
         }
 
         reservedMeds.push(medId);
+        if (reservedMeds.length === 1) {
+          await maybeInjectFailure('claim.accept.after_first_reservation', {
+            claimId: claim._id,
+            reservedCount: reservedMeds.length,
+          });
+        }
       }
 
       const accClaim = await Claim.findOneAndUpdate(
@@ -547,12 +554,17 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
       }
 
       const createdTransfer = await createTransferForClaim(accClaim, session);
+      await maybeInjectFailure('claim.accept.after_transfer_create', {
+        claimId: accClaim._id,
+        transferId: createdTransfer._id,
+      });
 
       const acceptTargetId = user._id.equals(accClaim.donorId)
         ? accClaim.initiatedByUserId
         : accClaim.donorId;
       const acceptedOutbox = await enqueueOutboxEvent({
-        eventType: 'notify',
+        type: 'notify',
+        dedupKey: `claim:accepted:notify:${accClaim._id}:${acceptTargetId}`,
         payload: {
           recipientId: acceptTargetId,
           options: {

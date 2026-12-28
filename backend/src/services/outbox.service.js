@@ -1,5 +1,7 @@
+import crypto from 'crypto';
 import mongoose from 'mongoose';
 import OutboxEvent from '../models/OutboxEvent.js';
+import User from '../models/User.js';
 import { notify } from './notification.service.js';
 import {
   sendOrgVerifiedEmail,
@@ -13,14 +15,31 @@ const EMAIL_HANDLERS = {
   account_status_changed: sendAccountStatusChangedEmail,
 };
 
+function sanitizeNoPiiPayload(input) {
+  if (!input || typeof input !== 'object') return input;
+  const copy = Array.isArray(input) ? [...input] : { ...input };
+  if (!Array.isArray(copy)) {
+    delete copy.to;
+    delete copy.email;
+    delete copy.phone;
+    delete copy.contactPhone;
+    delete copy.address;
+    delete copy.pickupAddress;
+    delete copy.password;
+  }
+  return copy;
+}
+
 /**
- * Enqueues a side-effect delivery inside an active transaction session (or standalone fallback).
- * Returns the created OutboxEvent document (or null if DB is disconnected in unit tests).
+ * Enqueues a zero-PII side-effect delivery inside an active transaction session
+ * with a unique dedupKey for idempotency.
  */
 export async function enqueueOutboxEvent({
-  eventType,
+  type,
+  eventType, // backward-compatible alias for type
   template = null,
   payload,
+  dedupKey = null,
   maxAttempts = 5,
   session = null,
 } = {}) {
@@ -28,27 +47,47 @@ export async function enqueueOutboxEvent({
     return null;
   }
 
+  const resolvedType = type || eventType;
+  const cleanPayload = sanitizeNoPiiPayload(payload || {});
+  const resolvedDedupKey =
+    dedupKey ||
+    `${resolvedType}:${template || 'none'}:${crypto
+      .createHash('sha256')
+      .update(JSON.stringify(cleanPayload))
+      .digest('hex')
+      .slice(0, 24)}:${Date.now()}:${crypto.randomBytes(4).toString('hex')}`;
+
   const doc = {
-    eventType,
+    type: resolvedType,
     template,
-    payload,
+    payload: cleanPayload,
+    dedupKey: resolvedDedupKey,
     status: 'pending',
     attempts: 0,
     maxAttempts,
     nextAttemptAt: new Date(),
   };
 
-  if (session) {
-    const arr = await OutboxEvent.create([doc], { session });
-    return arr[0];
+  try {
+    if (session) {
+      const arr = await OutboxEvent.create([doc], { session });
+      return arr[0];
+    }
+    return await OutboxEvent.create(doc);
+  } catch (err) {
+    if (err?.code === 11000) {
+      const existingQuery = OutboxEvent.findOne({ dedupKey: resolvedDedupKey });
+      if (session) existingQuery.session(session);
+      return await existingQuery;
+    }
+    throw err;
   }
-  return OutboxEvent.create(doc);
 }
 
 async function dispatchSingleOutboxEvent(evt) {
   if (!evt) return;
 
-  if (evt.eventType === 'notify') {
+  if (evt.type === 'notify') {
     const { recipientId, options } = evt.payload || {};
     if (!recipientId || !options) {
       throw new Error('Invalid notify outbox payload: recipientId and options are required.');
@@ -57,16 +96,31 @@ async function dispatchSingleOutboxEvent(evt) {
     return;
   }
 
-  if (evt.eventType === 'email') {
+  if (evt.type === 'email') {
     const handler = EMAIL_HANDLERS[evt.template];
     if (!handler) {
       throw new Error(`Unknown email outbox template: ${evt.template}`);
     }
-    await handler(evt.payload || {});
+    const payload = evt.payload || {};
+    // Resolve user email/name dynamically at dispatch time so zero PII sits in outbox
+    if (payload.userId) {
+      const recipient = await User.findById(payload.userId)
+        .select('email name preferredLanguage')
+        .lean();
+      if (!recipient?.email) return;
+      await handler({
+        ...payload,
+        to: recipient.email,
+        name: recipient.name,
+        lang: recipient.preferredLanguage || payload.lang || 'en',
+      });
+      return;
+    }
+    await handler(payload);
     return;
   }
 
-  throw new Error(`Unsupported outbox eventType: ${evt.eventType}`);
+  throw new Error(`Unsupported outbox type: ${evt.type}`);
 }
 
 async function claimAndDispatchEvent(eventDoc, now = new Date()) {
@@ -88,17 +142,18 @@ async function claimAndDispatchEvent(eventDoc, now = new Date()) {
 
   try {
     await dispatchSingleOutboxEvent(claimed);
+    const doneAt = new Date();
     await OutboxEvent.updateOne(
       { _id: claimed._id },
       {
         $set: {
-          status: 'sent',
-          processedAt: new Date(),
+          status: 'done',
+          completedAt: doneAt,
           lastError: null,
         },
       }
     );
-    return { sent: true };
+    return { sent: true, done: true };
   } catch (err) {
     const exhausted = claimed.attempts >= (claimed.maxAttempts || 5);
     const delayMs = Math.min(6 * 60 * 60 * 1000, 30 * 1000 * 2 ** Math.max(0, claimed.attempts - 1));

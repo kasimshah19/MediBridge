@@ -1,10 +1,10 @@
 import mongoose from 'mongoose';
 
-const DEFAULT_OUTBOX_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const FOURTEEN_DAYS_SECONDS = 14 * 24 * 60 * 60;
 
-const outboxEventSchema = new mongoose.Schema(
+const outboxSchema = new mongoose.Schema(
   {
-    eventType: {
+    type: {
       type: String,
       enum: ['notify', 'email'],
       required: true,
@@ -13,13 +13,19 @@ const outboxEventSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    // Strict no-PII payload (reference IDs, codes, non-PII params only)
     payload: {
       type: mongoose.Schema.Types.Mixed,
       required: true,
     },
+    dedupKey: {
+      type: String,
+      required: true,
+      trim: true,
+    },
     status: {
       type: String,
-      enum: ['pending', 'processing', 'sent', 'failed'],
+      enum: ['pending', 'processing', 'done', 'failed'],
       default: 'pending',
       required: true,
     },
@@ -35,7 +41,7 @@ const outboxEventSchema = new mongoose.Schema(
       type: Date,
       default: () => new Date(),
     },
-    processedAt: {
+    completedAt: {
       type: Date,
       default: null,
     },
@@ -43,19 +49,24 @@ const outboxEventSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
-    expiresAt: {
-      type: Date,
-      required: true,
-      default: () => new Date(Date.now() + DEFAULT_OUTBOX_TTL_MS),
-    },
   },
-  { timestamps: true }
+  {
+    collection: 'outbox',
+    timestamps: true,
+  }
 );
 
-outboxEventSchema.index({ status: 1, nextAttemptAt: 1 });
-outboxEventSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+outboxSchema.index({ dedupKey: 1 }, { unique: true });
+outboxSchema.index({ status: 1, nextAttemptAt: 1 });
+outboxSchema.index(
+  { completedAt: 1 },
+  {
+    expireAfterSeconds: FOURTEEN_DAYS_SECONDS,
+    partialFilterExpression: { status: 'done' },
+  }
+);
 
 const OutboxEvent =
-  mongoose.models.OutboxEvent || mongoose.model('OutboxEvent', outboxEventSchema);
+  mongoose.models.OutboxEvent || mongoose.model('OutboxEvent', outboxSchema);
 
 export default OutboxEvent;

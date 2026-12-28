@@ -32,6 +32,7 @@ export async function runConsistencyCheck({
   staleOrgStatsHours = 48,
   checkLocalUploads = process.env.STORAGE_DRIVER === 'local',
   uploadsBaseDir = path.resolve(__dirname, '../uploads'),
+  repair = false,
 } = {}) {
   const targetUri = uri || process.env.TEST_MONGODB_URI || process.env.MONGODB_URI;
   if (!targetUri) {
@@ -161,11 +162,18 @@ export async function runConsistencyCheck({
         don.status === expected ||
         (don.status === 'submitted' && expected === 'under_verification');
       if (!acceptable) {
-        anomalies.push({
-          rule: 'DONATION_STATUS_MISMATCH',
-          entity: `Donation:${don.donationCode || don._id}`,
-          detail: `Donation.status=${don.status} mismatches derived item status=${expected}.`,
-        });
+        if (repair) {
+          await Donation.updateOne(
+            { _id: don._id },
+            { $set: { status: expected } }
+          );
+        } else {
+          anomalies.push({
+            rule: 'DONATION_STATUS_MISMATCH',
+            entity: `Donation:${don.donationCode || don._id}`,
+            detail: `Donation.status=${don.status} mismatches derived item status=${expected}.`,
+          });
+        }
       }
     }
 
@@ -530,7 +538,7 @@ export async function runConsistencyCheck({
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
-  runConsistencyCheck()
+  runConsistencyCheck({ repair: process.argv.includes('--repair') })
     .then((report) => {
       console.log('=== MediBridge DB Consistency Report ===');
       console.log(JSON.stringify(report, null, 2));

@@ -116,15 +116,19 @@ describe('Phase C Audit Hardening: Topology Probe, Retries, Outbox & Multi-Doc F
     expect(await AuditLog.countDocuments({ userId: donor._id })).toBe(1);
   });
 
-  it('has TTL expireAfterSeconds: 0 on OutboxEvent and delivers failed immediate flushes via hourly maintenance', async () => {
+  it('has dedupKey unique index and 14d TTL index after completion on OutboxEvent, delivering pending rows via hourly maintenance', async () => {
     const indexes = await OutboxEvent.collection.indexes();
-    const ttlIdx = indexes.find((idx) => idx.key?.expiresAt === 1);
+    const ttlIdx = indexes.find((idx) => idx.key?.completedAt === 1);
+    const dedupIdx = indexes.find((idx) => idx.key?.dedupKey === 1);
     expect(ttlIdx).toBeDefined();
-    expect(ttlIdx.expireAfterSeconds).toBe(0);
+    expect(ttlIdx.expireAfterSeconds).toBe(14 * 24 * 60 * 60);
+    expect(dedupIdx).toBeDefined();
+    expect(dedupIdx.unique).toBe(true);
 
     const { user: recipient } = await makeUser({ role: 'donor' });
     const evt = await outboxService.enqueueOutboxEvent({
-      eventType: 'notify',
+      type: 'notify',
+      dedupKey: 'outbox-recovery-unique-001',
       payload: {
         recipientId: recipient._id,
         options: {
@@ -136,6 +140,17 @@ describe('Phase C Audit Hardening: Topology Probe, Retries, Outbox & Multi-Doc F
     });
     expect(evt.status).toBe('pending');
 
+    // Duplicate dedupKey returns existing record cleanly
+    const dup = await outboxService.enqueueOutboxEvent({
+      type: 'notify',
+      dedupKey: 'outbox-recovery-unique-001',
+      payload: {
+        recipientId: recipient._id,
+        options: { type: 'system', title: 'Duplicate' },
+      },
+    });
+    expect(String(dup._id)).toBe(String(evt._id));
+
     const jobResult = await hourlyService.runHourlyMaintenanceJob({
       now: new Date(),
       dryRun: false,
@@ -144,8 +159,8 @@ describe('Phase C Audit Hardening: Topology Probe, Retries, Outbox & Multi-Doc F
     expect(jobResult.stats.outbox.sent).toBeGreaterThanOrEqual(1);
 
     const updated = await OutboxEvent.findById(evt._id);
-    expect(updated.status).toBe('sent');
-    expect(updated.processedAt).toBeInstanceOf(Date);
+    expect(updated.status).toBe('done');
+    expect(updated.completedAt).toBeInstanceOf(Date);
   });
 
   it('rolls back reviewOrganization completely across Organization, User, AuditLog & Outbox on failure', async () => {
