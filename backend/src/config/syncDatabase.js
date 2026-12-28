@@ -23,6 +23,7 @@ import DisposalRecord from '../models/DisposalRecord.js';
 import NameAlias from '../models/NameAlias.js';
 import OrgStats from '../models/OrgStats.js';
 import AnomalyAlert from '../models/AnomalyAlert.js';
+import IdempotencyRecord from '../models/IdempotencyRecord.js';
 
 const models = [
   User,
@@ -50,6 +51,7 @@ const models = [
   NameAlias,
   OrgStats,
   AnomalyAlert,
+  IdempotencyRecord,
 ];
 
 /**

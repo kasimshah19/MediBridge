@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { protect } from '../middleware/auth.middleware.js';
 import { requireFeature } from '../middleware/featureFlag.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
+import { idempotentPost } from '../middleware/idempotency.middleware.js';
 import {
   confirmSlotSchema,
   declineSlotsSchema,
@@ -29,10 +30,10 @@ router.get('/my', validate(myPickupsQuerySchema, 'query'), getMyPickups);
 
 router.get('/:transferId/calendar.ics', downloadPickupIcs);
 router.get('/:transferId', getPickupDetail);
-router.post('/:transferId/propose', validate(proposeSlotsSchema), proposeSlots);
-router.post('/:transferId/confirm', validate(confirmSlotSchema), confirmSlot);
-router.post('/:transferId/decline', validate(declineSlotsSchema), declineProposals);
-router.post('/:transferId/reschedule', validate(reschedulePickupSchema), rescheduleSlot);
-router.post('/:transferId/no-show', validate(reportNoShowSchema), reportNoShow);
+router.post('/:transferId/propose', idempotentPost(), validate(proposeSlotsSchema), proposeSlots);
+router.post('/:transferId/confirm', idempotentPost(), validate(confirmSlotSchema), confirmSlot);
+router.post('/:transferId/decline', idempotentPost(), validate(declineSlotsSchema), declineProposals);
+router.post('/:transferId/reschedule', idempotentPost(), validate(reschedulePickupSchema), rescheduleSlot);
+router.post('/:transferId/no-show', idempotentPost(), validate(reportNoShowSchema), reportNoShow);
 
 export default router;

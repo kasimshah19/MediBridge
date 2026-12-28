@@ -6,6 +6,7 @@ import { authorizeRoles } from '../middleware/role.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { uploadPhotoMiddleware } from '../middleware/upload.middleware.js';
 import { requireFeature } from '../middleware/featureFlag.middleware.js';
+import { idempotentPost } from '../middleware/idempotency.middleware.js';
 import { duplicateCheckLimiter, appealLimiter } from '../config/rateLimits.js';
 import {
   createDraftDonation,
@@ -105,7 +106,7 @@ router.get(
 router.use(protect, authorizeRoles(ROLES.DONOR));
 
 // Draft operations
-router.post('/', validate(createDonationSchema), createDraftDonation);
+router.post('/', idempotentPost(), validate(createDonationSchema), createDraftDonation);
 router.patch('/:id', validate(updateDonationSchema), updateDraftDonation);
 router.delete('/:id', deleteDraftDonation);
 
@@ -119,12 +120,13 @@ router.post(
 router.delete('/:id/items/:itemId/photos/:photoId', deleteItemPhoto);
 
 // Submission & cancellation
-router.post('/:id/submit', submitLimiter, submitDonation);
-router.post('/:id/cancel', validate(cancelDonationSchema), cancelDonation);
+router.post('/:id/submit', idempotentPost(), submitLimiter, submitDonation);
+router.post('/:id/cancel', idempotentPost(), validate(cancelDonationSchema), cancelDonation);
 
 // Clarification response for more_info_required items
 router.post(
   '/:id/items/:itemId/respond',
+  idempotentPost(),
   validate(donorRespondSchema),
   respondToMoreInfo
 );
@@ -132,6 +134,7 @@ router.post(
 // Appeal request for eligible pharmacist-rejected items (does not change medicine status)
 router.post(
   '/:id/items/:itemId/appeal',
+  idempotentPost(),
   appealLimiter,
   validate(submitAppealSchema),
   submitItemAppeal

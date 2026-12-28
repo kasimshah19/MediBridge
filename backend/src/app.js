@@ -82,7 +82,9 @@ app.use(
       'X-Cron-Secret',
       'X-Push-Endpoint-Hash',
       'X-Push-Endpoint',
+      'Idempotency-Key',
     ],
+    exposedHeaders: ['X-Idempotency-Replayed', 'X-Request-Id'],
   })
 );
 

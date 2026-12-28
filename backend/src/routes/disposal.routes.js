@@ -3,6 +3,7 @@ import { protect } from '../middleware/auth.middleware.js';
 import { authorizeRoles } from '../middleware/role.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { requireFeature } from '../middleware/featureFlag.middleware.js';
+import { idempotentPost } from '../middleware/idempotency.middleware.js';
 import { ROLES } from '../config/constants.js';
 import {
   createDisposalRecordSchema,
@@ -29,6 +30,7 @@ router.get(
 router.post(
   '/records',
   authorizeRoles(ROLES.DONOR),
+  idempotentPost(),
   validate(createDisposalRecordSchema),
   postDisposalRecord
 );

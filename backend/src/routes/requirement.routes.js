@@ -3,6 +3,7 @@ import { authenticate } from '../middleware/auth.middleware.js';
 import { requireVerifiedNgo } from '../middleware/role.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { requireFeature } from '../middleware/featureFlag.middleware.js';
+import { idempotentPost } from '../middleware/idempotency.middleware.js';
 import { medicineSuggestLimiter } from '../config/rateLimits.js';
 import { medicineSuggestQuerySchema } from '../validators/medicine.validator.js';
 import {
@@ -36,6 +37,7 @@ router.post(
   '/',
   authenticate,
   requireVerifiedNgo,
+  idempotentPost(),
   validate(createRequirementSchema, 'body'),
   createRequirement
 );

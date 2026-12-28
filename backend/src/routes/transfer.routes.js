@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
+import { idempotentPost } from '../middleware/idempotency.middleware.js';
 import { myTransfersQuerySchema } from '../validators/listQuery.validator.js';
 import {
   tokenLimiter,
@@ -25,7 +26,7 @@ router.use(authenticate);
 router.get('/my', validate(myTransfersQuerySchema, 'query'), getMyTransfers);
 
 // NGO token lookup & verification (strict rate limit)
-router.post('/handover/lookup', lookupLimiter, lookupHandoverController);
+router.post('/handover/lookup', idempotentPost(), lookupLimiter, lookupHandoverController);
 
 // NGO releases / cancels an active scan hold
 router.post('/handover/release', releaseHandoverController);
@@ -34,10 +35,10 @@ router.post('/handover/release', releaseHandoverController);
 router.get('/:id', transferPollLimiter, getTransferById);
 
 // Donor generates 15-min ephemeral handover token (strict rate limit)
-router.post('/:id/handover-token', tokenLimiter, generateHandoverTokenController);
+router.post('/:id/handover-token', idempotentPost(), tokenLimiter, generateHandoverTokenController);
 
 // NGO marks items received / rejected
-router.post('/:id/receive', receiveTransferItemsController);
+router.post('/:id/receive', idempotentPost(), receiveTransferItemsController);
 
 // Download PDF receipt
 router.get('/:id/receipt.pdf', downloadReceiptPdfController);
