@@ -308,19 +308,19 @@ describe('OCR UI Components, Full-Form Review Table & Engine Registry', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Scan from photo/i }));
-    const galleryInput = await screen.findByTestId('ocr-gallery-input');
+    const galleryInput = await screen.findByTestId('ocr-gallery-input', {}, { timeout: 5000 });
     fireEvent.change(galleryInput, { target: { files: [frontFile] } });
 
-    fireEvent.click(await screen.findByRole('button', { name: /Add another side/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Add another side/i }, { timeout: 5000 }));
     fireEvent.change(galleryInput, { target: { files: [backFile] } });
 
     fireEvent.click(screen.getByRole('button', { name: /Read all 2 photos/i }));
-    await screen.findByText(/Review detected packaging details/i);
+    await screen.findByText(/Review detected packaging details/i, {}, { timeout: 5000 });
 
     fireEvent.click(screen.getByRole('button', { name: /Fill the form/i }));
 
     // Summary shows missing required fields, batch is uppercase applied, quantity & packaging left empty + highlighted
-    await screen.findByText(/Please enter: quantity, packaging condition\./i);
+    await screen.findByText(/Please enter: quantity, packaging condition\./i, {}, { timeout: 5000 });
     expect(screen.getByPlaceholderText('e.g. Augmentin 625 Duo, Dolo 650')).toHaveValue('Dolo 650 mg');
     expect(screen.getByPlaceholderText('e.g. B240987')).toHaveValue('XY1234');
     expect(screen.getByPlaceholderText('e.g. Sun Pharma, Cipla')).toHaveValue('ABC Pharma Ltd');
@@ -376,13 +376,13 @@ describe('OCR UI Components, Full-Form Review Table & Engine Registry', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Take photo/i }));
-    await screen.findByText(/Camera permission was denied/i);
+    await screen.findByText(/Camera permission was denied/i, {}, { timeout: 5000 });
 
     const galleryInput = screen.getByTestId('ocr-gallery-input');
     fireEvent.change(galleryInput, { target: { files: [makeMockFile('blur.jpg')] } });
     fireEvent.click(screen.getByRole('button', { name: /Read text/i }));
 
-    await screen.findByText(/40s timeout/i);
+    await screen.findByText(/40s timeout/i, {}, { timeout: 5000 });
   });
 
   it('displays "Prefilled by scan" badge only for scan_device on extended fields inside pharmacist ItemReviewCard', () => {

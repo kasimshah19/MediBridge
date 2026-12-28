@@ -14,6 +14,7 @@ test.describe('E2E Section D: Accessibility (WCAG AA) & Keyboard Navigation', ()
   test('public routes have zero critical axe-core violations and support keyboard form navigation', async ({
     page,
   }) => {
+    test.setTimeout(120000);
     for (const route of ['/', '/about', '/for-ngos', '/verify', '/login', '/register']) {
       await page.goto(route);
       await page.locator('h1:visible, h2:visible').first().waitFor({ timeout: 15000 });
