@@ -37,6 +37,7 @@ import { createOrgWriteOffDisposalRecord } from './disposal.service.js';
 import { sanitizeCsvCell } from './report.service.js';
 import { normalizeMedicineName } from '../utils/geo.js';
 import logger from '../utils/logger.js';
+import { withTransaction, createDoc } from '../utils/withTransaction.js';
 
 const REVERSAL_WINDOW_MS = INVENTORY_REVERSAL_WINDOW_HOURS * 60 * 60 * 1000;
 const CLOCK_SKEW_TOLERANCE_MS = 60 * 1000;
@@ -163,6 +164,7 @@ export async function ensureLotForReceivedTransferItem({
   receivedAt = null,
   actorUserId = null,
   now = new Date(),
+  session = null,
 } = {}) {
   const organizationId = transfer?.organizationId?._id || transfer?.organizationId;
   const medicineCode = transferItem?.medicineCode;
@@ -170,7 +172,9 @@ export async function ensureLotForReceivedTransferItem({
     return { lot: null, created: false };
   }
 
-  let lot = await InventoryLot.findOne({ organizationId, medicineCode });
+  const lotQuery = InventoryLot.findOne({ organizationId, medicineCode });
+  if (session) lotQuery.session(session);
+  let lot = await lotQuery;
   let created = false;
 
   const qty = Number(
@@ -189,13 +193,14 @@ export async function ensureLotForReceivedTransferItem({
         : new Date(now);
 
   if (!lot) {
-    const medDoc =
-      medicine ||
-      (transferItem.medicineId
-        ? await Medicine.findById(transferItem.medicineId)
-            .select('genericName manufacturer expiryDate batchNumber unit name')
-            .lean()
-        : null);
+    let medDoc = medicine;
+    if (!medDoc && transferItem.medicineId) {
+      const mQ = Medicine.findById(transferItem.medicineId)
+        .select('genericName manufacturer expiryDate batchNumber unit name')
+        .lean();
+      if (session) mQ.session(session);
+      medDoc = await mQ;
+    }
 
     const expiryDate = transferItem.snapshot?.expiryDate || medDoc?.expiryDate;
     const lotName = transferItem.snapshot?.name || medDoc?.name || 'Medicine';
@@ -203,29 +208,31 @@ export async function ensureLotForReceivedTransferItem({
       ? INVENTORY_LOT_STATUS.EXPIRED_STOCK
       : INVENTORY_LOT_STATUS.IN_STOCK;
 
+    const lotPayload = {
+      organizationId,
+      transferId: transfer._id,
+      medicineId: transferItem.medicineId || medDoc?._id || null,
+      medicineCode,
+      name: lotName,
+      nameNormalized: normalizeMedicineName(lotName) || lotName.toLowerCase().trim(),
+      genericName: medDoc?.genericName || '',
+      manufacturer: medDoc?.manufacturer || '',
+      batchNumber: String(
+        transferItem.snapshot?.batchNumber || medDoc?.batchNumber || 'UNKNOWN'
+      ).toUpperCase(),
+      expiryDate,
+      unit: transferItem.snapshot?.unit || medDoc?.unit || MEDICINE_UNIT.STRIP,
+      qtyReceived: qty,
+      qtyRemaining: qty,
+      receivedAt: resolvedReceivedAt,
+      status: initialStatus,
+    };
+
     try {
-      lot = await InventoryLot.create({
-        organizationId,
-        transferId: transfer._id,
-        medicineId: transferItem.medicineId || medDoc?._id || null,
-        medicineCode,
-        name: lotName,
-        nameNormalized: normalizeMedicineName(lotName) || lotName.toLowerCase().trim(),
-        genericName: medDoc?.genericName || '',
-        manufacturer: medDoc?.manufacturer || '',
-        batchNumber: String(
-          transferItem.snapshot?.batchNumber || medDoc?.batchNumber || 'UNKNOWN'
-        ).toUpperCase(),
-        expiryDate,
-        unit: transferItem.snapshot?.unit || medDoc?.unit || MEDICINE_UNIT.STRIP,
-        qtyReceived: qty,
-        qtyRemaining: qty,
-        receivedAt: resolvedReceivedAt,
-        status: initialStatus,
-      });
+      lot = await createDoc(InventoryLot, lotPayload, session);
       created = true;
     } catch (err) {
-      if (err?.code === 11000) {
+      if (err?.code === 11000 && !session) {
         lot = await InventoryLot.findOne({ organizationId, medicineCode });
       } else {
         throw err;
@@ -234,25 +241,31 @@ export async function ensureLotForReceivedTransferItem({
   }
 
   if (lot) {
-    const existingReceivedMovement = await InventoryMovement.exists({
+    const existsQuery = InventoryMovement.exists({
       lotId: lot._id,
       type: INVENTORY_MOVEMENT_TYPES.RECEIVED,
     });
+    if (session) existsQuery.session(session);
+    const existingReceivedMovement = await existsQuery;
     if (!existingReceivedMovement) {
       const resolvedActorId =
         actorUserId ||
         transferItem.receivedBy ||
         transfer.receivedByUserId ||
         transfer.donorId;
-      await InventoryMovement.create({
-        lotId: lot._id,
-        organizationId,
-        type: INVENTORY_MOVEMENT_TYPES.RECEIVED,
-        quantity: lot.qtyReceived,
-        balanceAfter: lot.qtyReceived,
-        actorUserId: resolvedActorId,
-        at: resolvedReceivedAt,
-      });
+      await createDoc(
+        InventoryMovement,
+        {
+          lotId: lot._id,
+          organizationId,
+          type: INVENTORY_MOVEMENT_TYPES.RECEIVED,
+          quantity: lot.qtyReceived,
+          balanceAfter: lot.qtyReceived,
+          actorUserId: resolvedActorId,
+          at: resolvedReceivedAt,
+        },
+        session
+      );
     }
   }
 
@@ -618,71 +631,86 @@ export async function dispenseFromLot({
   const qty = Number(payload.quantity);
   const todayStart = startOfDayIST(now);
 
-  const updatedLot = await InventoryLot.findOneAndUpdate(
-    {
-      _id: lot._id,
-      organizationId,
-      status: INVENTORY_LOT_STATUS.IN_STOCK,
-      qtyRemaining: { $gte: qty },
-      expiryDate: { $gte: todayStart },
-    },
-    [
-      {
-        $set: {
-          qtyRemaining: { $subtract: ['$qtyRemaining', qty] },
-          status: {
-            $cond: [
-              { $lte: [{ $subtract: ['$qtyRemaining', qty] }, 0] },
-              INVENTORY_LOT_STATUS.EMPTY,
-              INVENTORY_LOT_STATUS.IN_STOCK,
-            ],
-          },
+  const { updatedLot, movement } = await withTransaction(
+    async (session) => {
+      const findOpts = { returnDocument: 'after', updatePipeline: true };
+      if (session) findOpts.session = session;
+
+      const lotDoc = await InventoryLot.findOneAndUpdate(
+        {
+          _id: lot._id,
+          organizationId,
+          status: INVENTORY_LOT_STATUS.IN_STOCK,
+          qtyRemaining: { $gte: qty },
+          expiryDate: { $gte: todayStart },
         },
-      },
-    ],
-    { returnDocument: 'after', updatePipeline: true }
-  );
-
-  if (!updatedLot) {
-    const latest = await InventoryLot.findById(lot._id).lean();
-    if (!latest || isExpired(latest.expiryDate, now)) {
-      throw new ApiError(
-        409,
-        'This lot has expired and cannot be dispensed. Please write off expired stock instead.'
+        [
+          {
+            $set: {
+              qtyRemaining: { $subtract: ['$qtyRemaining', qty] },
+              status: {
+                $cond: [
+                  { $lte: [{ $subtract: ['$qtyRemaining', qty] }, 0] },
+                  INVENTORY_LOT_STATUS.EMPTY,
+                  INVENTORY_LOT_STATUS.IN_STOCK,
+                ],
+              },
+            },
+          },
+        ],
+        findOpts
       );
-    }
-    throw new ApiError(
-      409,
-      `Insufficient remaining units to dispense ${qty}. Available stock: ${latest.qtyRemaining}.`
-    );
-  }
 
-  const movement = await InventoryMovement.create({
-    lotId: updatedLot._id,
-    organizationId,
-    type: INVENTORY_MOVEMENT_TYPES.DISPENSED,
-    quantity: qty,
-    balanceAfter: updatedLot.qtyRemaining,
-    purpose: payload.purpose,
-    ageBand: payload.ageBand || INVENTORY_AGE_BANDS.UNSPECIFIED,
-    note: payload.note || '',
-    practitionerConfirmed: true,
-    actorUserId: user._id,
-    at: dispenseTime,
-  });
+      if (!lotDoc) {
+        const latest = await InventoryLot.findById(lot._id).lean();
+        if (!latest || isExpired(latest.expiryDate, now)) {
+          throw new ApiError(
+            409,
+            'This lot has expired and cannot be dispensed. Please write off expired stock instead.'
+          );
+        }
+        throw new ApiError(
+          409,
+          `Insufficient remaining units to dispense ${qty}. Available stock: ${latest.qtyRemaining}.`
+        );
+      }
 
-  if (updatedLot.medicineId) {
-    await recordEvent({
-      medicineId: updatedLot.medicineId,
-      eventType: CUSTODY_EVENT_TYPES.DISPENSED,
-      actor: { _id: user._id, role: user.role, organizationId },
-      meta: {
-        quantity: qty,
-        remaining: updatedLot.qtyRemaining,
-      },
-      timestamp: dispenseTime,
-    });
-  }
+      const movDoc = await createDoc(
+        InventoryMovement,
+        {
+          lotId: lotDoc._id,
+          organizationId,
+          type: INVENTORY_MOVEMENT_TYPES.DISPENSED,
+          quantity: qty,
+          balanceAfter: lotDoc.qtyRemaining,
+          purpose: payload.purpose,
+          ageBand: payload.ageBand || INVENTORY_AGE_BANDS.UNSPECIFIED,
+          note: payload.note || '',
+          practitionerConfirmed: true,
+          actorUserId: user._id,
+          at: dispenseTime,
+        },
+        session
+      );
+
+      if (lotDoc.medicineId) {
+        await recordEvent({
+          medicineId: lotDoc.medicineId,
+          eventType: CUSTODY_EVENT_TYPES.DISPENSED,
+          actor: { _id: user._id, role: user.role, organizationId },
+          meta: {
+            quantity: qty,
+            remaining: lotDoc.qtyRemaining,
+          },
+          timestamp: dispenseTime,
+          session,
+        });
+      }
+
+      return { updatedLot: lotDoc, movement: movDoc };
+    },
+    { conflictMessage: 'Concurrent inventory update conflict. Please retry dispense.' }
+  );
 
   await recordAuditLog({
     action: AUDIT_ACTIONS.INVENTORY_DISPENSED,
@@ -740,78 +768,114 @@ export async function writeOffLot({
     ? INVENTORY_LOT_STATUS.EXPIRED_STOCK
     : INVENTORY_LOT_STATUS.IN_STOCK;
 
-  const updatedLot = await InventoryLot.findOneAndUpdate(
-    {
-      _id: lot._id,
-      organizationId,
-      status: { $in: [INVENTORY_LOT_STATUS.IN_STOCK, INVENTORY_LOT_STATUS.EXPIRED_STOCK] },
-      qtyRemaining: { $gte: qty },
-    },
-    [
-      {
-        $set: {
-          qtyRemaining: { $subtract: ['$qtyRemaining', qty] },
-          status: {
-            $cond: [
-              { $lte: [{ $subtract: ['$qtyRemaining', qty] }, 0] },
-              INVENTORY_LOT_STATUS.EMPTY,
-              nonEmptyNextStatus,
-            ],
-          },
+  const { updatedLot, movement, disposalRecord, linkedDisposalRecordId } = await withTransaction(
+    async (session) => {
+      const findOpts = { returnDocument: 'after', updatePipeline: true };
+      if (session) findOpts.session = session;
+
+      const lotDoc = await InventoryLot.findOneAndUpdate(
+        {
+          _id: lot._id,
+          organizationId,
+          status: { $in: [INVENTORY_LOT_STATUS.IN_STOCK, INVENTORY_LOT_STATUS.EXPIRED_STOCK] },
+          qtyRemaining: { $gte: qty },
         },
-      },
-    ],
-    { returnDocument: 'after', updatePipeline: true }
+        [
+          {
+            $set: {
+              qtyRemaining: { $subtract: ['$qtyRemaining', qty] },
+              status: {
+                $cond: [
+                  { $lte: [{ $subtract: ['$qtyRemaining', qty] }, 0] },
+                  INVENTORY_LOT_STATUS.EMPTY,
+                  nonEmptyNextStatus,
+                ],
+              },
+            },
+          },
+        ],
+        findOpts
+      );
+
+      if (!lotDoc) {
+        const latest = await InventoryLot.findById(lot._id).lean();
+        throw new ApiError(
+          409,
+          `Insufficient remaining units to write off ${qty}. Available stock: ${latest?.qtyRemaining ?? 0}.`
+        );
+      }
+
+      let dispId = payload.disposalRecordId || null;
+      let dispDoc = null;
+      if (payload.createDisposalRecord) {
+        dispDoc = await createOrgWriteOffDisposalRecord({
+          organizationId,
+          user,
+          lot: lotDoc,
+          quantity: qty,
+          method: payload.disposalMethod || 'other',
+          disposalPointId: payload.disposalPointId || null,
+          note: payload.note || '',
+          declaredAt: writeOffTime,
+          session,
+        });
+        dispId = dispDoc._id;
+      }
+
+      const movDoc = await createDoc(
+        InventoryMovement,
+        {
+          lotId: lotDoc._id,
+          organizationId,
+          type: INVENTORY_MOVEMENT_TYPES.WRITTEN_OFF,
+          quantity: qty,
+          balanceAfter: lotDoc.qtyRemaining,
+          reasonCode: payload.reasonCode,
+          disposalRecordId: dispId,
+          note: payload.note || '',
+          practitionerConfirmed: false,
+          actorUserId: user._id,
+          at: writeOffTime,
+        },
+        session
+      );
+
+      if (lotDoc.medicineId) {
+        await recordEvent({
+          medicineId: lotDoc.medicineId,
+          eventType: CUSTODY_EVENT_TYPES.WRITTEN_OFF,
+          actor: { _id: user._id, role: user.role, organizationId },
+          meta: {
+            quantity: qty,
+            remaining: lotDoc.qtyRemaining,
+          },
+          timestamp: writeOffTime,
+          session,
+        });
+      }
+
+      return {
+        updatedLot: lotDoc,
+        movement: movDoc,
+        disposalRecord: dispDoc,
+        linkedDisposalRecordId: dispId,
+      };
+    },
+    { conflictMessage: 'Concurrent inventory write-off conflict. Please retry.' }
   );
 
-  if (!updatedLot) {
-    const latest = await InventoryLot.findById(lot._id).lean();
-    throw new ApiError(
-      409,
-      `Insufficient remaining units to write off ${qty}. Available stock: ${latest?.qtyRemaining ?? 0}.`
-    );
-  }
-
-  let linkedDisposalRecordId = payload.disposalRecordId || null;
-  let disposalRecord = null;
-  if (payload.createDisposalRecord) {
-    disposalRecord = await createOrgWriteOffDisposalRecord({
-      organizationId,
-      user,
-      lot: updatedLot,
-      quantity: qty,
-      method: payload.disposalMethod || 'other',
-      disposalPointId: payload.disposalPointId || null,
-      note: payload.note || '',
-      declaredAt: writeOffTime,
-    });
-    linkedDisposalRecordId = disposalRecord._id;
-  }
-
-  const movement = await InventoryMovement.create({
-    lotId: updatedLot._id,
-    organizationId,
-    type: INVENTORY_MOVEMENT_TYPES.WRITTEN_OFF,
-    quantity: qty,
-    balanceAfter: updatedLot.qtyRemaining,
-    reasonCode: payload.reasonCode,
-    disposalRecordId: linkedDisposalRecordId,
-    note: payload.note || '',
-    practitionerConfirmed: false,
-    actorUserId: user._id,
-    at: writeOffTime,
-  });
-
-  if (updatedLot.medicineId) {
-    await recordEvent({
-      medicineId: updatedLot.medicineId,
-      eventType: CUSTODY_EVENT_TYPES.WRITTEN_OFF,
-      actor: { _id: user._id, role: user.role, organizationId },
+  if (disposalRecord) {
+    await recordAuditLog({
+      userId: user._id,
+      action: AUDIT_ACTIONS.DISPOSAL_RECORD_CREATED,
       meta: {
+        recordId: String(disposalRecord._id),
+        recordCode: disposalRecord.recordCode,
+        actorType: 'organization',
+        method: disposalRecord.method,
+        medicineCode: updatedLot.medicineCode,
         quantity: qty,
-        remaining: updatedLot.qtyRemaining,
       },
-      timestamp: writeOffTime,
     });
   }
 
@@ -886,57 +950,73 @@ export async function reverseInventoryMovement({
     ? INVENTORY_LOT_STATUS.EXPIRED_STOCK
     : INVENTORY_LOT_STATUS.IN_STOCK;
 
-  const updatedLot = await InventoryLot.findOneAndUpdate(
-    { _id: lot._id, organizationId },
-    [
-      {
-        $set: {
-          qtyRemaining: { $add: ['$qtyRemaining', movement.quantity] },
-          status: nextStatus,
-        },
-      },
-    ],
-    { returnDocument: 'after', updatePipeline: true }
-  );
+  const { updatedLot, reversalMovement } = await withTransaction(
+    async (session) => {
+      const findOpts = { returnDocument: 'after', updatePipeline: true };
+      if (session) findOpts.session = session;
 
-  let reversalMovement;
-  try {
-    reversalMovement = await InventoryMovement.create({
-      lotId: updatedLot._id,
-      organizationId,
-      type: INVENTORY_MOVEMENT_TYPES.REVERSAL,
-      quantity: movement.quantity,
-      balanceAfter: updatedLot.qtyRemaining,
-      reversalOfId: movement._id,
-      note: payload.note || `Reversal of ${movement.type} movement`,
-      practitionerConfirmed: false,
-      actorUserId: user._id,
-      at: now,
-    });
-  } catch (err) {
-    if (err?.code === 11000) {
-      await InventoryLot.findOneAndUpdate(
-        { _id: lot._id, organizationId, qtyRemaining: { $gte: movement.quantity } },
+      const lotDoc = await InventoryLot.findOneAndUpdate(
+        { _id: lot._id, organizationId },
         [
           {
             $set: {
-              qtyRemaining: { $subtract: ['$qtyRemaining', movement.quantity] },
-              status: {
-                $cond: [
-                  { $lte: [{ $subtract: ['$qtyRemaining', movement.quantity] }, 0] },
-                  INVENTORY_LOT_STATUS.EMPTY,
-                  nextStatus,
-                ],
-              },
+              qtyRemaining: { $add: ['$qtyRemaining', movement.quantity] },
+              status: nextStatus,
             },
           },
         ],
-        { updatePipeline: true }
+        findOpts
       );
-      throw new ApiError(409, 'This movement has already been reversed.');
-    }
-    throw err;
-  }
+
+      let revMov;
+      try {
+        revMov = await createDoc(
+          InventoryMovement,
+          {
+            lotId: lotDoc._id,
+            organizationId,
+            type: INVENTORY_MOVEMENT_TYPES.REVERSAL,
+            quantity: movement.quantity,
+            balanceAfter: lotDoc.qtyRemaining,
+            reversalOfId: movement._id,
+            note: payload.note || `Reversal of ${movement.type} movement`,
+            practitionerConfirmed: false,
+            actorUserId: user._id,
+            at: now,
+          },
+          session
+        );
+      } catch (err) {
+        if (err?.code === 11000) {
+          if (!session) {
+            await InventoryLot.findOneAndUpdate(
+              { _id: lot._id, organizationId, qtyRemaining: { $gte: movement.quantity } },
+              [
+                {
+                  $set: {
+                    qtyRemaining: { $subtract: ['$qtyRemaining', movement.quantity] },
+                    status: {
+                      $cond: [
+                        { $lte: [{ $subtract: ['$qtyRemaining', movement.quantity] }, 0] },
+                        INVENTORY_LOT_STATUS.EMPTY,
+                        nextStatus,
+                      ],
+                    },
+                  },
+                },
+              ],
+              { updatePipeline: true }
+            );
+          }
+          throw new ApiError(409, 'This movement has already been reversed.');
+        }
+        throw err;
+      }
+
+      return { updatedLot: lotDoc, reversalMovement: revMov };
+    },
+    { conflictMessage: 'Concurrent reversal conflict. Please retry.' }
+  );
 
   await recordAuditLog({
     action: AUDIT_ACTIONS.INVENTORY_REVERSED,

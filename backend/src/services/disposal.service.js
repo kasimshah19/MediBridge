@@ -23,6 +23,7 @@ import { generateDisposalRecordCode } from '../utils/generateId.js';
 import { recordEvent } from './custody.service.js';
 import { notify, notifyMany } from './notification.service.js';
 import recordAuditLog from './audit.service.js';
+import { withTransaction, createDoc } from '../utils/withTransaction.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -524,66 +525,80 @@ export async function createDonorDisposalRecord({ user, payload, req = null, now
     }
   }
 
-  // Atomic conditional status transition to prevent concurrent disposal races
-  const updateResult = await Medicine.updateMany(
-    {
-      _id: { $in: uniqueIds },
-      donorId: user._id,
-      status: { $in: [MEDICINE_STATUS.REJECTED, MEDICINE_STATUS.EXPIRED] },
-    },
-    {
-      $set: {
-        status: MEDICINE_STATUS.DISPOSED,
-        disposedAt: now,
-      },
-      $push: {
-        statusHistory: {
-          status: MEDICINE_STATUS.DISPOSED,
-          note: `Self-declared disposal (${payload.method})`,
-          at: now,
-          by: user._id,
-        },
-      },
-    }
-  );
-
-  if (updateResult.modifiedCount !== uniqueIds.length) {
-    throw new ApiError(
-      409,
-      'One or more selected medicines changed status concurrently and could not be marked disposed.'
-    );
-  }
-
-  const recordCode = await generateDisposalRecordCode();
   const primaryDonationId = medicines[0]?.donationId || null;
 
-  const record = await DisposalRecord.create({
-    recordCode,
-    actorType: DISPOSAL_ACTOR_TYPES.DONOR,
-    actorUserId: user._id,
-    donorId: user._id,
-    donationId: primaryDonationId,
-    medicineIds: medicines.map((m) => m._id),
-    medicineCodes: medicines.map((m) => m.medicineId).filter(Boolean),
-    quantitySummary: medicines.reduce((acc, m) => acc + Number(m.quantity || 0), 0),
-    method: payload.method,
-    disposalPointId: disposalPoint?._id || null,
-    disposalPointName: disposalPoint?.name || null,
-    note: cleanNote,
-    declaredAt: now,
-    selfDeclared: true,
-  });
+  const record = await withTransaction(
+    async (session) => {
+      // Atomic conditional status transition to prevent concurrent disposal races
+      const updateResult = await Medicine.updateMany(
+        {
+          _id: { $in: uniqueIds },
+          donorId: user._id,
+          status: { $in: [MEDICINE_STATUS.REJECTED, MEDICINE_STATUS.EXPIRED] },
+        },
+        {
+          $set: {
+            status: MEDICINE_STATUS.DISPOSED,
+            disposedAt: now,
+          },
+          $push: {
+            statusHistory: {
+              status: MEDICINE_STATUS.DISPOSED,
+              note: `Self-declared disposal (${payload.method})`,
+              at: now,
+              by: user._id,
+            },
+          },
+        },
+        session ? { session } : {}
+      );
 
-  // Record tamper-evident custody events (method only in meta)
-  for (const med of medicines) {
-    await recordEvent({
-      medicine: med,
-      eventType: CUSTODY_EVENT_TYPES.DISPOSED,
-      actor: { _id: user._id, role: user.role },
-      meta: { method: payload.method },
-      timestamp: now,
-    });
-  }
+      if (updateResult.modifiedCount !== uniqueIds.length) {
+        throw new ApiError(
+          409,
+          'One or more selected medicines changed status concurrently and could not be marked disposed.'
+        );
+      }
+
+      const recordCode = await generateDisposalRecordCode(session);
+
+      const createdRecord = await createDoc(
+        DisposalRecord,
+        {
+          recordCode,
+          actorType: DISPOSAL_ACTOR_TYPES.DONOR,
+          actorUserId: user._id,
+          donorId: user._id,
+          donationId: primaryDonationId,
+          medicineIds: medicines.map((m) => m._id),
+          medicineCodes: medicines.map((m) => m.medicineId).filter(Boolean),
+          quantitySummary: medicines.reduce((acc, m) => acc + Number(m.quantity || 0), 0),
+          method: payload.method,
+          disposalPointId: disposalPoint?._id || null,
+          disposalPointName: disposalPoint?.name || null,
+          note: cleanNote,
+          declaredAt: now,
+          selfDeclared: true,
+        },
+        session
+      );
+
+      // Record tamper-evident custody events (method only in meta)
+      for (const med of medicines) {
+        await recordEvent({
+          medicine: med,
+          eventType: CUSTODY_EVENT_TYPES.DISPOSED,
+          actor: { _id: user._id, role: user.role },
+          meta: { method: payload.method },
+          timestamp: now,
+          session,
+        });
+      }
+
+      return createdRecord;
+    },
+    { conflictMessage: 'Conflict marking medicines disposed concurrently. Please retry.' }
+  );
 
   await recordAuditLog({
     userId: user._id,
@@ -622,15 +637,18 @@ export async function createOrgWriteOffDisposalRecord({
   disposalPointId = null,
   note = '',
   declaredAt = new Date(),
+  session = null,
 }) {
   let disposalPoint = null;
   if (disposalPointId) {
-    disposalPoint = await DisposalPoint.findOne({
+    const dpQuery = DisposalPoint.findOne({
       _id: disposalPointId,
       status: DISPOSAL_POINT_STATUSES.ACTIVE,
     })
       .select('_id name')
       .lean();
+    if (session) dpQuery.session(session);
+    disposalPoint = await dpQuery;
     if (!disposalPoint) {
       throw new ApiError(404, 'Selected active disposal point was not found.');
     }
@@ -644,23 +662,27 @@ export async function createOrgWriteOffDisposalRecord({
     });
   }
 
-  const recordCode = await generateDisposalRecordCode();
-  const record = await DisposalRecord.create({
-    recordCode,
-    actorType: DISPOSAL_ACTOR_TYPES.ORGANIZATION,
-    actorUserId: user._id,
-    organizationId,
-    inventoryLotId: lot._id,
-    medicineIds: lot.medicineId ? [lot.medicineId] : [],
-    medicineCodes: lot.medicineCode ? [lot.medicineCode] : [],
-    quantitySummary: Number(quantity || 0),
-    method: method || DISPOSAL_METHODS.OTHER,
-    disposalPointId: disposalPoint?._id || null,
-    disposalPointName: disposalPoint?.name || null,
-    note: cleanNote,
-    declaredAt,
-    selfDeclared: true,
-  });
+  const recordCode = await generateDisposalRecordCode(session);
+  const record = await createDoc(
+    DisposalRecord,
+    {
+      recordCode,
+      actorType: DISPOSAL_ACTOR_TYPES.ORGANIZATION,
+      actorUserId: user._id,
+      organizationId,
+      inventoryLotId: lot._id,
+      medicineIds: lot.medicineId ? [lot.medicineId] : [],
+      medicineCodes: lot.medicineCode ? [lot.medicineCode] : [],
+      quantitySummary: Number(quantity || 0),
+      method: method || DISPOSAL_METHODS.OTHER,
+      disposalPointId: disposalPoint?._id || null,
+      disposalPointName: disposalPoint?.name || null,
+      note: cleanNote,
+      declaredAt,
+      selfDeclared: true,
+    },
+    session
+  );
 
   if (lot.medicineId) {
     await recordEvent({
@@ -669,21 +691,24 @@ export async function createOrgWriteOffDisposalRecord({
       actor: { _id: user._id, role: user.role, organizationId },
       meta: { method: record.method },
       timestamp: declaredAt,
+      session,
     });
   }
 
-  await recordAuditLog({
-    userId: user._id,
-    action: AUDIT_ACTIONS.DISPOSAL_RECORD_CREATED,
-    meta: {
-      recordId: String(record._id),
-      recordCode: record.recordCode,
-      actorType: DISPOSAL_ACTOR_TYPES.ORGANIZATION,
-      method: record.method,
-      medicineCode: lot.medicineCode,
-      quantity,
-    },
-  });
+  if (!session) {
+    await recordAuditLog({
+      userId: user._id,
+      action: AUDIT_ACTIONS.DISPOSAL_RECORD_CREATED,
+      meta: {
+        recordId: String(record._id),
+        recordCode: record.recordCode,
+        actorType: DISPOSAL_ACTOR_TYPES.ORGANIZATION,
+        method: record.method,
+        medicineCode: lot.medicineCode,
+        quantity,
+      },
+    });
+  }
 
   return record;
 }

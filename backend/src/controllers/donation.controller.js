@@ -43,6 +43,7 @@ import {
 } from '../services/appeal.service.js';
 import { sanitizePublicOrganizationSummary } from '../services/rating.service.js';
 import { stripRiskAndHashFields } from '../utils/phash.js';
+import { withTransaction } from '../utils/withTransaction.js';
 import { checkDonorDuplicates } from '../services/duplicateWarning.service.js';
 import {
   getMergedAliasMap,
@@ -1108,180 +1109,190 @@ export const submitDonation = async (req, res, next) => {
       donationId: { $in: activeDonationIds },
     });
 
-    // Screen each item
-    const screenedMedicines = [];
-    let passedCount = 0;
-    let failedCount = 0;
+    const submittedAt = new Date();
+    const { passedCount, failedCount, finalDonation } = await withTransaction(
+      async (session) => {
+        const txDonation = session
+          ? await Donation.findOne({ _id: id, donorId }).session(session)
+          : donation;
+        if (!txDonation || txDonation.status !== DONATION_STATUS.DRAFT) {
+          throw new ApiError(409, 'Only draft donations can be submitted for verification.');
+        }
 
-    for (const med of medicines) {
-      // Assign unique medicineId if not assigned yet
-      if (!med.medicineId) {
-        med.medicineId = await generateMedicineId();
-      }
+        txDonation.declarations = declarations;
+        if (!txDonation.donationCode) {
+          txDonation.donationCode = await generateDonationCode(session);
+        }
+        txDonation.submittedAt = submittedAt;
 
-      // Check duplicate against existing active items
-      const isDuplicate = existingActiveMedicines.some((existing) => {
-        const sameName =
-          (existing.nameLower || existing.name.toLowerCase()).trim() ===
-          (med.nameLower || med.name.toLowerCase()).trim();
-        const sameBatch =
-          (existing.batchNumber || '').toUpperCase().trim() ===
-          (med.batchNumber || '').toUpperCase().trim();
-        const sameExpiry =
-          new Date(existing.expiryDate).getTime() === new Date(med.expiryDate).getTime();
-        return sameName && sameBatch && sameExpiry;
-      });
+        const txMeds = session
+          ? await Medicine.find({ donationId: txDonation._id }).session(session)
+          : medicines;
+        let passed = 0;
+        let failed = 0;
 
-      // Run automated screening
-      const screeningResult = screenMedicine(med, {
-        now: new Date(),
-        minShelfLifeDays: env.MIN_REMAINING_SHELF_LIFE_DAYS,
-        declarations,
-      });
+        for (const med of txMeds) {
+          if (!med.medicineId) {
+            med.medicineId = await generateMedicineId(session);
+          }
 
-      if (isDuplicate) {
-        screeningResult.reasons.unshift({
-          code: SCREENING_CODES.DUPLICATE_ITEM,
-          message: `Duplicate item: A donation for "${med.name}" with batch "${med.batchNumber}" and identical expiration date has already been submitted.`,
-        });
-        screeningResult.status = 'rejected';
-      }
+          const isDuplicate = existingActiveMedicines.some((existing) => {
+            const sameName =
+              (existing.nameLower || existing.name.toLowerCase()).trim() ===
+              (med.nameLower || med.name.toLowerCase()).trim();
+            const sameBatch =
+              (existing.batchNumber || '').toUpperCase().trim() ===
+              (med.batchNumber || '').toUpperCase().trim();
+            const sameExpiry =
+              new Date(existing.expiryDate).getTime() === new Date(med.expiryDate).getTime();
+            return sameName && sameBatch && sameExpiry;
+          });
 
-      // Priority computation
-      med.priority = calculatePriority(med.expiryDate);
+          const screeningResult = screenMedicine(med, {
+            now: submittedAt,
+            minShelfLifeDays: env.MIN_REMAINING_SHELF_LIFE_DAYS,
+            declarations,
+          });
 
-      if (screeningResult.status === 'passed') {
-        med.status = MEDICINE_STATUS.PENDING;
-        med.rejectionSource = null;
-        med.screening = {
-          status: 'passed',
-          reasons: [],
-          checkedAt: new Date(),
-        };
-        passedCount++;
-      } else {
-        med.status = MEDICINE_STATUS.REJECTED;
-        med.rejectionSource = REJECTION_SOURCES.AUTO_SCREENING;
-        med.screening = {
-          status: 'rejected',
-          reasons: screeningResult.reasons,
-          checkedAt: new Date(),
-        };
-        failedCount++;
-      }
+          if (isDuplicate) {
+            screeningResult.reasons.unshift({
+              code: SCREENING_CODES.DUPLICATE_ITEM,
+              message: `Duplicate item: A donation for "${med.name}" with batch "${med.batchNumber}" and identical expiration date has already been submitted.`,
+            });
+            screeningResult.status = 'rejected';
+          }
 
-      await med.save();
-      screenedMedicines.push(med);
+          med.priority = calculatePriority(med.expiryDate);
 
-      // Record Custody Events: SUBMITTED and AUTO_SCREENED
-      await recordEvent({
-        medicineId: med._id,
-        eventType: CUSTODY_EVENT_TYPES.SUBMITTED,
-        actorId: donorId,
-        actorRole: ROLES.DONOR,
-        data: {
-          donationCode: donation.donationCode || 'DRAFT',
-          quantity: med.quantity,
-          unit: med.unit,
-        },
-      });
+          if (screeningResult.status === 'passed') {
+            med.status = MEDICINE_STATUS.PENDING;
+            med.rejectionSource = null;
+            med.screening = {
+              status: 'passed',
+              reasons: [],
+              checkedAt: submittedAt,
+            };
+            passed++;
+          } else {
+            med.status = MEDICINE_STATUS.REJECTED;
+            med.rejectionSource = REJECTION_SOURCES.AUTO_SCREENING;
+            med.screening = {
+              status: 'rejected',
+              reasons: screeningResult.reasons,
+              checkedAt: submittedAt,
+            };
+            failed++;
+          }
 
-      await recordEvent({
-        medicineId: med._id,
-        eventType: CUSTODY_EVENT_TYPES.AUTO_SCREENED,
-        actorId: null,
-        actorRole: 'system',
-        data: {
-          result: screeningResult.status,
-          reasons: (screeningResult.reasons || []).map((r) => r.code),
-        },
-      });
-    }
+          await (session ? med.save({ session }) : med.save());
 
-    // Assign donation code if not yet set
-    if (!donation.donationCode) {
-      donation.donationCode = await generateDonationCode();
-    }
+          await recordEvent({
+            medicineId: med._id,
+            eventType: CUSTODY_EVENT_TYPES.SUBMITTED,
+            actorId: donorId,
+            actorRole: ROLES.DONOR,
+            data: {
+              donationCode: txDonation.donationCode || 'DRAFT',
+              quantity: med.quantity,
+              unit: med.unit,
+            },
+            session,
+          });
 
-    donation.submittedAt = new Date();
+          await recordEvent({
+            medicineId: med._id,
+            eventType: CUSTODY_EVENT_TYPES.AUTO_SCREENED,
+            actorId: null,
+            actorRole: 'system',
+            data: {
+              result: screeningResult.status,
+              reasons: (screeningResult.reasons || []).map((r) => r.code),
+            },
+            session,
+          });
+        }
+
+        if (passed === 0) {
+          txDonation.status = DONATION_STATUS.SCREENING_REJECTED;
+          txDonation.rejectionReason =
+            'All submitted items failed automated safety and regulatory compliance checks.';
+          txDonation.statusHistory.push({
+            status: DONATION_STATUS.SCREENING_REJECTED,
+            note: 'All items failed automated screening',
+            by: donorId,
+            at: submittedAt,
+          });
+        } else {
+          txDonation.status = DONATION_STATUS.UNDER_VERIFICATION;
+          txDonation.rejectionReason = null;
+          initSlaForDonation(txDonation, txDonation.submittedAt);
+          txDonation.statusHistory.push({
+            status: DONATION_STATUS.UNDER_VERIFICATION,
+            note: `${passed} of ${txMeds.length} items passed automated screening and queued for pharmacist verification`,
+            by: donorId,
+            at: submittedAt,
+          });
+        }
+
+        await (session ? txDonation.save({ session }) : txDonation.save());
+        return { passedCount: passed, failedCount: failed, finalDonation: txDonation };
+      },
+      { conflictMessage: 'Donation submission conflicted concurrently. Please retry.' }
+    );
 
     if (passedCount === 0) {
-      donation.status = DONATION_STATUS.SCREENING_REJECTED;
-      donation.rejectionReason =
-        'All submitted items failed automated safety and regulatory compliance checks.';
-      donation.statusHistory.push({
-        status: DONATION_STATUS.SCREENING_REJECTED,
-        note: 'All items failed automated screening',
-        by: donorId,
-        at: new Date(),
-      });
-
       await AuditLog.create({
         userId: donorId,
         action: AUDIT_ACTIONS.DONATION_SCREENING_REJECTED,
         ip: req.ip || req.connection?.remoteAddress,
         userAgent: req.headers['user-agent'],
         meta: {
-          donationId: donation._id,
-          donationCode: donation.donationCode,
+          donationId: finalDonation._id,
+          donationCode: finalDonation.donationCode,
           itemCount: medicines.length,
         },
       });
 
-      // In-app notification
       await notify(donorId, {
         type: NOTIFICATION_TYPES.DONATION,
         i18nKey: 'notifications.donationScreeningRejected',
-        params: { donationCode: donation.donationCode },
+        params: { donationCode: finalDonation.donationCode },
         title: 'Donation Screening Notice',
-        message: `Donation ${donation.donationCode} could not be accepted because none of the items met regulatory acceptance policies. Click to review item details.`,
-        link: `/donor/donations/${donation._id}`,
+        message: `Donation ${finalDonation.donationCode} could not be accepted because none of the items met regulatory acceptance policies. Click to review item details.`,
+        link: `/donor/donations/${finalDonation._id}`,
       });
     } else {
-      donation.status = DONATION_STATUS.UNDER_VERIFICATION;
-      donation.rejectionReason = null;
-      initSlaForDonation(donation, donation.submittedAt);
-      donation.statusHistory.push({
-        status: DONATION_STATUS.UNDER_VERIFICATION,
-        note: `${passedCount} of ${medicines.length} items passed automated screening and queued for pharmacist verification`,
-        by: donorId,
-        at: new Date(),
-      });
-
       await AuditLog.create({
         userId: donorId,
         action: AUDIT_ACTIONS.DONATION_SUBMITTED,
         ip: req.ip || req.connection?.remoteAddress,
         userAgent: req.headers['user-agent'],
         meta: {
-          donationId: donation._id,
-          donationCode: donation.donationCode,
+          donationId: finalDonation._id,
+          donationCode: finalDonation.donationCode,
           passedCount,
           failedCount,
         },
       });
 
-      // In-app notification
       await notify(donorId, {
         type: NOTIFICATION_TYPES.DONATION,
         i18nKey: 'notifications.donationSubmitted',
-        params: { donationCode: donation.donationCode, passedCount },
+        params: { donationCode: finalDonation.donationCode, passedCount },
         title: 'Donation Submitted for Verification',
-        message: `Donation ${donation.donationCode} (${passedCount} items) passed automated screening and is now awaiting licensed pharmacist inspection.`,
-        link: `/donor/donations/${donation._id}`,
+        message: `Donation ${finalDonation.donationCode} (${passedCount} items) passed automated screening and is now awaiting licensed pharmacist inspection.`,
+        link: `/donor/donations/${finalDonation._id}`,
       });
     }
 
-    await donation.save();
-
     // Fail-safe risk scoring (flags only; never modifies statuses, never blocks submission)
     await assessAndSaveDonationRisk({
-      donationId: donation._id,
+      donationId: finalDonation._id,
       trigger: 'submit',
       actorId: donorId,
     });
 
-    const resultDonation = await Donation.findById(donation._id).populate('items');
+    const resultDonation = await Donation.findById(finalDonation._id).populate('items');
 
     return res.status(200).json(
       new ApiResponse(
@@ -1324,59 +1335,72 @@ export const cancelDonation = async (req, res, next) => {
       );
     }
 
-    donation.status = DONATION_STATUS.CANCELLED;
-    donation.cancelledAt = new Date();
-    donation.cancelReason = reason;
-    donation.statusHistory.push({
-      status: DONATION_STATUS.CANCELLED,
-      note: `Cancelled by donor: ${reason}`,
-      by: donorId,
-      at: new Date(),
-    });
+    const cancelledAt = new Date();
+    const updatedDonation = await withTransaction(
+      async (session) => {
+        const txDonation = session
+          ? await Donation.findOne({ _id: id, donorId }).session(session)
+          : donation;
+        if (!txDonation || !cancellableStatuses.includes(txDonation.status)) {
+          throw new ApiError(409, `Donation with status "${txDonation?.status || donation.status}" cannot be cancelled.`);
+        }
 
-    // Record DONOR_CANCELLED custody events for pending items
-    if (isDbConnected()) {
-      try {
-        const pendingMeds = await Medicine.find({
-          donationId: donation._id,
-          status: MEDICINE_STATUS.PENDING,
+        txDonation.status = DONATION_STATUS.CANCELLED;
+        txDonation.cancelledAt = cancelledAt;
+        txDonation.cancelReason = reason;
+        txDonation.statusHistory.push({
+          status: DONATION_STATUS.CANCELLED,
+          note: `Cancelled by donor: ${reason}`,
+          by: donorId,
+          at: cancelledAt,
         });
-        if (Array.isArray(pendingMeds)) {
-          for (const med of pendingMeds) {
-            await recordEvent({
-              medicineId: med._id,
-              eventType: CUSTODY_EVENT_TYPES.DONOR_CANCELLED,
-              actorId: donorId,
-              actorRole: ROLES.DONOR,
-              data: { reason },
-            });
+
+        if (isDbConnected()) {
+          const pendingQuery = Medicine.find({
+            donationId: txDonation._id,
+            status: MEDICINE_STATUS.PENDING,
+          });
+          const pendingMeds = session ? await pendingQuery.session(session) : await pendingQuery;
+          if (Array.isArray(pendingMeds)) {
+            for (const med of pendingMeds) {
+              await recordEvent({
+                medicineId: med._id,
+                eventType: CUSTODY_EVENT_TYPES.DONOR_CANCELLED,
+                actorId: donorId,
+                actorRole: ROLES.DONOR,
+                data: { reason },
+                session,
+              });
+            }
           }
         }
-      } catch {}
-    }
 
-    // Mark pending items as rejected with source donor_cancelled
-    await Medicine.updateMany(
-      { donationId: donation._id, status: MEDICINE_STATUS.PENDING },
-      {
-        status: MEDICINE_STATUS.REJECTED,
-        rejectionSource: REJECTION_SOURCES.DONOR_CANCELLED,
-      }
+        await Medicine.updateMany(
+          { donationId: txDonation._id, status: MEDICINE_STATUS.PENDING },
+          {
+            status: MEDICINE_STATUS.REJECTED,
+            rejectionSource: REJECTION_SOURCES.DONOR_CANCELLED,
+          },
+          session ? { session } : {}
+        );
+
+        await (session ? txDonation.save({ session }) : txDonation.save());
+        return txDonation;
+      },
+      { conflictMessage: 'Donation cancellation conflicted concurrently. Please retry.' }
     );
-
-    await donation.save();
 
     await AuditLog.create({
       userId: donorId,
       action: AUDIT_ACTIONS.DONATION_CANCELLED,
       ip: req.ip || req.connection?.remoteAddress,
       userAgent: req.headers['user-agent'],
-      meta: { donationId: donation._id, reason },
+      meta: { donationId: updatedDonation._id, reason },
     });
 
     return res
       .status(200)
-      .json(new ApiResponse(200, donation, 'Donation cancelled successfully.'));
+      .json(new ApiResponse(200, updatedDonation, 'Donation cancelled successfully.'));
   } catch (error) {
     next(error);
   }

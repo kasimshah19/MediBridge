@@ -30,6 +30,7 @@ import { recordAuditLog } from './audit.service.js';
 import { deriveDonationStatus } from './verification.service.js';
 import { recordEvent } from './custody.service.js';
 import { createTransferForClaim, cancelTransferForClaim } from './transfer.service.js';
+import { withTransaction } from '../utils/withTransaction.js';
 
 /**
  * Finds the best matching OPEN requirement for a set of claimed medicines using
@@ -378,159 +379,199 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
     }
   }
 
-  // Atomic reservation of all medicines in claim in deterministic sorted ID order
-  // to prevent AB/BA multi-item race deadlocks across competing claims.
-  const reservedMeds = [];
+  // Execute multi-collection reservation, claim acceptance, donation rollup,
+  // requirement fulfillment, supersession, and transfer creation in one ACID transaction.
   const now = new Date();
   const sortedMedIds = [...claim.medicineIds].sort((a, b) =>
     String(a).localeCompare(String(b))
   );
 
-  for (const medId of sortedMedIds) {
-    const updated = await Medicine.findOneAndUpdate(
-      {
-        _id: medId,
-        donationId: claim.donationId,
-        status: MEDICINE_STATUS.APPROVED,
-        reservation: null,
-        expiryDate: { $gt: now },
-      },
-      {
-        $set: {
-          status: MEDICINE_STATUS.RESERVED,
-          reservation: {
-            claimId: claim._id,
-            organizationId: claim.organizationId,
-            reservedAt: now,
+  const {
+    acceptedClaim,
+    transfer,
+    supersededClaims,
+    fulfilledRequirement,
+  } = await withTransaction(
+    async (session) => {
+      const findOpts = { new: true };
+      if (session) findOpts.session = session;
+
+      const reservedMeds = [];
+      for (const medId of sortedMedIds) {
+        const updated = await Medicine.findOneAndUpdate(
+          {
+            _id: medId,
+            donationId: claim.donationId,
+            status: MEDICINE_STATUS.APPROVED,
+            reservation: null,
+            expiryDate: { $gt: now },
+          },
+          {
+            $set: {
+              status: MEDICINE_STATUS.RESERVED,
+              reservation: {
+                claimId: claim._id,
+                organizationId: claim.organizationId,
+                reservedAt: now,
+              },
+            },
+          },
+          findOpts
+        );
+
+        if (!updated) {
+          if (!session && reservedMeds.length > 0) {
+            await Medicine.updateMany(
+              { _id: { $in: reservedMeds }, 'reservation.claimId': claim._id },
+              { $set: { status: MEDICINE_STATUS.APPROVED, reservation: null } }
+            );
+          }
+          throw new ApiError(
+            409,
+            'One or more medicines are no longer available, already reserved, or expired.'
+          );
+        }
+
+        reservedMeds.push(medId);
+      }
+
+      const accClaim = await Claim.findOneAndUpdate(
+        { _id: claim._id, status: CLAIM_STATUS.PENDING },
+        {
+          $set: {
+            status: CLAIM_STATUS.ACCEPTED,
+            respondedAt: now,
+            respondedBy: user._id,
+            responseNote: note,
+          },
+          $push: {
+            statusHistory: {
+              status: CLAIM_STATUS.ACCEPTED,
+              note: note || 'Claim accepted',
+              at: now,
+              by: user._id,
+            },
           },
         },
-      },
-      { new: true }
-    );
-
-    if (!updated) {
-      // Roll back previously reserved items owned by this claim
-      if (reservedMeds.length > 0) {
-        await Medicine.updateMany(
-          { _id: { $in: reservedMeds }, 'reservation.claimId': claim._id },
-          { $set: { status: MEDICINE_STATUS.APPROVED, reservation: null } }
-        );
-      }
-      throw new ApiError(
-        409,
-        'One or more medicines are no longer available, already reserved, or expired.'
+        findOpts
       );
-    }
 
-    reservedMeds.push(medId);
-  }
+      if (!accClaim) {
+        if (!session) {
+          await Medicine.updateMany(
+            { _id: { $in: reservedMeds }, 'reservation.claimId': claim._id },
+            { $set: { status: MEDICINE_STATUS.APPROVED, reservation: null } }
+          );
+        }
+        throw new ApiError(409, 'Claim was already accepted, declined, or cancelled concurrently.');
+      }
 
-  // Atomically transition claim from PENDING -> ACCEPTED to defeat duplicate concurrent accepts
-  const acceptedClaim = await Claim.findOneAndUpdate(
-    { _id: claim._id, status: CLAIM_STATUS.PENDING },
-    {
-      $set: {
-        status: CLAIM_STATUS.ACCEPTED,
-        respondedAt: now,
-        respondedBy: user._id,
-        responseNote: note,
-      },
-      $push: {
-        statusHistory: {
-          status: CLAIM_STATUS.ACCEPTED,
-          note: note || 'Claim accepted',
-          at: now,
-          by: user._id,
-        },
-      },
-    },
-    { new: true }
-  );
+      for (const medId of reservedMeds) {
+        await recordEvent({
+          medicineId: medId,
+          eventType: CUSTODY_EVENT_TYPES.MATCH_ACCEPTED,
+          actorId: user._id,
+          actorRole: user.role,
+          data: {
+            claimCode: accClaim.claimCode,
+          },
+          session,
+        });
+      }
 
-  if (!acceptedClaim) {
-    await Medicine.updateMany(
-      { _id: { $in: reservedMeds }, 'reservation.claimId': claim._id },
-      { $set: { status: MEDICINE_STATUS.APPROVED, reservation: null } }
-    );
-    throw new ApiError(409, 'Claim was already accepted, declined, or cancelled concurrently.');
-  }
+      const donation = await Donation.findById(claim.donationId).session(session);
+      if (donation) {
+        if (!donation.matchedOrganizationIds.some((id) => id.equals(claim.organizationId))) {
+          donation.matchedOrganizationIds.push(claim.organizationId);
+        }
+        const allMeds = await Medicine.find({ donationId: donation._id }).session(session);
+        donation.status = deriveDonationStatus(allMeds.map((m) => m.status));
+        await donation.save({ session });
+      }
 
-  // Record MATCH_ACCEPTED custody event for each reserved medicine
-  for (const medId of reservedMeds) {
-    await recordEvent({
-      medicineId: medId,
-      eventType: CUSTODY_EVENT_TYPES.MATCH_ACCEPTED,
-      actorId: user._id,
-      actorRole: user.role,
-      data: {
-        claimCode: acceptedClaim.claimCode,
-      },
-    });
-  }
+      let fulfilledReqSnapshot = null;
+      if (claim.requirementId) {
+        const reqDoc = await Request.findById(claim.requirementId).session(session);
+        if (reqDoc && reqDoc.status === REQUEST_STATUS.OPEN) {
+          const claimedQty = claim.itemsSnapshot.reduce((sum, item) => sum + item.quantity, 0);
+          reqDoc.fulfilledQuantity = (reqDoc.fulfilledQuantity || 0) + claimedQty;
 
-  // Update Donation matchedOrganizationIds & derive status
-  const donation = await Donation.findById(claim.donationId);
-  if (donation) {
-    if (!donation.matchedOrganizationIds.some((id) => id.equals(claim.organizationId))) {
-      donation.matchedOrganizationIds.push(claim.organizationId);
-    }
-    const allMeds = await Medicine.find({ donationId: donation._id });
-    donation.status = deriveDonationStatus(allMeds.map((m) => m.status));
-    await donation.save();
-  }
+          for (const medId of claim.medicineIds) {
+            if (!reqDoc.matchedMedicineIds.some((id) => id.equals(medId))) {
+              reqDoc.matchedMedicineIds.push(medId);
+            }
+          }
 
-  // Auto-fulfill requirement if linked
-  if (claim.requirementId) {
-    const reqDoc = await Request.findById(claim.requirementId);
-    if (reqDoc && reqDoc.status === REQUEST_STATUS.OPEN) {
-      const claimedQty = claim.itemsSnapshot.reduce((sum, item) => sum + item.quantity, 0);
-      reqDoc.fulfilledQuantity = (reqDoc.fulfilledQuantity || 0) + claimedQty;
-
-      for (const medId of claim.medicineIds) {
-        if (!reqDoc.matchedMedicineIds.some((id) => id.equals(medId))) {
-          reqDoc.matchedMedicineIds.push(medId);
+          if (reqDoc.fulfilledQuantity >= reqDoc.quantityNeeded) {
+            reqDoc.status = REQUEST_STATUS.FULFILLED;
+            reqDoc.statusHistory.push({
+              status: REQUEST_STATUS.FULFILLED,
+              note: `Fulfilled by claim ${claim.claimCode}`,
+              at: now,
+              by: user._id,
+            });
+            fulfilledReqSnapshot = {
+              requestedBy: reqDoc.requestedBy,
+              medicineName: reqDoc.medicineName,
+              claimCode: claim.claimCode,
+            };
+          }
+          await reqDoc.save({ session });
         }
       }
 
-      if (reqDoc.fulfilledQuantity >= reqDoc.quantityNeeded) {
-        reqDoc.status = REQUEST_STATUS.FULFILLED;
-        reqDoc.statusHistory.push({
-          status: REQUEST_STATUS.FULFILLED,
-          note: `Fulfilled by claim ${claim.claimCode}`,
+      const conflictingClaims = await Claim.find({
+        _id: { $ne: claim._id },
+        status: CLAIM_STATUS.PENDING,
+        medicineIds: { $in: claim.medicineIds },
+      }).session(session);
+
+      const supersededList = [];
+      for (const cc of conflictingClaims) {
+        cc.status = CLAIM_STATUS.SUPERSEDED;
+        cc.statusHistory.push({
+          status: CLAIM_STATUS.SUPERSEDED,
+          note: `Items were accepted by claim ${claim.claimCode}`,
           at: now,
           by: user._id,
         });
-
-        await notify(reqDoc.requestedBy, {
-          type: NOTIFICATION_TYPES.REQUIREMENT_FULFILLED,
-          i18nKey: 'notifications.requirementFulfilled',
-          params: { medicineName: reqDoc.medicineName, claimCode: claim.claimCode },
-          title: 'Requirement Fulfilled! 🎯',
-          message: `Your requirement for ${reqDoc.medicineName} has been fulfilled by accepted claim ${claim.claimCode}.`,
-          link: '/ngo/requirements',
+        await cc.save({ session });
+        supersededList.push({
+          claimCode: cc.claimCode,
+          initiatedBy: cc.initiatedBy,
+          initiatedByUserId: cc.initiatedByUserId,
+          donorId: cc.donorId,
         });
       }
-      await reqDoc.save();
-    }
+
+      const createdTransfer = await createTransferForClaim(accClaim, session);
+
+      return {
+        acceptedClaim: accClaim,
+        transfer: createdTransfer,
+        supersededClaims: supersededList,
+        fulfilledRequirement: fulfilledReqSnapshot,
+      };
+    },
+    { conflictMessage: 'One or more medicines are no longer available or modified concurrently.' }
+  );
+
+  // Post-commit notifications & audit logs (never trigger on aborted transactions)
+  if (fulfilledRequirement) {
+    await notify(fulfilledRequirement.requestedBy, {
+      type: NOTIFICATION_TYPES.REQUIREMENT_FULFILLED,
+      i18nKey: 'notifications.requirementFulfilled',
+      params: {
+        medicineName: fulfilledRequirement.medicineName,
+        claimCode: fulfilledRequirement.claimCode,
+      },
+      title: 'Requirement Fulfilled! 🎯',
+      message: `Your requirement for ${fulfilledRequirement.medicineName} has been fulfilled by accepted claim ${fulfilledRequirement.claimCode}.`,
+      link: '/ngo/requirements',
+    });
   }
 
-  // Supersede conflicting pending claims that share any reserved medicine
-  const conflictingClaims = await Claim.find({
-    _id: { $ne: claim._id },
-    status: CLAIM_STATUS.PENDING,
-    medicineIds: { $in: claim.medicineIds },
-  });
-
-  for (const cc of conflictingClaims) {
-    cc.status = CLAIM_STATUS.SUPERSEDED;
-    cc.statusHistory.push({
-      status: CLAIM_STATUS.SUPERSEDED,
-      note: `Items were accepted by claim ${claim.claimCode}`,
-      at: now,
-      by: user._id,
-    });
-    await cc.save();
-
+  for (const cc of supersededClaims) {
     const recipientUserId =
       cc.initiatedBy === CLAIM_INITIATOR.NGO ? cc.initiatedByUserId : cc.donorId;
     await notify(recipientUserId, {
@@ -543,7 +584,6 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
     });
   }
 
-  // Notify initiator
   const targetRecipientId = user._id.equals(claim.donorId)
     ? claim.initiatedByUserId
     : claim.donorId;
@@ -557,7 +597,41 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
     push: true,
   });
 
-  // Audit Log
+  if (transfer) {
+    await notify(acceptedClaim.donorId, {
+      type: NOTIFICATION_TYPES.HANDOVER_SCHEDULED,
+      i18nKey: 'notifications.handoverScheduledDonor',
+      params: { transferCode: transfer.transferCode, claimCode: acceptedClaim.claimCode },
+      title: 'Handover Scheduled 📦',
+      message: `Transfer ${transfer.transferCode} has been scheduled for claim ${acceptedClaim.claimCode}. View your handover pass.`,
+      link: `/donor/handovers/${transfer._id}`,
+    });
+    const ngoUser = await User.findOne({
+      organizationId: acceptedClaim.organizationId,
+      role: ROLES.NGO,
+    });
+    if (ngoUser) {
+      await notify(ngoUser._id, {
+        type: NOTIFICATION_TYPES.HANDOVER_SCHEDULED,
+        i18nKey: 'notifications.handoverScheduledNgo',
+        params: { transferCode: transfer.transferCode },
+        title: 'Handover Scheduled 📦',
+        message: `Transfer ${transfer.transferCode} ready for physical receipt.`,
+        link: `/ngo/handovers/${transfer._id}`,
+      });
+    }
+    await recordAuditLog({
+      userId: acceptedClaim.respondedBy || acceptedClaim.donorId,
+      action: AUDIT_ACTIONS.TRANSFER_CREATED,
+      meta: {
+        transferId: transfer._id,
+        transferCode: transfer.transferCode,
+        claimId: acceptedClaim._id,
+        itemCount: transfer.items?.length || 0,
+      },
+    });
+  }
+
   await recordAuditLog({
     userId: user._id,
     action: AUDIT_ACTIONS.CLAIM_ACCEPTED,
@@ -569,9 +643,6 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
       organizationId: claim.organizationId,
     },
   });
-
-  // Automatically schedule handover transfer
-  await createTransferForClaim(acceptedClaim);
 
   return acceptedClaim;
 };
@@ -728,59 +799,85 @@ export const cancelClaim = async ({
   const now = new Date();
   const wasAccepted = claim.status === CLAIM_STATUS.ACCEPTED;
 
-  // If was accepted, cancel transfer (blocks with 409 if any item is already received) and unreserve medicines
-  if (wasAccepted) {
-    await cancelTransferForClaim({
-      claimId: claim._id,
-      user,
-      reason,
-      req,
-    });
+  const { cancelledClaim, cancelledTransfer } = await withTransaction(
+    async (session) => {
+      const txClaim = await Claim.findById(claim._id).session(session);
+      if (!txClaim) throw new ApiError(404, 'Claim not found.');
 
-    await Medicine.updateMany(
-      {
-        _id: { $in: claim.medicineIds },
-        'reservation.claimId': claim._id,
-      },
-      {
-        $set: {
-          status: MEDICINE_STATUS.APPROVED,
-          reservation: null,
-        },
-      }
-    );
+      let trf = null;
+      if (wasAccepted) {
+        trf = await cancelTransferForClaim({
+          claimId: txClaim._id,
+          user,
+          reason,
+          req,
+          session,
+        });
 
-    // Recompute donation status and matchedOrganizationIds
-    const donation = await Donation.findById(claim.donationId);
-    if (donation) {
-      const otherAccepted = await Claim.exists({
-        donationId: donation._id,
-        organizationId: claim.organizationId,
-        status: CLAIM_STATUS.ACCEPTED,
-        _id: { $ne: claim._id },
-      });
-      if (!otherAccepted) {
-        donation.matchedOrganizationIds = donation.matchedOrganizationIds.filter(
-          (id) => !id.equals(claim.organizationId)
+        await Medicine.updateMany(
+          {
+            _id: { $in: txClaim.medicineIds },
+            'reservation.claimId': txClaim._id,
+          },
+          {
+            $set: {
+              status: MEDICINE_STATUS.APPROVED,
+              reservation: null,
+            },
+          },
+          session ? { session } : {}
         );
-      }
-      const allMeds = await Medicine.find({ donationId: donation._id });
-      donation.status = deriveDonationStatus(allMeds.map((m) => m.status));
-      await donation.save();
-    }
-  }
 
-  // Update claim
-  claim.status = CLAIM_STATUS.CANCELLED;
-  claim.cancelledBy = user._id;
-  claim.cancelReason = reason;
-  claim.statusHistory.push({
-    status: CLAIM_STATUS.CANCELLED,
-    note: `Cancelled: ${reason}`,
-    at: now,
-    by: user._id,
-  });
-  await claim.save();
+        const donation = await Donation.findById(txClaim.donationId).session(session);
+        if (donation) {
+          const existsQuery = Claim.exists({
+            donationId: donation._id,
+            organizationId: txClaim.organizationId,
+            status: CLAIM_STATUS.ACCEPTED,
+            _id: { $ne: txClaim._id },
+          });
+          if (session) existsQuery.session(session);
+          const otherAccepted = await existsQuery;
+          if (!otherAccepted) {
+            donation.matchedOrganizationIds = donation.matchedOrganizationIds.filter(
+              (id) => !id.equals(txClaim.organizationId)
+            );
+          }
+          const allMeds = await Medicine.find({ donationId: donation._id }).session(session);
+          donation.status = deriveDonationStatus(allMeds.map((m) => m.status));
+          await donation.save({ session });
+        }
+      }
+
+      txClaim.status = CLAIM_STATUS.CANCELLED;
+      txClaim.cancelledBy = user._id;
+      txClaim.cancelReason = reason;
+      txClaim.statusHistory.push({
+        status: CLAIM_STATUS.CANCELLED,
+        note: `Cancelled: ${reason}`,
+        at: now,
+        by: user._id,
+      });
+      await txClaim.save({ session });
+
+      return { cancelledClaim: txClaim, cancelledTransfer: trf };
+    },
+    { conflictMessage: 'Concurrent claim cancellation conflict. Please retry.' }
+  );
+
+  // Post-commit notifications & audit logs
+  if (cancelledTransfer) {
+    await recordAuditLog({
+      userId: user._id,
+      action: AUDIT_ACTIONS.TRANSFER_CANCELLED,
+      req,
+      meta: {
+        transferId: cancelledTransfer._id,
+        transferCode: cancelledTransfer.transferCode,
+        reason,
+      },
+    });
+  }
 
   // Notify other party
   const notifyUser = user._id.equals(claim.donorId)
@@ -808,7 +905,7 @@ export const cancelClaim = async ({
     },
   });
 
-  return claim;
+  return cancelledClaim;
 };
 
 /**

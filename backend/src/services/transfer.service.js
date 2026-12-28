@@ -43,6 +43,7 @@ import {
   markPickupCompletedForTransfer,
   cancelPickupForTransfer,
 } from './pickup.service.js';
+import { withTransaction } from '../utils/withTransaction.js';
 
 /**
  * Creates a Transfer document when a Claim is accepted.
@@ -54,7 +55,7 @@ export const createTransferForClaim = async (claim, session = null) => {
     return existingTransfer;
   }
 
-  const transferCode = await generateTransferCode();
+  const transferCode = await generateTransferCode(session);
   const medicines = await Medicine.find({ _id: { $in: claim.medicineIds } }).session(session);
 
   const transferItems = medicines.map((med) => {
@@ -121,47 +122,51 @@ export const createTransferForClaim = async (claim, session = null) => {
         claimCode: claim.claimCode,
         organizationName: org?.name || 'Organization',
       },
-    });
-  }
-
-  // Send notifications
-  await notify(claim.donorId, {
-    type: NOTIFICATION_TYPES.HANDOVER_SCHEDULED,
-    i18nKey: 'notifications.handoverScheduledDonor',
-    params: { transferCode, claimCode: claim.claimCode },
-    title: 'Handover Scheduled 📦',
-    message: `Transfer ${transferCode} has been scheduled for claim ${claim.claimCode}. View your handover pass.`,
-    link: `/donor/handovers/${transfer._id}`,
-    session,
-  });
-
-  const ngoUser = await User.findOne({
-    organizationId: claim.organizationId,
-    role: ROLES.NGO,
-  }).session(session);
-
-  if (ngoUser) {
-    await notify(ngoUser._id, {
-      type: NOTIFICATION_TYPES.HANDOVER_SCHEDULED,
-      i18nKey: 'notifications.handoverScheduledNgo',
-      params: { transferCode },
-      title: 'Handover Scheduled 📦',
-      message: `Transfer ${transferCode} ready for physical receipt.`,
-      link: `/ngo/handovers/${transfer._id}`,
       session,
     });
   }
 
-  await recordAuditLog({
-    userId: claim.respondedBy || claim.donorId,
-    action: AUDIT_ACTIONS.TRANSFER_CREATED,
-    meta: {
-      transferId: transfer._id,
-      transferCode,
-      claimId: claim._id,
-      itemCount: transferItems.length,
-    },
-  });
+  const dispatchSideEffects = async () => {
+    await notify(claim.donorId, {
+      type: NOTIFICATION_TYPES.HANDOVER_SCHEDULED,
+      i18nKey: 'notifications.handoverScheduledDonor',
+      params: { transferCode, claimCode: claim.claimCode },
+      title: 'Handover Scheduled 📦',
+      message: `Transfer ${transferCode} has been scheduled for claim ${claim.claimCode}. View your handover pass.`,
+      link: `/donor/handovers/${transfer._id}`,
+    });
+
+    const ngoUser = await User.findOne({
+      organizationId: claim.organizationId,
+      role: ROLES.NGO,
+    });
+
+    if (ngoUser) {
+      await notify(ngoUser._id, {
+        type: NOTIFICATION_TYPES.HANDOVER_SCHEDULED,
+        i18nKey: 'notifications.handoverScheduledNgo',
+        params: { transferCode },
+        title: 'Handover Scheduled 📦',
+        message: `Transfer ${transferCode} ready for physical receipt.`,
+        link: `/ngo/handovers/${transfer._id}`,
+      });
+    }
+
+    await recordAuditLog({
+      userId: claim.respondedBy || claim.donorId,
+      action: AUDIT_ACTIONS.TRANSFER_CREATED,
+      meta: {
+        transferId: transfer._id,
+        transferCode,
+        claimId: claim._id,
+        itemCount: transferItems.length,
+      },
+    });
+  };
+
+  if (!session) {
+    await dispatchSideEffects();
+  }
 
   return transfer;
 };
@@ -1075,194 +1080,222 @@ export const receiveTransferItems = async ({
     }
   }
 
-  // Atomically consume the single-use handover token so parallel receive requests cannot both proceed
-  const consumedLock = await Transfer.findOneAndUpdate(
-    {
-      _id: transferId,
-      status: { $in: [TRANSFER_STATUS.SCHEDULED, TRANSFER_STATUS.PARTIALLY_COMPLETED] },
-      'handoverToken.state': HANDOVER_TOKEN_STATE.SCANNED,
-      'handoverToken.usedAt': null,
-      'handoverToken.scanExpiresAt': { $gt: now },
-    },
-    {
-      $set: {
-        'handoverToken.state': HANDOVER_TOKEN_STATE.USED,
-        'handoverToken.usedAt': now,
-      },
-    },
-    { new: true }
-  );
+  // Atomically consume the single-use handover token & execute all multi-collection writes in one ACID transaction
+  const { savedTransfer, receivedCount } = await withTransaction(
+    async (session) => {
+      const findOpts = { returnDocument: 'after' };
+      if (session) findOpts.session = session;
 
-  if (!consumedLock) {
-    const latest = await Transfer.findById(transferId).select('handoverToken.state handoverToken.usedAt');
-    if (
-      latest?.handoverToken?.state === HANDOVER_TOKEN_STATE.USED ||
-      latest?.handoverToken?.usedAt
-    ) {
-      throw new ApiError(409, 'Handover pass token has already been used.');
-    }
-    throw new ApiError(400, 'Handover pass token is no longer valid or hold window expired.');
-  }
-
-  for (const plan of validatedPlans) {
-    const { transferItem, med, decision } = plan;
-
-    if (decision === RECEIPT_DECISION.RECEIVED) {
-      const { qty, labelVerified, note } = plan;
-      transferItem.status = TRANSFER_ITEM_STATUS.RECEIVED;
-      transferItem.receivedQuantity = qty;
-      transferItem.receivedAt = now;
-      transferItem.receivedBy = user._id;
-      transferItem.checklist = {
-        packagingIntact: true,
-        batchMatches: true,
-        expiryMatches: true,
-        quantityMatches: true,
-      };
-      transferItem.labelVerified = labelVerified;
-      transferItem.reasonCode = null;
-      transferItem.note = note;
-
-      med.status = MEDICINE_STATUS.TRANSFERRED;
-      med.currentHolder = {
-        type: 'organization',
-        id: transfer.organizationId._id || transfer.organizationId,
-        name: orgName,
-      };
-      med.statusHistory.push({
-        status: MEDICINE_STATUS.TRANSFERRED,
-        note: `Handed over to ${orgName} via transfer ${transfer.transferCode}`,
-        at: now,
-        by: user._id,
-      });
-      await med.save();
-
-      await recordEvent({
-        medicineId: med._id,
-        eventType: CUSTODY_EVENT_TYPES.HANDOVER_RECEIVED,
-        actorId: user._id,
-        actorRole: user.role,
-        data: {
-          transferCode: transfer.transferCode,
-          receivedQuantity: qty,
-          unit: transferItem.snapshot.unit,
-          labelVerified,
-          organizationName: orgName,
+      const consumedLock = await Transfer.findOneAndUpdate(
+        {
+          _id: transferId,
+          status: { $in: [TRANSFER_STATUS.SCHEDULED, TRANSFER_STATUS.PARTIALLY_COMPLETED] },
+          'handoverToken.state': HANDOVER_TOKEN_STATE.SCANNED,
+          'handoverToken.usedAt': null,
+          'handoverToken.scanExpiresAt': { $gt: now },
         },
-      });
-
-      await ensureLotForReceivedTransferItem({
-        transfer,
-        transferItem,
-        medicine: med,
-        quantity: qty,
-        receivedAt: now,
-        actorUserId: user._id,
-        now,
-      });
-    } else if (decision === RECEIPT_DECISION.REJECTED) {
-      const { reasonCode, note } = plan;
-      transferItem.status = TRANSFER_ITEM_STATUS.REJECTED;
-      transferItem.receivedQuantity = null;
-      transferItem.receivedAt = now;
-      transferItem.receivedBy = user._id;
-      transferItem.reasonCode = reasonCode;
-      transferItem.note = note;
-
-      med.status = MEDICINE_STATUS.REJECTED;
-      med.rejectionSource = REJECTION_SOURCES.RECEIVING_ORG;
-      med.rejectionReason = note || reasonCode;
-      med.statusHistory.push({
-        status: MEDICINE_STATUS.REJECTED,
-        note: `Rejected at receipt by ${orgName}: ${reasonCode} - ${note || ''}`,
-        at: now,
-        by: user._id,
-      });
-      await med.save();
-
-      await recordEvent({
-        medicineId: med._id,
-        eventType: CUSTODY_EVENT_TYPES.HANDOVER_REJECTED_AT_RECEIPT,
-        actorId: user._id,
-        actorRole: user.role,
-        data: {
-          transferCode: transfer.transferCode,
-          reasonCode,
-          note,
-          organizationName: orgName,
+        {
+          $set: {
+            'handoverToken.state': HANDOVER_TOKEN_STATE.USED,
+            'handoverToken.usedAt': now,
+          },
         },
-      });
-    }
-  }
+        findOpts
+      );
 
-  // Mark token used cleanly
-  transfer.handoverToken.state = HANDOVER_TOKEN_STATE.USED;
-  transfer.handoverToken.usedAt = now;
+      if (!consumedLock) {
+        const latestQuery = Transfer.findById(transferId).select(
+          'handoverToken.state handoverToken.usedAt'
+        );
+        if (session) latestQuery.session(session);
+        const latest = await latestQuery;
+        if (
+          latest?.handoverToken?.state === HANDOVER_TOKEN_STATE.USED ||
+          latest?.handoverToken?.usedAt
+        ) {
+          throw new ApiError(409, 'Handover pass token has already been used.');
+        }
+        throw new ApiError(400, 'Handover pass token is no longer valid or hold window expired.');
+      }
 
-  // Determine overall transfer status
-  const pendingItems = transfer.items.filter(
-    (ti) => ti.status === TRANSFER_ITEM_STATUS.PENDING
+      for (const plan of validatedPlans) {
+        const { transferItem: srcItem, decision } = plan;
+        const transferItem = consumedLock.items.id(srcItem._id) || srcItem;
+        const med = await Medicine.findById(plan.med._id).session(session);
+        if (!med) {
+          throw new ApiError(404, `Medicine record for ${transferItem.medicineCode} not found.`);
+        }
+
+        if (decision === RECEIPT_DECISION.RECEIVED) {
+          const { qty, labelVerified, note } = plan;
+          transferItem.status = TRANSFER_ITEM_STATUS.RECEIVED;
+          transferItem.receivedQuantity = qty;
+          transferItem.receivedAt = now;
+          transferItem.receivedBy = user._id;
+          transferItem.checklist = {
+            packagingIntact: true,
+            batchMatches: true,
+            expiryMatches: true,
+            quantityMatches: true,
+          };
+          transferItem.labelVerified = labelVerified;
+          transferItem.reasonCode = null;
+          transferItem.note = note;
+
+          med.status = MEDICINE_STATUS.TRANSFERRED;
+          med.currentHolder = {
+            type: 'organization',
+            id: consumedLock.organizationId?._id || consumedLock.organizationId,
+            name: orgName,
+          };
+          med.statusHistory.push({
+            status: MEDICINE_STATUS.TRANSFERRED,
+            note: `Handed over to ${orgName} via transfer ${consumedLock.transferCode}`,
+            at: now,
+            by: user._id,
+          });
+          await med.save({ session });
+
+          await recordEvent({
+            medicineId: med._id,
+            eventType: CUSTODY_EVENT_TYPES.HANDOVER_RECEIVED,
+            actorId: user._id,
+            actorRole: user.role,
+            data: {
+              transferCode: consumedLock.transferCode,
+              receivedQuantity: qty,
+              unit: transferItem.snapshot.unit,
+              labelVerified,
+              organizationName: orgName,
+            },
+            session,
+          });
+
+          await ensureLotForReceivedTransferItem({
+            transfer: consumedLock,
+            transferItem,
+            medicine: med,
+            quantity: qty,
+            receivedAt: now,
+            actorUserId: user._id,
+            now,
+            session,
+          });
+        } else if (decision === RECEIPT_DECISION.REJECTED) {
+          const { reasonCode, note } = plan;
+          transferItem.status = TRANSFER_ITEM_STATUS.REJECTED;
+          transferItem.receivedQuantity = null;
+          transferItem.receivedAt = now;
+          transferItem.receivedBy = user._id;
+          transferItem.reasonCode = reasonCode;
+          transferItem.note = note;
+
+          med.status = MEDICINE_STATUS.REJECTED;
+          med.rejectionSource = REJECTION_SOURCES.RECEIVING_ORG;
+          med.rejectionReason = note || reasonCode;
+          med.statusHistory.push({
+            status: MEDICINE_STATUS.REJECTED,
+            note: `Rejected at receipt by ${orgName}: ${reasonCode} - ${note || ''}`,
+            at: now,
+            by: user._id,
+          });
+          await med.save({ session });
+
+          await recordEvent({
+            medicineId: med._id,
+            eventType: CUSTODY_EVENT_TYPES.HANDOVER_REJECTED_AT_RECEIPT,
+            actorId: user._id,
+            actorRole: user.role,
+            data: {
+              transferCode: consumedLock.transferCode,
+              reasonCode,
+              note,
+              organizationName: orgName,
+            },
+            session,
+          });
+        }
+      }
+
+      // Mark token used cleanly
+      consumedLock.handoverToken.state = HANDOVER_TOKEN_STATE.USED;
+      consumedLock.handoverToken.usedAt = now;
+
+      // Determine overall transfer status
+      const pendingItems = consumedLock.items.filter(
+        (ti) => ti.status === TRANSFER_ITEM_STATUS.PENDING
+      );
+      const receivedItems = consumedLock.items.filter(
+        (ti) => ti.status === TRANSFER_ITEM_STATUS.RECEIVED
+      );
+
+      if (pendingItems.length === 0) {
+        consumedLock.status = TRANSFER_STATUS.COMPLETED;
+        consumedLock.completedAt = now;
+      } else if (receivedItems.length > 0) {
+        consumedLock.status = TRANSFER_STATUS.PARTIALLY_COMPLETED;
+      }
+
+      await consumedLock.save({ session });
+
+      // If transfer completed, update Claim & Pickup
+      if (consumedLock.status === TRANSFER_STATUS.COMPLETED) {
+        const claim = await Claim.findById(consumedLock.claimId).session(session);
+        if (claim) {
+          claim.status = CLAIM_STATUS.COMPLETED;
+          claim.statusHistory.push({
+            status: CLAIM_STATUS.COMPLETED,
+            note: `Transfer ${consumedLock.transferCode} completed`,
+            at: now,
+            by: user._id,
+          });
+          await claim.save({ session });
+        }
+        await markPickupCompletedForTransfer(consumedLock._id, {
+          by: user._id,
+          at: now,
+          session,
+        });
+      }
+
+      // Update Donation Status
+      const allDonationMeds = await Medicine.find({
+        donationId: consumedLock.donationId,
+      }).session(session);
+      const derivedStatus = deriveDonationStatus(allDonationMeds.map((m) => m.status));
+      const donation = await Donation.findById(consumedLock.donationId).session(session);
+      if (donation) {
+        donation.status = derivedStatus;
+        donation.statusHistory.push({
+          status: derivedStatus,
+          note: `Transfer ${consumedLock.transferCode} receipt processed (${consumedLock.status})`,
+          at: now,
+          by: user._id,
+        });
+        await donation.save({ session });
+      }
+
+      return { savedTransfer: consumedLock, receivedCount: receivedItems.length };
+    },
+    { conflictMessage: 'Handover transaction conflicted concurrently. Please retry.' }
   );
-  const receivedItems = transfer.items.filter(
-    (ti) => ti.status === TRANSFER_ITEM_STATUS.RECEIVED
-  );
 
-  if (pendingItems.length === 0) {
-    transfer.status = TRANSFER_STATUS.COMPLETED;
-    transfer.completedAt = now;
-  } else if (receivedItems.length > 0) {
-    transfer.status = TRANSFER_STATUS.PARTIALLY_COMPLETED;
-  }
-
-  await transfer.save();
-
-  // If transfer completed, update Claim & Pickup
-  if (transfer.status === TRANSFER_STATUS.COMPLETED) {
-    const claim = await Claim.findById(transfer.claimId);
-    if (claim) {
-      claim.status = CLAIM_STATUS.COMPLETED;
-      claim.statusHistory.push({
-        status: CLAIM_STATUS.COMPLETED,
-        note: `Transfer ${transfer.transferCode} completed`,
-        at: now,
-        by: user._id,
-      });
-      await claim.save();
-    }
-    await markPickupCompletedForTransfer(transfer._id, { by: user._id, at: now });
-  }
-
-  // Update Donation Status
-  const allDonationMeds = await Medicine.find({ donationId: transfer.donationId });
-  const derivedStatus = deriveDonationStatus(allDonationMeds.map((m) => m.status));
-  const donation = await Donation.findById(transfer.donationId);
-  if (donation) {
-    donation.status = derivedStatus;
-    donation.statusHistory.push({
-      status: derivedStatus,
-      note: `Transfer ${transfer.transferCode} receipt processed (${transfer.status})`,
-      at: now,
-      by: user._id,
-    });
-    await donation.save();
-  }
-
-  // Notifications
-  await notify(transfer.donorId, {
+  // Notifications & audit logs fire ONLY after atomic commit
+  await notify(savedTransfer.donorId, {
     type: NOTIFICATION_TYPES.HANDOVER_COMPLETED,
     i18nKey: 'notifications.handoverCompleted',
-    params: { transferCode: transfer.transferCode, orgName },
+    params: { transferCode: savedTransfer.transferCode, orgName },
     title: 'Handover Completed 🎉',
-    message: `Transfer ${transfer.transferCode} has been finalized by ${orgName}. Your receipt is ready.`,
-    link: `/donor/handovers/${transfer._id}`,
+    message: `Transfer ${savedTransfer.transferCode} has been finalized by ${orgName}. Your receipt is ready.`,
+    link: `/donor/handovers/${savedTransfer._id}`,
     push: true,
   });
 
   if (
-    transfer.status === TRANSFER_STATUS.COMPLETED ||
-    transfer.status === TRANSFER_STATUS.PARTIALLY_COMPLETED
+    savedTransfer.status === TRANSFER_STATUS.COMPLETED ||
+    savedTransfer.status === TRANSFER_STATUS.PARTIALLY_COMPLETED
   ) {
-    await requestHandoverRatings({ transfer, orgName });
+    await requestHandoverRatings({ transfer: savedTransfer, orgName });
   }
 
   await recordAuditLog({
@@ -1270,15 +1303,15 @@ export const receiveTransferItems = async ({
     action: AUDIT_ACTIONS.HANDOVER_COMPLETED,
     req,
     meta: {
-      transferId: transfer._id,
-      transferCode: transfer.transferCode,
-      status: transfer.status,
-      receivedCount: receivedItems.length,
+      transferId: savedTransfer._id,
+      transferCode: savedTransfer.transferCode,
+      status: savedTransfer.status,
+      receivedCount,
     },
   });
 
-  const out = transfer.toObject();
-  out.handoverStatus = resolveEffectiveHandoverStatus(transfer, orgName, now);
+  const out = savedTransfer.toObject();
+  out.handoverStatus = resolveEffectiveHandoverStatus(savedTransfer, orgName, now);
   out.serverTime = now.toISOString();
   delete out.handoverToken;
   return out;
@@ -1293,8 +1326,9 @@ export const cancelTransferForClaim = async ({
   user,
   reason,
   req = null,
+  session = null,
 }) => {
-  const transfer = await Transfer.findOne({ claimId });
+  const transfer = await Transfer.findOne({ claimId }).session(session);
   if (!transfer) return null;
 
   const hasReceivedItem = transfer.items.some(
@@ -1326,28 +1360,32 @@ export const cancelTransferForClaim = async ({
           transferCode: transfer.transferCode,
           reason,
         },
+        session,
       });
     }
   }
 
-  await transfer.save();
+  await transfer.save({ session });
   await cancelPickupForTransfer(transfer._id, {
     by: user._id,
     reason,
     at: now,
     notifyParties: true,
+    session,
   });
 
-  await recordAuditLog({
-    userId: user._id,
-    action: AUDIT_ACTIONS.TRANSFER_CANCELLED,
-    req,
-    meta: {
-      transferId: transfer._id,
-      transferCode: transfer.transferCode,
-      reason,
-    },
-  });
+  if (!session) {
+    await recordAuditLog({
+      userId: user._id,
+      action: AUDIT_ACTIONS.TRANSFER_CANCELLED,
+      req,
+      meta: {
+        transferId: transfer._id,
+        transferCode: transfer.transferCode,
+        reason,
+      },
+    });
+  }
 
   return transfer;
 };

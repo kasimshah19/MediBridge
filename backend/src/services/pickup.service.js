@@ -1090,8 +1090,11 @@ export async function listAdminPickups({ status, noShow, page = 1, limit = 15, n
 /**
  * Propagates transfer completion -> pickup completed.
  */
-export async function markPickupCompletedForTransfer(transferId, { by = null, at = new Date() } = {}) {
-  const pickup = await Pickup.findOne({ transferId });
+export async function markPickupCompletedForTransfer(
+  transferId,
+  { by = null, at = new Date(), session = null } = {}
+) {
+  const pickup = await Pickup.findOne({ transferId }).session(session);
   if (!pickup || pickup.status === PICKUP_STATUS.COMPLETED) return pickup;
 
   pickup.status = PICKUP_STATUS.COMPLETED;
@@ -1104,7 +1107,7 @@ export async function markPickupCompletedForTransfer(transferId, { by = null, at
     note: 'Handover finalized and receipt completed',
     at,
   });
-  await pickup.save();
+  await pickup.save({ session });
   return pickup;
 }
 
@@ -1113,9 +1116,9 @@ export async function markPickupCompletedForTransfer(transferId, { by = null, at
  */
 export async function cancelPickupForTransfer(
   transferId,
-  { by = null, reason = '', at = new Date(), notifyParties = false } = {}
+  { by = null, reason = '', at = new Date(), notifyParties = false, session = null } = {}
 ) {
-  const pickup = await Pickup.findOne({ transferId });
+  const pickup = await Pickup.findOne({ transferId }).session(session);
   if (!pickup) return null;
   if ([PICKUP_STATUS.COMPLETED, PICKUP_STATUS.CANCELLED].includes(pickup.status)) {
     return pickup;
@@ -1131,9 +1134,9 @@ export async function cancelPickupForTransfer(
     note: reason || 'Match or transfer cancelled',
     at,
   });
-  await pickup.save();
+  await pickup.save({ session });
 
-  if (notifyParties) {
+  if (notifyParties && !session) {
     const ngoUserId = await getOrganizationUserId(pickup.organizationId);
     const targets = [pickup.donorId, ngoUserId].filter(
       (id) => id && (!by || !id.equals(by))
