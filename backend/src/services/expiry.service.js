@@ -32,6 +32,8 @@ import { notify } from './notification.service.js';
 import { recordEvent, isDbConnected } from './custody.service.js';
 import { sendExpiryAlertEmail } from './email.service.js';
 import { cancelPickupForTransfer } from './pickup.service.js';
+import { withTransaction, withSession } from '../utils/withTransaction.js';
+import { enqueueOutboxEvent, flushOutboxBestEffort } from './outbox.service.js';
 import {
   nowIST,
   startOfDayIST,
@@ -749,66 +751,126 @@ export const runExpiryCheck = async ({
         });
 
         for (const tr of staleTransfers) {
-          tr.status = TRANSFER_STATUS.CANCELLED;
-          tr.cancelReason = 'Auto-cancelled: Handover window expired (14 days)';
-          tr.cancelledAt = executionAsOf;
-
-          for (const it of tr.items) {
-            if (it.status === TRANSFER_ITEM_STATUS.PENDING) {
-              it.status = TRANSFER_ITEM_STATUS.CANCELLED;
-              await recordEvent({
-                medicineId: it.medicineId,
-                eventType: CUSTODY_EVENT_TYPES.MATCH_CANCELLED,
-                actorId: null,
-                actorRole: 'system',
-                data: {
-                  transferCode: tr.transferCode,
-                  reason: 'Handover window expired (14 days)',
-                },
-              });
-            }
-          }
-          await tr.save();
-          await cancelPickupForTransfer(tr._id, {
-            by: null,
-            reason: tr.cancelReason,
-            at: executionAsOf,
-          });
-
-          const claim = await Claim.findById(tr.claimId);
-          if (claim && claim.status === CLAIM_STATUS.ACCEPTED) {
-            claim.status = CLAIM_STATUS.CANCELLED;
-            claim.cancelReason = 'Auto-cancelled: Handover window expired (14 days)';
-            claim.statusHistory.push({
-              status: CLAIM_STATUS.CANCELLED,
-              note: 'Auto-cancelled: Handover window expired (14 days)',
-              at: executionAsOf,
-            });
-            await claim.save();
-
-            await Medicine.updateMany(
-              {
-                _id: { $in: claim.medicineIds },
-                'reservation.claimId': claim._id,
-                status: MEDICINE_STATUS.RESERVED,
-              },
-              {
-                $set: {
-                  status: MEDICINE_STATUS.APPROVED,
-                  reservation: null,
-                },
+          let trOutbox = null;
+          await withTransaction(
+            async (session) => {
+              const txTr = session ? await withSession(Transfer.findById(tr._id), session) : tr;
+              if (!txTr || txTr.status !== TRANSFER_STATUS.SCHEDULED) {
+                return;
               }
-            );
-          }
 
-          await notify(tr.donorId, {
-            type: NOTIFICATION_TYPES.HANDOVER_CANCELLED,
-            i18nKey: 'notifications.handoverAutoCancelled',
-            params: { transferCode: tr.transferCode },
-            title: 'Handover Auto-Cancelled',
-            message: `Transfer ${tr.transferCode} was auto-cancelled because the 14-day handover window elapsed.`,
-            link: `/donor/handovers/${tr._id}`,
-          });
+              txTr.status = TRANSFER_STATUS.CANCELLED;
+              txTr.cancelReason = 'Auto-cancelled: Handover window expired (14 days)';
+              txTr.cancelledAt = executionAsOf;
+
+              for (const it of txTr.items) {
+                if (it.status === TRANSFER_ITEM_STATUS.PENDING) {
+                  it.status = TRANSFER_ITEM_STATUS.CANCELLED;
+                  await recordEvent(
+                    {
+                      medicineId: it.medicineId,
+                      eventType: CUSTODY_EVENT_TYPES.MATCH_CANCELLED,
+                      actorId: null,
+                      actorRole: 'system',
+                      data: {
+                        transferCode: txTr.transferCode,
+                        reason: 'Handover window expired (14 days)',
+                      },
+                    },
+                    { session }
+                  );
+                }
+              }
+              await txTr.save(session ? { session } : undefined);
+              await cancelPickupForTransfer(txTr._id, {
+                by: null,
+                reason: txTr.cancelReason,
+                at: executionAsOf,
+                session,
+              });
+
+              const claim = session
+                ? await withSession(Claim.findById(txTr.claimId), session)
+                : await Claim.findById(txTr.claimId);
+              if (claim && claim.status === CLAIM_STATUS.ACCEPTED) {
+                claim.status = CLAIM_STATUS.CANCELLED;
+                claim.cancelReason = 'Auto-cancelled: Handover window expired (14 days)';
+                claim.statusHistory.push({
+                  status: CLAIM_STATUS.CANCELLED,
+                  note: 'Auto-cancelled: Handover window expired (14 days)',
+                  at: executionAsOf,
+                });
+                await claim.save(session ? { session } : undefined);
+
+                await Medicine.updateMany(
+                  {
+                    _id: { $in: claim.medicineIds },
+                    'reservation.claimId': claim._id,
+                    status: MEDICINE_STATUS.RESERVED,
+                  },
+                  {
+                    $set: {
+                      status: MEDICINE_STATUS.APPROVED,
+                      reservation: null,
+                    },
+                  },
+                  session ? { session } : {}
+                );
+
+                // Keep parent Donation derived status consistent after releasing reserved items
+                const parentDonation = session
+                  ? await withSession(Donation.findById(claim.donationId), session)
+                  : await Donation.findById(claim.donationId);
+                if (parentDonation) {
+                  const donItems = session
+                    ? await withSession(Medicine.find({ donationId: parentDonation._id }), session)
+                    : await Medicine.find({ donationId: parentDonation._id });
+                  const { deriveDonationStatus } = await import('./verification.service.js');
+                  const nextDonStatus = deriveDonationStatus(donItems);
+                  if (parentDonation.status !== nextDonStatus) {
+                    parentDonation.status = nextDonStatus;
+                    parentDonation.statusHistory.push({
+                      status: nextDonStatus,
+                      note: `Derived status updated after stale transfer ${txTr.transferCode} auto-cancelled`,
+                      at: executionAsOf,
+                      by: null,
+                    });
+                    await parentDonation.save(session ? { session } : undefined);
+                  }
+                }
+              }
+
+              trOutbox = await enqueueOutboxEvent({
+                eventType: 'notify',
+                payload: {
+                  recipientId: txTr.donorId,
+                  options: {
+                    type: NOTIFICATION_TYPES.HANDOVER_CANCELLED,
+                    i18nKey: 'notifications.handoverAutoCancelled',
+                    params: { transferCode: txTr.transferCode },
+                    title: 'Handover Auto-Cancelled',
+                    message: `Transfer ${txTr.transferCode} was auto-cancelled because the 14-day handover window elapsed.`,
+                    link: `/donor/handovers/${txTr._id}`,
+                  },
+                },
+                session,
+              });
+            },
+            { conflictMessage: `Concurrent modification cancelling transfer ${tr.transferCode}` }
+          );
+
+          if (trOutbox) {
+            await flushOutboxBestEffort([trOutbox]);
+          } else {
+            await notify(tr.donorId, {
+              type: NOTIFICATION_TYPES.HANDOVER_CANCELLED,
+              i18nKey: 'notifications.handoverAutoCancelled',
+              params: { transferCode: tr.transferCode },
+              title: 'Handover Auto-Cancelled',
+              message: `Transfer ${tr.transferCode} was auto-cancelled because the 14-day handover window elapsed.`,
+              link: `/donor/handovers/${tr._id}`,
+            });
+          }
           notificationsCreated++;
         }
 

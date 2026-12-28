@@ -43,7 +43,7 @@ import {
 } from '../services/appeal.service.js';
 import { sanitizePublicOrganizationSummary } from '../services/rating.service.js';
 import { stripRiskAndHashFields } from '../utils/phash.js';
-import { withTransaction } from '../utils/withTransaction.js';
+import { withTransaction, createDoc } from '../utils/withTransaction.js';
 import { checkDonorDuplicates } from '../services/duplicateWarning.service.js';
 import {
   getMergedAliasMap,
@@ -164,81 +164,102 @@ export const createDraftDonation = async (req, res, next) => {
 
     const { items, pickupAddress, location, contactPhone, preferredTimeSlot, notes } = req.body;
 
-    // Create donation shell
-    const donation = new Donation({
-      donorId,
-      status: DONATION_STATUS.DRAFT,
-      pickupAddress,
-      location: {
-        type: 'Point',
-        coordinates: [location.lng, location.lat],
-      },
-      contactPhone,
-      preferredTimeSlot: preferredTimeSlot || '',
-      notes: notes || '',
-      statusHistory: [
-        {
-          status: DONATION_STATUS.DRAFT,
-          note: 'Donation draft initialized',
-          by: donorId,
-          at: new Date(),
-        },
-      ],
-    });
-
-    // Create associated medicine item records
     const aliasMap = await getMergedAliasMap();
-    const createdItemIds = [];
-    for (const item of items) {
-      const normalizedExpiry = normalizeExpiryDate(item.expiryDate);
-      const priority = normalizedExpiry
-        ? calculatePriority(normalizedExpiry)
-        : 'normal';
-      const keys = computeKeysForItem(
-        { name: item.name, genericName: item.genericName || '' },
-        aliasMap
-      );
+    const donation = await withTransaction(
+      async (session) => {
+        const draftShell = new Donation({
+          donorId,
+          status: DONATION_STATUS.DRAFT,
+          pickupAddress,
+          location: {
+            type: 'Point',
+            coordinates: [location.lng, location.lat],
+          },
+          contactPhone,
+          preferredTimeSlot: preferredTimeSlot || '',
+          notes: notes || '',
+          statusHistory: [
+            {
+              status: DONATION_STATUS.DRAFT,
+              note: 'Donation draft initialized',
+              by: donorId,
+              at: new Date(),
+            },
+          ],
+        });
 
-      const medicine = await Medicine.create({
-        donationId: donation._id,
-        donorId,
-        name: item.name,
-        nameLower: (item.name || '').toLowerCase().trim(),
-        genericName: item.genericName || '',
-        medicineKey: keys.medicineKey,
-        genericKey: keys.genericKey,
-        manufacturer: item.manufacturer || '',
-        batchNumber: (item.batchNumber || '').toUpperCase().trim(),
-        manufacturingDate: item.manufacturingDate || null,
-        expiryDate: normalizedExpiry || new Date(),
-        quantity: item.quantity,
-        unit: item.unit,
-        unitsPerPack: item.unitsPerPack || null,
-        medicineType: item.medicineType,
-        packagingCondition: item.packagingCondition,
-        storageCondition: item.storageCondition,
-        storageHistory: item.storageHistory || '',
-        isPrescriptionOnly: Boolean(item.isPrescriptionOnly),
-        ...buildItemCategoryFields(item),
-        ...(item.fieldSources ? { fieldSources: item.fieldSources } : {}),
-        priority,
-        status: MEDICINE_STATUS.PENDING,
-        photos: [],
-      });
+        const createdItemIds = [];
+        try {
+          for (const item of items) {
+            const normalizedExpiry = normalizeExpiryDate(item.expiryDate);
+            const priority = normalizedExpiry
+              ? calculatePriority(normalizedExpiry)
+              : 'normal';
+            const keys = computeKeysForItem(
+              { name: item.name, genericName: item.genericName || '' },
+              aliasMap
+            );
 
-      createdItemIds.push(medicine._id);
-    }
+            const medicine = await createDoc(
+              Medicine,
+              {
+                donationId: draftShell._id,
+                donorId,
+                name: item.name,
+                nameLower: (item.name || '').toLowerCase().trim(),
+                genericName: item.genericName || '',
+                medicineKey: keys.medicineKey,
+                genericKey: keys.genericKey,
+                manufacturer: item.manufacturer || '',
+                batchNumber: (item.batchNumber || '').toUpperCase().trim(),
+                manufacturingDate: item.manufacturingDate || null,
+                expiryDate: normalizedExpiry || new Date(),
+                quantity: item.quantity,
+                unit: item.unit,
+                unitsPerPack: item.unitsPerPack || null,
+                medicineType: item.medicineType,
+                packagingCondition: item.packagingCondition,
+                storageCondition: item.storageCondition,
+                storageHistory: item.storageHistory || '',
+                isPrescriptionOnly: Boolean(item.isPrescriptionOnly),
+                ...buildItemCategoryFields(item),
+                ...(item.fieldSources ? { fieldSources: item.fieldSources } : {}),
+                priority,
+                status: MEDICINE_STATUS.PENDING,
+                photos: [],
+              },
+              session
+            );
 
-    donation.items = createdItemIds;
-    await donation.save();
+            createdItemIds.push(medicine._id);
+          }
 
-    await AuditLog.create({
-      userId: donorId,
-      action: AUDIT_ACTIONS.DONATION_CREATED,
-      ip: req.ip || req.connection?.remoteAddress,
-      userAgent: req.headers['user-agent'],
-      meta: { donationId: donation._id, itemCount: createdItemIds.length },
-    });
+          draftShell.items = createdItemIds;
+          await draftShell.save(session ? { session } : undefined);
+
+          await createDoc(
+            AuditLog,
+            {
+              userId: donorId,
+              action: AUDIT_ACTIONS.DONATION_CREATED,
+              ip: req.ip || req.connection?.remoteAddress,
+              userAgent: req.headers['user-agent'],
+              meta: { donationId: draftShell._id, itemCount: createdItemIds.length },
+            },
+            session
+          );
+
+          return draftShell;
+        } catch (err) {
+          // Compensation mode cleanup if standalone without transactions fails after inserting child items
+          if (!session && createdItemIds.length > 0 && typeof Medicine.deleteMany === 'function') {
+            await Medicine.deleteMany({ _id: { $in: createdItemIds } }).catch(() => {});
+          }
+          throw err;
+        }
+      },
+      { conflictMessage: 'Conflict while creating donation draft. Please retry.' }
+    );
 
     const populatedDonation = await Donation.findById(donation._id).populate('items');
 

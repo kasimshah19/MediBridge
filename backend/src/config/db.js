@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import env from './env.js';
+import { probeTransactionSupport } from '../utils/withTransaction.js';
 
 /**
  * Connect to MongoDB Atlas with clear console logs and graceful failure handling.
@@ -25,6 +26,7 @@ const connectDB = async () => {
 
     console.log(`✅ MongoDB connected: ${conn.connection.host}`);
     console.log(`📦 Database: ${conn.connection.name}`);
+    await probeTransactionSupport();
 
     // Handle connection events
     mongoose.connection.on('error', (err) => {

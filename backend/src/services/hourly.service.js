@@ -5,6 +5,7 @@ import { processHourlyInventoryAlerts } from './inventory.service.js';
 import { processDisposalReminders } from './disposal.service.js';
 import { refreshAllVerifiedOrgStats } from './orgStats.service.js';
 import { processVerificationSlaEscalations } from '../jobs/verificationSla.job.js';
+import { processPendingOutboxEvents } from './outbox.service.js';
 
 const HOURLY_LOCK_WINDOW_MS = 10 * 60 * 1000;
 
@@ -92,6 +93,11 @@ export async function runHourlyMaintenanceJob({
       dryRun: Boolean(dryRun),
     });
 
+    const outboxStats = await processPendingOutboxEvents({
+      now,
+      dryRun: Boolean(dryRun),
+    });
+
     const durationMs = Date.now() - startTime;
     jobRun.status = 'success';
     jobRun.finishedAt = new Date();
@@ -105,7 +111,8 @@ export async function runHourlyMaintenanceJob({
         (disposalReminders.scanned || 0) +
         (routingAlerts.scanned || 0) +
         (anomalyAlerts.scannedDetectors || 0) +
-        (verificationSlaEscalations.scanned || 0),
+        (verificationSlaEscalations.scanned || 0) +
+        (outboxStats.scanned || 0),
       notificationsCreated:
         (pushStats.sent || 0) +
         (pickupReminders.sent || 0) +
@@ -114,7 +121,8 @@ export async function runHourlyMaintenanceJob({
         (disposalReminders.notifiedDonors || 0) +
         (routingAlerts.notificationsCreated || 0) +
         (anomalyAlerts.notificationsCreated || 0) +
-        (verificationSlaEscalations.notificationsCreated || 0),
+        (verificationSlaEscalations.notificationsCreated || 0) +
+        (outboxStats.sent || 0),
     };
     await jobRun.save();
 
@@ -132,6 +140,7 @@ export async function runHourlyMaintenanceJob({
         routingAlerts,
         anomalyAlerts,
         verificationSlaEscalations,
+        outbox: outboxStats,
       },
       durationMs,
     };

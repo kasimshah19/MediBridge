@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import AuditLog from '../models/AuditLog.js';
+import { createDoc } from '../utils/withTransaction.js';
 
 /**
  * Service to record tamper-evident audit logs for user and system actions.
@@ -17,6 +18,7 @@ export const recordAuditLog = async ({
   actorType = 'user',
   req = null,
   meta = {},
+  session = null,
 }) => {
   // If database is not connected (e.g. during offline unit tests), skip buffer timeout
   if (mongoose.connection.readyState !== 1) {
@@ -32,14 +34,18 @@ export const recordAuditLog = async ({
       userAgent = req.headers['user-agent'] || null;
     }
 
-    await AuditLog.create({
-      userId,
-      actorType,
-      action,
-      ip,
-      userAgent,
-      meta,
-    });
+    await createDoc(
+      AuditLog,
+      {
+        userId,
+        actorType,
+        action,
+        ip,
+        userAgent,
+        meta,
+      },
+      session
+    );
   } catch (error) {
     // Non-blocking: audit log failure should not crash main transactions, but should be logged
     console.error('❌ Failed to record audit log:', error.message);

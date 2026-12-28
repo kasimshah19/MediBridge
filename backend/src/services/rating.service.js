@@ -15,6 +15,8 @@ import {
 import { assertNoPiiInText } from '../utils/piiFilter.js';
 import { notify } from './notification.service.js';
 import recordAuditLog from './audit.service.js';
+import { withTransaction, createDoc, withSession } from '../utils/withTransaction.js';
+import { enqueueOutboxEvent, flushOutboxBestEffort } from './outbox.service.js';
 
 function roundRatingAvg(val) {
   const num = Number(val || 0);
@@ -60,7 +62,7 @@ export function sanitizePublicOrganizationSummary(org, minPublic = env.RATING_MI
 /**
  * Atomically recomputes and stores Organization.ratingSummary from non-hidden donor_to_org ratings.
  */
-export async function recomputeOrganizationRatingSummary(organizationId) {
+export async function recomputeOrganizationRatingSummary(organizationId, { session = null } = {}) {
   if (!organizationId) return { avg: 0, count: 0 };
 
   const orgObjectId =
@@ -68,7 +70,7 @@ export async function recomputeOrganizationRatingSummary(organizationId) {
       ? organizationId
       : new mongoose.Types.ObjectId(organizationId);
 
-  const [agg] = await Rating.aggregate([
+  const aggPipeline = Rating.aggregate([
     {
       $match: {
         targetOrganizationId: orgObjectId,
@@ -84,18 +86,26 @@ export async function recomputeOrganizationRatingSummary(organizationId) {
       },
     },
   ]);
+  if (session && typeof aggPipeline.session === 'function') {
+    aggPipeline.session(session);
+  }
+  const [agg] = await aggPipeline;
 
   const summary = {
     avg: agg ? roundRatingAvg(agg.avg) : 0,
     count: agg ? agg.count : 0,
   };
 
-  await Organization.findByIdAndUpdate(orgObjectId, {
-    $set: {
-      'ratingSummary.avg': summary.avg,
-      'ratingSummary.count': summary.count,
+  await Organization.findByIdAndUpdate(
+    orgObjectId,
+    {
+      $set: {
+        'ratingSummary.avg': summary.avg,
+        'ratingSummary.count': summary.count,
+      },
     },
-  });
+    session ? { session } : {}
+  );
 
   return summary;
 }
@@ -225,19 +235,63 @@ export async function createRating({ user, payload, req = null, now = new Date()
   const uniqueTags = Array.from(new Set(payload.tags || []));
 
   let rating;
+  let queuedOutbox = null;
   try {
-    rating = await Rating.create({
-      transferId: transfer._id,
-      claimId: transfer.claimId || null,
-      donationId: transfer.donationId || null,
-      direction,
-      raterUserId: user._id,
-      targetUserId,
-      targetOrganizationId,
-      stars: Number(payload.stars),
-      tags: uniqueTags,
-      comment: cleanComment,
-    });
+    rating = await withTransaction(
+      async (session) => {
+        const created = await createDoc(
+          Rating,
+          {
+            transferId: transfer._id,
+            claimId: transfer.claimId || null,
+            donationId: transfer.donationId || null,
+            direction,
+            raterUserId: user._id,
+            targetUserId,
+            targetOrganizationId,
+            stars: Number(payload.stars),
+            tags: uniqueTags,
+            comment: cleanComment,
+          },
+          session
+        );
+
+        if (direction === RATING_DIRECTIONS.DONOR_TO_ORG && targetOrganizationId) {
+          await recomputeOrganizationRatingSummary(targetOrganizationId, { session });
+          if (targetUserId) {
+            queuedOutbox = await enqueueOutboxEvent({
+              eventType: 'notify',
+              payload: {
+                recipientId: targetUserId,
+                options: {
+                  type: NOTIFICATION_TYPES.RATING_RECEIVED,
+                  i18nKey: 'notifications.ratingReceived',
+                  params: null,
+                  link: '/ngo/dashboard?tab=feedback',
+                  push: true,
+                },
+              },
+              session,
+            });
+          }
+        }
+
+        await recordAuditLog({
+          userId: user._id,
+          action: AUDIT_ACTIONS.RATING_SUBMITTED,
+          req,
+          meta: {
+            ratingId: String(created._id),
+            transferId: String(transfer._id),
+            direction,
+          },
+          session,
+        });
+
+        return created;
+      },
+      { conflictMessage: 'Concurrent rating submission conflict. Please retry.' }
+    );
   } catch (err) {
     if (err?.code === 11000) {
       throw new ApiError(409, 'You have already rated this handover.');
@@ -245,29 +299,17 @@ export async function createRating({ user, payload, req = null, now = new Date()
     throw err;
   }
 
-  if (direction === RATING_DIRECTIONS.DONOR_TO_ORG && targetOrganizationId) {
-    await recomputeOrganizationRatingSummary(targetOrganizationId);
-    if (targetUserId) {
-      await notify(targetUserId, {
-        type: NOTIFICATION_TYPES.RATING_RECEIVED,
-        i18nKey: 'notifications.ratingReceived',
-        params: null,
-        link: '/ngo/dashboard?tab=feedback',
-        push: true,
-      });
-    }
+  if (queuedOutbox) {
+    await flushOutboxBestEffort([queuedOutbox]);
+  } else if (direction === RATING_DIRECTIONS.DONOR_TO_ORG && targetUserId) {
+    await notify(targetUserId, {
+      type: NOTIFICATION_TYPES.RATING_RECEIVED,
+      i18nKey: 'notifications.ratingReceived',
+      params: null,
+      link: '/ngo/dashboard?tab=feedback',
+      push: true,
+    });
   }
-
-  await recordAuditLog({
-    userId: user._id,
-    action: AUDIT_ACTIONS.RATING_SUBMITTED,
-    req,
-    meta: {
-      ratingId: String(rating._id),
-      transferId: String(transfer._id),
-      direction,
-    },
-  });
 
   const editWindowHours = env.RATING_EDIT_WINDOW_HOURS || 24;
   return {
@@ -320,26 +362,39 @@ export async function updateRating({ ratingId, user, payload, req = null, now = 
     assertNoPiiInText(cleanComment, 'Rating comment', { checkProfanity: true });
   }
 
-  rating.stars = Number(payload.stars);
-  rating.tags = Array.from(new Set(payload.tags || []));
-  rating.comment = cleanComment;
-  rating.editedAt = now;
-  await rating.save();
+  await withTransaction(
+    async (session) => {
+      const rDoc = session ? await withSession(Rating.findById(ratingId), session) : rating;
+      rDoc.stars = Number(payload.stars);
+      rDoc.tags = Array.from(new Set(payload.tags || []));
+      rDoc.comment = cleanComment;
+      rDoc.editedAt = now;
+      await rDoc.save(session ? { session } : undefined);
 
-  if (rating.direction === RATING_DIRECTIONS.DONOR_TO_ORG && rating.targetOrganizationId) {
-    await recomputeOrganizationRatingSummary(rating.targetOrganizationId);
-  }
+      if (rDoc.direction === RATING_DIRECTIONS.DONOR_TO_ORG && rDoc.targetOrganizationId) {
+        await recomputeOrganizationRatingSummary(rDoc.targetOrganizationId, { session });
+      }
 
-  await recordAuditLog({
-    userId: user._id,
-    action: AUDIT_ACTIONS.RATING_EDITED,
-    req,
-    meta: {
-      ratingId: String(rating._id),
-      transferId: String(rating.transferId),
-      direction: rating.direction,
+      await recordAuditLog({
+        userId: user._id,
+        action: AUDIT_ACTIONS.RATING_EDITED,
+        req,
+        meta: {
+          ratingId: String(rDoc._id),
+          transferId: String(rDoc.transferId),
+          direction: rDoc.direction,
+        },
+        session,
+      });
+      Object.assign(rating, {
+        stars: rDoc.stars,
+        tags: rDoc.tags,
+        comment: rDoc.comment,
+        editedAt: rDoc.editedAt,
+      });
     },
-  });
+    { conflictMessage: 'Rating update collided with another request. Please retry.' }
+  );
 
   return {
     rating: {
@@ -662,27 +717,40 @@ export async function moderateRatingVisibility({
     throw new ApiError(422, 'Please provide a moderation reason (minimum 5 characters).');
   }
 
-  rating.isHidden = hide;
-  rating.hiddenReason = hide ? reason : null;
-  rating.hiddenBy = hide ? adminUser._id : null;
-  rating.hiddenAt = hide ? now : null;
-  await rating.save();
+  await withTransaction(
+    async (session) => {
+      const rDoc = session ? await withSession(Rating.findById(ratingId), session) : rating;
+      rDoc.isHidden = hide;
+      rDoc.hiddenReason = hide ? reason : null;
+      rDoc.hiddenBy = hide ? adminUser._id : null;
+      rDoc.hiddenAt = hide ? now : null;
+      await rDoc.save(session ? { session } : undefined);
 
-  if (rating.direction === RATING_DIRECTIONS.DONOR_TO_ORG && rating.targetOrganizationId) {
-    await recomputeOrganizationRatingSummary(rating.targetOrganizationId);
-  }
+      if (rDoc.direction === RATING_DIRECTIONS.DONOR_TO_ORG && rDoc.targetOrganizationId) {
+        await recomputeOrganizationRatingSummary(rDoc.targetOrganizationId, { session });
+      }
 
-  await recordAuditLog({
-    userId: adminUser._id,
-    action: hide ? AUDIT_ACTIONS.RATING_HIDDEN : AUDIT_ACTIONS.RATING_UNHIDDEN,
-    req,
-    meta: {
-      ratingId: String(rating._id),
-      direction: rating.direction,
-      hidden: hide,
-      reason: reason || null,
+      await recordAuditLog({
+        userId: adminUser._id,
+        action: hide ? AUDIT_ACTIONS.RATING_HIDDEN : AUDIT_ACTIONS.RATING_UNHIDDEN,
+        req,
+        meta: {
+          ratingId: String(rDoc._id),
+          direction: rDoc.direction,
+          hidden: hide,
+          reason: reason || null,
+        },
+        session,
+      });
+      Object.assign(rating, {
+        isHidden: rDoc.isHidden,
+        hiddenReason: rDoc.hiddenReason,
+        hiddenBy: rDoc.hiddenBy,
+        hiddenAt: rDoc.hiddenAt,
+      });
     },
-  });
+    { conflictMessage: 'Concurrent moderation conflict. Please retry.' }
+  );
 
   return { rating };
 }

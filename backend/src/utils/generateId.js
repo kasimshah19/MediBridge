@@ -12,7 +12,7 @@ export const generateSequentialId = async (prefix, session = null) => {
   const year = new Date().getFullYear();
   const counterKey = `${prefix}-${year}`;
 
-  const options = { new: true, upsert: true, setDefaultsOnInsert: true };
+  const options = { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true };
   if (session) {
     options.session = session;
   }

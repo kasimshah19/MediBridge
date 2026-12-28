@@ -31,6 +31,7 @@ import { deriveDonationStatus } from './verification.service.js';
 import { recordEvent } from './custody.service.js';
 import { createTransferForClaim, cancelTransferForClaim } from './transfer.service.js';
 import { withTransaction } from '../utils/withTransaction.js';
+import { enqueueOutboxEvent, flushOutboxBestEffort } from './outbox.service.js';
 
 /**
  * Finds the best matching OPEN requirement for a set of claimed medicines using
@@ -391,6 +392,7 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
     transfer,
     supersededClaims,
     fulfilledRequirement,
+    acceptedOutbox,
   } = await withTransaction(
     async (session) => {
       const findOpts = { new: true };
@@ -546,11 +548,32 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
 
       const createdTransfer = await createTransferForClaim(accClaim, session);
 
+      const acceptTargetId = user._id.equals(accClaim.donorId)
+        ? accClaim.initiatedByUserId
+        : accClaim.donorId;
+      const acceptedOutbox = await enqueueOutboxEvent({
+        eventType: 'notify',
+        payload: {
+          recipientId: acceptTargetId,
+          options: {
+            type: NOTIFICATION_TYPES.MATCH_ACCEPTED,
+            i18nKey: 'notifications.matchAccepted',
+            params: { claimCode: accClaim.claimCode },
+            title: 'Match Accepted! 🎉',
+            message: `Claim ${accClaim.claimCode} has been accepted. Handover details and contact coordinates are now unlocked.`,
+            link: user._id.equals(accClaim.donorId) ? '/ngo/matches' : '/donor/matches',
+            push: true,
+          },
+        },
+        session,
+      });
+
       return {
         acceptedClaim: accClaim,
         transfer: createdTransfer,
         supersededClaims: supersededList,
         fulfilledRequirement: fulfilledReqSnapshot,
+        acceptedOutbox,
       };
     },
     { conflictMessage: 'One or more medicines are no longer available or modified concurrently.' }
@@ -587,15 +610,19 @@ export const acceptClaim = async ({ claimId, user, note = '', req = null }) => {
   const targetRecipientId = user._id.equals(claim.donorId)
     ? claim.initiatedByUserId
     : claim.donorId;
-  await notify(targetRecipientId, {
-    type: NOTIFICATION_TYPES.MATCH_ACCEPTED,
-    i18nKey: 'notifications.matchAccepted',
-    params: { claimCode: claim.claimCode },
-    title: 'Match Accepted! 🎉',
-    message: `Claim ${claim.claimCode} has been accepted. Handover details and contact coordinates are now unlocked.`,
-    link: user._id.equals(claim.donorId) ? '/ngo/matches' : '/donor/matches',
-    push: true,
-  });
+  if (acceptedOutbox) {
+    await flushOutboxBestEffort([acceptedOutbox]);
+  } else {
+    await notify(targetRecipientId, {
+      type: NOTIFICATION_TYPES.MATCH_ACCEPTED,
+      i18nKey: 'notifications.matchAccepted',
+      params: { claimCode: claim.claimCode },
+      title: 'Match Accepted! 🎉',
+      message: `Claim ${claim.claimCode} has been accepted. Handover details and contact coordinates are now unlocked.`,
+      link: user._id.equals(claim.donorId) ? '/ngo/matches' : '/donor/matches',
+      push: true,
+    });
+  }
 
   if (transfer) {
     await notify(acceptedClaim.donorId, {

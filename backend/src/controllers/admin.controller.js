@@ -31,6 +31,8 @@ import {
 import { sanitizeCsvCell } from '../services/report.service.js';
 import { getAtlasStorageUsage } from '../services/systemStorage.service.js';
 import recordAuditLog from '../services/audit.service.js';
+import { withTransaction, withSession } from '../utils/withTransaction.js';
+import { enqueueOutboxEvent, flushOutboxBestEffort } from '../services/outbox.service.js';
 import env from '../config/env.js';
 import {
   buildSmartMedicineQuery,
@@ -171,93 +173,181 @@ export const reviewOrganization = asyncHandler(async (req, res, next) => {
     return next(new ApiError(404, 'Organization owner account not found.'));
   }
 
+  const outboxEvents = [];
+  const reviewedAt = new Date();
   const reviewEntry = {
     decision,
     note: note || '',
     reviewerId: req.user._id,
-    at: new Date(),
+    at: reviewedAt,
   };
 
-  organization.reviewHistory.push(reviewEntry);
+  const savedOrg = await withTransaction(
+    async (session) => {
+      const orgDoc = session
+        ? await withSession(Organization.findById(req.params.id), session)
+        : organization;
+      const ownerDoc = session
+        ? await withSession(User.findById(organization.ownerId), session)
+        : owner;
 
-  if (decision === 'verified') {
-    organization.verificationStatus = ORG_STATUS.VERIFIED;
-    organization.verificationNote = note || null;
-    organization.verifiedBy = req.user._id;
-    organization.verifiedAt = new Date();
+      if (!orgDoc || orgDoc.verificationStatus !== ORG_STATUS.PENDING) {
+        throw new ApiError(
+          409,
+          `Only organizations in "pending" status can be reviewed. Current status is "${orgDoc?.verificationStatus}".`
+        );
+      }
+      if (!ownerDoc) {
+        throw new ApiError(404, 'Organization owner account not found.');
+      }
 
-    owner.approvalStatus = APPROVAL_STATUS.APPROVED;
-    owner.approvalNote = null;
-    owner.approvedBy = req.user._id;
-    owner.approvedAt = new Date();
+      orgDoc.reviewHistory.push(reviewEntry);
 
-    await organization.save();
-    await owner.save();
+      if (decision === 'verified') {
+        orgDoc.verificationStatus = ORG_STATUS.VERIFIED;
+        orgDoc.verificationNote = note || null;
+        orgDoc.verifiedBy = req.user._id;
+        orgDoc.verifiedAt = reviewedAt;
 
-    // Create in-app notification
-    await notify(owner._id, {
-      type: NOTIFICATION_TYPES.VERIFICATION,
-      i18nKey: 'notifications.orgVerified',
-      params: { orgName: organization.name },
-      title: 'Organization Verified',
-      message: `Your organization "${organization.name}" has been verified. Welcome to MediBridge!`,
-      link: '/ngo/dashboard',
-    });
+        ownerDoc.approvalStatus = APPROVAL_STATUS.APPROVED;
+        ownerDoc.approvalNote = null;
+        ownerDoc.approvedBy = req.user._id;
+        ownerDoc.approvedAt = reviewedAt;
 
-    // Send email
-    await sendOrgVerifiedEmail({
-      to: owner.email,
-      name: owner.name,
-      orgName: organization.name,
-      lang: owner.preferredLanguage || 'en',
-    });
+        await orgDoc.save(session ? { session } : undefined);
+        await ownerDoc.save(session ? { session } : undefined);
 
-    await recordAuditLog({
-      userId: req.user._id,
-      action: AUDIT_ACTIONS.ORG_VERIFIED,
-      req,
-      meta: { orgId: organization._id, ownerId: owner._id, decision },
-    });
+        await recordAuditLog({
+          userId: req.user._id,
+          action: AUDIT_ACTIONS.ORG_VERIFIED,
+          req,
+          meta: { orgId: orgDoc._id, ownerId: ownerDoc._id, decision },
+          session,
+        });
+
+        const nEvt = await enqueueOutboxEvent({
+          eventType: 'notify',
+          payload: {
+            recipientId: ownerDoc._id,
+            options: {
+              type: NOTIFICATION_TYPES.VERIFICATION,
+              i18nKey: 'notifications.orgVerified',
+              params: { orgName: orgDoc.name },
+              title: 'Organization Verified',
+              message: `Your organization "${orgDoc.name}" has been verified. Welcome to MediBridge!`,
+              link: '/ngo/dashboard',
+            },
+          },
+          session,
+        });
+        const eEvt = await enqueueOutboxEvent({
+          eventType: 'email',
+          template: 'org_verified',
+          payload: {
+            to: ownerDoc.email,
+            name: ownerDoc.name,
+            orgName: orgDoc.name,
+            lang: ownerDoc.preferredLanguage || 'en',
+          },
+          session,
+        });
+        if (nEvt) outboxEvents.push(nEvt);
+        if (eEvt) outboxEvents.push(eEvt);
+      } else {
+        orgDoc.verificationStatus = ORG_STATUS.REJECTED;
+        orgDoc.verificationNote = note;
+
+        ownerDoc.approvalStatus = APPROVAL_STATUS.REJECTED;
+        ownerDoc.approvalNote = note;
+
+        await orgDoc.save(session ? { session } : undefined);
+        await ownerDoc.save(session ? { session } : undefined);
+
+        await recordAuditLog({
+          userId: req.user._id,
+          action: AUDIT_ACTIONS.ORG_REJECTED,
+          req,
+          meta: { orgId: orgDoc._id, ownerId: ownerDoc._id, note },
+          session,
+        });
+
+        const nEvt = await enqueueOutboxEvent({
+          eventType: 'notify',
+          payload: {
+            recipientId: ownerDoc._id,
+            options: {
+              type: NOTIFICATION_TYPES.VERIFICATION,
+              i18nKey: 'notifications.orgRejected',
+              params: { orgName: orgDoc.name },
+              title: 'Organization Verification Update',
+              message: `Your organization "${orgDoc.name}" was not approved: ${note}`,
+              link: '/ngo/onboarding',
+            },
+          },
+          session,
+        });
+        const eEvt = await enqueueOutboxEvent({
+          eventType: 'email',
+          template: 'org_rejected',
+          payload: {
+            to: ownerDoc.email,
+            name: ownerDoc.name,
+            orgName: orgDoc.name,
+            note,
+            lang: ownerDoc.preferredLanguage || 'en',
+          },
+          session,
+        });
+        if (nEvt) outboxEvents.push(nEvt);
+        if (eEvt) outboxEvents.push(eEvt);
+      }
+
+      return orgDoc;
+    },
+    { conflictMessage: 'Organization review collided with a concurrent update. Please retry.' }
+  );
+
+  if (outboxEvents.length > 0) {
+    await flushOutboxBestEffort(outboxEvents);
   } else {
-    // Decision is 'rejected'
-    organization.verificationStatus = ORG_STATUS.REJECTED;
-    organization.verificationNote = note;
-
-    owner.approvalStatus = APPROVAL_STATUS.REJECTED;
-    owner.approvalNote = note;
-
-    await organization.save();
-    await owner.save();
-
-    await notify(owner._id, {
-      type: NOTIFICATION_TYPES.VERIFICATION,
-      i18nKey: 'notifications.orgRejected',
-      params: { orgName: organization.name },
-      title: 'Organization Verification Update',
-      message: `Your organization "${organization.name}" was not approved: ${note}`,
-      link: '/ngo/onboarding',
-    });
-
-    await sendOrgRejectedEmail({
-      to: owner.email,
-      name: owner.name,
-      orgName: organization.name,
-      note,
-      lang: owner.preferredLanguage || 'en',
-    });
-
-    await recordAuditLog({
-      userId: req.user._id,
-      action: AUDIT_ACTIONS.ORG_REJECTED,
-      req,
-      meta: { orgId: organization._id, ownerId: owner._id, note },
-    });
+    if (decision === 'verified') {
+      await notify(owner._id, {
+        type: NOTIFICATION_TYPES.VERIFICATION,
+        i18nKey: 'notifications.orgVerified',
+        params: { orgName: savedOrg.name },
+        title: 'Organization Verified',
+        message: `Your organization "${savedOrg.name}" has been verified. Welcome to MediBridge!`,
+        link: '/ngo/dashboard',
+      });
+      await sendOrgVerifiedEmail({
+        to: owner.email,
+        name: owner.name,
+        orgName: savedOrg.name,
+        lang: owner.preferredLanguage || 'en',
+      });
+    } else {
+      await notify(owner._id, {
+        type: NOTIFICATION_TYPES.VERIFICATION,
+        i18nKey: 'notifications.orgRejected',
+        params: { orgName: savedOrg.name },
+        title: 'Organization Verification Update',
+        message: `Your organization "${savedOrg.name}" was not approved: ${note}`,
+        link: '/ngo/onboarding',
+      });
+      await sendOrgRejectedEmail({
+        to: owner.email,
+        name: owner.name,
+        orgName: savedOrg.name,
+        note,
+        lang: owner.preferredLanguage || 'en',
+      });
+    }
   }
 
   res.status(200).json(
     new ApiResponse(
       200,
-      { organization },
+      { organization: savedOrg },
       `Organization successfully ${decision === 'verified' ? 'verified' : 'rejected'}.`
     )
   );
@@ -1069,92 +1159,149 @@ export const updateUserStatus = asyncHandler(async (req, res, next) => {
     return next(new ApiError(403, 'Cannot modify the account status of another administrator.'));
   }
 
-  let auditAction = null;
-
-  let releasedClaimsCount = 0;
-  if (action === 'suspend') {
-    targetUser.accountStatus = 'suspended';
-    targetUser.statusReason = reason;
-    targetUser.tokenVersion = (targetUser.tokenVersion || 0) + 1; // Invalidate all active tokens immediately
-    auditAction = AUDIT_ACTIONS.USER_SUSPENDED;
-  } else if (action === 'reactivate') {
-    targetUser.accountStatus = 'active';
-    targetUser.statusReason = null;
-    targetUser.failedLoginAttempts = 0;
-    targetUser.lockUntil = null;
-    auditAction = AUDIT_ACTIONS.USER_REACTIVATED;
-  } else if (action === 'block') {
-    targetUser.accountStatus = 'blocked';
-    targetUser.statusReason = reason;
-    targetUser.tokenVersion = (targetUser.tokenVersion || 0) + 1; // Invalidate all active tokens immediately
-    auditAction = AUDIT_ACTIONS.USER_BLOCKED;
-  }
-
-  // Release any active verification claims held by suspended or blocked pharmacist without altering donation status
-  if ((action === 'block' || action === 'suspend') && targetUser.role === ROLES.PHARMACIST) {
-    const releaseResult = await Donation.updateMany(
-      {
-        'review.claimedBy': targetUser._id,
-        status: {
-          $in: [DONATION_STATUS.UNDER_VERIFICATION, DONATION_STATUS.MORE_INFO_REQUIRED],
-        },
-      },
-      {
-        $set: {
-          'review.claimedBy': null,
-          'review.claimedAt': null,
-          'review.claimExpiresAt': null,
-        },
+  const statusOutboxEvents = [];
+  const updatedTargetUser = await withTransaction(
+    async (session) => {
+      const userDoc = session ? await withSession(User.findById(id), session) : targetUser;
+      if (!userDoc) {
+        throw new ApiError(404, 'User account not found.');
       }
-    );
-    releasedClaimsCount = releaseResult?.modifiedCount || 0;
-  }
 
-  await targetUser.save();
+      let resolvedAction = null;
+      let resolvedReleased = 0;
 
-  if (releasedClaimsCount > 0) {
-    await recordAuditLog({
-      userId: req.user._id,
-      action: AUDIT_ACTIONS.VERIFICATION_ADMIN_FORCE_RELEASE,
-      req,
-      meta: {
-        releasedClaimOf: targetUser._id,
-        releasedClaimsCount,
-        reason: `Automatic claim release due to pharmacist ${action}: ${reason || 'admin action'}`,
-      },
-    });
-  }
+      if (action === 'suspend') {
+        userDoc.accountStatus = 'suspended';
+        userDoc.statusReason = reason;
+        userDoc.tokenVersion = (userDoc.tokenVersion || 0) + 1;
+        resolvedAction = AUDIT_ACTIONS.USER_SUSPENDED;
+      } else if (action === 'reactivate') {
+        userDoc.accountStatus = 'active';
+        userDoc.statusReason = null;
+        userDoc.failedLoginAttempts = 0;
+        userDoc.lockUntil = null;
+        resolvedAction = AUDIT_ACTIONS.USER_REACTIVATED;
+      } else if (action === 'block') {
+        userDoc.accountStatus = 'blocked';
+        userDoc.statusReason = reason;
+        userDoc.tokenVersion = (userDoc.tokenVersion || 0) + 1;
+        resolvedAction = AUDIT_ACTIONS.USER_BLOCKED;
+      }
 
-  // Send in-app notification & email
-  await notify(targetUser._id, {
-    type: NOTIFICATION_TYPES.SYSTEM,
-    i18nKey: 'notifications.accountStatusChanged',
-    params: { action },
-    title: `Account ${action.charAt(0).toUpperCase() + action.slice(1)}ed`,
-    message: `Your account has been ${action}ed by an administrator.${reason ? ` Reason: ${reason}` : ''}`,
-  }).catch(() => {});
+      // Release active verification claims held by suspended or blocked pharmacist atomically inside TX
+      if ((action === 'block' || action === 'suspend') && userDoc.role === ROLES.PHARMACIST) {
+        const releaseResult = await Donation.updateMany(
+          {
+            'review.claimedBy': userDoc._id,
+            status: {
+              $in: [DONATION_STATUS.UNDER_VERIFICATION, DONATION_STATUS.MORE_INFO_REQUIRED],
+            },
+          },
+          {
+            $set: {
+              'review.claimedBy': null,
+              'review.claimedAt': null,
+              'review.claimExpiresAt': null,
+            },
+          },
+          ...(session ? [{ session }] : [])
+        );
+        resolvedReleased = releaseResult?.modifiedCount || 0;
+      }
 
-  if (targetUser.email) {
-    await sendAccountStatusChangedEmail({
-      to: targetUser.email,
-      name: targetUser.name,
-      action,
-      reason,
-      lang: targetUser.preferredLanguage || 'en',
-    }).catch(() => {});
-  }
+      await userDoc.save(session ? { session } : undefined);
 
-  await recordAuditLog({
-    userId: req.user._id,
-    action: auditAction,
-    req,
-    meta: {
-      targetUserId: targetUser._id,
-      targetUserEmail: targetUser.email,
-      targetUserRole: targetUser.role,
-      action,
-      reason,
+      if (resolvedReleased > 0) {
+        await recordAuditLog({
+          userId: req.user._id,
+          action: AUDIT_ACTIONS.VERIFICATION_ADMIN_FORCE_RELEASE,
+          req,
+          meta: {
+            releasedClaimOf: userDoc._id,
+            releasedClaimsCount: resolvedReleased,
+            reason: `Automatic claim release due to pharmacist ${action}: ${reason || 'admin action'}`,
+          },
+          session,
+        });
+      }
+
+      await recordAuditLog({
+        userId: req.user._id,
+        action: resolvedAction,
+        req,
+        meta: {
+          targetUserId: userDoc._id,
+          targetUserEmail: userDoc.email,
+          targetUserRole: userDoc.role,
+          action,
+          reason,
+        },
+        session,
+      });
+
+      const nEvt = await enqueueOutboxEvent({
+        eventType: 'notify',
+        payload: {
+          recipientId: userDoc._id,
+          options: {
+            type: NOTIFICATION_TYPES.SYSTEM,
+            i18nKey: 'notifications.accountStatusChanged',
+            params: { action },
+            title: `Account ${action.charAt(0).toUpperCase() + action.slice(1)}ed`,
+            message: `Your account has been ${action}ed by an administrator.${reason ? ` Reason: ${reason}` : ''}`,
+          },
+        },
+        session,
+      });
+      if (nEvt) statusOutboxEvents.push(nEvt);
+
+      if (userDoc.email) {
+        const eEvt = await enqueueOutboxEvent({
+          eventType: 'email',
+          template: 'account_status_changed',
+          payload: {
+            to: userDoc.email,
+            name: userDoc.name,
+            action,
+            reason,
+            lang: userDoc.preferredLanguage || 'en',
+          },
+          session,
+        });
+        if (eEvt) statusOutboxEvents.push(eEvt);
+      }
+
+      return userDoc;
     },
+    { conflictMessage: 'User status update conflicted with a concurrent action. Please retry.' }
+  );
+
+  if (statusOutboxEvents.length > 0) {
+    await flushOutboxBestEffort(statusOutboxEvents);
+  } else {
+    await notify(updatedTargetUser._id, {
+      type: NOTIFICATION_TYPES.SYSTEM,
+      i18nKey: 'notifications.accountStatusChanged',
+      params: { action },
+      title: `Account ${action.charAt(0).toUpperCase() + action.slice(1)}ed`,
+      message: `Your account has been ${action}ed by an administrator.${reason ? ` Reason: ${reason}` : ''}`,
+    }).catch(() => {});
+
+    if (updatedTargetUser.email) {
+      await sendAccountStatusChangedEmail({
+        to: updatedTargetUser.email,
+        name: updatedTargetUser.name,
+        action,
+        reason,
+        lang: updatedTargetUser.preferredLanguage || 'en',
+      }).catch(() => {});
+    }
+  }
+
+  Object.assign(targetUser, {
+    accountStatus: updatedTargetUser.accountStatus,
+    statusReason: updatedTargetUser.statusReason,
+    tokenVersion: updatedTargetUser.tokenVersion,
   });
 
   res.status(200).json(

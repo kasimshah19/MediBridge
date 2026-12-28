@@ -27,6 +27,7 @@ import recordAuditLog from './audit.service.js';
 import { recordEvent } from './custody.service.js';
 import { assessAndSaveDonationRisk } from './risk.service.js';
 import { stripRiskAndHashFields } from '../utils/phash.js';
+import { withTransaction } from '../utils/withTransaction.js';
 import {
   sendVerificationDecisionEmail,
   sendVerificationMoreInfoEmail,
@@ -567,11 +568,6 @@ export const verifyMedicine = async ({
   // 7. Execute optimistic Medicine lock, append-only Verification, CustodyEvent, and Donation rollup
   // inside one MongoDB transaction when supported. Verification records are strictly append-only
   // and never deleted on conflict.
-  const descType = mongoose.connection?.client?.topology?.description?.type;
-  const supportsTxn =
-    mongoose.connection?.readyState === 1 &&
-    (descType === 'ReplicaSetWithPrimary' || descType === 'ReplicaSetNoPrimary' || descType === 'Sharded');
-
   let updatedMedicine = null;
   let verification = null;
   let allItems = [];
@@ -580,7 +576,7 @@ export const verifyMedicine = async ({
   let hasRemainingPending = true;
 
   const executeLockAndRecord = async (session = null) => {
-    const findOpts = session ? { new: true, session } : { new: true };
+    const findOpts = session ? { returnDocument: 'after', session } : { returnDocument: 'after' };
     const medRes = await Medicine.findOneAndUpdate(
       {
         _id: medicine._id,
@@ -705,44 +701,19 @@ export const verifyMedicine = async ({
     };
   };
 
-  if (supportsTxn) {
-    const session = await mongoose.startSession();
-    try {
-      let txnResult = null;
-      await session.withTransaction(async () => {
-        txnResult = await executeLockAndRecord(session);
-      });
-      updatedMedicine = txnResult.medRes;
-      verification = txnResult.verDoc;
-      allItems = txnResult.itemsList;
-      derivedStatus = txnResult.nextDerivedStatus;
-      previousDonationStatus = txnResult.prevDonStatus;
-      hasRemainingPending = txnResult.pendingLeft;
-    } catch (err) {
-      if (err instanceof ApiError) throw err;
-      const isWriteConflict =
-        err?.code === 112 ||
-        (Array.isArray(err?.errorLabels) && err.errorLabels.includes('TransientTransactionError')) ||
-        /WriteConflict|conflict/i.test(err?.message || '');
-      if (isWriteConflict) {
-        throw new ApiError(
-          409,
-          'Conflict: This medicine item was already verified or modified by a concurrent request.'
-        );
-      }
-      throw err;
-    } finally {
-      await session.endSession();
+  const txnResult = await withTransaction(
+    async (session) => executeLockAndRecord(session),
+    {
+      conflictMessage:
+        'Conflict: This medicine item was already verified or modified by a concurrent request.',
     }
-  } else {
-    const seqResult = await executeLockAndRecord(null);
-    updatedMedicine = seqResult.medRes;
-    verification = seqResult.verDoc;
-    allItems = seqResult.itemsList;
-    derivedStatus = seqResult.nextDerivedStatus;
-    previousDonationStatus = seqResult.prevDonStatus;
-    hasRemainingPending = seqResult.pendingLeft;
-  }
+  );
+  updatedMedicine = txnResult.medRes;
+  verification = txnResult.verDoc;
+  allItems = txnResult.itemsList;
+  derivedStatus = txnResult.nextDerivedStatus;
+  previousDonationStatus = txnResult.prevDonStatus;
+  hasRemainingPending = txnResult.pendingLeft;
 
   // 9. Audit Logging
   let auditAction = AUDIT_ACTIONS.VERIFICATION_APPROVED;
@@ -936,29 +907,13 @@ export const respondToMoreInfo = async ({
     return { updatedMed: medDoc, updatedDon: donDoc };
   };
 
-  const descType = mongoose.connection?.client?.topology?.description?.type;
-  const supportsTxn =
-    mongoose.connection?.readyState === 1 &&
-    (descType === 'ReplicaSetWithPrimary' || descType === 'ReplicaSetNoPrimary' || descType === 'Sharded');
-
-  let finalMed = medicine;
-  let finalDon = donation;
-  if (supportsTxn) {
-    const session = await mongoose.startSession();
-    try {
-      await session.withTransaction(async () => {
-        const res = await applyClarificationUpdate(session);
-        finalMed = res.updatedMed;
-        finalDon = res.updatedDon;
-      });
-    } finally {
-      await session.endSession();
+  const { updatedMed: finalMed, updatedDon: finalDon } = await withTransaction(
+    async (session) => applyClarificationUpdate(session),
+    {
+      conflictMessage:
+        'Conflict: Clarification update collided with another concurrent modification.',
     }
-  } else {
-    const res = await applyClarificationUpdate(null);
-    finalMed = res.updatedMed;
-    finalDon = res.updatedDon;
-  }
+  );
 
   // Fail-safe risk recomputation after donor clarification
   await assessAndSaveDonationRisk({

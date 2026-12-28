@@ -786,50 +786,63 @@ export const releaseHandoverScan = async ({
     }
   }
 
-  const updated = await Transfer.findOneAndUpdate(
-    {
-      _id: transfer._id,
-      'handoverToken.state': HANDOVER_TOKEN_STATE.SCANNED,
-    },
-    {
-      $set: {
-        'handoverToken.state': HANDOVER_TOKEN_STATE.CANCELLED,
-        'handoverToken.scanExpiresAt': now,
-      },
-    },
-    { returnDocument: 'after' }
-  ).populate('organizationId', 'name');
+  const updated = await withTransaction(
+    async (session) => {
+      const txUpdated = await Transfer.findOneAndUpdate(
+        {
+          _id: transfer._id,
+          'handoverToken.state': HANDOVER_TOKEN_STATE.SCANNED,
+        },
+        {
+          $set: {
+            'handoverToken.state': HANDOVER_TOKEN_STATE.CANCELLED,
+            'handoverToken.scanExpiresAt': now,
+          },
+        },
+        { returnDocument: 'after', ...(session ? { session } : {}) }
+      ).populate('organizationId', 'name');
 
-  if (!updated) {
-    throw new ApiError(409, 'Scan state already changed before release could complete.');
-  }
+      if (!txUpdated) {
+        throw new ApiError(409, 'Scan state already changed before release could complete.');
+      }
+
+      const orgName = txUpdated.organizationId?.name || 'Receiving Organization';
+
+      for (const item of txUpdated.items || []) {
+        if (item.status === TRANSFER_ITEM_STATUS.PENDING) {
+          await recordEvent(
+            {
+              medicineId: item.medicineId,
+              eventType: CUSTODY_EVENT_TYPES.HANDOVER_QR_RELEASED,
+              actorId: user._id,
+              actorRole: user.role,
+              data: {
+                transferCode: txUpdated.transferCode,
+                organizationName: orgName,
+              },
+            },
+            { session }
+          );
+        }
+      }
+
+      await recordAuditLog({
+        userId: user._id,
+        action: AUDIT_ACTIONS.HANDOVER_QR_RELEASED,
+        req,
+        meta: {
+          transferId: txUpdated._id,
+          transferCode: txUpdated.transferCode,
+        },
+        session,
+      });
+
+      return txUpdated;
+    },
+    { conflictMessage: 'Scan state changed concurrently before release completed.' }
+  );
 
   const orgName = updated.organizationId?.name || 'Receiving Organization';
-
-  for (const item of updated.items || []) {
-    if (item.status === TRANSFER_ITEM_STATUS.PENDING) {
-      await recordEvent({
-        medicineId: item.medicineId,
-        eventType: CUSTODY_EVENT_TYPES.HANDOVER_QR_RELEASED,
-        actorId: user._id,
-        actorRole: user.role,
-        data: {
-          transferCode: updated.transferCode,
-          organizationName: orgName,
-        },
-      });
-    }
-  }
-
-  await recordAuditLog({
-    userId: user._id,
-    action: AUDIT_ACTIONS.HANDOVER_QR_RELEASED,
-    req,
-    meta: {
-      transferId: updated._id,
-      transferCode: updated.transferCode,
-    },
-  });
 
   await notify(updated.donorId, {
     type: NOTIFICATION_TYPES.HANDOVER_QR_CANCELLED,
