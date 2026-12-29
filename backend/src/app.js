@@ -84,7 +84,12 @@ app.use(
       'X-Push-Endpoint',
       'Idempotency-Key',
     ],
-    exposedHeaders: ['X-Idempotency-Replayed', 'X-Request-Id'],
+    exposedHeaders: [
+      'Idempotent-Replayed',
+      'X-Idempotency-Replayed',
+      'Retry-After',
+      'X-Request-Id',
+    ],
   })
 );
 

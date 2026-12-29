@@ -23,13 +23,15 @@ export const getHandoverDetails = async (id) => {
   return response.data;
 };
 
-export const acceptClaim = async (id, data = {}) => {
-  const response = await apiClient.post(`/claims/${id}/accept`, data);
+export const acceptClaim = async (id, data = {}, idempotencyKey = null) => {
+  const config = idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined;
+  const response = await apiClient.post(`/claims/${id}/accept`, data, config);
   return response.data;
 };
 
-export const declineClaim = async (id, data) => {
-  const response = await apiClient.post(`/claims/${id}/decline`, data);
+export const declineClaim = async (id, data, idempotencyKey = null) => {
+  const config = idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined;
+  const response = await apiClient.post(`/claims/${id}/decline`, data, config);
   return response.data;
 };
 

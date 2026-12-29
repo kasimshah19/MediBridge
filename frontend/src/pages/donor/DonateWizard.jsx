@@ -74,6 +74,7 @@ import ImageQualityNotice from '../../components/donations/ImageQualityNotice';
 import { analyzeImageQuality } from '../../utils/imageQuality';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { getApiErrorMessage } from '../../utils/apiError';
+import { createIdempotencyKey } from '../../utils/idempotency';
 import { getIntlLocale } from '../../i18n';
 
 const OcrScanPanel = lazy(() => import('../../components/ocr/OcrScanPanel'));
@@ -1291,8 +1292,11 @@ export default function DonateWizard() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Final Submit
+  // Final Submit (reuses same action Idempotency-Key across retries; guards rapid clicks synchronously)
+  const submitLockRef = useRef(false);
+  const submitIdempKeyRef = useRef(null);
   const handleFinalSubmit = async () => {
+    if (submitLockRef.current || submitting) return;
     if (!isOnline) {
       toast.error(t('common:pwa.offlineActionDisabled'));
       return;
@@ -1307,15 +1311,22 @@ export default function DonateWizard() {
       return;
     }
 
+    if (!submitIdempKeyRef.current) {
+      submitIdempKeyRef.current = createIdempotencyKey();
+    }
+
+    submitLockRef.current = true;
     try {
       setSubmitting(true);
-      const res = await submitDonation(draftId, declarations);
+      const res = await submitDonation(draftId, declarations, submitIdempKeyRef.current);
+      submitIdempKeyRef.current = null;
       setSubmitResult(res.data);
       setSubmitConfirmOpen(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       toast.error(getApiErrorMessage(err, t('wizard.result.submitError')));
     } finally {
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   };

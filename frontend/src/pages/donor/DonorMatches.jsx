@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { createActionKeyTracker } from '../../utils/idempotency';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -117,12 +118,19 @@ export default function DonorMatches() {
     setAcceptModalOpen(true);
   };
 
+  const actionLockRef = useRef(false);
+  const actionKeyTrackerRef = useRef(createActionKeyTracker());
+
   const handleConfirmAccept = async (e) => {
     e.preventDefault();
-    if (!selectedClaim) return;
+    if (!selectedClaim || actionLockRef.current || submittingAction) return;
+    const actionKey = `accept:${selectedClaim._id}`;
+    const key = actionKeyTrackerRef.current.getKey(actionKey);
+    actionLockRef.current = true;
     setSubmittingAction(true);
     try {
-      await acceptClaim(selectedClaim._id, { note: acceptNote.trim() });
+      await acceptClaim(selectedClaim._id, { note: acceptNote.trim() }, key);
+      actionKeyTrackerRef.current.clearKey(actionKey);
       toast.success(t('matches.acceptSuccess'));
       setAcceptModalOpen(false);
       fetchClaims();
@@ -132,6 +140,7 @@ export default function DonorMatches() {
     } catch (err) {
       toast.error(getApiErrorMessage(err, t('matches.acceptError')));
     } finally {
+      actionLockRef.current = false;
       setSubmittingAction(false);
     }
   };
@@ -145,20 +154,25 @@ export default function DonorMatches() {
 
   const handleConfirmDecline = async (e) => {
     e.preventDefault();
-    if (!selectedClaim) return;
+    if (!selectedClaim || actionLockRef.current || submittingAction) return;
     if (declineReason.trim().length < 5) {
       toast.error(t('matches.declineMinError'));
       return;
     }
+    const actionKey = `decline:${selectedClaim._id}`;
+    const key = actionKeyTrackerRef.current.getKey(actionKey);
+    actionLockRef.current = true;
     setSubmittingAction(true);
     try {
-      await declineClaim(selectedClaim._id, { reason: declineReason.trim() });
+      await declineClaim(selectedClaim._id, { reason: declineReason.trim() }, key);
+      actionKeyTrackerRef.current.clearKey(actionKey);
       toast.success(t('matches.declineSuccess'));
       setDeclineModalOpen(false);
       fetchClaims();
     } catch (err) {
       toast.error(getApiErrorMessage(err, t('matches.declineError')));
     } finally {
+      actionLockRef.current = false;
       setSubmittingAction(false);
     }
   };

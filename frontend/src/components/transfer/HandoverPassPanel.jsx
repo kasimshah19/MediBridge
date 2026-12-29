@@ -21,6 +21,7 @@ import {
 import { generateHandoverToken, getTransferById } from '../../api/transfer.api';
 import { usePublicConfig } from '../../hooks/usePublicConfig';
 import { getApiErrorMessage } from '../../utils/apiError';
+import { createIdempotencyKey } from '../../utils/idempotency';
 import { getIntlLocale } from '../../i18n';
 
 const ACTIVE_STATES = new Set(['active', 'scanned']);
@@ -224,14 +225,23 @@ export const HandoverPassPanel = ({
     }
   }, [liveTransfer?._id, panelState, transferStatus]);
 
+  const generateLockRef = useRef(false);
+  const generateKeyRef = useRef(null);
+
   // Generate or refresh token ONLY when donor explicitly clicks Generate / Generate new QR
   const handleRefreshToken = useCallback(async () => {
-    if (!liveTransfer?._id || loading) return;
+    if (!liveTransfer?._id || loading || generateLockRef.current) return;
+    if (!generateKeyRef.current) {
+      generateKeyRef.current = createIdempotencyKey();
+    }
+    generateLockRef.current = true;
     try {
       setLoading(true);
       setError(null);
       setReconnecting(false);
-      const res = await generateHandoverToken(liveTransfer._id);
+      const res = await generateHandoverToken(liveTransfer._id, generateKeyRef.current);
+      // Clear key on success so an intentional future "Generate new QR" creates a fresh key
+      generateKeyRef.current = null;
       if (res?.data) {
         const offset = res.data.serverTime
           ? new Date(res.data.serverTime).getTime() - Date.now()
@@ -284,6 +294,7 @@ export const HandoverPassPanel = ({
       console.error('Failed to generate handover pass token:', err);
       setError(getApiErrorMessage(err, t('handoverPass.generateError')));
     } finally {
+      generateLockRef.current = false;
       setLoading(false);
     }
   }, [liveTransfer, loading, onTokenRefreshed, onTransferUpdated, t]);

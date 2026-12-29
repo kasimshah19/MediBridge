@@ -100,8 +100,9 @@ export const getItemPhotoBlob = async (donationId, itemId, photoId) => {
 /**
  * Submit a draft donation for automated screening & pharmacist review.
  */
-export const submitDonation = async (id, declarations) => {
-  const response = await api.post(`/donations/${id}/submit`, { declarations });
+export const submitDonation = async (id, declarations, idempotencyKey = null) => {
+  const config = idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined;
+  const response = await api.post(`/donations/${id}/submit`, { declarations }, config);
   return response.data;
 };
 

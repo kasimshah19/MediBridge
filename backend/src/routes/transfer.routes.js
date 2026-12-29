@@ -34,8 +34,13 @@ router.post('/handover/release', releaseHandoverController);
 // Details for a single transfer (polling-friendly per-user rate limit)
 router.get('/:id', transferPollLimiter, getTransferById);
 
-// Donor generates 15-min ephemeral handover token (strict rate limit)
-router.post('/:id/handover-token', idempotentPost(), tokenLimiter, generateHandoverTokenController);
+// Donor generates 15-min ephemeral handover token (strict rate limit; no replay under same key)
+router.post(
+  '/:id/handover-token',
+  idempotentPost({ handoverTokenIssue: true }),
+  tokenLimiter,
+  generateHandoverTokenController
+);
 
 // NGO marks items received / rejected
 router.post('/:id/receive', idempotentPost(), receiveTransferItemsController);

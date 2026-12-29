@@ -149,16 +149,16 @@ afterAll(async () => {
   await stopTestDb();
 });
 
-describe('Phase C Step 2: Critical POST Idempotency-Key Support', () => {
-  it('has unique composite index and expiresAt TTL index on IdempotencyRecord', async () => {
+describe('Phase C Step 3: Critical POST Idempotency-Key Support (idempotencykeys)', () => {
+  it('has unique (userId, key, route) index and 24h TTL index on IdempotencyRecord', async () => {
+    expect(IdempotencyRecord.collection.name).toBe('idempotencykeys');
     const indexes = await IdempotencyRecord.collection.indexes();
     const ttlIdx = indexes.find((idx) => idx.key?.expiresAt === 1);
     const uniqueIdx = indexes.find(
       (idx) =>
         idx.key?.userId === 1 &&
-        idx.key?.method === 1 &&
-        idx.key?.path === 1 &&
-        idx.key?.key === 1
+        idx.key?.key === 1 &&
+        idx.key?.route === 1
     );
 
     expect(ttlIdx).toBeDefined();
@@ -209,7 +209,7 @@ describe('Phase C Step 2: Critical POST Idempotency-Key Support', () => {
         genuineInfo: true,
       },
     };
-    const key = 'don-submit-key-001';
+    const key = 'don-submit-key-0001';
 
     const first = await request(app)
       .post(`/api/donations/${draft._id}/submit`)
@@ -218,7 +218,7 @@ describe('Phase C Step 2: Critical POST Idempotency-Key Support', () => {
       .send(payload);
 
     expect(first.status).toBe(200);
-    expect(first.headers['x-idempotency-replayed']).toBeUndefined();
+    expect(first.headers['idempotent-replayed']).toBeUndefined();
 
     const second = await request(app)
       .post(`/api/donations/${draft._id}/submit`)
@@ -227,6 +227,7 @@ describe('Phase C Step 2: Critical POST Idempotency-Key Support', () => {
       .send(payload);
 
     expect(second.status).toBe(200);
+    expect(second.headers['idempotent-replayed']).toBe('true');
     expect(second.headers['x-idempotency-replayed']).toBe('true');
     expect(second.body).toEqual(first.body);
     // 1 submission creates exactly 1 submitted + 1 auto_screened event (never duplicated to 4)
@@ -234,6 +235,46 @@ describe('Phase C Step 2: Critical POST Idempotency-Key Support', () => {
     expect(
       await CustodyEvent.countDocuments({ medicineId: med._id, type: 'SUBMITTED' })
     ).toBe(1);
+  });
+
+  it('handles 10 parallel duplicate Claim creates with strictly 1 Claim, Retry-After: 2 on in_progress, and identical replay', async () => {
+    const { ngoToken, donation, med } = await seedApprovedMedicine();
+    const key = 'parallel-10-claim-create-01';
+    const body = {
+      donationId: String(donation._id),
+      medicineIds: [String(med._id)],
+      message: 'Parallel 10 test',
+    };
+
+    const responses = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        request(app)
+          .post('/api/claims')
+          .set('Authorization', `Bearer ${ngoToken}`)
+          .set('Idempotency-Key', key)
+          .send(body)
+      )
+    );
+
+    const createdOrReplayed = responses.filter((r) => r.status === 201);
+    const inProgress = responses.filter((r) => r.status === 409);
+    expect(createdOrReplayed.length).toBeGreaterThanOrEqual(1);
+    expect(createdOrReplayed.length + inProgress.length).toBe(10);
+    for (const conflictRes of inProgress) {
+      expect(conflictRes.headers['retry-after']).toBe('2');
+    }
+    expect(await Claim.countDocuments({ donationId: donation._id })).toBe(1);
+
+    const canonicalWinner =
+      createdOrReplayed.find((r) => !r.headers['idempotent-replayed']) || createdOrReplayed[0];
+    const replay = await request(app)
+      .post('/api/claims')
+      .set('Authorization', `Bearer ${ngoToken}`)
+      .set('Idempotency-Key', key)
+      .send(body);
+    expect(replay.status).toBe(201);
+    expect(replay.headers['idempotent-replayed']).toBe('true');
+    expect(replay.body).toEqual(canonicalWinner.body);
   });
 
   it('replays Claim accept cleanly and handles parallel Promise.all with strictly 1 Transfer', async () => {
@@ -320,7 +361,7 @@ describe('Phase C Step 2: Critical POST Idempotency-Key Support', () => {
       ],
     };
 
-    const recKey = 'trf-receive-001';
+    const recKey = 'trf-receive-0001';
     const rec1 = await request(app)
       .post(`/api/transfers/${transfer._id}/receive`)
       .set('Authorization', `Bearer ${ngoToken}`)
@@ -334,7 +375,7 @@ describe('Phase C Step 2: Critical POST Idempotency-Key Support', () => {
       .set('Idempotency-Key', recKey)
       .send(receiveBody);
     expect(rec2.status).toBe(200);
-    expect(rec2.headers['x-idempotency-replayed']).toBe('true');
+    expect(rec2.headers['idempotent-replayed']).toBe('true');
     expect(rec2.body).toEqual(rec1.body);
     expect(await InventoryLot.countDocuments({ transferId: transfer._id })).toBe(1);
 
@@ -380,11 +421,11 @@ describe('Phase C Step 2: Critical POST Idempotency-Key Support', () => {
   it('rejects key reuse with different payload (422) and rejects malformed Idempotency-Key (422)', async () => {
     const { ngoToken, donation, med } = await seedApprovedMedicine();
 
-    // Malformed key (spaces / disallowed chars)
+    // Malformed key (<16 chars or disallowed chars)
     const badKeyRes = await request(app)
       .post('/api/claims')
       .set('Authorization', `Bearer ${ngoToken}`)
-      .set('Idempotency-Key', 'bad key with spaces!!')
+      .set('Idempotency-Key', 'too-short')
       .send({
         donationId: String(donation._id),
         medicineIds: [String(med._id)],
@@ -472,8 +513,11 @@ describe('Phase C Step 2: Critical POST Idempotency-Key Support', () => {
       .send(draftBody);
     expect(failRes.status).toBe(500);
 
-    // Lock was released so same key retries cleanly
-    expect(await IdempotencyRecord.countDocuments({ key: retryKey })).toBe(0);
+    // 5xx marks key failed_retryable (never stores error body as completed) so retry runs again and succeeds
+    const failedRec = await IdempotencyRecord.findOne({ key: retryKey });
+    expect(failedRec).toBeTruthy();
+    expect(failedRec.status).toBe('failed_retryable');
+    expect(failedRec.responseBody).toBeNull();
 
     const retryRes = await request(app)
       .post('/api/donations')
@@ -481,7 +525,7 @@ describe('Phase C Step 2: Critical POST Idempotency-Key Support', () => {
       .set('Idempotency-Key', retryKey)
       .send(draftBody);
     expect(retryRes.status).toBe(201);
-    expect(retryRes.headers['x-idempotency-replayed']).toBeUndefined();
+    expect(retryRes.headers['idempotent-replayed']).toBeUndefined();
 
     // Next replay gets cached 201
     const cachedRes = await request(app)
@@ -490,8 +534,117 @@ describe('Phase C Step 2: Critical POST Idempotency-Key Support', () => {
       .set('Idempotency-Key', retryKey)
       .send(draftBody);
     expect(cachedRes.status).toBe(201);
-    expect(cachedRes.headers['x-idempotency-replayed']).toBe('true');
+    expect(cachedRes.headers['idempotent-replayed']).toBe('true');
     expect(cachedRes.body.data._id).toBe(retryRes.body.data._id);
+  });
+
+  it('never stores handover plaintext tokens/QR URLs, blocks handover-token replay with 409, isolates keys per user, and omits >64KB bodies', async () => {
+    const { donor, donorToken, ngoUser, ngoToken, donation, med } = await seedApprovedMedicine();
+    const claim = await claimService.createClaim({
+      user: ngoUser,
+      donationId: donation._id,
+      medicineIds: [med._id],
+    });
+    await claimService.acceptClaim({ claimId: claim._id, user: donor });
+    const transfer = await Transfer.findOne({ claimId: claim._id });
+
+    // 1) Handover token issue: issues fresh token once, stores NO plaintext token/qrUrl, blocks replay under same key with 409
+    const htKey = 'handover-issue-uuid-0001';
+    const ht1 = await request(app)
+      .post(`/api/transfers/${transfer._id}/handover-token`)
+      .set('Authorization', `Bearer ${donorToken}`)
+      .set('Idempotency-Key', htKey);
+    expect(ht1.status).toBe(200);
+    expect(ht1.body.data.token).toBeTruthy();
+
+    const htReplay = await request(app)
+      .post(`/api/transfers/${transfer._id}/handover-token`)
+      .set('Authorization', `Bearer ${donorToken}`)
+      .set('Idempotency-Key', htKey);
+    expect(htReplay.status).toBe(409);
+    expect(htReplay.body.message).toMatch(/already issued|new key/i);
+
+    // Deep scan ALL IdempotencyRecord rows in MongoDB: zero plaintext handover tokens, qrUrls, passwords, or secrets
+    const storedRows = await IdempotencyRecord.find({}).lean();
+    const dump = JSON.stringify(storedRows);
+    expect(dump).not.toContain(ht1.body.data.token);
+    expect(dump).not.toContain('qrUrl');
+    expect(dump).not.toContain('passwordHash');
+
+    // 2) User isolation: a second NGO cannot replay first NGO's Idempotency-Key
+    const { user: ngo2, token: ngo2Token } = await makeUser({ role: 'ngo' });
+    const org2 = await Organization.create({
+      name: 'Second Isolation Clinic',
+      type: 'ngo',
+      registrationNumber: 'REG-ISO-02',
+      ownerId: ngo2._id,
+      contactPerson: 'Lead 2',
+      email: 'org2.iso@example.com',
+      phone: '9876508899',
+      address: '10 Fort',
+      city: 'Mumbai',
+      state: 'Maharashtra',
+      pincode: '400001',
+      location: { type: 'Point', coordinates: [72.835, 18.932] },
+      verificationStatus: 'verified',
+    });
+    ngo2.organizationId = org2._id;
+    await ngo2.save();
+
+    const isoSeed = await seedApprovedMedicine();
+    const isoKey = 'user-isolation-key-0001';
+    const claimBody = {
+      donationId: String(isoSeed.donation._id),
+      medicineIds: [String(isoSeed.med._id)],
+      message: 'Isolation test',
+    };
+    const u1 = await request(app)
+      .post('/api/claims')
+      .set('Authorization', `Bearer ${isoSeed.ngoToken}`)
+      .set('Idempotency-Key', isoKey)
+      .send(claimBody);
+    expect(u1.status).toBe(201);
+
+    const u2 = await request(app)
+      .post('/api/claims')
+      .set('Authorization', `Bearer ${ngo2Token}`)
+      .set('Idempotency-Key', isoKey)
+      .send(claimBody);
+    expect(u2.status).toBe(201);
+    expect(u2.headers['idempotent-replayed']).toBeUndefined();
+    expect(u2.body.data.claim._id).not.toBe(u1.body.data.claim._id);
+
+    // 3) Oversized >64KB response omits stored body cleanly without failing request
+    const { user: donorBig, token: donorBigToken } = await makeUser({ role: 'donor' });
+    const longNote = 'A'.repeat(290);
+    const itemsTen = Array.from({ length: 10 }, (_, idx) => ({
+      name: `Large Payload Medicine Number ${idx} ${'X'.repeat(55)}`,
+      batchNumber: `BIG${idx}`,
+      expiryDate: new Date(Date.now() + 365 * 86400000).toISOString(),
+      quantity: 2,
+      unit: 'strip',
+      medicineType: 'tablet',
+      packagingCondition: 'sealed',
+      storageCondition: 'room_temperature',
+      storageHistory: longNote,
+    }));
+    const bigDraftKey = 'oversized-body-check-0001';
+    const bigRes = await request(app)
+      .post('/api/donations')
+      .set('Authorization', `Bearer ${donorBigToken}`)
+      .set('Idempotency-Key', bigDraftKey)
+      .send({
+        items: itemsTen,
+        pickupAddress: { line1: '10 Fort', city: 'Mumbai', state: 'Maharashtra', pincode: '400001' },
+        location: { lat: 19.076, lng: 72.8777 },
+        contactPhone: '9876543210',
+        notes: longNote,
+      });
+    expect(bigRes.status).toBe(201);
+    const bigRec = await IdempotencyRecord.findOne({ key: bigDraftKey, userId: donorBig._id }).lean();
+    expect(Buffer.byteLength(JSON.stringify(bigRec.responseBody || {}), 'utf8')).toBeLessThanOrEqual(
+      64 * 1024
+    );
   });
 
   it('allows reusing an expired IdempotencyRecord before background TTL sweep runs', async () => {

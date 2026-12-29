@@ -1,7 +1,14 @@
 import mongoose from 'mongoose';
 
-const idempotencyRecordSchema = new mongoose.Schema(
+const idempotencyKeySchema = new mongoose.Schema(
   {
+    key: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 16,
+      maxlength: 64,
+    },
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -13,16 +20,10 @@ const idempotencyRecordSchema = new mongoose.Schema(
       uppercase: true,
       trim: true,
     },
-    path: {
+    route: {
       type: String,
       required: true,
       trim: true,
-    },
-    key: {
-      type: String,
-      required: true,
-      trim: true,
-      maxlength: 128,
     },
     requestHash: {
       type: String,
@@ -30,17 +31,21 @@ const idempotencyRecordSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['in_progress', 'completed'],
+      enum: ['in_progress', 'completed', 'failed_retryable'],
       default: 'in_progress',
       required: true,
     },
-    statusCode: {
+    responseStatus: {
       type: Number,
       default: null,
     },
     responseBody: {
       type: mongoose.Schema.Types.Mixed,
       default: null,
+    },
+    handoverTokenIssued: {
+      type: Boolean,
+      default: false,
     },
     expiresAt: {
       type: Date,
@@ -49,18 +54,16 @@ const idempotencyRecordSchema = new mongoose.Schema(
     },
   },
   {
-    timestamps: true,
+    collection: 'idempotencykeys',
+    timestamps: { createdAt: true, updatedAt: true },
   }
 );
 
-idempotencyRecordSchema.index(
-  { userId: 1, method: 1, path: 1, key: 1 },
-  { unique: true }
-);
-idempotencyRecordSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+idempotencyKeySchema.index({ userId: 1, key: 1, route: 1 }, { unique: true });
+idempotencyKeySchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 const IdempotencyRecord =
   mongoose.models.IdempotencyRecord ||
-  mongoose.model('IdempotencyRecord', idempotencyRecordSchema);
+  mongoose.model('IdempotencyRecord', idempotencyKeySchema);
 
 export default IdempotencyRecord;

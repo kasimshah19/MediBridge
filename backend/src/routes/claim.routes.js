@@ -27,7 +27,7 @@ router.get('/my', authenticate, validate(myClaimsQuerySchema, 'query'), getMyCla
 router.get('/:id', authenticate, getClaimById);
 router.get('/:id/handover-details', authenticate, getHandoverDetails);
 router.post('/:id/accept', authenticate, idempotentPost(), validate(claimAcceptSchema, 'body'), acceptClaim);
-router.post('/:id/decline', authenticate, validate(claimDeclineSchema, 'body'), declineClaim);
+router.post('/:id/decline', authenticate, idempotentPost(), validate(claimDeclineSchema, 'body'), declineClaim);
 router.post('/:id/withdraw', authenticate, withdrawClaim);
 router.post('/:id/cancel', authenticate, idempotentPost(), validate(claimCancelSchema, 'body'), cancelClaim);
 

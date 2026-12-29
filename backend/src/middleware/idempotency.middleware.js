@@ -3,8 +3,12 @@ import mongoose from 'mongoose';
 import IdempotencyRecord from '../models/IdempotencyRecord.js';
 import ApiError from '../utils/ApiError.js';
 
-const KEY_REGEX = /^[A-Za-z0-9_.:-]{1,128}$/;
+const KEY_REGEX = /^[A-Za-z0-9_.:-]{16,64}$/;
 const DEFAULT_TTL_MS = 24 * 60 * 60 * 1000;
+const MAX_STORED_BODY_BYTES = 64 * 1024; // 64 KB
+
+const SENSITIVE_FIELD_RE =
+  /^(token|rawToken|handoverToken|qrUrl|qrDataUrl|password|passwordHash|secret|jwt|refreshToken|accessToken|cookie|resetPasswordToken|resetToken|encryptionKey|dsn|uri)$/i;
 
 /**
  * Recursively sorts object keys for deterministic payload hashing.
@@ -27,40 +31,82 @@ function canonicalize(value) {
 }
 
 export function hashRequestPayload(req) {
-  const payload = canonicalize({
-    params: req.params || {},
-    body: req.body || {},
-  });
+  const payload = canonicalize(req.body || {});
   return crypto
     .createHash('sha256')
     .update(JSON.stringify(payload))
     .digest('hex');
 }
 
-function getNormalizedPath(req) {
+function getNormalizedRoute(req) {
   const raw = req.originalUrl || req.url || req.path || '/';
   return String(raw).split('?')[0];
 }
 
-function serializeBody(body) {
-  if (body === undefined) return null;
+export function scrubSensitiveResponseBody(input, depth = 0) {
+  if (depth > 8) return null;
+  if (input === null || input === undefined) return input;
+  if (typeof input !== 'object') return input;
+  if (Array.isArray(input)) {
+    return input.map((item) => scrubSensitiveResponseBody(item, depth + 1));
+  }
+  const out = {};
+  for (const [k, v] of Object.entries(input)) {
+    if (SENSITIVE_FIELD_RE.test(k)) {
+      continue;
+    }
+    out[k] = scrubSensitiveResponseBody(v, depth + 1);
+  }
+  return out;
+}
+
+function prepareStoredBody(body, { handoverTokenIssue = false } = {}) {
+  if (handoverTokenIssue) {
+    return {
+      success: body?.success !== false,
+      data: { handoverIssued: true },
+    };
+  }
+  if (body === undefined || body === null) return null;
+
+  let normalized;
   try {
-    return JSON.parse(JSON.stringify(body));
+    normalized = JSON.parse(JSON.stringify(body));
   } catch {
-    return body;
+    return null;
+  }
+
+  const scrubbed = scrubSensitiveResponseBody(normalized);
+  try {
+    const bytes = Buffer.byteLength(JSON.stringify(scrubbed), 'utf8');
+    if (bytes > MAX_STORED_BODY_BYTES) {
+      return {
+        success: scrubbed?.success ?? true,
+        _omittedLargeBody: true,
+        _bytes: bytes,
+      };
+    }
+    return scrubbed;
+  } catch {
+    return null;
   }
 }
 
 /**
  * Optional Idempotency-Key guard for critical state-changing POST endpoints.
- * - If no Idempotency-Key header is supplied, passes straight through (backward-compatible).
- * - Validates key syntax (1..128 chars, [A-Za-z0-9_.:-]).
- * - Enforces payload match (422 if reused with a different body/params).
- * - Returns 409 if an identical request is currently in_progress.
- * - Replays stored status + JSON body + X-Idempotency-Replayed: true on repeat after completion.
- * - Releases the in_progress lock on 5xx, 429, or premature connection close.
+ * - Optional for legacy callers; validates 16-64 char key syntax when provided.
+ * - Scoped by (userId, key, route) via unique MongoDB index.
+ * - Enforces SHA-256 canonical body match -> 422 on payload mismatch.
+ * - Returns 409 + Retry-After: 2 while identical request is in_progress.
+ * - Replays stored 2xx/deterministic 4xx response (<= 64 KB, sensitive-field scrubbed) with
+ *   `Idempotent-Replayed: true` (and `X-Idempotency-Replayed: true`).
+ * - Handover token issuance never stores tokens and blocks replay under same key with 409.
+ * - Marks 5xx / 429 / connection aborts `failed_retryable` so retries cleanly run again.
  */
-export const idempotentPost = ({ ttlMs = DEFAULT_TTL_MS } = {}) => {
+export const idempotent = ({
+  ttlMs = DEFAULT_TTL_MS,
+  handoverTokenIssue = false,
+} = {}) => {
   return async (req, res, next) => {
     const rawKey = req.get('Idempotency-Key');
     if (rawKey === undefined) {
@@ -72,7 +118,7 @@ export const idempotentPost = ({ ttlMs = DEFAULT_TTL_MS } = {}) => {
       return next(
         new ApiError(
           422,
-          'Idempotency-Key must be 1 to 128 characters matching [A-Za-z0-9_.:-]+',
+          'Idempotency-Key must be 16 to 64 characters matching [A-Za-z0-9_.:-]+',
           [],
           '',
           null,
@@ -85,12 +131,13 @@ export const idempotentPost = ({ ttlMs = DEFAULT_TTL_MS } = {}) => {
       return next();
     }
 
+    const route = getNormalizedRoute(req);
     const scope = {
       userId: req.user._id,
-      method: (req.method || 'POST').toUpperCase(),
-      path: getNormalizedPath(req),
       key,
+      route,
     };
+    const method = (req.method || 'POST').toUpperCase();
     const requestHash = hashRequestPayload(req);
     const expiresAt = new Date(Date.now() + ttlMs);
 
@@ -99,6 +146,7 @@ export const idempotentPost = ({ ttlMs = DEFAULT_TTL_MS } = {}) => {
       try {
         record = await IdempotencyRecord.create({
           ...scope,
+          method,
           requestHash,
           status: 'in_progress',
           expiresAt,
@@ -111,7 +159,6 @@ export const idempotentPost = ({ ttlMs = DEFAULT_TTL_MS } = {}) => {
 
         const existing = await IdempotencyRecord.findOne(scope).lean();
         if (!existing) {
-          // Concurrent failure released the lock between create and findOne; retry once.
           continue;
         }
 
@@ -127,7 +174,7 @@ export const idempotentPost = ({ ttlMs = DEFAULT_TTL_MS } = {}) => {
           return next(
             new ApiError(
               422,
-              'Idempotency-Key cannot be reused with a different request payload',
+              'Idempotency key reused with a different request',
               [],
               '',
               null,
@@ -136,7 +183,28 @@ export const idempotentPost = ({ ttlMs = DEFAULT_TTL_MS } = {}) => {
           );
         }
 
-        if (existing.status === 'in_progress') {
+        if (existing.status === 'failed_retryable') {
+          const reclaimed = await IdempotencyRecord.findOneAndUpdate(
+            {
+              _id: existing._id,
+              status: 'failed_retryable',
+              requestHash,
+            },
+            {
+              $set: {
+                status: 'in_progress',
+                responseStatus: null,
+                responseBody: null,
+                expiresAt,
+              },
+            },
+            { returnDocument: 'after' }
+          );
+          if (reclaimed) {
+            record = reclaimed;
+            break;
+          }
+          res.setHeader('Retry-After', '2');
           return next(
             new ApiError(
               409,
@@ -149,12 +217,41 @@ export const idempotentPost = ({ ttlMs = DEFAULT_TTL_MS } = {}) => {
           );
         }
 
+        if (existing.status === 'in_progress') {
+          res.setHeader('Retry-After', '2');
+          return next(
+            new ApiError(
+              409,
+              'A request with this Idempotency-Key is currently in progress',
+              [],
+              '',
+              null,
+              'IDEMPOTENCY_IN_PROGRESS'
+            )
+          );
+        }
+
+        if (handoverTokenIssue || existing.handoverTokenIssued) {
+          return next(
+            new ApiError(
+              409,
+              'Handover token already issued under this key; generate again with a new key',
+              [],
+              '',
+              null,
+              'HANDOVER_IDEMPOTENCY_REISSUE_BLOCKED'
+            )
+          );
+        }
+
+        res.setHeader('Idempotent-Replayed', 'true');
         res.setHeader('X-Idempotency-Replayed', 'true');
-        return res.status(existing.statusCode || 200).json(existing.responseBody);
+        return res.status(existing.responseStatus || 200).json(existing.responseBody);
       }
     }
 
     if (!record) {
+      res.setHeader('Retry-After', '2');
       return next(
         new ApiError(
           409,
@@ -173,10 +270,10 @@ export const idempotentPost = ({ ttlMs = DEFAULT_TTL_MS } = {}) => {
     res.on('close', () => {
       if (!settled && !res.writableEnded) {
         settled = true;
-        IdempotencyRecord.deleteOne({
-          _id: record._id,
-          status: 'in_progress',
-        }).catch(() => {});
+        IdempotencyRecord.updateOne(
+          { _id: record._id, status: 'in_progress' },
+          { $set: { status: 'failed_retryable' } }
+        ).catch(() => {});
       }
     });
 
@@ -188,20 +285,30 @@ export const idempotentPost = ({ ttlMs = DEFAULT_TTL_MS } = {}) => {
       const statusCode = res.statusCode || 200;
 
       if (statusCode >= 500 || statusCode === 429) {
-        IdempotencyRecord.deleteOne({ _id: record._id })
+        IdempotencyRecord.updateOne(
+          { _id: record._id },
+          {
+            $set: {
+              status: 'failed_retryable',
+              responseStatus: statusCode,
+              responseBody: null,
+            },
+          }
+        )
           .catch(() => {})
           .finally(() => origJson(body));
         return res;
       }
 
-      const serialized = serializeBody(body);
+      const storedBody = prepareStoredBody(body, { handoverTokenIssue });
       IdempotencyRecord.updateOne(
         { _id: record._id },
         {
           $set: {
             status: 'completed',
-            statusCode,
-            responseBody: serialized,
+            responseStatus: statusCode,
+            responseBody: storedBody,
+            handoverTokenIssued: Boolean(handoverTokenIssue && statusCode < 400),
           },
         }
       )
@@ -215,4 +322,6 @@ export const idempotentPost = ({ ttlMs = DEFAULT_TTL_MS } = {}) => {
   };
 };
 
-export default idempotentPost;
+export const idempotentPost = idempotent;
+
+export default idempotent;

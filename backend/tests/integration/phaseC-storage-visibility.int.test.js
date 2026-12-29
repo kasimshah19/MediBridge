@@ -103,7 +103,7 @@ describe('Phase C Step 5: Atlas M0 (512 MB) Storage Visibility API', () => {
     expect(
       d.ttlIndexes.some(
         (idx) =>
-          idx.collection === 'idempotencyrecords' &&
+          idx.collection === 'idempotencykeys' &&
           idx.field === 'expiresAt' &&
           idx.expireAfterSeconds === 0
       )

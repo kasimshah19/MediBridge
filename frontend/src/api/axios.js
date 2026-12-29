@@ -1,5 +1,9 @@
 import axios from 'axios';
 import { markFirstPwaAction } from '../pwa/installPromptUtils';
+import {
+  createIdempotencyKey,
+  shouldAttachIdempotencyKey,
+} from '../utils/idempotency';
 
 /**
  * Global Axios instance configured with API baseURL and cookie credentials.
@@ -53,6 +57,16 @@ api.interceptors.request.use((config) => {
     if (token && !config.headers.Authorization) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+  }
+
+  // Attach one UUID v4 Idempotency-Key on critical POST requests if not already present.
+  // Because it is stored on config.headers, automatic retries for network/502/503/504 reuse the exact same key.
+  if (
+    shouldAttachIdempotencyKey(method, config.url) &&
+    !config.headers['Idempotency-Key'] &&
+    !config.headers['idempotency-key']
+  ) {
+    config.headers['Idempotency-Key'] = createIdempotencyKey();
   }
 
   const isBootstrapCall =

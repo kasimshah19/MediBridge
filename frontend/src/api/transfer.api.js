@@ -1,4 +1,5 @@
 import api from './axios';
+import { createIdempotencyKey } from '../utils/idempotency';
 
 const LONG_HANDOVER_TIMEOUT_MS = 30000;
 
@@ -39,19 +40,22 @@ export const getTransferById = async (id) => {
   return response.data;
 };
 
-export const generateHandoverToken = async (id) => {
+export const generateHandoverToken = async (id, idempotencyKey = null) => {
+  const key = idempotencyKey || createIdempotencyKey();
   const response = await api.post(`/transfers/${id}/handover-token`, undefined, {
     timeout: LONG_HANDOVER_TIMEOUT_MS,
+    headers: { 'Idempotency-Key': key },
   });
   return response.data;
 };
 
-export const lookupHandoverTransfer = async ({ code, token }) => {
+export const lookupHandoverTransfer = async ({ code, token, idempotencyKey = null }) => {
+  const key = idempotencyKey || createIdempotencyKey();
   return withColdStartRetry(async () => {
     const response = await api.post(
       '/transfers/handover/lookup',
       { code, token },
-      { timeout: LONG_HANDOVER_TIMEOUT_MS }
+      { timeout: LONG_HANDOVER_TIMEOUT_MS, headers: { 'Idempotency-Key': key } }
     );
     return response.data;
   });
@@ -62,12 +66,13 @@ export const releaseHandoverScan = async (code) => {
   return response.data;
 };
 
-export const receiveTransferItems = async (id, { token, items }) => {
+export const receiveTransferItems = async (id, { token, items, idempotencyKey = null }) => {
+  const key = idempotencyKey || createIdempotencyKey();
   return withColdStartRetry(async () => {
     const response = await api.post(
       `/transfers/${id}/receive`,
       { token, items },
-      { timeout: LONG_HANDOVER_TIMEOUT_MS }
+      { timeout: LONG_HANDOVER_TIMEOUT_MS, headers: { 'Idempotency-Key': key } }
     );
     return response.data;
   });

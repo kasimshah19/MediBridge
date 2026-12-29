@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { createActionKeyTracker } from '../../utils/idempotency';
 import { useTranslation } from 'react-i18next';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -112,12 +113,19 @@ export default function NgoMatches() {
     setAcceptModalOpen(true);
   };
 
+  const actionLockRef = useRef(false);
+  const actionKeyTrackerRef = useRef(createActionKeyTracker());
+
   const handleConfirmAccept = async (e) => {
     e.preventDefault();
-    if (!selectedClaim) return;
+    if (!selectedClaim || actionLockRef.current || submittingAction) return;
+    const actionKey = `accept:${selectedClaim._id}`;
+    const key = actionKeyTrackerRef.current.getKey(actionKey);
+    actionLockRef.current = true;
     setSubmittingAction(true);
     try {
-      await acceptClaim(selectedClaim._id, { note: acceptNote.trim() });
+      await acceptClaim(selectedClaim._id, { note: acceptNote.trim() }, key);
+      actionKeyTrackerRef.current.clearKey(actionKey);
       toast.success(t('matches.acceptSuccess'));
       setAcceptModalOpen(false);
       fetchClaims();
@@ -126,6 +134,7 @@ export default function NgoMatches() {
     } catch (err) {
       toast.error(getApiErrorMessage(err, t('matches.acceptError')));
     } finally {
+      actionLockRef.current = false;
       setSubmittingAction(false);
     }
   };
