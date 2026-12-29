@@ -21,6 +21,8 @@ let transferService;
 let storageService;
 let custodyService;
 let backupService;
+let backupScript;
+let restoreDrillScript;
 let testReplUri;
 
 const PASSPHRASE = 'MediBridge-Strong-Test-Passphrase-2026!';
@@ -46,6 +48,8 @@ beforeAll(async () => {
   storageService = await import('../../src/services/storage.service.js');
   custodyService = await import('../../src/services/custody.service.js');
   backupService = await import('../../src/services/backup.service.js');
+  backupScript = await import('../../src/scripts/backup.mjs');
+  restoreDrillScript = await import('../../src/scripts/restoreDrill.mjs');
 });
 
 afterEach(async () => {
@@ -363,6 +367,104 @@ describe('Phase C Step 3: Encrypted Scheduled Backups & Proven Restore Drill', (
       expect(chain.totalEvents).toBeGreaterThanOrEqual(4);
     } finally {
       await restoreClient.close().catch(() => {});
+      if (mongoose.connection.readyState === 1) {
+        await mongoose.disconnect().catch(() => {});
+      }
+      await mongoose.connect(testReplUri, { dbName: 'medibridge_test' });
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('runs backup.mjs (full & critical_only, size guard, production refusal) and restoreDrill.mjs end-to-end with app boot + supertest checks', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-cli-drill-'));
+    const fullOut = path.join(tmpDir, 'full.mbkp.enc');
+    const critOut = path.join(tmpDir, 'critical.mbkp.enc');
+    const oversizedOut = path.join(tmpDir, 'oversized.mbkp.enc');
+
+    const sourceUrl = new URL(testReplUri);
+    sourceUrl.pathname = '/medibridge_test';
+    const sourceUri = sourceUrl.toString();
+
+    const restoreUrl = new URL(testReplUri);
+    restoreUrl.pathname = '/medibridge_restore-test';
+    const restoreUri = restoreUrl.toString();
+
+    try {
+      await buildSeededDataset();
+
+      // Refuses non-test / production database without explicit flag
+      await expect(
+        backupScript.runEncryptedBackup({
+          uri: 'mongodb://localhost:27017/medibridge_prod',
+          passphrase: PASSPHRASE,
+          outputPath: fullOut,
+          engine: 'native-aes256gcm',
+        })
+      ).rejects.toThrow(/--i-know-this-is-production/i);
+
+      // Refuses restoring to production or matching source URI
+      expect(() =>
+        restoreDrillScript.assertSafeRestoreDrillTarget('mongodb://localhost:27017/medibridge_prod')
+      ).toThrow(/must contain "test" or "restore-test"/i);
+      expect(() =>
+        restoreDrillScript.assertSafeRestoreDrillTarget(sourceUri, [sourceUri])
+      ).toThrow(/matches protected source\/production URI/i);
+
+      // Enforces archive size limit cleanly with actionable advice
+      await expect(
+        backupScript.runEncryptedBackup({
+          uri: sourceUri,
+          passphrase: PASSPHRASE,
+          outputPath: oversizedOut,
+          engine: 'native-aes256gcm',
+          maxSizeMb: 0.0001,
+        })
+      ).rejects.toThrow(/critical_only/i);
+
+      // Full backup writes encrypted archive + PII-free manifest
+      const fullRes = await backupScript.runEncryptedBackup({
+        uri: sourceUri,
+        passphrase: PASSPHRASE,
+        outputPath: fullOut,
+        engine: 'native-aes256gcm',
+      });
+      expect(fullRes.manifest.mode).toBe('full');
+      expect(fullRes.manifest.totalDocuments).toBeGreaterThanOrEqual(12);
+      expect(fullRes.manifest.sha256).toMatch(/^[a-f0-9]{64}$/);
+      const manifestRaw = fs.readFileSync(fullRes.manifestPath, 'utf8');
+      expect(manifestRaw).not.toContain(PASSPHRASE);
+      expect(manifestRaw).not.toContain('backup.donor@example.com');
+
+      // Critical-only backup excludes GridFS collections
+      const critRes = await backupScript.runEncryptedBackup({
+        uri: sourceUri,
+        passphrase: PASSPHRASE,
+        outputPath: critOut,
+        mode: 'critical_only',
+        engine: 'native-aes256gcm',
+      });
+      expect(critRes.manifest.mode).toBe('critical_only');
+      expect(critRes.manifest.collections['medibridge_files.files']).toBeUndefined();
+      expect(critRes.manifest.collections['medibridge_files.chunks']).toBeUndefined();
+      expect(critRes.manifest.collections.users).toBe(3);
+
+      // Restore drill restores into medibridge_restore-test, verifies counts + custody + consistency + Express read API
+      const drillSummary = await restoreDrillScript.runRestoreDrill({
+        inputPath: fullOut,
+        manifestPath: fullRes.manifestPath,
+        targetUri: restoreUri,
+        passphrase: PASSPHRASE,
+        protectedUris: [sourceUri, 'mongodb://localhost:27017/medibridge'],
+      });
+      expect(drillSummary.status).toBe('verified');
+      expect(drillSummary.targetDatabaseName).toBe('medibridge_restore-test');
+      expect(drillSummary.manifestVerified).toBe(true);
+      expect(drillSummary.custodyChainsChecked).toBe(1);
+      expect(drillSummary.brokenChains).toBe(0);
+      expect(drillSummary.consistencyOk).toBe(true);
+      expect(drillSummary.apiChecks.length).toBeGreaterThanOrEqual(5);
+      expect(drillSummary.apiChecks.every((c) => c.status === 200)).toBe(true);
+    } finally {
       if (mongoose.connection.readyState === 1) {
         await mongoose.disconnect().catch(() => {});
       }

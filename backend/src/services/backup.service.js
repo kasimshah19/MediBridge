@@ -41,7 +41,7 @@ export function extractDbNameFromUri(uri = '') {
 }
 
 /**
- * Strictly ensures a target restore database URI points to a test database (name contains "test").
+ * Strictly ensures a target restore database URI points to a test database (name contains "test" or "restore-test").
  * Throws immediately if missing or targeting a non-test database.
  */
 export function assertTestDatabaseUri(uri) {
@@ -49,9 +49,9 @@ export function assertTestDatabaseUri(uri) {
     throw new Error('Restore refused: target MongoDB URI is required.');
   }
   const dbName = extractDbNameFromUri(uri);
-  if (!dbName || !/test/i.test(dbName)) {
+  if (!dbName || !/(restore-test|test)/i.test(dbName)) {
     throw new Error(
-      `Restore refused: target database name "${dbName || '<default>'}" must contain "test" (${maskMongoUri(uri)}).`
+      `Restore refused: target database name "${dbName || '<default>'}" must contain "test" or "restore-test" (${maskMongoUri(uri)}).`
     );
   }
   return dbName;
@@ -83,6 +83,7 @@ export async function exportEncryptedBackup({
   db: providedDb = null,
   outputPath,
   passphrase,
+  includeCollections = null,
 }) {
   validatePassphrase(passphrase);
   if (!outputPath) {
@@ -100,13 +101,19 @@ export async function exportEncryptedBackup({
       db = explicitDbName ? client.db(explicitDbName) : client.db();
     }
 
+    const allowSet =
+      Array.isArray(includeCollections) && includeCollections.length > 0
+        ? new Set(includeCollections)
+        : null;
+
     const collectionInfos = await db.listCollections({}, { nameOnly: true }).toArray();
     const collectionNames = collectionInfos
       .map((c) => c.name)
-      .filter((name) => name && !name.startsWith('system.'))
+      .filter((name) => name && !name.startsWith('system.') && (!allowSet || allowSet.has(name)))
       .sort();
 
     const collections = {};
+    const collectionCounts = {};
     let totalDocuments = 0;
 
     for (const name of collectionNames) {
@@ -127,6 +134,7 @@ export async function exportEncryptedBackup({
           })),
         ejson: EJSON.stringify(docs, { relaxed: false }),
       };
+      collectionCounts[name] = docs.length;
       totalDocuments += docs.length;
     }
 
@@ -164,7 +172,9 @@ export async function exportEncryptedBackup({
       outputPath: resolvedOut,
       databaseName: db.databaseName,
       collectionCount: collectionNames.length,
+      collections: collectionCounts,
       totalDocuments,
+      archiveBytes: compressed.length,
       bytesEncrypted: finalBuffer.length,
       payloadSha256,
       createdAt: archivePayload.createdAt,

@@ -1,0 +1,183 @@
+name: MediBridge Encrypted Scheduled Backups
+
+on:
+  schedule:
+    # Weekly on Sunday at 20:40 UTC (Monday 02:10 IST)
+    - cron: '40 20 * * 0'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Backup scope (full includes GridFS; critical_only backs up 11 core collections)'
+        required: true
+        default: 'full'
+        type: choice
+        options:
+          - full
+          - critical_only
+      max_size_mb:
+        description: 'Archive size guard in MB before failing loudly (default 400)'
+        required: false
+        default: '400'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify-private-repo:
+    name: Enforce Private Repository Guard
+    runs-on: ubuntu-latest
+    outputs:
+      is_private: ${{ steps.privacy.outputs.is_private }}
+    steps:
+      - name: Check repository visibility (must be private — backups contain PII)
+        id: privacy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_PRIVATE: ${{ github.event.repository.private }}
+          REPO_SLUG: ${{ github.repository }}
+        run: |
+          API_PRIVATE=$(curl -sSfL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${REPO_SLUG}" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(Boolean(d.private));")
+
+          if [ "$EVENT_PRIVATE" != "true" ] || [ "$API_PRIVATE" != "true" ]; then
+            echo "::error::REFUSING BACKUP: Repository is PUBLIC (event.private=${EVENT_PRIVATE}, api.private=${API_PRIVATE}). Encrypted backup artifacts retain user/patient PII and MUST NOT be stored on public repositories."
+            exit 1
+          fi
+          echo "is_private=true" >> "$GITHUB_OUTPUT"
+          echo "Repository confirmed PRIVATE."
+
+  full-encrypted-backup:
+    name: Full Production Backup (mongodump gzip + GPG AES-256)
+    needs: verify-private-repo
+    if: ${{ needs.verify-private-repo.outputs.is_private == 'true' && (github.event_name == 'schedule' || github.event.inputs.mode != 'critical_only') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate required backup secrets without printing
+        env:
+          HAS_URI: ${{ secrets.MONGODB_URI_BACKUP != '' }}
+          HAS_PASS: ${{ secrets.BACKUP_PASSPHRASE != '' }}
+        run: |
+          if [ "$HAS_URI" != "true" ] || [ "$HAS_PASS" != "true" ]; then
+            echo "::error::Missing required repository secrets MONGODB_URI_BACKUP or BACKUP_PASSPHRASE."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install MongoDB Database Tools & GnuPG
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq curl gnupg ca-certificates
+          curl -fsSL https://pgp.mongodb.com/server-7.0.asc | sudo gpg -o /usr/share/keyrings/mongodb-server-7.0.gpg --dearmor
+          echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-7.0.gpg ] https://repo.mongodb.org/apt/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME")/mongodb-org/7.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-7.0.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mongodb-database-tools
+          mongodump --version
+          gpg --version | head -n 2
+
+      - name: Install Backend Dependencies
+        run: npm --prefix backend ci
+
+      - name: Run Encrypted Full Backup & Size Guard
+        env:
+          NODE_ENV: production
+          MONGODB_URI_BACKUP: ${{ secrets.MONGODB_URI_BACKUP }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          BACKUP_MAX_MB: ${{ github.event.inputs.max_size_mb || '400' }}
+        run: |
+          echo "::add-mask::$MONGODB_URI_BACKUP"
+          echo "::add-mask::$BACKUP_PASSPHRASE"
+          node backend/src/scripts/backup.mjs \
+            --ci-backup \
+            --mode=full \
+            --engine=mongodump-gpg \
+            --max-mb="$BACKUP_MAX_MB" \
+            --out=/tmp/medibridge-full.archive.gz.gpg \
+            --manifest-out=/tmp/medibridge-full.manifest.json
+
+      - name: Upload Encrypted Backup & Manifest (30-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: medibridge-backup-full-${{ github.run_number }}
+          path: |
+            /tmp/medibridge-full.archive.gz.gpg
+            /tmp/medibridge-full.manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+  critical-collections-backup:
+    name: Critical Collections Backup (Excludes GridFS)
+    needs: verify-private-repo
+    if: ${{ needs.verify-private-repo.outputs.is_private == 'true' && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'critical_only' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate required backup secrets without printing
+        env:
+          HAS_URI: ${{ secrets.MONGODB_URI_BACKUP != '' }}
+          HAS_PASS: ${{ secrets.BACKUP_PASSPHRASE != '' }}
+        run: |
+          if [ "$HAS_URI" != "true" ] || [ "$HAS_PASS" != "true" ]; then
+            echo "::error::Missing required repository secrets MONGODB_URI_BACKUP or BACKUP_PASSPHRASE."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install MongoDB Database Tools & GnuPG
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq curl gnupg ca-certificates
+          curl -fsSL https://pgp.mongodb.com/server-7.0.asc | sudo gpg -o /usr/share/keyrings/mongodb-server-7.0.gpg --dearmor
+          echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-7.0.gpg ] https://repo.mongodb.org/apt/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME")/mongodb-org/7.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-7.0.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mongodb-database-tools
+          mongodump --version
+
+      - name: Install Backend Dependencies
+        run: npm --prefix backend ci
+
+      - name: Run Encrypted Critical-Collections Backup
+        env:
+          NODE_ENV: production
+          MONGODB_URI_BACKUP: ${{ secrets.MONGODB_URI_BACKUP }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          BACKUP_MAX_MB: ${{ github.event.inputs.max_size_mb || '400' }}
+        run: |
+          echo "::add-mask::$MONGODB_URI_BACKUP"
+          echo "::add-mask::$BACKUP_PASSPHRASE"
+          node backend/src/scripts/backup.mjs \
+            --ci-backup \
+            --mode=critical_only \
+            --engine=mongodump-gpg \
+            --max-mb="$BACKUP_MAX_MB" \
+            --out=/tmp/medibridge-critical.archive.gz.gpg \
+            --manifest-out=/tmp/medibridge-critical.manifest.json
+
+      - name: Upload Encrypted Critical Backup & Manifest (30-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: medibridge-backup-critical-${{ github.run_number }}
+          path: |
+            /tmp/medibridge-critical.archive.gz.gpg
+            /tmp/medibridge-critical.manifest.json
+          retention-days: 30
+          if-no-files-found: error

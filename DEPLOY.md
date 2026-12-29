@@ -162,6 +162,14 @@ Render free/starter web services sleep if inactive. MediBridge includes three sc
 > **VAPID Web Push Keys:** Generate a keypair once locally via `npm --prefix backend run push:keys`, then set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (`mailto:...`) in Render Environment Variables. Leave them unset to keep browser push disabled cleanly with zero errors. Notice iOS Web Push requires iOS 16.4+ and opening MediBridge from the iOS **Home Screen** standalone PWA.
 > **GitHub Actions Note:** Free GitHub scheduled crons may experience minor queue delays at the top of the hour and repositories inactive for 60+ days pause scheduled workflows until manually re-enabled. Set `ENABLE_INTERNAL_CRON=true` only on always-on hosts to run matching `node-cron` schedules in-process.
 
+### Encrypted Scheduled Backups (Weekly GitHub Actions)
+- Workflow: `.github/workflows/backup.yml` (schedule `40 20 * * 0` UTC + `workflow_dispatch` with `mode=full|critical_only`).
+- **Private Repository Requirement:** The workflow enforces `private === true` (via event payload and GitHub API) and refuses to upload artifacts on public repositories because encrypted backups still reflect user/patient metadata.
+- **Required GitHub Secrets:**
+  - `MONGODB_URI_BACKUP`: A **read-only** MongoDB Atlas database user (`read` role scoped strictly to the `medibridge` database) so backup automation has zero write access to production.
+  - `BACKUP_PASSPHRASE`: High-entropy passphrase (`>= 24` chars) stored in your team password manager (never in git) used for symmetric AES-256 encryption before artifacts leave the runner.
+- See [docs/BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md) for retention policy (30 days), size limits (400 MB guard), and full disaster-recovery restore steps.
+
 ---
 
 ## 7. Cold Start Mitigation
