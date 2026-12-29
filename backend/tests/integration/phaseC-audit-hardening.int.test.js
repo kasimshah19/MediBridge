@@ -114,6 +114,22 @@ describe('Phase C Audit Hardening: Topology Probe, Retries, Outbox & Multi-Doc F
     expect(calls).toBe(2);
     // Only the successful attempt's AuditLog was committed; attempt 1 rolled back
     expect(await AuditLog.countDocuments({ userId: donor._id })).toBe(1);
+
+    // Exhausted WriteConflict throws 409 Conflict instead of leaking raw 500 error
+    await expect(
+      withTransactionUtils.withTransaction(
+        async () => {
+          const conflict = new Error('Persistent write conflict');
+          conflict.code = 112;
+          conflict.errorLabels = ['TransientTransactionError'];
+          throw conflict;
+        },
+        { retries: 1 }
+      )
+    ).rejects.toMatchObject({
+      statusCode: 409,
+      message: expect.stringMatching(/conflict|concurrent|retry/i),
+    });
   });
 
   it('has dedupKey unique index and 14d TTL index after completion on OutboxEvent, delivering pending rows via hourly maintenance', async () => {

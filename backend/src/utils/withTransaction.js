@@ -205,7 +205,7 @@ export async function withTransaction(
     session: existingSession = null,
     retries = 12,
     maxTimeMS = 10000,
-    conflictMessage = null,
+    conflictMessage = 'Conflict: Concurrent modification detected; please retry your request.',
   } = {}
 ) {
   if (existingSession) {
