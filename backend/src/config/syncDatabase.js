@@ -25,6 +25,7 @@ import OrgStats from '../models/OrgStats.js';
 import AnomalyAlert from '../models/AnomalyAlert.js';
 import IdempotencyRecord from '../models/IdempotencyRecord.js';
 import OutboxEvent from '../models/OutboxEvent.js';
+import StorageSnapshot from '../models/StorageSnapshot.js';
 
 const models = [
   User,
@@ -54,6 +55,7 @@ const models = [
   AnomalyAlert,
   IdempotencyRecord,
   OutboxEvent,
+  StorageSnapshot,
 ];
 
 /**

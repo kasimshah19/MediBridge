@@ -35,6 +35,7 @@ import { sendExpiryAlertEmail } from './email.service.js';
 import { cancelPickupForTransfer } from './pickup.service.js';
 import { withTransaction, withSession } from '../utils/withTransaction.js';
 import { enqueueOutboxEvent, flushOutboxBestEffort } from './outbox.service.js';
+import { recordDailyStorageSnapshot } from './systemStorage.service.js';
 import {
   nowIST,
   startOfDayIST,
@@ -904,6 +905,22 @@ export const runExpiryCheck = async ({
         notificationsPurged = purgeResult?.deletedCount || 0;
       } catch (purgeErr) {
         notificationsPurged = 0;
+      }
+
+      // 8. Phase C Step 6: Record daily Atlas M0 storage snapshot & threshold notifications (best-effort)
+      try {
+        const snapRes = await recordDailyStorageSnapshot({
+          now: executionAsOf,
+          dryRun: false,
+          trigger,
+          triggeredBy,
+          recordJobRun: true,
+        });
+        if (snapRes?.notificationsCreated) {
+          notificationsCreated += snapRes.notificationsCreated;
+        }
+      } catch (snapErr) {
+        console.warn('⚠️ Daily storage snapshot check skipped:', snapErr?.message);
       }
     }
 

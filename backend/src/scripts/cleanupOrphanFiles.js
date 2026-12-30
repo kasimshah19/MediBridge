@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'url';
 import mongoose from 'mongoose';
 import connectDB from '../config/db.js';
 import Organization from '../models/Organization.js';
@@ -10,16 +11,15 @@ const UPLOADS_BASE_DIR = path.resolve('uploads', 'org-docs');
 const UPLOADS_MEDICINE_BASE_DIR = path.resolve('uploads', 'medicine-photos');
 
 /**
- * Scan local disk and GridFS for orphan files not referenced in any DB collection.
- * Usage: node src/scripts/cleanupOrphanFiles.js [--delete]
+ * Scan local disk and/or GridFS for orphan files not referenced in any DB collection.
+ * Strictly read-only dry-run unless `deleteOrphans: true` is explicitly passed.
  */
-async function cleanupOrphans() {
-  const isDelete = process.argv.includes('--delete');
-  console.log(`🔍 Scanning for orphan files (mode: ${isDelete ? 'PURGE' : 'DRY-RUN'})...`);
-
-  await connectDB();
-
-  // 1. Collect all referenced storedNames in DB
+export async function scanOrphanFiles({
+  deleteOrphans = false,
+  checkLocal = true,
+  checkGridfs = true,
+  maxSample = 50,
+} = {}) {
   const referencedStoredNames = new Set();
 
   const orgs = await Organization.find({}).select('documents.storedName').lean();
@@ -36,13 +36,12 @@ async function cleanupOrphans() {
     }
   }
 
-  console.log(`📊 Total active files referenced in MongoDB: ${referencedStoredNames.size}`);
-
   let orphanCount = 0;
   let orphanBytes = 0;
+  let deletedCount = 0;
+  const orphans = [];
 
-  // 2. Scan Local Org Docs
-  if (fs.existsSync(UPLOADS_BASE_DIR)) {
+  if (checkLocal && fs.existsSync(UPLOADS_BASE_DIR)) {
     const orgDirs = await fs.promises.readdir(UPLOADS_BASE_DIR);
     for (const orgId of orgDirs) {
       const orgPath = path.join(UPLOADS_BASE_DIR, orgId);
@@ -52,21 +51,23 @@ async function cleanupOrphans() {
       const files = await fs.promises.readdir(orgPath);
       for (const file of files) {
         if (!referencedStoredNames.has(file)) {
-          orphanCount++;
           const filePath = path.join(orgPath, file);
           const fStat = await fs.promises.stat(filePath);
+          orphanCount += 1;
           orphanBytes += fStat.size;
-          console.log(`  [Orphan Local OrgDoc] ${orgId}/${file}`);
-          if (isDelete) {
+          if (orphans.length < maxSample) {
+            orphans.push({ source: 'local_org_doc', key: `${orgId}/${file}`, bytes: fStat.size });
+          }
+          if (deleteOrphans) {
             await fs.promises.unlink(filePath);
+            deletedCount += 1;
           }
         }
       }
     }
   }
 
-  // 3. Scan Local Medicine Photos
-  if (fs.existsSync(UPLOADS_MEDICINE_BASE_DIR)) {
+  if (checkLocal && fs.existsSync(UPLOADS_MEDICINE_BASE_DIR)) {
     const donationDirs = await fs.promises.readdir(UPLOADS_MEDICINE_BASE_DIR);
     for (const donId of donationDirs) {
       const donPath = path.join(UPLOADS_MEDICINE_BASE_DIR, donId);
@@ -82,13 +83,20 @@ async function cleanupOrphans() {
         const files = await fs.promises.readdir(itemPath);
         for (const file of files) {
           if (!referencedStoredNames.has(file)) {
-            orphanCount++;
             const filePath = path.join(itemPath, file);
             const fStat = await fs.promises.stat(filePath);
+            orphanCount += 1;
             orphanBytes += fStat.size;
-            console.log(`  [Orphan Local Photo] ${donId}/${itemId}/${file}`);
-            if (isDelete) {
+            if (orphans.length < maxSample) {
+              orphans.push({
+                source: 'local_medicine_photo',
+                key: `${donId}/${itemId}/${file}`,
+                bytes: fStat.size,
+              });
+            }
+            if (deleteOrphans) {
               await fs.promises.unlink(filePath);
+              deletedCount += 1;
             }
           }
         }
@@ -96,38 +104,76 @@ async function cleanupOrphans() {
     }
   }
 
-  // 4. Scan GridFS
-  try {
-    const bucket = getGridFSBucket();
-    const gridFiles = await bucket.find({}).toArray();
-    for (const gf of gridFiles) {
-      if (!referencedStoredNames.has(gf.filename)) {
-        orphanCount++;
-        orphanBytes += gf.length;
-        console.log(`  [Orphan GridFS] ${gf.filename} (${gf.length} bytes)`);
-        if (isDelete) {
-          await bucket.delete(gf._id);
+  if (checkGridfs) {
+    try {
+      const bucket = getGridFSBucket();
+      const gridFiles = await bucket.find({}).toArray();
+      for (const gf of gridFiles) {
+        if (!referencedStoredNames.has(gf.filename)) {
+          const size = Number(gf.length) || 0;
+          orphanCount += 1;
+          orphanBytes += size;
+          if (orphans.length < maxSample) {
+            orphans.push({ source: 'gridfs', key: gf.filename, bytes: size });
+          }
+          if (deleteOrphans) {
+            await bucket.delete(gf._id);
+            deletedCount += 1;
+          }
         }
       }
+    } catch (err) {
+      if (process.env.NODE_ENV !== 'test') {
+        console.warn('GridFS scan notice:', err.message);
+      }
     }
-  } catch (err) {
-    console.warn('GridFS scan notice:', err.message);
+  }
+
+  return {
+    mode: deleteOrphans ? 'delete' : 'dry_run',
+    referencedCount: referencedStoredNames.size,
+    orphanCount,
+    orphanBytes,
+    deletedCount,
+    orphans,
+  };
+}
+
+/**
+ * CLI runner: node src/scripts/cleanupOrphanFiles.js [--delete]
+ */
+async function cleanupOrphans() {
+  const isDelete = process.argv.includes('--delete');
+  console.log(`🔍 Scanning for orphan files (mode: ${isDelete ? 'PURGE' : 'DRY-RUN'})...`);
+
+  await connectDB();
+
+  const summary = await scanOrphanFiles({ deleteOrphans: isDelete });
+
+  console.log(`📊 Total active files referenced in MongoDB: ${summary.referencedCount}`);
+  for (const item of summary.orphans) {
+    console.log(`  [Orphan ${item.source}] ${item.key} (${item.bytes} bytes)`);
   }
 
   console.log(`\n📋 Orphan Scan Summary:`);
-  console.log(`   Found orphans: ${orphanCount}`);
-  console.log(`   Wasted storage: ${(orphanBytes / 1024 / 1024).toFixed(2)} MB`);
-  if (!isDelete && orphanCount > 0) {
+  console.log(`   Found orphans: ${summary.orphanCount}`);
+  console.log(`   Wasted storage: ${(summary.orphanBytes / 1024 / 1024).toFixed(2)} MB`);
+  if (!isDelete && summary.orphanCount > 0) {
     console.log(`   💡 Run with --delete to permanently remove orphan files.`);
   } else if (isDelete) {
-    console.log(`   🧹 All orphan files successfully removed!`);
+    console.log(`   🧹 Removed ${summary.deletedCount} orphan file(s).`);
   }
 
   await mongoose.disconnect();
   process.exit(0);
 }
 
-cleanupOrphans().catch((err) => {
-  console.error('❌ Orphan cleanup failed:', err);
-  process.exit(1);
-});
+const isMain =
+  process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+
+if (isMain) {
+  cleanupOrphans().catch((err) => {
+    console.error('❌ Orphan cleanup failed:', err);
+    process.exit(1);
+  });
+}

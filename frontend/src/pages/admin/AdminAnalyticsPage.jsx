@@ -35,8 +35,10 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import analyticsApi from '../../api/analytics.api';
+import * as adminApi from '../../api/admin.api';
 import helpApi from '../../api/help.api';
 import reportApi from '../../api/report.api';
+import StorageHealthCard from '../../components/admin/StorageHealthCard';
 import usePageMeta from '../../hooks/usePageMeta';
 import usePublicConfig, { useFeatureEnabled } from '../../hooks/usePublicConfig';
 import toast from 'react-hot-toast';
@@ -112,6 +114,7 @@ export default function AdminAnalyticsPage() {
   const [pharmacists, setPharmacists] = useState([]);
   const [geoData, setGeoData] = useState({ donationCities: [], mapPoints: [] });
   const [systemHealth, setSystemHealth] = useState(null);
+  const [systemStorage, setSystemStorage] = useState(null);
   const [categoryAnalytics, setCategoryAnalytics] = useState(null);
   const [helpStats, setHelpStats] = useState(null);
 
@@ -217,6 +220,27 @@ export default function AdminAnalyticsPage() {
   useEffect(() => {
     loadAllAnalytics();
   }, [queryParams, categoriesEnabled]);
+
+  useEffect(() => {
+    if (
+      !Object.keys(adminApi || {}).includes('getAdminSystemStorage') ||
+      typeof adminApi.getAdminSystemStorage !== 'function'
+    ) {
+      return undefined;
+    }
+    let active = true;
+    adminApi
+      .getAdminSystemStorage()
+      .then((res) => {
+        if (active) setSystemStorage(res?.data || null);
+      })
+      .catch(() => {
+        if (active) setSystemStorage(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!helpAssistantEnabled || typeof helpApi.getAdminHelpStats !== 'function') {
@@ -1159,6 +1183,10 @@ export default function AdminAnalyticsPage() {
           </div>
         </div>
       </div>
+
+      {systemStorage && (
+        <StorageHealthCard storage={systemStorage} />
+      )}
 
       {/* Compliance Disclaimer */}
       <div className="p-4 bg-slate-100/70 border border-slate-200/60 rounded-xl text-center text-xs text-slate-500 leading-relaxed">

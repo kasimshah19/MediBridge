@@ -1700,7 +1700,8 @@ export const getAdminDonationById = asyncHandler(async (req, res, next) => {
  * @route GET /api/admin/system/storage
  */
 export const getSystemStorage = asyncHandler(async (req, res) => {
-  const storage = await getAtlasStorageUsage();
+  const includeOrphans = req.query?.includeOrphans === 'true';
+  const storage = await getAtlasStorageUsage(undefined, { includeOrphans });
   const diagnostics =
     env.NODE_ENV !== 'production' || env.SENTRY_TEST_ROUTE
       ? { sentryTestRoute: true }

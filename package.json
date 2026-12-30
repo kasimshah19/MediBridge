@@ -19,6 +19,8 @@
     "qa:all": "npm run qa:backend && npm run qa:frontend && npm run qa:consistency && npm run qa:custody && npm run qa:i18n && npm run qa:security",
     "backup:local": "node backend/src/scripts/backup.mjs",
     "backup:restore-drill": "node backend/src/scripts/restoreDrill.mjs",
+    "storage:report": "npm --prefix backend run storage:report",
+    "storage:orphans": "npm --prefix backend run storage:orphans",
     "shots:seed": "node tools/screenshots/seed.mjs",
     "shots:capture": "node tools/screenshots/capture.mjs",
     "shots:check": "node tools/screenshots/check-readme.mjs"

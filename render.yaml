@@ -39,6 +39,16 @@ services:
         value: "500"
       - key: NOTIFICATION_RETENTION_DAYS
         value: "90"
+      - key: AUDIT_LOG_RETENTION_DAYS
+        value: "365"
+      - key: JOBRUN_RETENTION_DAYS
+        value: "90"
+      - key: STORAGE_PLAN_LIMIT_MB
+        value: "512"
+      - key: STORAGE_WARN_PERCENT
+        value: "70"
+      - key: STORAGE_CRITICAL_PERCENT
+        value: "85"
       - key: LOG_LEVEL
         value: info
       - key: GEO_RADII_KM

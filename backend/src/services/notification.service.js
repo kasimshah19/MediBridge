@@ -213,6 +213,14 @@ const FALLBACK_TEMPLATES = {
     title: 'Verification Claim Released',
     message: `An administrator released your active review claim on donation ${donationCode || ''} back to the queue.`,
   }),
+  'notifications.storageWarning': ({ percent, usedMb, quotaMb }) => ({
+    title: 'Database storage approaching free-tier limit',
+    message: `Atlas M0 storage utilization reached ${percent ?? 0}% (${usedMb ?? 0} MB of ${quotaMb ?? 512} MB). Review top collections and photo usage.`,
+  }),
+  'notifications.storageCritical': ({ percent, usedMb, quotaMb }) => ({
+    title: 'Critical: Database storage near quota limit',
+    message: `Atlas M0 storage utilization reached ${percent ?? 0}% (${usedMb ?? 0} MB of ${quotaMb ?? 512} MB). Review retention and cleanup options on the Admin Dashboard.`,
+  }),
 };
 
 function resolveEnglishFallback({ i18nKey, params, title, message }) {

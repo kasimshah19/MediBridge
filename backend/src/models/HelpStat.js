@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { ROLES_ARRAY } from '../config/constants.js';
+import env from '../config/env.js';
 
 /**
  * Counts-only telemetry for the rule-based Help Assistant.
@@ -51,6 +52,13 @@ const helpStatSchema = new mongoose.Schema(
 
 helpStatSchema.index({ intentId: 1, role: 1, dateKey: 1 }, { unique: true });
 helpStatSchema.index({ dateKey: -1, askCount: -1 });
+helpStatSchema.index(
+  { createdAt: 1 },
+  {
+    name: 'helpstats_ttl',
+    expireAfterSeconds: Math.max(30, env.HELPSTAT_RETENTION_DAYS || 400) * 24 * 60 * 60,
+  }
+);
 
 const HelpStat = mongoose.models.HelpStat || mongoose.model('HelpStat', helpStatSchema);
 

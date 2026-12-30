@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { NOTIFICATION_TYPES_ARRAY, NOTIFICATION_TYPES } from '../config/constants.js';
+import env from '../config/env.js';
 
 const notificationSchema = new mongoose.Schema(
   {
@@ -60,6 +61,14 @@ notificationSchema.index({ userId: 1, isRead: 1, createdAt: -1 });
 notificationSchema.index(
   { userId: 1, dedupKey: 1 },
   { unique: true, partialFilterExpression: { dedupKey: { $type: 'string' } } }
+);
+notificationSchema.index(
+  { updatedAt: 1 },
+  {
+    name: 'notifications_read_ttl',
+    expireAfterSeconds: Math.max(1, env.NOTIFICATION_RETENTION_DAYS || 90) * 24 * 60 * 60,
+    partialFilterExpression: { isRead: true },
+  }
 );
 
 const Notification = mongoose.model('Notification', notificationSchema);

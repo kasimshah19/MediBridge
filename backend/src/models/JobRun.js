@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import env from '../config/env.js';
 
 const jobRunSchema = new mongoose.Schema(
   {
@@ -71,6 +72,13 @@ jobRunSchema.index(
     name: 'jobrun_active_lock_unique',
     unique: true,
     partialFilterExpression: { status: 'running' },
+  }
+);
+jobRunSchema.index(
+  { createdAt: 1 },
+  {
+    name: 'jobruns_ttl',
+    expireAfterSeconds: Math.max(7, env.JOBRUN_RETENTION_DAYS || 90) * 24 * 60 * 60,
   }
 );
 

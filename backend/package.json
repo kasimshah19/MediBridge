@@ -22,6 +22,7 @@
     "backfill:medicine-keys": "node src/scripts/backfillMedicineKeys.js",
     "storage:migrate": "node src/scripts/migrateStorage.js",
     "storage:orphans": "node src/scripts/cleanupOrphanFiles.js",
+    "storage:report": "node src/scripts/storageReport.mjs",
     "security:check": "node src/scripts/securityCheck.js",
     "qa:consistency": "node scripts/consistencyCheck.js",
     "qa:my-donations": "node src/scripts/qaMyDonations.js",

@@ -125,8 +125,50 @@ const envSchema = z.object({
   REPORT_MAX_ROWS_CSV: z.string().default('5000').transform(Number),
   REPORT_MAX_ROWS_PDF: z.string().default('500').transform(Number),
 
-  // Data Retention & Logging
+  // Data Retention, Atlas M0 Storage Awareness & Logging
   NOTIFICATION_RETENTION_DAYS: z.string().default('90').transform(Number),
+  AUDIT_LOG_RETENTION_DAYS: z
+    .string()
+    .default('365')
+    .transform(Number)
+    .refine((n) => Number.isFinite(n) && n >= 30, {
+      message: 'AUDIT_LOG_RETENTION_DAYS must be >= 30',
+    }),
+  JOBRUN_RETENTION_DAYS: z
+    .string()
+    .default('90')
+    .transform(Number)
+    .refine((n) => Number.isFinite(n) && n >= 7, {
+      message: 'JOBRUN_RETENTION_DAYS must be >= 7',
+    }),
+  HELPSTAT_RETENTION_DAYS: z
+    .string()
+    .default('400')
+    .transform(Number)
+    .refine((n) => Number.isFinite(n) && n >= 30, {
+      message: 'HELPSTAT_RETENTION_DAYS must be >= 30',
+    }),
+  STORAGE_PLAN_LIMIT_MB: z
+    .string()
+    .default('512')
+    .transform(Number)
+    .refine((n) => Number.isFinite(n) && n > 0, {
+      message: 'STORAGE_PLAN_LIMIT_MB must be positive',
+    }),
+  STORAGE_WARN_PERCENT: z
+    .string()
+    .default('70')
+    .transform(Number)
+    .refine((n) => Number.isFinite(n) && n > 0 && n < 100, {
+      message: 'STORAGE_WARN_PERCENT must be between 1 and 99',
+    }),
+  STORAGE_CRITICAL_PERCENT: z
+    .string()
+    .default('85')
+    .transform(Number)
+    .refine((n) => Number.isFinite(n) && n > 0 && n <= 100, {
+      message: 'STORAGE_CRITICAL_PERCENT must be between 1 and 100',
+    }),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 
   // Optional free error monitoring (strictly disabled unless SENTRY_DSN is set)

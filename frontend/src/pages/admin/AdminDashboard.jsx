@@ -6,11 +6,11 @@ import {
   ArrowRight,
   Activity,
   AlertTriangle,
-  Database,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import Card from '../../components/ui/Card';
+import StorageHealthCard from '../../components/admin/StorageHealthCard';
 import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
@@ -32,6 +32,8 @@ export default function AdminDashboard() {
   const [expirySummary, setExpirySummary] = useState(null);
   const [forecastSummary, setForecastSummary] = useState(null);
   const [systemStorage, setSystemStorage] = useState(null);
+  const [storageLoading, setStorageLoading] = useState(false);
+  const [storageError, setStorageError] = useState(false);
   const [sentryTestEnabled, setSentryTestEnabled] = useState(
     () => import.meta.env?.MODE === 'development'
   );
@@ -74,6 +76,8 @@ export default function AdminDashboard() {
       ? adminApi.getAdminSystemStorage
       : null;
     if (typeof fetchStorage === 'function') {
+      setStorageLoading(true);
+      setStorageError(false);
       fetchStorage()
         .then((res) => {
           if (active && res?.data) {
@@ -83,7 +87,12 @@ export default function AdminDashboard() {
             }
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (active) setStorageError(true);
+        })
+        .finally(() => {
+          if (active) setStorageLoading(false);
+        });
     }
     return () => { active = false; };
   }, [attempt]);
@@ -262,128 +271,15 @@ export default function AdminDashboard() {
         </Link>
       </div>
 
-      {systemStorage && (
-        <Card className="p-4 sm:p-5">
-          {(() => {
-            const pct = Number.isFinite(systemStorage.usagePercent)
-              ? Math.min(100, Math.max(0, systemStorage.usagePercent))
-              : 0;
-            const usedMb = Number.isFinite(systemStorage.usedMb) ? systemStorage.usedMb : 0;
-            const quotaMb = Number.isFinite(systemStorage.quotaMb) ? systemStorage.quotaMb : 512;
-            const indexMb = Number.isFinite(systemStorage.indexBytes)
-              ? Math.round((systemStorage.indexBytes / (1024 * 1024)) * 100) / 100
-              : 0;
-            const gridfsFiles = Number.isFinite(systemStorage.gridfs?.filesCount)
-              ? systemStorage.gridfs.filesCount
-              : 0;
-            const gridfsMb = Number.isFinite(systemStorage.gridfs?.dataBytes)
-              ? Math.round((systemStorage.gridfs.dataBytes / (1024 * 1024)) * 100) / 100
-              : 0;
-            const ttlCount = Array.isArray(systemStorage.ttlIndexes)
-              ? systemStorage.ttlIndexes.length
-              : 0;
-            const tier = systemStorage.tier || 'ok';
-            const tierLabel =
-              tier === 'critical'
-                ? t('admin:dashboard.storage.tierCritical')
-                : tier === 'warning'
-                ? t('admin:dashboard.storage.tierWarning')
-                : t('admin:dashboard.storage.tierOk');
-            const badgeStyle =
-              tier === 'critical'
-                ? 'bg-[#FEF2F2] text-[#B91C1C] border-[#B91C1C]/25'
-                : tier === 'warning'
-                ? 'bg-[#FFFBEB] text-[#B45309] border-[#B45309]/25'
-                : 'bg-[#F0FDF4] text-[#15803D] border-[#15803D]/25';
-            const barColor =
-              tier === 'critical'
-                ? 'bg-[#DC2626]'
-                : tier === 'warning'
-                ? 'bg-[#D97706]'
-                : 'bg-[#0F766E]';
-
-            return (
-              <div className="space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="flex items-start gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-[#FAFAFA] border border-neutral-900/10 flex items-center justify-center shrink-0 text-[#0F766E]">
-                      <Database size={16} strokeWidth={1.5} />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-sm font-medium text-[#171717]">
-                        {t('admin:dashboard.storage.title')}
-                      </h3>
-                      <p className="text-xs text-text-muted">
-                        {t('admin:dashboard.storage.subtitle')}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${badgeStyle}`}
-                    >
-                      {tier === 'ok' ? (
-                        <CheckCircle2 size={13} strokeWidth={1.75} aria-hidden="true" />
-                      ) : (
-                        <AlertTriangle size={13} strokeWidth={1.75} aria-hidden="true" />
-                      )}
-                      <span>{tierLabel}</span>
-                    </span>
-                    <span className="custody-stamp text-xs font-medium text-[#171717]">
-                      {t('admin:dashboard.storage.usedOfQuota', {
-                        usedMb,
-                        quotaMb,
-                        percent: pct,
-                      })}
-                    </span>
-                  </div>
-                </div>
-
-                <div
-                  role="progressbar"
-                  aria-label={t('admin:dashboard.storage.title')}
-                  aria-valuenow={pct}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  className="w-full h-2 rounded-full bg-neutral-200 overflow-hidden"
-                >
-                  <div
-                    className={`h-full rounded-full transition-all ${barColor}`}
-                    style={{ width: `${Math.max(pct, pct > 0 ? 2 : 0)}%` }}
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-muted">
-                  <span>
-                    {t('admin:dashboard.storage.gridfsFiles', {
-                      count: gridfsFiles,
-                      mb: gridfsMb,
-                    })}
-                  </span>
-                  <span>
-                    {t('admin:dashboard.storage.indexesSize', { mb: indexMb })}
-                  </span>
-                  <span>
-                    {t('admin:dashboard.storage.ttlIndexesActive', { count: ttlCount })}
-                  </span>
-                  {sentryTestEnabled && (
-                    <button
-                      type="button"
-                      onClick={handleTriggerSentryTest}
-                      disabled={sendingTestError}
-                      className="ml-auto text-xs font-medium text-neutral-600 underline hover:text-neutral-900 disabled:opacity-50"
-                    >
-                      {sendingTestError
-                        ? t('admin:dashboard.diagnostics.sendingTestError')
-                        : t('admin:dashboard.diagnostics.sendTestError')}
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })()}
-        </Card>
-      )}
+      <StorageHealthCard
+        storage={systemStorage}
+        loading={storageLoading}
+        error={storageError}
+        onRetry={retry}
+        sentryTestEnabled={sentryTestEnabled}
+        sendingTestError={sendingTestError}
+        onTriggerSentryTest={handleTriggerSentryTest}
+      />
 
       {expiryError && (
         <RequestError
