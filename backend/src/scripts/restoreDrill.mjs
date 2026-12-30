@@ -149,6 +149,7 @@ export async function runRestoreDrill({
   targetUri,
   passphrase,
   protectedUris = [
+    process.env.MONGODB_URI,
     process.env.MONGODB_URI_BACKUP,
     process.env.PRODUCTION_MONGODB_URI,
   ],

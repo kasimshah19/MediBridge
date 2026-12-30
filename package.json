@@ -17,6 +17,8 @@
     "qa:perf": "node e2e/setup/runLighthouse.mjs",
     "qa:smoke": "node backend/scripts/qaSmokeLive.mjs",
     "qa:all": "npm run qa:backend && npm run qa:frontend && npm run qa:consistency && npm run qa:custody && npm run qa:i18n && npm run qa:security",
+    "backup:local": "npm --prefix backend run backup:local",
+    "backup:restore-drill": "npm --prefix backend run backup:restore-drill",
     "shots:seed": "node tools/screenshots/seed.mjs",
     "shots:capture": "node tools/screenshots/capture.mjs",
     "shots:check": "node tools/screenshots/check-readme.mjs"
