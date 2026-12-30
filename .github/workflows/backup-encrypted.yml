@@ -46,21 +46,33 @@ jobs:
   scheduled-encrypted-backup:
     name: Encrypted MongoDB Atlas Backup (AES-256-GCM)
     runs-on: ubuntu-latest
-    if: ${{ github.event.repository.private == true }}
 
     steps:
-      - name: Check secrets configured without printing
+      - name: Verify private repository & backup secrets without printing
         id: check_secrets
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_SLUG: ${{ github.repository }}
           HAS_URI: ${{ secrets.MONGODB_URI != '' }}
           HAS_PASS: ${{ secrets.BACKUP_PASSPHRASE != '' }}
         run: |
-          if [ "$HAS_URI" = "true" ] && [ "$HAS_PASS" = "true" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
+          if [ "$HAS_URI" != "true" ] || [ "$HAS_PASS" != "true" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo "Skipping legacy EJSON backup: MONGODB_URI or BACKUP_PASSPHRASE not configured."
+            exit 0
           fi
+
+          API_PRIVATE=$(curl -sSfL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${REPO_SLUG}" | jq -r '.private // false')
+
+          if [ "$API_PRIVATE" != "true" ]; then
+            echo "::error::REFUSING BACKUP: Repository is public (api.private=${API_PRIVATE}). Encrypted backups contain PII and must not be uploaded on public repositories."
+            exit 1
+          fi
+
+          echo "ready=true" >> "$GITHUB_OUTPUT"
 
       - name: Checkout repository
         if: steps.check_secrets.outputs.ready == 'true'
@@ -80,12 +92,15 @@ jobs:
 
       - name: Export & Encrypt Database Archive
         if: steps.check_secrets.outputs.ready == 'true'
-        run: npm --prefix backend run backup:encrypted -- --out /tmp/medibridge-backup.mbkp.enc
         env:
           NODE_ENV: test
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
           JWT_SECRET: ci_placeholder_not_used_for_backup_export_32chars!!
+        run: |
+          echo "::add-mask::$MONGODB_URI"
+          echo "::add-mask::$BACKUP_PASSPHRASE"
+          npm --prefix backend run backup:encrypted -- --out /tmp/medibridge-backup.mbkp.enc
 
       - name: Upload Encrypted Backup Artifact (14-day retention)
         if: steps.check_secrets.outputs.ready == 'true'
