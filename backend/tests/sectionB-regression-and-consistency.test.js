@@ -491,6 +491,51 @@ describe('Section B Regression: Auth Logout/Replay, Rate-Limit Retry-After, Admi
         },
       });
 
+      // 4. Received transfer line without InventoryLot, orphan OutboxEvent > 1d, stuck IdempotencyRecord > 10m
+      const { default: OutboxEvent } = await import('../src/models/OutboxEvent.js');
+      const { default: IdempotencyRecord } = await import('../src/models/IdempotencyRecord.js');
+      await Transfer.create({
+        transferCode: 'TRF-CONS-NOLOT',
+        claimId: new mongoose.Types.ObjectId(),
+        donationId: don._id,
+        donorId: donor._id,
+        organizationId: org._id,
+        status: TRANSFER_STATUS.COMPLETED,
+        items: [
+          {
+            medicineId: new mongoose.Types.ObjectId(),
+            medicineCode: 'MED-CONS-NOLOT',
+            status: TRANSFER_ITEM_STATUS.RECEIVED,
+            snapshot: {
+              name: 'Atorvastatin',
+              batchNumber: 'C3',
+              expiryDate: med2.expiryDate,
+              quantity: 5,
+              unit: 'strip',
+            },
+          },
+        ],
+      });
+      await OutboxEvent.collection.insertOne({
+        type: 'notify',
+        dedupKey: 'orphan-outbox-test',
+        payload: { ref: 'test' },
+        status: 'pending',
+        createdAt: new Date(Date.now() - 25 * 60 * 60 * 1000),
+        updatedAt: new Date(Date.now() - 25 * 60 * 60 * 1000),
+      });
+      await IdempotencyRecord.collection.insertOne({
+        key: 'stuck-idempotency-key-12345',
+        userId: donor._id,
+        method: 'POST',
+        route: '/api/claims',
+        requestHash: 'abc123',
+        status: 'in_progress',
+        expiresAt: new Date(Date.now() + 3600000),
+        createdAt: new Date(Date.now() - 15 * 60 * 1000),
+        updatedAt: new Date(Date.now() - 15 * 60 * 1000),
+      });
+
       const badReport = await runConsistencyCheck({
         checkLocalUploads: true,
         uploadsBaseDir: tmpUploads,
@@ -502,6 +547,9 @@ describe('Section B Regression: Auth Logout/Replay, Rate-Limit Retry-After, Admi
       expect(rules.has('DONATION_STATUS_MISMATCH')).toBe(true);
       expect(rules.has('TRANSFERRED_WITHOUT_RECEIVED_LINE')).toBe(true);
       expect(rules.has('VERIFICATION_DECISION_MISMATCH')).toBe(true);
+      expect(rules.has('RECEIVED_TRANSFER_LINE_WITHOUT_INVENTORY_LOT')).toBe(true);
+      expect(rules.has('ORPHAN_OUTBOX_EVENT')).toBe(true);
+      expect(rules.has('STUCK_IDEMPOTENCY_KEY')).toBe(true);
     } finally {
       fs.rmSync(tmpUploads, { recursive: true, force: true });
     }

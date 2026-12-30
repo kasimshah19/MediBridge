@@ -19,6 +19,8 @@ import NameAlias from '../src/models/NameAlias.js';
 import OrgStats from '../src/models/OrgStats.js';
 import AnomalyAlert from '../src/models/AnomalyAlert.js';
 import Verification from '../src/models/Verification.js';
+import OutboxEvent from '../src/models/OutboxEvent.js';
+import IdempotencyRecord from '../src/models/IdempotencyRecord.js';
 import { verifyChain } from '../src/services/custody.service.js';
 import { deriveDonationStatus } from '../src/services/verification.service.js';
 import { getGridFSBucket } from '../src/services/storage.service.js';
@@ -210,8 +212,27 @@ export async function runConsistencyCheck({
       }
     }
 
-    // 8 & 9. Inventory lots with negative/exceeding stock and movements not matching balances
+    // 8 & 9. Inventory lots with negative/exceeding stock, movements not matching balances,
+    // and received transfer lines missing corresponding InventoryLot
     const lots = await InventoryLot.find().lean();
+    const lotByTransferAndMed = new Set(
+      lots.map((l) => `${String(l.transferId)}|${String(l.medicineId || l.medicineCode || '')}`)
+    );
+    for (const tr of allTransfers) {
+      for (const item of tr.items || []) {
+        if (item.status === 'received') {
+          const byIdKey = `${String(tr._id)}|${String(item.medicineId)}`;
+          const byCodeKey = `${String(tr._id)}|${String(item.medicineCode || '')}`;
+          if (!lotByTransferAndMed.has(byIdKey) && !lotByTransferAndMed.has(byCodeKey)) {
+            anomalies.push({
+              rule: 'RECEIVED_TRANSFER_LINE_WITHOUT_INVENTORY_LOT',
+              entity: `Transfer:${tr.transferCode || tr._id}`,
+              detail: `Transfer line for medicine ${item.medicineCode || item.medicineId} is received but has no InventoryLot.`,
+            });
+          }
+        }
+      }
+    }
     const movementsByLot = new Map();
     const allMovements = await InventoryMovement.find().sort({ at: 1, _id: 1 }).lean();
     const mvById = new Map(allMovements.map((m) => [String(m._id), m]));
@@ -509,6 +530,38 @@ export async function runConsistencyCheck({
       }
     }
 
+    // 16. Orphan / stalled OutboxEvent rows older than 1 day
+    const outboxCutoff = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const orphanOutbox = await OutboxEvent.find({
+      status: { $in: ['pending', 'processing', 'failed'] },
+      createdAt: { $lt: outboxCutoff },
+    })
+      .select('_id type dedupKey status createdAt')
+      .lean();
+    for (const ob of orphanOutbox) {
+      anomalies.push({
+        rule: 'ORPHAN_OUTBOX_EVENT',
+        entity: `OutboxEvent:${ob.dedupKey || ob._id}`,
+        detail: `Outbox row (${ob.type}, status=${ob.status}) older than 24h createdAt=${ob.createdAt?.toISOString()}.`,
+      });
+    }
+
+    // 17. Idempotency keys stuck in_progress older than 10 minutes
+    const idempCutoff = new Date(now.getTime() - 10 * 60 * 1000);
+    const stuckIdemp = await IdempotencyRecord.find({
+      status: 'in_progress',
+      createdAt: { $lt: idempCutoff },
+    })
+      .select('_id key route createdAt')
+      .lean();
+    for (const rec of stuckIdemp) {
+      anomalies.push({
+        rule: 'STUCK_IDEMPOTENCY_KEY',
+        entity: `IdempotencyRecord:${rec.key || rec._id}`,
+        detail: `Idempotency key for ${rec.route} stuck in_progress since ${rec.createdAt?.toISOString()}.`,
+      });
+    }
+
     return {
       ok: anomalies.length === 0,
       checked: {
@@ -526,6 +579,8 @@ export async function runConsistencyCheck({
         orgStats: orgStatsRows.length,
         anomalyAlerts: alerts.length,
         verifications: allVerifications.length,
+        orphanOutbox: orphanOutbox.length,
+        stuckIdempotency: stuckIdemp.length,
         orphanStorageFiles,
       },
       anomalies,
