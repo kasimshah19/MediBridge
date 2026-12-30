@@ -176,4 +176,13 @@ Configured via `helmet` and custom Express middleware in `src/app.js`:
 - **Hidden Source Maps:** Vite builds produce `sourcemap: 'hidden'` maps that are optionally uploaded only when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, and `SENTRY_PROJECT` are present in the build environment and then moved outside `dist/` so `.map` files are never publicly served.
 - **Verification Route Isolation:** `POST /api/admin/system/sentry-test` is strictly gated to Admin users AND disabled (`404`) in production unless `SENTRY_TEST_ROUTE=true`.
 
+---
+
+## 15. Backup Encryption, Idempotency Key Data & Storage Hygiene
+
+- **Symmetric Client-Side Backup Encryption:** Scheduled GitHub backups (`mongodump --archive --gzip`) are encrypted in-runner with `gpg` (`AES256`) using `BACKUP_PASSPHRASE` (`>= 24` chars, masked via `::add-mask::`) prior to artifact upload, while local backups use `AES-256-GCM` with `scrypt` key derivation (`N=16384, r=8, p=1`), auth tags, and payload SHA-256 manifests.
+- **Private-Repo Enforcement & Least-Privilege Backup User:** `.github/workflows/backup.yml` validates repository privacy from both GitHub event context and GitHub REST API and aborts loudly if the repo is public. Production backup runs authenticate via `MONGODB_URI_BACKUP` (`read`-only user scoped solely to the platform database).
+- **Idempotency Response Sanitization (`IdempotencyRecord.js` & `idempotency.middleware.js`):** Stored replay snapshots (`expiresAt` 24h TTL, max 64 KB) are keyed cleanly by `(userId, key, normalizedRoute)` + SHA-256 canonical body hash, omit `5xx` errors (marked `failed_retryable`), strip sensitive credential/token fields (`password`, `token`, `secret`, `refreshToken`, `handoverToken`), and store only `handoverTokenIssued: true` on `POST /api/transfers/:id/handover-token` so plaintext handover OTP/QR tokens can never be replayed under a reused key (returns `409 Conflict`).
+- **Non-Destructive Storage Audits & Retention:** All Atlas M0 quota calculations omit connection strings/PII; `storage:orphans` runs read-only unless `--delete` is explicitly supplied; and append-only compliance collections (`custodyevents`, `verifications`) are strictly excluded from all TTL indexes (see [docs/DATA_RETENTION.md](DATA_RETENTION.md)).
+
 AI assists, human decides.

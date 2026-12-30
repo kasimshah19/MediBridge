@@ -106,3 +106,24 @@
 - **Monotonic Sequential Counters ([`generateId.js`](../../backend/src/utils/generateId.js)):** `generateSequentialId()` increments `Counter` atomically via `$inc` + `upsert: true` outside roll-backable multi-document transaction sessions. Aborted transactions therefore leave benign numbering gaps rather than rolling back and risking code reuse or cross-transaction `Counter` lock contention.
 - **Verification Append-Only Safety ([`verification.service.js`](../../backend/src/services/verification.service.js), [`consistencyCheck.js`](../../backend/scripts/consistencyCheck.js)):** Inside ACID transactions, `Medicine`, `Verification`, `CustodyEvent`, and `Donation` commit/roll back atomically; in standalone compensation mode, conditional `Medicine` lock runs first, `Donation` status updates next, and append-only `Verification` is written last (never deleted), backed by idempotent `qa:consistency` (`--repair`).
 - **Outbox Delivery & Cleanup ([`OutboxEvent.js`](../../backend/src/models/OutboxEvent.js), [`hourly.service.js`](../../backend/src/services/hourly.service.js)):** `outbox` stores `{ type, template, payload (zero PII), dedupKey (unique), status: pending|processing|done|failed, attempts, nextAttemptAt, completedAt }` with a partial 14-day TTL index after completion, retried idempotently by `runHourlyMaintenanceJob`.
+
+---
+
+## 6. Final Step 7 Verification & Closure Status
+
+Every `BROKEN` and `RISK` item identified in Section 1 (`INT-01` through `INT-10`, plus post-commit outbox durability) is now **CLOSED**:
+
+| Audit ID | Resolution Implemented | Verification Proof | Final Status |
+|---|---|---|---|
+| `INT-01` | Added startup topology/replica-set probe in `db.js`, `{ retries }` + `TransientTransactionError` / `UnknownTransactionCommitResult` retries + `w: 'majority'` + log-once compensation fallback in `withTransaction.js`. | `phaseC-audit-hardening.int.test.js`, `phaseC-transactions-chaos.int.test.js` | **CLOSED** |
+| `INT-02` | Refactored `submitDecision` and `respondToMoreInfo` in `verification.service.js` to shared `withTransaction()`. | `verification-append-only.int.test.js`, failure-injection rollback tests | **CLOSED** |
+| `INT-03` | Added transactional `OutboxEvent` (`outbox`) enqueueing inside `withTransaction()`, post-commit best-effort flush, hourly `JobRun`-locked retries, and 14-day partial TTL on `done`. | `phaseC-audit-hardening.int.test.js`, `qa:consistency` (`ORPHAN_OUTBOX_EVENT`) | **CLOSED** |
+| `INT-04` | Wrapped `reviewOrganization` (`Organization` + `User`) and outbox enqueue inside `withTransaction()`. | `phaseC-failure-injection-and-races.int.test.js`, `auth-org-users.int.test.js` | **CLOSED** |
+| `INT-05` | Wrapped `updateUserStatus` (`User` + `Donation` claim release + outbox enqueue) inside `withTransaction()`. | `phaseC-failure-injection-and-races.int.test.js` | **CLOSED** |
+| `INT-06` | Wrapped `createDraftDonation` (`Donation` + child `Medicine` rows) inside `withTransaction()`. | `phaseC-transactions-chaos.int.test.js` | **CLOSED** |
+| `INT-07` | Wrapped `Rating` create/update/hide + `Organization.ratingSummary` recompute inside `withTransaction()`. | `phaseC-failure-injection-and-races.int.test.js` | **CLOSED** |
+| `INT-08` | Wrapped per-transfer stale 14-day cancellation (`Transfer` + `Pickup` + `Claim` + `Medicine` + `CustodyEvent` + `OutboxEvent`) inside per-transfer `withTransaction()`. | `phaseC-audit-hardening.int.test.js`, `donations-verification-expiry.int.test.js` | **CLOSED** |
+| `INT-09` | Wrapped `releaseHandoverScan` (`Transfer` update + `CustodyEvent` entries + `OutboxEvent`) inside `withTransaction()`. | `handover-realtime-states.int.test.js` | **CLOSED** |
+| `INT-10` | Kept `generateSequentialId()` atomic via `$inc` + `upsert` with `returnDocument: 'after'` outside rollbackable sessions (benign gap on abort; zero code reuse). | `phaseC-transactions-chaos.int.test.js` | **CLOSED** |
+
+- **Extended `qa:consistency` Invariants (`backend/scripts/consistencyCheck.js`):** Explicitly verifies `RESERVED_WITHOUT_ACTIVE_CLAIM_OR_TRANSFER`, `ACCEPTED_CLAIM_WITHOUT_TRANSFER`, `RECEIVED_TRANSFER_LINE_WITHOUT_INVENTORY_LOT`, `VERIFICATION_WITHOUT_MEDICINE` / `VERIFICATION_DECISION_MISMATCH` / `ORPHAN_VERIFIED_MEDICINE`, `DONATION_STATUS_MISMATCH`, `ORPHAN_OUTBOX_EVENT` (> 24h), `STUCK_IDEMPOTENCY_KEY` (`in_progress` > 10m), `BROKEN_CUSTODY_CHAIN`, and `ORPHAN_STORAGE_FILE` — confirmed clean (`ok: true`, `0` anomalies) immediately following failure-injection and 20×20 race suites.

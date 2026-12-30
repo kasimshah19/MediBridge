@@ -491,6 +491,8 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | `ASSIST_TIMEOUT_MS` | No | Maximum fail-safe timeout in ms for synchronous AI Assist hints (`300`) |
 | `FEATURE_NAME_NORMALIZATION` / `FEATURE_DUP_WARNING` / `FEATURE_PHARMACIST_ASSIST` / `FEATURE_IMAGE_QUALITY` / `FEATURE_MATCH_RANKING` / `FEATURE_ROUTING_SUGGESTIONS` / `FEATURE_ANOMALY_ALERTS` / `FEATURE_LABEL_LANG` / `FEATURE_CATEGORIES` / `FEATURE_HELP_ASSISTANT` / `FEATURE_PHOTO_COMPARE` | No | Modular toggles for AI Assist Pack hints (`true`; when `false`, routes return `404` and hint UI stays hidden) |
 | `SENTRY_DSN` / `SENTRY_ENVIRONMENT` / `SENTRY_TRACES_SAMPLE_RATE` / `SENTRY_RELEASE` / `SENTRY_TEST_ROUTE` | No | Optional Sentry free-tier backend error monitoring (disabled unless `SENTRY_DSN` is set; traces default `0`; `SENTRY_TEST_ROUTE` defaults `false`) |
+| `STORAGE_PLAN_LIMIT_MB` / `STORAGE_WARN_PERCENT` / `STORAGE_CRITICAL_PERCENT` | No | Atlas M0 quota monitoring ceiling (`512` MB) and weekly grouped admin alert thresholds (`70`% warn, `85`% critical) |
+| `AUDIT_LOG_RETENTION_DAYS` / `JOBRUN_RETENTION_DAYS` / `HELPSTAT_RETENTION_DAYS` | No | Configurable TTL windows (`365` / `90` / `400` days); `custodyevents` and `verifications` NEVER expire |
 
 ### Frontend (`frontend/.env`)
 
@@ -1483,5 +1485,31 @@ MediBridge's **AI Assist Pack** adds free, deterministic, explainable assistive 
 
 - **Verification SLA & Governance ([`docs/VERIFICATION_POLICY.md`](docs/VERIFICATION_POLICY.md)):**
   - Global MongoDB aggregation queue sorting (`expiry_soonest`, `sla_first`) across all pages before pagination; append-only `Verification` immutability hooks + pre-create optimistic locking/transactions; `Asia/Kolkata` SLA clock (`VERIFICATION_SLA_HOURS=24`, `VERIFICATION_DUE_SOON_HOURS=4`) pausing automatically on `more_info_requested` and resuming on donor response; idempotent grouped escalation job (`POST /api/internal/jobs/verification-sla`) with manual Admin `Reassign` (force-release); and eligibility-only donor verification appeals (`POST /api/donations/:id/items/:itemId/appeal`, `GET/PATCH /api/admin/verification/appeals`) that never approve medicines without a licensed pharmacist.
+
+---
+
+## 🛡️ Data Integrity, Reliability & Storage Awareness (Phase C)
+
+MediBridge hardens multi-collection state transitions, API idempotency, encrypted Atlas M0 backups, optional privacy-scrubbed error telemetry, and storage-limit governance across free-tier infrastructure:
+
+1. **Multi-Document Transactions & Compensation Fallback ([`docs/audit/INTEGRITY_AUDIT.md`](docs/audit/INTEGRITY_AUDIT.md)):**
+   - Startup topology probe detects replica-set ACID transactions (`withTransaction` with majority write concern and retries for `TransientTransactionError` / `UnknownTransactionCommitResult`) and falls back to logged compensation mode only on standalone dev instances.
+   - Multi-collection writes (submit donation, pharmacist decision + append-only `Verification`, claim accept/cancel, transfer receive + `InventoryLot`, inventory dispense/write-off/reversal, ratings summary, org approval, user suspend/block) keep conditional atomic guards inside the transaction; `Counter` code generators stay monotonic outside abort scopes so failed attempts never reuse codes.
+   - Critical notifications/emails enqueue zero-PII `OutboxEvent` rows inside transactions, flush best-effort post-commit, and retry idempotently in the hourly `JobRun`-locked sweep (`14d` TTL after `done`).
+
+2. **Client `Idempotency-Key` Protection:**
+   - Critical mutation routes (`POST /donations/:id/submit`, `/claims`, `/claims/:id/accept|decline|cancel`, `/transfers/:id/handover-token|receive`, `/pickups/:transferId/propose|confirm`, `/disposal/records`, `/inventory/lots/:id/dispense|write-off`, `/ratings`, `/abuse-reports`, `/donations/:id/items/:itemId/appeal`) honor optional `Idempotency-Key` headers (UUID v4, 16–64 chars; always sent by the official frontend).
+   - Replaying the same key + canonical body hash returns the stored response (`Idempotent-Replayed: true`); reusing a key with a different body returns `422`; concurrent in-flight keys return `409` (`Retry-After: 2`); handover token issuance stores a `handoverTokenIssued` flag without plaintext tokens and returns `409` on replay. Keys expire via a 24-hour TTL (`idempotencykeys`).
+
+3. **Encrypted Scheduled Backups & Restore Verification ([`docs/BACKUP_RESTORE.md`](docs/BACKUP_RESTORE.md)):**
+   - `.github/workflows/backup.yml` runs weekly (`40 20 * * 0` UTC) and via `workflow_dispatch`, enforces private-repo checks, dumps via `mongodump --archive --gzip`, encrypts client-side (`gpg` AES-256) before artifact upload (30d retention, 400 MB size guard), and writes a PII-free SHA-256 manifest.
+   - **Required GitHub Secrets:** `MONGODB_URI_BACKUP` (read-only Atlas DB user) and `BACKUP_PASSPHRASE` (`>= 24` chars). Local drill CLI: `npm run backup:local` & `npm run backup:restore-drill` (refuses non-`test` DB URIs).
+
+4. **Optional Privacy-First Sentry Monitoring:**
+   - Backend `@sentry/node` and lazy-loaded frontend `@sentry/react` remain disabled unless `SENTRY_DSN` / `VITE_SENTRY_DSN` is set. Tracing defaults to `0`, session replay is off, hidden source maps stay out of `dist/`, `4xx`/offline/SW noise is dropped, and `beforeSend`/`beforeBreadcrumb` scrub cookies, auth/cron/idempotency headers, emails, phones, coordinates, medicine names, batches, codes, and PII while sending only opaque hashed user IDs + roles.
+
+5. **Atlas M0 512 MB Storage Awareness & Retention ([`docs/DATA_RETENTION.md`](docs/DATA_RETENTION.md)):**
+   - `GET /api/admin/system/storage` (admin-only, rate-limited, 5-min cached) surfaces live quota usage, GridFS media totals, top 10 collections (`avgObjSize`), daily snapshot trends (`storagesnapshots`, 400d TTL), growth runway (`null` until ≥ 7 snapshots), live photo donation budget (`null` until ≥ 10 donations), weekly threshold alerts (`70%` warn / `85%` critical), failed job/outbox counts, and clickable backup workflow links on `/admin/dashboard` & `/admin/analytics`.
+   - CLI audit tools: `npm run storage:report` (read-only), `npm run storage:orphans` (dry-run by default), `npm run qa:consistency` (checks partial-write, outbox, and stuck idempotency invariants), and `npm run qa:custody`.
 
 AI assists, human decides.

@@ -399,4 +399,43 @@ UNDER_VERIFICATION (on_track, clock running toward submittedAt + VERIFICATION_SL
 
 - **Escalation Sweep & Appeals:** `verificationSla.job.js` (`hourly.service.js` + `POST /api/internal/jobs/verification-sla`) dispatches idempotent grouped admin notifications + active claim holder reminders with DB-level `Notification.dedupKey` protection and surfaces manual `Reassign` (force-release) controls on `/admin/verification`. `VerificationAppeal` (`verificationappeals`) adds an append-only `history[]` appeal eligibility workflow (`POST /api/donations/:id/items/:itemId/appeal`, `GET /api/admin/verification/appeals`, `PATCH /api/admin/verification/appeals/:appealId/eligibility`) strictly bounded to `under_review | reapproval_eligible | closed_ineligible` without bypassing pharmacist verification. See [docs/VERIFICATION_POLICY.md](VERIFICATION_POLICY.md).
 
+---
+
+## 21. Transactional Integrity, Idempotency & Outbox Flow (Phase C)
+
+MediBridge isolates state-changing multi-collection flows inside `withTransaction()` (`backend/src/utils/withTransaction.js`) and decouples durable external side effects via the `outbox` collection (`OutboxEvent.js`).
+
+### Transaction Boundaries vs. Compensation Mode
+- **Startup Capability Probe (`db.js`):** Queries MongoDB `hello` / topology status once on boot to detect replica-set multi-document ACID transaction support (`ReplicaSetWithPrimary` / `Sharded`). Production Atlas M0/M20 clusters run ACID transactions natively with `{ writeConcern: { w: 'majority' } }`; standalone local dev instances log compensation mode explicitly once.
+- **Retry & Conflict Resolution:** `withTransaction(fn, { retries })` retries `TransientTransactionError` and `UnknownTransactionCommitResult` transparently and turns unresolved write conflicts into clean `409 Conflict` responses while conditional updates (`qtyRemaining >= quantity`, `status` guards) stay inside the session boundary.
+- **Monotonic Counters:** `generateSequentialId()` (`Counter.js`) increments outside rollbackable transaction sessions so rolled-back or aborted requests leave harmless numbering gaps instead of blocking concurrent submissions or risking code reuse.
+
+### Idempotency & Outbox Sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant UI as Official Client (with UUID Idempotency-Key)
+    participant MW as idempotent() Middleware
+    participant SVC as Service + withTransaction()
+    participant DB as MongoDB Collections + Outbox
+    participant CRON as Hourly JobRun Lock
+
+    UI->>MW: POST /api/... + Idempotency-Key
+    MW->>DB: Insert IdempotencyRecord (in_progress, reqHash, 24h TTL)
+    alt Already completed + same hash
+        MW-->>UI: Stored status + body + Idempotent-Replayed: true
+    else Different hash or concurrent in_progress
+        MW-->>UI: 422 Key Reused or 409 Retry-After: 2
+    end
+    MW->>SVC: Execute business handler
+    SVC->>DB: Atomic updates + CustodyEvent + enqueue OutboxEvent (pending)
+    SVC-->>MW: Commit TX & return response (redacted, max 64 KB)
+    MW->>DB: Mark IdempotencyRecord completed
+    MW-->>UI: 200/201 Response
+    Note over SVC,CRON: Post-commit flush runs best-effort; crashed/failed rows retry via hourly JobRun
+    CRON->>DB: Pick due pending OutboxEvent rows & dispatch notify()/email
+    CRON->>DB: Mark done (14d partial TTL starts on completedAt)
+```
+
 AI assists, human decides.

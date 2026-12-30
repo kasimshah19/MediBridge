@@ -21,8 +21,9 @@ This document provides a production deployment guide for **MediBridge** across M
    - Create a free (M0) or production (M20+) cluster in AWS `ap-south-1` (Mumbai) or nearest region for lowest latency to India/Singapore.
 2. **Network Access / IP Whitelist**:
    - Add Render outbound IP addresses or allow `0.0.0.0/0` (secured with strong password and database-level user authentication).
-3. **Database User**:
-   - Create a dedicated database user with `readWriteAnyDatabase` or scoped read/write permissions on `medibridge` database.
+3. **Database Users**:
+   - **Application User (`MONGODB_URI`)**: Create a dedicated database user with scoped `readWrite` permissions on the `medibridge` database.
+   - **Read-Only Backup User (`MONGODB_URI_BACKUP`)**: In **Atlas -> Database Access -> Add New Database User**, create a separate user (e.g. `medibridge_backup`) with **Built-in Role -> Only read any database** or **Specific Privileges -> `read` on database `medibridge`**. Store its `mongodb+srv://...` connection string in GitHub Secrets as `MONGODB_URI_BACKUP` so scheduled backup runners never hold write access.
 4. **Connection String**:
    - Obtain connection URI:
      ```
@@ -70,7 +71,10 @@ This document provides a production deployment guide for **MediBridge** across M
 | `ANALYTICS_CACHE_SECONDS` | `60` | In-memory TTL cache for admin analytics aggregations |
 | `REPORT_MAX_ROWS_CSV` | `5000` | Streamed export row cap for audit & transaction reports |
 | `REPORT_MAX_ROWS_PDF` | `500` | Table row limit for generated PDF summaries |
-| `NOTIFICATION_RETENTION_DAYS`| `90` | Automatic retention purge for read notifications |
+| `NOTIFICATION_RETENTION_DAYS`| `90` | Automatic retention purge & partial TTL (`isRead: true`) for read notifications |
+| `AUDIT_LOG_RETENTION_DAYS` / `JOBRUN_RETENTION_DAYS` | `365` / `90` | Automatic TTL retention windows for `auditlogs` and `jobruns` (`custodyevents` & `verifications` never expire) |
+| `STORAGE_PLAN_LIMIT_MB` / `STORAGE_WARN_PERCENT` / `STORAGE_CRITICAL_PERCENT` | `512` / `70` / `85` | Atlas M0 free-tier storage budget ceiling and weekly admin alert thresholds |
+| `SENTRY_DSN` / `SENTRY_ENVIRONMENT` / `SENTRY_TRACES_SAMPLE_RATE` | *(optional)* | Optional backend `@sentry/node` monitoring (`sync: false` in `render.yaml`; set `SENTRY_ENVIRONMENT=production`, `SENTRY_TRACES_SAMPLE_RATE=0`, `SENTRY_TEST_ROUTE=false`) |
 | `LOG_LEVEL` | `info` | Structured logging verbosity (Pino) |
 | `GEO_RADII_KM` | `5,10,20,50,100,150,200,300,400,500` | Allowed nearby search radius options in km (max value sets claim distance cap). **Note:** If `GEO_RADII_KM` is already set manually in Render's Environment tab, it overrides defaults and must be updated or removed. |
 | `DEFAULT_RADIUS_KM` | `10` | Default selected nearby radius in km |
@@ -169,10 +173,15 @@ Render free/starter web services sleep if inactive. MediBridge includes three sc
 
 ### Encrypted Scheduled Backups (Weekly GitHub Actions)
 - Workflow: `.github/workflows/backup.yml` (schedule `40 20 * * 0` UTC + `workflow_dispatch` with `mode=full|critical_only`).
-- **Private Repository Requirement:** The workflow enforces `private === true` (via event payload and GitHub API) and refuses to upload artifacts on public repositories because encrypted backups still reflect user/patient metadata.
-- **Required GitHub Secrets:**
-  - `MONGODB_URI_BACKUP`: A **read-only** MongoDB Atlas database user (`read` role scoped strictly to the `medibridge` database) so backup automation has zero write access to production.
+- **Private Repository Requirement (Mandatory):** The workflow enforces `private === true` (via event payload and GitHub REST API) and refuses to run on public repositories because even encrypted archives expose repository workflow metadata and artifacts to fork/public viewers.
+  - **Alternative if the GitHub repository must stay public:** Do **not** enable GitHub Action backup artifacts. Instead, run `BACKUP_PASSPHRASE="<strong-passphrase>" npm --prefix backend run backup:local -- --uri="$MONGODB_URI_BACKUP" --i-know-this-is-production` manually from a trusted encrypted workstation and store the `.mbkp.enc` archive offline / in a private encrypted cloud vault.
+- **Required GitHub Secrets (`Settings -> Secrets and variables -> Actions`):**
+  - `MONGODB_URI_BACKUP`: The read-only MongoDB Atlas `medibridge_backup` user URI created in Section 2.
   - `BACKUP_PASSPHRASE`: High-entropy passphrase (`>= 24` chars) stored in your team password manager (never in git) used for symmetric AES-256 encryption before artifacts leave the runner.
+- **First Backup Run & Local Restore Drill:**
+  1. Confirm the repository is **Private** and both `MONGODB_URI_BACKUP` and `BACKUP_PASSPHRASE` secrets are set.
+  2. Open **GitHub -> Actions -> MediBridge Encrypted Scheduled Backups -> Run workflow** (`mode=full`). Confirm green completion and download the `medibridge-backup-full-*` artifact onto a trusted machine.
+  3. Test-restore locally against a throwaway local `*_restore-test` database via `BACKUP_PASSPHRASE="..." npm --prefix backend run backup:restore-drill -- --in="path/to/archive.gz.gpg" --uri="mongodb://127.0.0.1:27017/medibridge_restore-test"` and delete temporary decrypted files afterward.
 - See [docs/BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md) for retention policy (30 days), size limits (400 MB guard), and full disaster-recovery restore steps.
 
 ---
