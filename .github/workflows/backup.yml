@@ -40,7 +40,7 @@ jobs:
           API_PRIVATE=$(curl -sSfL \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/${REPO_SLUG}" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(Boolean(d.private));")
+            "https://api.github.com/repos/${REPO_SLUG}" | jq -r '.private // false')
 
           if [ "$API_PRIVATE" != "true" ] || { [ -n "$EVENT_PRIVATE" ] && [ "$EVENT_PRIVATE" != "true" ]; }; then
             echo "::error::REFUSING BACKUP: Repository is not confirmed PRIVATE (event.private=${EVENT_PRIVATE:-unset}, api.private=${API_PRIVATE}). Encrypted backup artifacts retain user/patient PII and MUST NOT be stored on public repositories."

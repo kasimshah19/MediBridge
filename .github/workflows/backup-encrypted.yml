@@ -46,14 +46,28 @@ jobs:
   scheduled-encrypted-backup:
     name: Encrypted MongoDB Atlas Backup (AES-256-GCM)
     runs-on: ubuntu-latest
-    # Runs only when repository secrets MONGODB_URI and BACKUP_PASSPHRASE are configured
-    if: ${{ secrets.MONGODB_URI != '' && secrets.BACKUP_PASSPHRASE != '' }}
+    if: ${{ github.event.repository.private == true }}
 
     steps:
+      - name: Check secrets configured without printing
+        id: check_secrets
+        env:
+          HAS_URI: ${{ secrets.MONGODB_URI != '' }}
+          HAS_PASS: ${{ secrets.BACKUP_PASSPHRASE != '' }}
+        run: |
+          if [ "$HAS_URI" = "true" ] && [ "$HAS_PASS" = "true" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping legacy EJSON backup: MONGODB_URI or BACKUP_PASSPHRASE not configured."
+          fi
+
       - name: Checkout repository
+        if: steps.check_secrets.outputs.ready == 'true'
         uses: actions/checkout@v4
 
       - name: Setup Node.js
+        if: steps.check_secrets.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -61,9 +75,11 @@ jobs:
           cache-dependency-path: backend/package-lock.json
 
       - name: Install Backend Dependencies
+        if: steps.check_secrets.outputs.ready == 'true'
         run: npm --prefix backend ci
 
       - name: Export & Encrypt Database Archive
+        if: steps.check_secrets.outputs.ready == 'true'
         run: npm --prefix backend run backup:encrypted -- --out /tmp/medibridge-backup.mbkp.enc
         env:
           NODE_ENV: test
@@ -72,6 +88,7 @@ jobs:
           JWT_SECRET: ci_placeholder_not_used_for_backup_export_32chars!!
 
       - name: Upload Encrypted Backup Artifact (14-day retention)
+        if: steps.check_secrets.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: medibridge-encrypted-backup-${{ github.run_number }}
