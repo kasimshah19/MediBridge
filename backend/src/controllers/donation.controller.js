@@ -910,6 +910,24 @@ export const uploadItemPhoto = async (req, res, next) => {
       );
     }
 
+    const maxPhotosPerDonation =
+      (env.MAX_ITEMS_PER_DONATION || 10) * (env.MAX_PHOTOS_PER_MEDICINE || 4);
+    if (typeof Medicine.find === 'function' && Medicine.db?.readyState === 1 && Medicine.db?.db) {
+      const donationItems = await Medicine.find({ donationId: donation._id })
+        .select('photos._id')
+        .lean();
+      const totalDonationPhotos = donationItems.reduce(
+        (sum, item) => sum + (Array.isArray(item.photos) ? item.photos.length : 0),
+        0
+      );
+      if (totalDonationPhotos >= maxPhotosPerDonation) {
+        throw new ApiError(
+          400,
+          `Maximum ${maxPhotosPerDonation} total photos allowed per donation.`
+        );
+      }
+    }
+
     const saved = await storageService.saveMedicinePhoto(donation._id, medicine._id, req.file);
 
     medicine.photos.push({

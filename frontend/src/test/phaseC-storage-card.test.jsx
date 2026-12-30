@@ -187,6 +187,13 @@ describe('Phase C Step 6: AdminDashboard Atlas M0 Storage Visibility Card', () =
     expect(screen.getByText('Avg compressed photo: 96 KB')).toBeInTheDocument();
     expect(screen.getByText('medicines')).toBeInTheDocument();
     expect(screen.getByText('256 KB')).toBeInTheDocument();
+    const backupLink = screen.getByRole('link', {
+      name: 'Weekly encrypted backup via GitHub Actions',
+    });
+    expect(backupLink).toHaveAttribute(
+      'href',
+      expect.stringContaining('.github/workflows/backup.yml')
+    );
   });
 
   it('renders critical alert banner, remedies list, and failed job counts', async () => {

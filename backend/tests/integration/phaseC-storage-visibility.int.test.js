@@ -145,16 +145,18 @@ describe('Phase C Step 6: Atlas M0 (512 MB) Storage Awareness & Retention', () =
     expect(d.topCollections.length).toBeLessThanOrEqual(10);
     expect(typeof d.topCollections[0].avgObjSize).toBe('number');
 
-    const ttlPairs = new Set(d.ttlIndexes.map((idx) => `${idx.collection}:${idx.field}`));
-    expect(ttlPairs.has('notifications:updatedAt')).toBe(true);
-    expect(ttlPairs.has('deliveries:createdAt')).toBe(true);
-    expect(ttlPairs.has('outbox:completedAt')).toBe(true);
-    expect(ttlPairs.has('idempotencykeys:expiresAt')).toBe(true);
-    expect(ttlPairs.has('jobruns:createdAt')).toBe(true);
-    expect(ttlPairs.has('anomalyalerts:resolvedAt')).toBe(true);
-    expect(ttlPairs.has('storagesnapshots:createdAt')).toBe(true);
-    expect(ttlPairs.has('auditlogs:createdAt')).toBe(true);
-    expect(ttlPairs.has('helpstats:createdAt')).toBe(true);
+    const ttlMap = new Map(
+      d.ttlIndexes.map((idx) => [`${idx.collection}:${idx.field}`, idx.expireAfterSeconds])
+    );
+    expect(ttlMap.get('notifications:updatedAt')).toBe(90 * 86400);
+    expect(ttlMap.get('deliveries:createdAt')).toBe(14 * 86400);
+    expect(ttlMap.get('outbox:completedAt')).toBe(14 * 86400);
+    expect(ttlMap.get('idempotencykeys:expiresAt')).toBe(0);
+    expect(ttlMap.get('jobruns:createdAt')).toBe(90 * 86400);
+    expect(ttlMap.get('anomalyalerts:resolvedAt')).toBe(180 * 86400);
+    expect(ttlMap.get('storagesnapshots:createdAt')).toBe(400 * 86400);
+    expect(ttlMap.get('auditlogs:createdAt')).toBe(365 * 86400);
+    expect(ttlMap.get('helpstats:createdAt')).toBe(400 * 86400);
 
     // Strictly append-only collections MUST NEVER have TTL indexes
     const ttlCollections = new Set(d.ttlIndexes.map((idx) => idx.collection));
@@ -352,5 +354,28 @@ describe('Phase C Step 6: Atlas M0 (512 MB) Storage Awareness & Retention', () =
     expect(
       report.orphansSummary.orphans.some((o) => o.key === 'medicines/orphan-demo.bin')
     ).toBe(true);
+  });
+
+  it('compresses oversized EXIF-tagged photos to <= 1600px JPEG with EXIF stripped', async () => {
+    const sharp = (await import('sharp')).default;
+    const raw = await sharp({
+      create: {
+        width: 2400,
+        height: 1800,
+        channels: 3,
+        background: { r: 40, g: 120, b: 200 },
+      },
+    })
+      .withMetadata({ exif: { IFD0: { Make: 'TestCam', ImageDescription: 'GPS-STRIP-TEST' } } })
+      .png()
+      .toBuffer();
+
+    const compressed = await storageService.processUploadBuffer(raw, 'image/png');
+    const meta = await sharp(compressed.buffer).metadata();
+    expect(compressed.mimeType).toBe('image/jpeg');
+    expect(compressed.size).toBeLessThan(raw.length);
+    expect(meta.width).toBe(1600);
+    expect(meta.height).toBe(1200);
+    expect(Boolean(meta.exif)).toBe(false);
   });
 });

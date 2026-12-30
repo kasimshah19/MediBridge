@@ -29,7 +29,7 @@ Business/operational ledgers (`donations`, `medicines`, `claims`, `transfers`, `
 | `dailyemailquotas` | 1 doc / IST day | TTL on `createdAt` | 14 days | Built-in (`14d`) |
 | `jobruns` | ~25–30 docs / day (hourly + daily jobs) | `jobruns_ttl` on `createdAt` | 90 days | `JOBRUN_RETENTION_DAYS` |
 | `auditlogs` | Linear with logins & admin/job actions | `auditlogs_ttl` on `createdAt` | 365 days | `AUDIT_LOG_RETENTION_DAYS` |
-| `anomalyalerts` | Bounded by anomaly triggers | Resolved alerts TTL on `resolvedAt` | Configured resolved TTL | Built-in constant |
+| `anomalyalerts` | Bounded by anomaly triggers | Resolved alerts TTL on `resolvedAt` | 180 days | `RESOLVED_TTL_SECONDS` (`180 * 86400`) |
 | `storagesnapshots` | 1 doc / IST day | `storagesnapshots_ttl_400d` on `createdAt` | 400 days | Built-in (`400d`) |
 | `helpstats` | Counts-only per intent × role × day | `helpstats_ttl` on `createdAt` | 400 days | `HELPSTAT_RETENTION_DAYS` |
 | `orgstats` | Bounded by O(verified NGOs) | None | Rolling 180-day stats overwritten | — |
@@ -49,10 +49,11 @@ Every uploaded medicine image and organization image passes through `processUplo
 
 1. **Auto-orientation + EXIF/GPS Stripping:** `sharp(buffer).rotate()` strips GPS coordinates and camera EXIF headers for privacy and byte savings.
 2. **Resolution Cap:** `resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })` prevents 10+ MB smartphone photos from entering GridFS.
-3. **JPEG Re-encoding:** `jpeg({ quality: 80, progressive: true })` typically reduces smartphone uploads by 85%–95% (around **80–180 KB per photo**, instead of 3–6 MB raw).
-4. **Upload Guardrails (`env.js`):**
+3. **JPEG Re-encoding:** `jpeg({ quality: 80, progressive: true })` converts uploads to progressive JPEG. Measured on a synthetic `2400×1800` EXIF-tagged PNG (`61,291 B`): `processUploadBuffer()` produced a `1600×1200` JPEG of `11,760 B` with `exif` stripped (`hasExif: false`), while typical real smartphone photos (~3–6 MB raw) compress to **80–180 KB**.
+4. **Upload Guardrails (`env.js` & `donation.controller.js`):**
    - `MAX_ITEMS_PER_DONATION=10`
    - `MAX_PHOTOS_PER_MEDICINE=4`
+   - Enforced server-side cap of `MAX_ITEMS_PER_DONATION × MAX_PHOTOS_PER_MEDICINE` (`40`) total photos per donation.
    - Typical real-world donation (1–3 items, 2 photos/item) uses roughly **0.25–0.8 MB** in GridFS + ~3–5 KB in structured JSON documents.
    - At ~500 KB per donation, a **512 MB** Atlas M0 cluster (~450 MB usable after operational indexes & metadata) accommodates roughly **800–1,000+ photo-backed donations**.
 

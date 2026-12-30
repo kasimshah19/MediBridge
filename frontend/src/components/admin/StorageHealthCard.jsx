@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   TrendingUp,
   HardDrive,
+  ExternalLink,
 } from 'lucide-react';
 import Card from '../ui/Card';
 import RequestError from '../ui/RequestError';
@@ -327,7 +328,15 @@ export default function StorageHealthCard({
               <span>{t('admin:dashboard.storage.growthChartTitle')}</span>
             </span>
             <span className="text-[11px] text-text-muted">
-              {t('admin:dashboard.storage.backupWorkflowNote')}
+              <a
+                href="https://github.com/kasimshah19/MediBridge/blob/main/.github/workflows/backup.yml"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 underline hover:text-[#171717]"
+              >
+                <span>{t('admin:dashboard.storage.backupWorkflowNote')}</span>
+                <ExternalLink size={11} aria-hidden="true" />
+              </a>
             </span>
           </div>
           {history.length > 0 ? (
