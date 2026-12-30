@@ -93,7 +93,7 @@ describe('Phase C Step 5: Optional Privacy-First Error Monitoring (Backend Sentr
 
     const dirtyEvent = {
       message:
-        'User donor@example.com phone 9876543210 dev ९८७६५४३२१० aadhaar 1234-5678-9012 coords 19.0760, 72.8777 handover TRF-2026-000123 Batch: XY9876 URI mongodb+srv://admin:secret@cluster0.mongodb.net/medibridge?token=supersecret123',
+        'User donor@example.com phone 9876543210 dev ९८७६५४३२१० aadhaar 1234-5678-9012 coords 19.0760, 72.8777 handover TRF-2026-000123 Batch: XY9876 Amoxicillin 500mg URI mongodb+srv://admin:secret@cluster0.mongodb.net/medibridge?token=supersecret123',
       tags: { requestId: 'req-777', route: '/api/donations/submit' },
       user: {
         id: '65f000000000000000000001',
@@ -160,6 +160,12 @@ describe('Phase C Step 5: Optional Privacy-First Error Monitoring (Backend Sentr
     expect(serialized).not.toContain('19.0760');
     expect(serialized).not.toContain('TRF-2026-000123');
     expect(serialized).not.toContain('XY9876');
+    expect(serialized).not.toContain('Amoxicillin 500mg');
+    expect(sanitized.request.headers.authorization).toBeUndefined();
+    expect(sanitized.request.headers.cookie).toBeUndefined();
+    expect(sanitized.request.headers['x-cron-secret']).toBeUndefined();
+    expect(sanitized.request.headers['idempotency-key']).toBeUndefined();
+    expect(sanitized.request.headers['user-agent']).toBe('vitest');
     expect(serialized).not.toContain('Password123!');
     expect(serialized).not.toContain('secret123');
     expect(serialized).not.toContain('cron-top-secret-999');

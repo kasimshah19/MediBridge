@@ -21,6 +21,10 @@ const COORDS_PAIR_RE = /(-?\d{1,2}\.\d{3,}\s*,\s*-?\d{1,3}\.\d{3,})/g;
 const HANDOVER_CODE_RE = /\b(TRF|HANDOVER)-[A-Z0-9-]{3,}\b/gi;
 const CLINICAL_ID_RE = /\b(MED|DON|CLM|DSP|ABR)-\d{4}-\d{3,}\b/gi;
 const BATCH_FREE_TEXT_RE = /\b(Batch(?:\s*(?:No\.?|Number|#))?[:\s#-]*)[A-Za-z0-9-]{3,}\b/gi;
+const MEDICINE_DOSE_RE =
+  /\b(?:(?:medicine(?:\s*name)?|drug|item)\s*[:=]\s*[^\s,;}\]]+(?:\s+[A-Za-z0-9.-]+){0,3}|[A-Z][A-Za-z]{2,}(?:\s+[A-Za-z]+)?\s+\d{1,4}\s?(?:mg|mcg|ml|iu|gm)\b)/gi;
+const DROP_HEADER_KEY_RE =
+  /^(authorization|cookie|set-cookie|x-cron-secret|idempotency-key|x-idempotency-replayed)$/i;
 
 export function hashOpaqueUserId(rawId) {
   if (!rawId) return null;
@@ -49,6 +53,7 @@ export function redactPiiString(value) {
     .replace(COORDS_PAIR_RE, '[REDACTED_COORDS]')
     .replace(HANDOVER_CODE_RE, '[REDACTED_CODE]')
     .replace(CLINICAL_ID_RE, '[REDACTED_REF]')
+    .replace(MEDICINE_DOSE_RE, '[REDACTED_MEDICINE]')
     .replace(BATCH_FREE_TEXT_RE, '$1[REDACTED_BATCH]');
 }
 
@@ -159,8 +164,14 @@ export function scrubEventPii(event) {
     const reqCopy = { ...cleaned.request };
     delete reqCopy.cookies;
     delete reqCopy.data;
-    if (reqCopy.headers) {
-      reqCopy.headers = scrubObjectPii(reqCopy.headers);
+    if (reqCopy.headers && typeof reqCopy.headers === 'object') {
+      const filteredHeaders = {};
+      for (const [hk, hv] of Object.entries(reqCopy.headers)) {
+        if (!DROP_HEADER_KEY_RE.test(hk)) {
+          filteredHeaders[hk] = hv;
+        }
+      }
+      reqCopy.headers = scrubObjectPii(filteredHeaders);
     }
     if (reqCopy.query_string !== undefined) {
       reqCopy.query_string = redactPiiString(

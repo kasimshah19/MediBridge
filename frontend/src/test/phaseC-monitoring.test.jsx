@@ -98,7 +98,7 @@ describe('Phase C Step 5: Frontend Lazy Privacy-First Error Monitoring (Sentry)'
     const sanitized = cfg.beforeSend(
       {
         message:
-          'Failed donor@example.com phone 9876543210 dev ९८७६५४३२१० aadhaar 1234 5678 9012 coords 19.0760, 72.8777 TRF-2026-000123 Batch: BX442',
+          'Failed donor@example.com phone 9876543210 dev ९८७६५४३२१० aadhaar 1234 5678 9012 coords 19.0760, 72.8777 TRF-2026-000123 Batch: BX442 Paracetamol 650mg',
         user: { id: '65f000000000000000000001', role: 'donor', email: 'donor@example.com' },
         request: {
           url: 'https://app.example.com/donor/donate/65f000000000000000000001?token=secret123',
@@ -123,6 +123,10 @@ describe('Phase C Step 5: Frontend Lazy Privacy-First Error Monitoring (Sentry)'
     expect(dump).not.toContain('19.0760');
     expect(dump).not.toContain('TRF-2026-000123');
     expect(dump).not.toContain('BX442');
+    expect(dump).not.toContain('Paracetamol 650mg');
+    expect(sanitized.request.headers.authorization).toBeUndefined();
+    expect(sanitized.request.headers.cookie).toBeUndefined();
+    expect(sanitized.request.headers['idempotency-key']).toBeUndefined();
     expect(dump).not.toContain('Secret label scan');
     expect(dump).not.toContain('mb_token');
     expect(dump).not.toContain('idem-key-1234567890');
