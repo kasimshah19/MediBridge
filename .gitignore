@@ -17,6 +17,8 @@ uploads/*
 dist/
 dist-e2e/
 build/
+.sourcemaps/
+frontend/.sourcemaps/
 frontend/public/ocr/
 
 # Logs

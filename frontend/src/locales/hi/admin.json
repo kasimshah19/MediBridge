@@ -76,6 +76,11 @@
       "gridfsFiles": "GridFS मीडिया: {{count}} फ़ाइलें ({{mb}} MB)",
       "indexesSize": "इंडेक्स: {{mb}} MB",
       "ttlIndexesActive": "{{count}} TTL स्वतः-सफ़ाई इंडेक्स सक्रिय"
+    },
+    "diagnostics": {
+      "sendTestError": "परीक्षण त्रुटि भेजें",
+      "sendingTestError": "भेजा जा रहा है...",
+      "testErrorSent": "परीक्षण त्रुटि भेजी गई (अनुरोध आईडी: {{requestId}})"
     }
   },
   "organizations": {

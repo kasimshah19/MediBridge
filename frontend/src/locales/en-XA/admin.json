@@ -76,6 +76,11 @@
       "gridfsFiles": "[ĜŕîðƑŠ ɱéðîà: {{count}} ƒîļéš ({{mb}} MƁ) ·····]",
       "indexesSize": "[Îñðéẋéš: {{mb}} MƁ ··]",
       "ttlIndexesActive": "[{{count}} ŢŢĻ àüţö-çļéàñüþ îñðéẋéš àçţîṽé ······]"
+    },
+    "diagnostics": {
+      "sendTestError": "[Šéñð ţéšţ éŕŕöŕ ···]",
+      "sendingTestError": "[Šéñðîñĝ... ··]",
+      "testErrorSent": "[Ţéšţ éŕŕöŕ ţŕîĝĝéŕéð (ŕéqüéšţ ÎÐ: {{requestId}}) ·······]"
     }
   },
   "organizations": {

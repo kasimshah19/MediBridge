@@ -8,6 +8,7 @@ import Claim from '../models/Claim.js';
 import Transfer from '../models/Transfer.js';
 import Organization from '../models/Organization.js';
 import Verification from '../models/Verification.js';
+import { captureJobFailureSafe } from '../config/monitoring.js';
 import JobRun from '../models/JobRun.js';
 import {
   ROLES,
@@ -366,6 +367,11 @@ export async function runDailyDigestJob({
     jobRun.durationMs = Date.now() - startTime;
     jobRun.error = err.message;
     await jobRun.save().catch(() => {});
+    captureJobFailureSafe('daily_digest', err, {
+      trigger,
+      runId: jobRun?._id,
+      durationMs: jobRun.durationMs,
+    });
     throw err;
   }
 }

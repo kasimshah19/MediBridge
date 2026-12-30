@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import mongoose from 'mongoose';
 import OutboxEvent from '../models/OutboxEvent.js';
 import User from '../models/User.js';
+import { captureOutboxFailureSafe } from '../config/monitoring.js';
 import { notify } from './notification.service.js';
 import {
   sendOrgVerifiedEmail,
@@ -167,6 +168,16 @@ async function claimAndDispatchEvent(eventDoc, now = new Date()) {
         },
       }
     ).catch(() => {});
+    if (exhausted) {
+      captureOutboxFailureSafe(
+        {
+          eventType: claimed.type,
+          template: claimed.template || 'none',
+          errorCode: 'OUTBOX_DELIVERY_EXHAUSTED',
+        },
+        err
+      );
+    }
     return { failed: true, error: err?.message };
   }
 }

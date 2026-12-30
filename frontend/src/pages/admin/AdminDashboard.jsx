@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   Database,
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import Card from '../../components/ui/Card';
 import StatCard from '../../components/ui/StatCard';
@@ -31,6 +32,10 @@ export default function AdminDashboard() {
   const [expirySummary, setExpirySummary] = useState(null);
   const [forecastSummary, setForecastSummary] = useState(null);
   const [systemStorage, setSystemStorage] = useState(null);
+  const [sentryTestEnabled, setSentryTestEnabled] = useState(
+    () => import.meta.env?.MODE === 'development'
+  );
+  const [sendingTestError, setSendingTestError] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const [overviewError, setOverviewError] = useState(false);
@@ -71,12 +76,33 @@ export default function AdminDashboard() {
     if (typeof fetchStorage === 'function') {
       fetchStorage()
         .then((res) => {
-          if (active && res?.data) setSystemStorage(res.data);
+          if (active && res?.data) {
+            setSystemStorage(res.data);
+            if (res.data.sentryTestRoute) {
+              setSentryTestEnabled(true);
+            }
+          }
         })
         .catch(() => {});
     }
     return () => { active = false; };
   }, [attempt]);
+
+  const handleTriggerSentryTest = async () => {
+    if (sendingTestError) return;
+    setSendingTestError(true);
+    try {
+      await adminApi.triggerSentryTestError();
+    } catch (err) {
+      const requestId =
+        err?.response?.data?.requestId ||
+        err?.response?.headers?.['x-request-id'] ||
+        'triggered';
+      toast.success(t('admin:dashboard.diagnostics.testErrorSent', { requestId }));
+    } finally {
+      setSendingTestError(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -340,6 +366,18 @@ export default function AdminDashboard() {
                   <span>
                     {t('admin:dashboard.storage.ttlIndexesActive', { count: ttlCount })}
                   </span>
+                  {sentryTestEnabled && (
+                    <button
+                      type="button"
+                      onClick={handleTriggerSentryTest}
+                      disabled={sendingTestError}
+                      className="ml-auto text-xs font-medium text-neutral-600 underline hover:text-neutral-900 disabled:opacity-50"
+                    >
+                      {sendingTestError
+                        ? t('admin:dashboard.diagnostics.sendingTestError')
+                        : t('admin:dashboard.diagnostics.sendTestError')}
+                    </button>
+                  )}
                 </div>
               </div>
             );

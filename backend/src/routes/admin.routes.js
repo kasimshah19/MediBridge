@@ -27,6 +27,7 @@ import {
   getAdminDonations,
   getAdminDonationById,
   getSystemStorage,
+  triggerSentryTestError,
 } from '../controllers/admin.controller.js';
 import { protect } from '../middleware/auth.middleware.js';
 import { authorizeRoles } from '../middleware/role.middleware.js';
@@ -392,5 +393,8 @@ router.get(
 
 // Phase C — Atlas M0 (512 MB) storage & TTL index visibility
 router.get('/system/storage', analyticsLimiter, getSystemStorage);
+
+// Phase C Step 5 — Hidden Admin-only Sentry test trigger (non-production or SENTRY_TEST_ROUTE=true only)
+router.post('/system/sentry-test', triggerSentryTestError);
 
 export default router;

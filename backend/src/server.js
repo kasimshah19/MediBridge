@@ -1,5 +1,9 @@
 import env from './config/env.js';
-import { initErrorMonitoring, captureExceptionSafe } from './config/monitoring.js';
+import {
+  initErrorMonitoring,
+  captureExceptionSafe,
+  flushMonitoringSafe,
+} from './config/monitoring.js';
 import connectDB from './config/db.js';
 import syncDatabaseCollections from './config/syncDatabase.js';
 import { initExpiryJob, runStartupCatchupIfRequired } from './jobs/expiry.job.js';
@@ -38,13 +42,37 @@ const startServer = async () => {
     console.log(`📡 Health check: http://localhost:${PORT}/api/health`);
   });
 
+  // Handle uncaught exceptions
+  process.on('uncaughtException', (err) => {
+    console.error('❌ Uncaught Exception:', err?.message || err);
+    captureExceptionSafe(err, {
+      statusCode: 500,
+      route: 'process.uncaughtException',
+      module: 'process',
+    });
+    flushMonitoringSafe(1500)
+      .catch(() => {})
+      .finally(() => {
+        server.close(() => process.exit(1));
+        setTimeout(() => process.exit(1), 2000).unref();
+      });
+  });
+
   // Handle unhandled promise rejections
   process.on('unhandledRejection', (err) => {
-    console.error('❌ Unhandled Rejection:', err.message);
-    captureExceptionSafe(err, { statusCode: 500, route: 'process.unhandledRejection' });
-    server.close(() => {
-      process.exit(1);
+    console.error('❌ Unhandled Rejection:', err?.message || err);
+    captureExceptionSafe(err, {
+      statusCode: 500,
+      route: 'process.unhandledRejection',
+      module: 'process',
     });
+    flushMonitoringSafe(1500)
+      .catch(() => {})
+      .finally(() => {
+        server.close(() => {
+          process.exit(1);
+        });
+      });
   });
 
   // Graceful shutdown on SIGTERM

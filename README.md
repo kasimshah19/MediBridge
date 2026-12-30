@@ -490,6 +490,7 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | `DISPOSAL_POINT_STALE_DAYS` / `DISPOSAL_REMINDER_AFTER_DAYS` | No | Take-back verification staleness threshold (`180`) and donor disposal reminder delay (`14`) |
 | `ASSIST_TIMEOUT_MS` | No | Maximum fail-safe timeout in ms for synchronous AI Assist hints (`300`) |
 | `FEATURE_NAME_NORMALIZATION` / `FEATURE_DUP_WARNING` / `FEATURE_PHARMACIST_ASSIST` / `FEATURE_IMAGE_QUALITY` / `FEATURE_MATCH_RANKING` / `FEATURE_ROUTING_SUGGESTIONS` / `FEATURE_ANOMALY_ALERTS` / `FEATURE_LABEL_LANG` / `FEATURE_CATEGORIES` / `FEATURE_HELP_ASSISTANT` / `FEATURE_PHOTO_COMPARE` | No | Modular toggles for AI Assist Pack hints (`true`; when `false`, routes return `404` and hint UI stays hidden) |
+| `SENTRY_DSN` / `SENTRY_ENVIRONMENT` / `SENTRY_TRACES_SAMPLE_RATE` / `SENTRY_RELEASE` / `SENTRY_TEST_ROUTE` | No | Optional Sentry free-tier backend error monitoring (disabled unless `SENTRY_DSN` is set; traces default `0`; `SENTRY_TEST_ROUTE` defaults `false`) |
 
 ### Frontend (`frontend/.env`)
 
@@ -498,6 +499,7 @@ The app will be available at [http://localhost:5173](http://localhost:5173).
 | `VITE_API_URL`               | Yes      | Backend API URL (default: http://localhost:5000/api)                                                    |
 | `VITE_GOOGLE_MAPS_API_KEY`   | Optional | Optional Google Maps JS API key (requires Cloud billing; omit or leave empty to use free Leaflet + OpenStreetMap) |
 | `VITE_GOOGLE_MAPS_MAP_ID`    | Optional | Optional Google Cloud light Map ID required alongside the API key for `AdvancedMarkerElement`           |
+| `VITE_SENTRY_DSN` / `VITE_SENTRY_ENVIRONMENT` / `VITE_SENTRY_TRACES_SAMPLE_RATE` / `VITE_SENTRY_SAMPLE_RATE` / `VITE_SENTRY_RELEASE` | Optional | Optional lazy-loaded `@sentry/react` monitoring (disabled unless `VITE_SENTRY_DSN` is set; hidden `.map` upload requires optional `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`) |
 
 #### Maps & Geocoding Architecture (Leaflet Primary Default)
 

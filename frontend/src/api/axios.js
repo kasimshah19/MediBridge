@@ -4,6 +4,7 @@ import {
   createIdempotencyKey,
   shouldAttachIdempotencyKey,
 } from '../utils/idempotency';
+import { captureClientException } from '../utils/monitoring';
 
 /**
  * Global Axios instance configured with API baseURL and cookie credentials.
@@ -210,6 +211,20 @@ api.interceptors.response.use(
           })
         );
       }
+    }
+
+    const responseStatus = error.response?.status;
+    if (typeof responseStatus === 'number' && responseStatus >= 500) {
+      const requestId =
+        error.response?.headers?.['x-request-id'] ||
+        error.response?.data?.requestId ||
+        null;
+      captureClientException(error, {
+        module: 'http-client',
+        statusCode: responseStatus,
+        requestId,
+        route: config.url || null,
+      });
     }
 
     return Promise.reject(error);

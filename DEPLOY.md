@@ -103,6 +103,11 @@ This document provides a production deployment guide for **MediBridge** across M
    - **Maps Default:** No map keys are required! MediBridge uses **Leaflet + OpenStreetMap** (with our backend Nominatim proxy) as the free primary map solution across the entire app when Google variables are omitted or empty.
    - `VITE_GOOGLE_MAPS_API_KEY` *(Optional)*: Only needed if you have a Google Cloud billing account and want to enable Google Maps Platform instead of Leaflet.
    - `VITE_GOOGLE_MAPS_MAP_ID` *(Optional)*: Companion Google Cloud light Map ID for `AdvancedMarkerElement` when enabling Google Maps.
+   - **Optional Free Error Monitoring (Sentry — disabled unless DSN set):**
+     - **Render Backend Environment Variables:** Set `SENTRY_DSN` (secret, `sync: false`), `SENTRY_ENVIRONMENT=production`, `SENTRY_TRACES_SAMPLE_RATE=0`, `SENTRY_RELEASE` (optional git SHA), and keep `SENTRY_TEST_ROUTE=false`.
+     - **Vercel Frontend Environment Variables:** Set `VITE_SENTRY_DSN`, `VITE_SENTRY_ENVIRONMENT=production`, `VITE_SENTRY_TRACES_SAMPLE_RATE=0`, `VITE_SENTRY_SAMPLE_RATE=1`, and optionally `VITE_SENTRY_RELEASE`.
+     - **Optional Hidden Source Maps Upload (Vercel Build Environment):** Build generates `sourcemap: 'hidden'` files and strips them from `dist/` so `.map` files are never publicly exposed. To upload them cleanly during build, also set `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, and `SENTRY_PROJECT` in Vercel's build environment variables.
+     - **Verifying Integration:** In development or after temporarily setting `SENTRY_TEST_ROUTE=true` + `ADMIN` login, trigger `POST /api/admin/system/sentry-test` (or click `"Send test error"` in the Admin Dashboard storage footer) and confirm an anonymized `SENTRY_TEST_ERROR` event with `requestId` arrives in Sentry with zero PII, then revert `SENTRY_TEST_ROUTE=false`.
 
 > **Security Note (if optional `VITE_GOOGLE_MAPS_*` keys are ever set):** Vite bundles all `VITE_*` variables into client-side JavaScript. Only add Google keys if you apply strict **HTTP Referrer restrictions** (`https://medi-bridge-taupe.vercel.app/*`), **API restrictions** (**Maps JavaScript API**, **Places API (New)**, **Geocoding API**), and Google Cloud **quotas & billing budget alerts**. Leave them blank to use free Leaflet + OpenStreetMap.
 

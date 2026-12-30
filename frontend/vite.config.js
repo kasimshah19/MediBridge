@@ -1,5 +1,7 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import process from 'node:process';
+import { execFileSync } from 'node:child_process';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -12,6 +14,68 @@ const CLIENT_APP_VERSION =
   process.env.VITE_APP_VERSION ||
   (clientCommit ? `${pkg.version}+${String(clientCommit).slice(0, 7)}` : pkg.version);
 
+function hiddenSourcemapsPlugin() {
+  let outDir = 'dist';
+  return {
+    name: 'medibridge-hidden-sourcemaps',
+    configResolved(resolved) {
+      outDir = resolved.build?.outDir || 'dist';
+    },
+    closeBundle() {
+      const absOut = path.resolve(process.cwd(), outDir);
+      if (!fs.existsSync(absOut)) return;
+
+      const mapStoreDir = path.resolve(process.cwd(), '.sourcemaps');
+      fs.rmSync(mapStoreDir, { recursive: true, force: true });
+
+      const walk = (dir) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            walk(full);
+          } else if (entry.name.endsWith('.map')) {
+            const rel = path.relative(absOut, full);
+            const dest = path.join(mapStoreDir, rel);
+            fs.mkdirSync(path.dirname(dest), { recursive: true });
+            fs.renameSync(full, dest);
+          }
+        }
+      };
+      walk(absOut);
+
+      // Optional zero-cost upload ONLY when SENTRY_AUTH_TOKEN + org/project are explicitly set
+      if (
+        process.env.SENTRY_AUTH_TOKEN &&
+        process.env.SENTRY_ORG &&
+        process.env.SENTRY_PROJECT &&
+        fs.existsSync(mapStoreDir)
+      ) {
+        try {
+          const release = CLIENT_APP_VERSION;
+          execFileSync(
+            'npx',
+            [
+              '--yes',
+              '@sentry/cli',
+              'sourcemaps',
+              'upload',
+              '--org',
+              process.env.SENTRY_ORG,
+              '--project',
+              process.env.SENTRY_PROJECT,
+              ...(release ? ['--release', release] : []),
+              mapStoreDir,
+            ],
+            { stdio: 'inherit' }
+          );
+        } catch (err) {
+          console.warn('⚠️ Optional Sentry sourcemap upload skipped/failed:', err.message);
+        }
+      }
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   define: {
@@ -20,6 +84,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    hiddenSourcemapsPlugin(),
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',
@@ -90,7 +155,7 @@ export default defineConfig({
       },
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2,json}'],
-        globIgnores: ['ocr/**', 'ocr-sw.js'],
+        globIgnores: ['**/*.map', 'ocr/**', 'ocr-sw.js'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       },
       devOptions: {
@@ -102,6 +167,7 @@ export default defineConfig({
     port: 5173,
   },
   build: {
+    sourcemap: 'hidden',
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -154,6 +220,9 @@ export default defineConfig({
           }
           if (normalized.includes('/node_modules/tesseract.js/')) {
             return 'ocr';
+          }
+          if (normalized.includes('/node_modules/@sentry/')) {
+            return 'sentry';
           }
           return undefined;
         },

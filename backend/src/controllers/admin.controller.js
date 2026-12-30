@@ -1701,9 +1701,40 @@ export const getAdminDonationById = asyncHandler(async (req, res, next) => {
  */
 export const getSystemStorage = asyncHandler(async (req, res) => {
   const storage = await getAtlasStorageUsage();
+  const diagnostics =
+    env.NODE_ENV !== 'production' || env.SENTRY_TEST_ROUTE
+      ? { sentryTestRoute: true }
+      : {};
   res
     .status(200)
-    .json(new ApiResponse(200, storage, 'Atlas storage usage summary retrieved.'));
+    .json(new ApiResponse(200, { ...storage, ...diagnostics }, 'Atlas storage usage summary retrieved.'));
+});
+
+/**
+ * Hidden admin-only Sentry verification error endpoint.
+ * Strictly disabled (404) in production unless SENTRY_TEST_ROUTE=true.
+ * @route POST /api/admin/system/sentry-test
+ */
+export const triggerSentryTestError = asyncHandler(async (req, res, next) => {
+  const isProd = env.NODE_ENV === 'production';
+  if (isProd && !env.SENTRY_TEST_ROUTE) {
+    return next(
+      new ApiError(
+        404,
+        'Monitoring test route is disabled in production.',
+        [],
+        '',
+        null,
+        'ROUTE_NOT_FOUND'
+      )
+    );
+  }
+
+  const err = new Error('MediBridge Sentry verification test error (synthetic 500)');
+  err.statusCode = 500;
+  err.code = 'SENTRY_TEST_ERROR';
+  err.module = 'admin-sentry-test';
+  return next(err);
 });
 
 export default {
@@ -1734,5 +1765,6 @@ export default {
   getAdminDonations,
   getAdminDonationById,
   getSystemStorage,
+  triggerSentryTestError,
 };
 

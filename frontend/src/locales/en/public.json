@@ -263,7 +263,10 @@
     "s5Body2": "The photo is uploaded to MediBridge only if you choose to keep it as the medicine photo for your donation. An optional cloud extraction engine is prepared as a disabled placeholder for a future update and is currently off.",
     "s6Title": "6. Automated safety & fraud screening hints",
     "s6Body1": "To protect medicine recipients and prevent reuse of previously rejected or stock packaging images, MediBridge computes a compact numeric perceptual image fingerprint (a 64-bit visual hash) from uploaded medicine packaging photos and evaluates transparent, activity-based heuristics (such as submission frequency, prior screening results, and quantity patterns).",
-    "s6Body2": "Risk signals never evaluate protected personal attributes and never suspend, block, or reject any account or donation automatically. Any flagged item receives normal human review by licensed pharmacists and platform administrators."
+    "s6Body2": "Risk signals never evaluate protected personal attributes and never suspend, block, or reject any account or donation automatically. Any flagged item receives normal human review by licensed pharmacists and platform administrators.",
+    "s7Title": "7. Optional anonymized error monitoring",
+    "s7Body1": "Crash and error monitoring via Sentry is strictly off by default unless explicitly configured by the deployment administrator. When enabled, only anonymized server 5xx exceptions and unexpected interface crash diagnostics are sent with an opaque hashed user identifier and role.",
+    "s7Body2": "MediBridge never enables session replay or screenshots, drops request bodies, cookies, headers, emails, phone numbers, coordinates, medicine names, batch numbers, handover codes, OCR text, and chat or safety report contents before any diagnostic leaves your device or server."
   },
   "verify": {
     "metaTitle": "Verify medicine authenticity",

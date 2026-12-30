@@ -200,6 +200,14 @@ export const getAdminSystemStorage = async () => {
   return response.data;
 };
 
+/**
+ * Hidden admin-only Sentry test error trigger (non-production or SENTRY_TEST_ROUTE=true only).
+ */
+export const triggerSentryTestError = async () => {
+  const response = await api.post('/admin/system/sentry-test');
+  return response.data;
+};
+
 export default {
   getAdminOrganizations,
   getAdminOrganizationById,
@@ -226,5 +234,6 @@ export default {
   getAdminVerificationAppeals,
   updateAdminAppealEligibility,
   getAdminSystemStorage,
+  triggerSentryTestError,
 };
 

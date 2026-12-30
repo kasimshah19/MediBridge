@@ -180,3 +180,14 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
+      # Optional Privacy-First Error Monitoring (disabled unless SENTRY_DSN is set)
+      - key: SENTRY_DSN
+        sync: false
+      - key: SENTRY_ENVIRONMENT
+        value: production
+      - key: SENTRY_TRACES_SAMPLE_RATE
+        value: "0"
+      - key: SENTRY_RELEASE
+        sync: false
+      - key: SENTRY_TEST_ROUTE
+        value: "false"

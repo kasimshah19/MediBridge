@@ -1,4 +1,5 @@
 import JobRun from '../models/JobRun.js';
+import { captureJobFailureSafe } from '../config/monitoring.js';
 import { processDuePushDeliveries } from './push.service.js';
 import { processHourlyPickupTasks } from './pickup.service.js';
 import { processHourlyInventoryAlerts } from './inventory.service.js';
@@ -150,6 +151,11 @@ export async function runHourlyMaintenanceJob({
     jobRun.durationMs = Date.now() - startTime;
     jobRun.error = err.message;
     await jobRun.save().catch(() => {});
+    captureJobFailureSafe('hourly_maintenance', err, {
+      trigger,
+      runId: jobRun?._id,
+      durationMs: jobRun.durationMs,
+    });
     throw err;
   }
 }

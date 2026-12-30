@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import i18n from '../../i18n';
+import { captureClientException } from '../../utils/monitoring';
 
 export class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -15,6 +16,7 @@ export class ErrorBoundary extends React.Component {
   componentDidCatch(error, errorInfo) {
     this.setState({ errorInfo });
     console.error('Captured in ErrorBoundary:', error?.message || String(error), error, errorInfo);
+    captureClientException(error, { module: 'ErrorBoundary', statusCode: 500 });
   }
 
   handleReload = () => {

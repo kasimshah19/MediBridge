@@ -131,7 +131,21 @@ const envSchema = z.object({
 
   // Optional free error monitoring (strictly disabled unless SENTRY_DSN is set)
   SENTRY_DSN: z.string().trim().optional().default(''),
+  SENTRY_ENVIRONMENT: z.string().trim().optional().default(''),
+  SENTRY_TRACES_SAMPLE_RATE: z
+    .string()
+    .optional()
+    .default('0')
+    .transform((val) => {
+      const n = Number(val);
+      return Number.isFinite(n) && n >= 0 && n <= 1 ? n : 0;
+    }),
   SENTRY_RELEASE: z.string().trim().optional().default(''),
+  SENTRY_TEST_ROUTE: z
+    .string()
+    .optional()
+    .default('false')
+    .transform((val) => val === 'true'),
 
   // Future optional Gemini OCR (NOT USED YET, reserved for a future optional feature)
   OCR_GEMINI_ENABLED: z

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { MotionConfig } from 'framer-motion';
 import toast, { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { scheduleMonitoringInit, setMonitoringUser } from './utils/monitoring';
 import AppRoutes from './routes/AppRoutes';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import OfflineBanner from './components/common/OfflineBanner';
@@ -14,7 +15,15 @@ import GoogleMapHost from './components/maps/GoogleMapHost';
 
 function RouteFocusManager() {
   const { pathname } = useLocation();
-  const { refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
+
+  useEffect(() => {
+    setMonitoringUser(user);
+  }, [user]);
+
+  useEffect(() => {
+    return scheduleMonitoringInit();
+  }, []);
 
   useEffect(() => {
     const main = document.getElementById('main-content');

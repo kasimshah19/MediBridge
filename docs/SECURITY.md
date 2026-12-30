@@ -166,4 +166,14 @@ Configured via `helmet` and custom Express middleware in `src/app.js`:
 - **Zero Auto-Approval & Zero PII Escalation (`verificationSla.job.js` + `Notification.js`):** Overdue SLA sweeps only write `AuditLog` codes/hours (`VERIFICATION_SLA_DUE_SOON`, `VERIFICATION_SLA_OVERDUE`) and grouped notifications (`donationCode` + counts only, deduplicated via `Notification.dedupKey` unique partial index); no deadline or job ever approves, rejects, or fast-tracks an item.
 - **Appeal Ownership, PII Filtering, Exclusions & Non-Override (`appeal.service.js`):** Only the owning donor may appeal eligible `pharmacist`-rejected items within `APPEAL_WINDOW_DAYS=14` (`<= 500` chars, rejecting contact/ID PII via `assertNoPiiInText` with `422`, and `403`/`409` on cross-donor/hard-exclusion/duplicate attempts). `PATCH /api/admin/verification/appeals/:appealId/eligibility` validates `outcome` strictly against `under_review | reapproval_eligible | closed_ineligible` (rejecting any attempt to approve directly) and never changes `Medicine.status` or `Donation.status`. See [docs/VERIFICATION_POLICY.md](VERIFICATION_POLICY.md).
 
+---
+
+## 14. Optional Privacy-First Error Monitoring (Sentry Free Tier)
+
+- **Off by Default (`SENTRY_DSN` / `VITE_SENTRY_DSN`):** Both backend `@sentry/node` and lazy-loaded frontend `@sentry/react` remain completely disabled with zero initialization or network traffic unless a DSN is explicitly configured. Tracing defaults to `0` (`SENTRY_TRACES_SAMPLE_RATE=0`, `VITE_SENTRY_TRACES_SAMPLE_RATE=0`) and session replay / screenshots are permanently disabled.
+- **Strict PII & Payload Scrubbing (`beforeSend` / `beforeBreadcrumb`):** Drops HTTP request bodies, cookies, sensitive headers (`authorization`, `cookie`, `x-cron-secret`, `idempotency-key`), token query strings, emails, phone numbers (Latin and Devanagari digits), Aadhaar-like numbers, coordinates, medicine names / batch numbers in free text, handover codes (`TRF-...`), OCR text, image data, chat text, and safety report contents. User context contains only an opaque one-way hashed user ID (`sha256` / client hash) and `role`.
+- **Noise & Client-Error Filtering:** Expected `4xx` errors, validation failures, aborted/cancelled requests, offline errors, `ResizeObserver` noise, browser extension scripts, and Service Worker / PWA errors are never reported. Client error reporting enforces a cap of `20` events per session.
+- **Hidden Source Maps:** Vite builds produce `sourcemap: 'hidden'` maps that are optionally uploaded only when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, and `SENTRY_PROJECT` are present in the build environment and then moved outside `dist/` so `.map` files are never publicly served.
+- **Verification Route Isolation:** `POST /api/admin/system/sentry-test` is strictly gated to Admin users AND disabled (`404`) in production unless `SENTRY_TEST_ROUTE=true`.
+
 AI assists, human decides.

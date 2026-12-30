@@ -67,6 +67,12 @@ export default function Privacy() {
           <p>{t('public:privacy.s6Body1')}</p>
           <p>{t('public:privacy.s6Body2')}</p>
         </section>
+
+        <section className="space-y-2">
+          <h2 className="text-lg font-medium text-[#171717]">{t('public:privacy.s7Title')}</h2>
+          <p>{t('public:privacy.s7Body1')}</p>
+          <p>{t('public:privacy.s7Body2')}</p>
+        </section>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import ApiError from '../utils/ApiError.js';
 import env from '../config/env.js';
 import { resolveErrorCode } from '../config/errorCodes.js';
-import { captureExceptionSafe } from '../config/monitoring.js';
+import { captureExceptionSafe, normalizeRoutePattern } from '../config/monitoring.js';
 
 /**
  * Handler for requests that don't match any route.
@@ -61,9 +61,11 @@ export const errorHandler = (err, req, res, _next) => {
     captureExceptionSafe(err, {
       statusCode,
       requestId: req.id || null,
-      route: req.originalUrl ? String(req.originalUrl).split('?')[0] : null,
+      route: normalizeRoutePattern(req),
+      module: err.module || 'http-api',
       method: req.method || null,
       errorCode,
+      user: req.user || null,
     });
   }
 

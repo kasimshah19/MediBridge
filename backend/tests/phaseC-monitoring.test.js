@@ -3,30 +3,40 @@ import {
   initErrorMonitoring,
   isMonitoringEnabled,
   captureExceptionSafe,
+  captureJobFailureSafe,
+  captureOutboxFailureSafe,
   scrubEventPii,
   redactPiiString,
   resetMonitoringStateForTest,
 } from '../src/config/monitoring.js';
 import { errorHandler } from '../src/middleware/errorHandler.js';
+import { triggerSentryTestError } from '../src/controllers/admin.controller.js';
+import env from '../src/config/env.js';
 import ApiError from '../src/utils/ApiError.js';
 
 function createMockSentry() {
   const scopeTags = {};
+  let capturedUser = null;
   const scopeMock = {
     setTag: jest.fn((k, v) => {
       scopeTags[k] = v;
+    }),
+    setUser: jest.fn((u) => {
+      capturedUser = u;
     }),
   };
   return {
     init: jest.fn(),
     withScope: jest.fn((cb) => cb(scopeMock)),
     captureException: jest.fn(),
+    flush: jest.fn().mockResolvedValue(true),
     _scopeTags: scopeTags,
     _scopeMock: scopeMock,
+    getUser: () => capturedUser,
   };
 }
 
-describe('Phase C Step 4: Optional Free Error Monitoring (Sentry)', () => {
+describe('Phase C Step 5: Optional Privacy-First Error Monitoring (Backend Sentry)', () => {
   afterEach(() => {
     resetMonitoringStateForTest();
     jest.restoreAllMocks();
@@ -40,16 +50,19 @@ describe('Phase C Step 4: Optional Free Error Monitoring (Sentry)', () => {
     expect(isMonitoringEnabled()).toBe(false);
     expect(mockSentry.init).not.toHaveBeenCalled();
 
-    const captured = captureExceptionSafe(
-      new Error('Database error'),
-      { statusCode: 500, requestId: 'req-001' },
-      mockSentry
-    );
-    expect(captured).toBe(false);
+    expect(
+      captureExceptionSafe(
+        new Error('Database error'),
+        { statusCode: 500, requestId: 'req-001' },
+        mockSentry
+      )
+    ).toBe(false);
+    expect(captureJobFailureSafe('expiry_check', new Error('Job fail'), {}, mockSentry)).toBe(false);
+    expect(captureOutboxFailureSafe({ eventType: 'notify' }, new Error('Fail'), mockSentry)).toBe(false);
     expect(mockSentry.captureException).not.toHaveBeenCalled();
   });
 
-  it('initializes with sendDefaultPii: false and zero tracing when SENTRY_DSN is configured', () => {
+  it('initializes with sendDefaultPii: false, tracesSampleRate: 0, beforeSend and beforeBreadcrumb', () => {
     const mockSentry = createMockSentry();
     const res = initErrorMonitoring({
       dsn: 'https://publickey@o0.ingest.sentry.io/123456',
@@ -65,35 +78,41 @@ describe('Phase C Step 4: Optional Free Error Monitoring (Sentry)', () => {
     const cfg = mockSentry.init.mock.calls[0][0];
     expect(cfg.sendDefaultPii).toBe(false);
     expect(cfg.tracesSampleRate).toBe(0);
+    expect(cfg.release).toBe('abc1234');
     expect(typeof cfg.beforeSend).toBe('function');
+    expect(typeof cfg.beforeBreadcrumb).toBe('function');
   });
 
-  it('scrubs PII, emails, phone numbers, Mongo URIs, JWTs, cookies and auth headers via beforeSend', () => {
+  it('scrubs bodies, cookies, headers, query tokens, Devanagari/Latin phones, Aadhaar, coords, TRF codes, batch, OCR, chat and replaces user with opaque hash+role', () => {
     const mockSentry = createMockSentry();
     initErrorMonitoring({
       dsn: 'https://publickey@o0.ingest.sentry.io/123456',
       sentryClient: mockSentry,
     });
-    const { beforeSend } = mockSentry.init.mock.calls[0][0];
+    const { beforeSend, beforeBreadcrumb } = mockSentry.init.mock.calls[0][0];
 
     const dirtyEvent = {
       message:
-        'Failed user donor@example.com phone 9876543210 URI mongodb+srv://admin:secret@cluster0.mongodb.net/medibridge?retryWrites=true',
+        'User donor@example.com phone 9876543210 dev ९८७६५४३२१० aadhaar 1234-5678-9012 coords 19.0760, 72.8777 handover TRF-2026-000123 Batch: XY9876 URI mongodb+srv://admin:secret@cluster0.mongodb.net/medibridge?token=supersecret123',
       tags: { requestId: 'req-777', route: '/api/donations/submit' },
       user: {
         id: '65f000000000000000000001',
+        role: 'donor',
         email: 'donor@example.com',
         phone: '9876543210',
         ip_address: '10.0.0.5',
       },
       request: {
-        url: 'https://api.example.com/api/auth/login',
+        url: 'https://api.example.com/api/donations/65f000000000000000000001/submit?token=reset123',
+        query_string: 'token=reset123&mode=strict',
         headers: {
           authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjEifQ.sig',
-          cookie: 'medibridge_token=secret123',
+          cookie: 'mb_token=secret123',
+          'x-cron-secret': 'cron-top-secret-999',
+          'idempotency-key': 'idem-key-uuid-0001',
           'user-agent': 'vitest',
         },
-        cookies: { medibridge_token: 'secret123' },
+        cookies: { mb_token: 'secret123' },
         data: {
           email: 'donor@example.com',
           password: 'Password123!',
@@ -103,13 +122,29 @@ describe('Phase C Step 4: Optional Free Error Monitoring (Sentry)', () => {
       },
       extra: {
         mongodbUri: 'mongodb://user:pass@localhost:27017/medibridge',
+        ocrText: 'Cipla Azithromycin 500',
+        chat: 'Private support message',
+        reportContent: 'Abuse details',
         safeCount: 3,
       },
+      contexts: {
+        replay: { sessionId: 'drop-me' },
+        screenshot: { url: 'drop-me' },
+      },
+      breadcrumbs: [
+        { category: 'xhr', message: 'GET /sw.js', data: { url: '/sw.js' } },
+        {
+          category: 'http',
+          message: 'POST TRF-2026-000999 for ९८७६५४३२१०',
+          data: { url: '/api/claims?token=secret', body: { phone: '9876543210' } },
+        },
+      ],
       exception: {
         values: [
           {
             type: 'Error',
-            value: 'Token eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.aaaaaaaa.bbbbbbbb failed for 9876543210',
+            value:
+              'Token eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.aaaaaaaa.bbbbbbbb failed for 9876543210 at 19.0760, 72.8777',
           },
         ],
       },
@@ -120,24 +155,42 @@ describe('Phase C Step 4: Optional Free Error Monitoring (Sentry)', () => {
 
     expect(serialized).not.toContain('donor@example.com');
     expect(serialized).not.toContain('9876543210');
+    expect(serialized).not.toContain('९८७६५४३२१०');
+    expect(serialized).not.toContain('1234-5678-9012');
+    expect(serialized).not.toContain('19.0760');
+    expect(serialized).not.toContain('TRF-2026-000123');
+    expect(serialized).not.toContain('XY9876');
     expect(serialized).not.toContain('Password123!');
     expect(serialized).not.toContain('secret123');
+    expect(serialized).not.toContain('cron-top-secret-999');
+    expect(serialized).not.toContain('idem-key-uuid-0001');
     expect(serialized).not.toContain('admin:secret');
     expect(serialized).not.toContain('eyJhbGci');
     expect(serialized).not.toContain('10 Marine Drive');
+    expect(serialized).not.toContain('Paracetamol 500');
+    expect(serialized).not.toContain('Cipla Azithromycin');
+    expect(serialized).not.toContain('Private support message');
+    expect(serialized).not.toContain('Abuse details');
+    expect(serialized).not.toContain('65f000000000000000000001');
+    expect(sanitized.request.data).toBeUndefined();
+    expect(sanitized.request.cookies).toBeUndefined();
+    expect(sanitized.contexts.replay).toBeUndefined();
+    expect(sanitized.user.role).toBe('donor');
+    expect(sanitized.user.id).toMatch(/^[a-f0-9]{16}$/);
     expect(sanitized.tags.requestId).toBe('req-777');
     expect(sanitized.extra.safeCount).toBe(3);
-    expect(sanitized.request.data.medicineName).toBe('Paracetamol 500');
-    expect(sanitized.user).toEqual({ id: '65f000000000000000000001' });
-    expect(redactPiiString('Contact alice@clinic.org at 9812345678')).toBe(
-      'Contact [REDACTED_EMAIL] at [REDACTED_PHONE]'
+    expect(sanitized.breadcrumbs).toHaveLength(1);
+    expect(beforeBreadcrumb({ message: 'SW update /sw.js' })).toBeNull();
+    expect(redactPiiString('Call ९८७६५४३२१० or alice@clinic.org')).toBe(
+      'Call [REDACTED_PHONE] or [REDACTED_EMAIL]'
     );
   });
 
-  it('captures 5xx errors with requestId while ignoring 4xx client errors', () => {
+  it('captures 5xx, JobRun failures, and Outbox exhaustion with route pattern & tags while ignoring 4xx', () => {
     const mockSentry = createMockSentry();
     initErrorMonitoring({
       dsn: 'https://publickey@o0.ingest.sentry.io/123456',
+      release: 'rel-v1',
       sentryClient: mockSentry,
     });
 
@@ -154,24 +207,39 @@ describe('Phase C Step 4: Optional Free Error Monitoring (Sentry)', () => {
       {
         statusCode: 500,
         requestId: 'req-500-abc',
-        route: '/api/transfers/receive',
+        route: '/api/transfers/65f000000000000000000001/receive?token=secret',
+        module: 'transfers',
         method: 'post',
         errorCode: 'INTERNAL_SERVER_ERROR',
+        user: { _id: '65f000000000000000000009', role: 'ngo' },
       },
       mockSentry
     );
     expect(serverErr).toBe(true);
-    expect(mockSentry.captureException).toHaveBeenCalledTimes(1);
     expect(mockSentry._scopeTags).toEqual({
       requestId: 'req-500-abc',
-      route: '/api/transfers/receive',
+      route: '/api/transfers/:id/receive',
+      module: 'transfers',
+      release: 'rel-v1',
       method: 'POST',
       errorCode: 'INTERNAL_SERVER_ERROR',
       statusCode: '500',
     });
+    expect(mockSentry.getUser()).toEqual({
+      id: expect.stringMatching(/^[a-f0-9]{16}$/),
+      role: 'ngo',
+    });
+
+    expect(
+      captureJobFailureSafe('hourly_maintenance', new Error('Lock boom'), { trigger: 'cron' }, mockSentry)
+    ).toBe(true);
+    expect(
+      captureOutboxFailureSafe({ eventType: 'email', template: 'org_verified' }, null, mockSentry)
+    ).toBe(true);
+    expect(mockSentry.captureException).toHaveBeenCalledTimes(3);
   });
 
-  it('errorHandler preserves JSON error response cleanly while monitoring is enabled or disabled', () => {
+  it('errorHandler preserves JSON response and triggerSentryTestError stays disabled in prod unless SENTRY_TEST_ROUTE=true', async () => {
     const json = jest.fn();
     const res = { status: jest.fn(() => ({ json })) };
     const req = {
@@ -189,5 +257,32 @@ describe('Phase C Step 4: Optional Free Error Monitoring (Sentry)', () => {
         code: 'INTERNAL_SERVER_ERROR',
       })
     );
+
+    // Hidden admin test route gating
+    const prevNodeEnv = env.NODE_ENV;
+    const prevFlag = env.SENTRY_TEST_ROUTE;
+    try {
+      env.NODE_ENV = 'production';
+      env.SENTRY_TEST_ROUTE = false;
+      const nextProdDisabled = jest.fn();
+      await triggerSentryTestError({}, {}, nextProdDisabled);
+      expect(nextProdDisabled).toHaveBeenCalledWith(
+        expect.objectContaining({ statusCode: 404 })
+      );
+
+      env.SENTRY_TEST_ROUTE = true;
+      const nextProdEnabled = jest.fn();
+      await triggerSentryTestError({}, {}, nextProdEnabled);
+      expect(nextProdEnabled).toHaveBeenCalledWith(
+        expect.objectContaining({
+          statusCode: 500,
+          code: 'SENTRY_TEST_ERROR',
+          module: 'admin-sentry-test',
+        })
+      );
+    } finally {
+      env.NODE_ENV = prevNodeEnv;
+      env.SENTRY_TEST_ROUTE = prevFlag;
+    }
   });
 });

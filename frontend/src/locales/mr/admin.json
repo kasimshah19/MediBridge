@@ -76,6 +76,11 @@
       "gridfsFiles": "GridFS मीडिया: {{count}} फाइल्स ({{mb}} MB)",
       "indexesSize": "इंडेक्स: {{mb}} MB",
       "ttlIndexesActive": "{{count}} TTL स्वयं-स्वच्छता इंडेक्स सक्रिय"
+    },
+    "diagnostics": {
+      "sendTestError": "चाचणी त्रुटी पाठवा",
+      "sendingTestError": "पाठवत आहे...",
+      "testErrorSent": "चाचणी त्रुटी पाठवली (विनंती आयडी: {{requestId}})"
     }
   },
   "organizations": {

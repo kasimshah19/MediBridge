@@ -18,6 +18,7 @@ import {
   HANDOVER_TOKEN_STATE,
 } from '../config/constants.js';
 import env from '../config/env.js';
+import { captureJobFailureSafe } from '../config/monitoring.js';
 import Medicine from '../models/Medicine.js';
 import Donation from '../models/Donation.js';
 import JobRun from '../models/JobRun.js';
@@ -950,6 +951,11 @@ export const runExpiryCheck = async ({
     jobRun.durationMs = durationMs;
     jobRun.error = err.message || 'Unknown expiry check failure';
     await jobRun.save();
+    captureJobFailureSafe('expiry_check', err, {
+      trigger,
+      runId: jobRun?._id,
+      durationMs,
+    });
 
     console.error('❌ Expiry check job failed:', err);
     throw err;

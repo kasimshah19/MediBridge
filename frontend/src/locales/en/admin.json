@@ -76,6 +76,11 @@
       "gridfsFiles": "GridFS media: {{count}} files ({{mb}} MB)",
       "indexesSize": "Indexes: {{mb}} MB",
       "ttlIndexesActive": "{{count}} TTL auto-cleanup indexes active"
+    },
+    "diagnostics": {
+      "sendTestError": "Send test error",
+      "sendingTestError": "Sending...",
+      "testErrorSent": "Test error triggered (request ID: {{requestId}})"
     }
   },
   "organizations": {
