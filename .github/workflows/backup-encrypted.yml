@@ -53,7 +53,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO_SLUG: ${{ github.repository }}
-          HAS_URI: ${{ secrets.MONGODB_URI != '' }}
+          HAS_URI: ${{ (secrets.MONGODB_URI_BACKUP || secrets.MONGODB_URI) != '' }}
           HAS_PASS: ${{ secrets.BACKUP_PASSPHRASE != '' }}
         run: |
           if [ "$HAS_URI" != "true" ] || [ "$HAS_PASS" != "true" ]; then
@@ -94,7 +94,7 @@ jobs:
         if: steps.check_secrets.outputs.ready == 'true'
         env:
           NODE_ENV: test
-          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          MONGODB_URI: ${{ secrets.MONGODB_URI_BACKUP || secrets.MONGODB_URI }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
           JWT_SECRET: ci_placeholder_not_used_for_backup_export_32chars!!
         run: |
